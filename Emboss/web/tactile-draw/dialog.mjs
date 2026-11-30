@@ -10,6 +10,7 @@ import { createStage, TOOLS } from './canvas.mjs';
 import { describeShape, shapeName } from './describe.mjs';
 import { drawDotPreview } from './dots.mjs';
 import { CSS } from './styles.mjs';
+import { createPinEditor, fitPins } from './pins.mjs';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -40,9 +41,11 @@ export function openTactileDraw(opts = {}) {
     if (r.doc) {
       doc = r.doc;
       if (!r.own) {
-        const fitted = (() => { const p = doc.page; return doc.width > p.width + 0.01 || doc.height > p.height + 0.01 ? doc.fitToPage(false) : 1; })();
+        // opts.keepSize (an editable copy of a tactile library graphic; Paul, 14 Nov 2026): never shrunk to fit - 22 library graphics must keep their
+        // original size - and opts.openMessage says what was done instead of the general words about converting colours.
+        const fitted = opts.keepSize ? 1 : (() => { const p = doc.page; return doc.width > p.width + 0.01 || doc.height > p.height + 0.01 ? doc.fitToPage(false) : 1; })();
         doc.width = Math.max(doc.width, doc.page.width); doc.height = Math.max(doc.height, doc.page.height);
-        openMessage = `This graphic was not made in the drawing tool, so it was converted: fill colours became textures${fitted < 1 ? ', and it was shrunk to fit the page' : ''}${r.skipped.length ? `; ${r.skipped.length} kind(s) of item could not be brought in (${r.skipped.slice(0, 3).join(' ')})` : ''}. Cancel keeps the original.`;
+        if (opts.openMessage) openMessage = opts.openMessage; else openMessage = `This graphic was not made in the drawing tool, so it was converted: fill colours became textures${fitted < 1 ? ', and it was shrunk to fit the page' : ''}${r.skipped.length ? `; ${r.skipped.length} kind(s) of item could not be brought in (${r.skipped.slice(0, 3).join(' ')})` : ''}. Cancel keeps the original.`;
       } else if (r.skipped.length) openMessage = r.skipped.join(' ');
       doc.undoStack = []; doc.redoStack = []; doc.modified = false;
     } else openMessage = `${r.error} A blank drawing was opened instead.`;
@@ -51,7 +54,7 @@ export function openTactileDraw(opts = {}) {
   // labels read from a file may have no braille yet, or braille for another code: translate them with the document's code
   for (const s of doc.all()) if (s.kind === 'text' && s.text) { const t = tr(s.text); if (t.braille) s.braille = t.braille; }
 
-  const state = { tool: 'select', zoom: 1, line: 'solid', texture: 'none', symbol: 'circle', cursor: { x: MM.dot * 8, y: MM.dot * 8 }, draft: null, warnIds: new Set(), showDots: false, focused: false, cursorShown: false };
+  const state = { tool: 'select', zoom: 1, line: 'solid', texture: 'none', symbol: 'circle', cursor: { x: MM.dot * 8, y: MM.dot * 8 }, draft: null, warnIds: new Set(), showDots: false, showPins: false, focused: false, cursorShown: false };
   const id = (n) => `td-${n}-${++uid}`;
 
   // ------------------------------------------------------------------ the dialog
@@ -101,13 +104,22 @@ export function openTactileDraw(opts = {}) {
   const viewGroup = h('div', { class: 'td-group', role: 'group', 'aria-label': 'View' },
     act('Zoom out', () => ctx.zoomBy(0.8), { title: 'Zoom out (-)' }), act('Zoom in', () => ctx.zoomBy(1.25), { title: 'Zoom in (+)' }), act('Fit', () => ctx.zoomFit(), { title: 'Fit the page in the window (0)' }),
     h('label', { class: 'td-check', for: snapCb.id }, snapCb, 'Snap to dots'), h('label', { class: 'td-check', for: gridCb.id }, gridCb, 'Dot grid'));
-  const btnDots = h('button', { type: 'button', class: 'td-btn', 'aria-pressed': 'false', text: 'Show as dots', title: 'Preview the drawing as raised dots', onclick: () => { state.showDots = !state.showDots; btnDots.setAttribute('aria-pressed', String(state.showDots)); updateView(); announce(state.showDots ? 'Showing the drawing as dots.' : 'Showing the drawing.'); } });
+  const btnDots = h('button', { type: 'button', class: 'td-btn', 'aria-pressed': 'false', text: 'Show as dots', title: 'Preview the drawing as raised dots', onclick: () => { state.showDots = !state.showDots; if (state.showDots && btnPins) { state.showPins = false; btnPins.setAttribute('aria-pressed', 'false'); } btnDots.setAttribute('aria-pressed', String(state.showDots)); updateView(); announce(state.showDots ? 'Showing the drawing as dots.' : 'Showing the drawing.'); } });
+  // The Pins view (pins.mjs; Paul, 14 Nov 2026): offered when the document is made for a Monarch or a Dot Pad (opts.display). It starts from the
+  // drawing fitted to the display's pins, as the display shows it; pins changed by hand are saved with the drawing.
+  const display = opts.display === 'monarch' || opts.display === 'dotpad' ? opts.display : null;
+  const displayLabel = display === 'monarch' ? 'Monarch' : 'Dot Pad';
+  const drawingSig = () => writeSvg(doc, { noPins: true, noLabelText: false });
+  const pinState = { hex: display && doc.pins && doc.pins[display] ? doc.pins[display] : null, hand: !!(display && doc.pins && doc.pins[display]), sig: null, outOfDate: false };
+  if (pinState.hand) pinState.sig = drawingSig();
+  const btnPins = display ? h('button', { type: 'button', class: 'td-btn', 'aria-pressed': 'false', text: `Show as ${displayLabel} pins`, title: `The drawing as the ${displayLabel} raises it; change single pins`,
+    onclick: () => { state.showPins = !state.showPins; if (state.showPins) { state.showDots = false; btnDots.setAttribute('aria-pressed', 'false'); } btnPins.setAttribute('aria-pressed', String(state.showPins)); updateView(); announce(state.showPins ? `Showing the drawing as ${displayLabel} pins.` : 'Showing the drawing.'); } }) : null;
   const btnKey = act('Put key on drawing', () => ctx.placeKey(), { title: 'Draw the key (area textures, lines, symbols) on the drawing' });
   const fileIn = h('input', { type: 'file', accept: '.svg,image/svg+xml', class: 'sr-only', id: id('file'), 'aria-label': 'SVG file to open', tabindex: '-1' });
   fileIn.addEventListener('change', async () => { const f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f) importSvg(await f.text(), f.name); });
   const btnImport = act('Open SVG…', () => fileIn.click(), { keep: true, title: 'Replace the drawing with an SVG file (Undo brings it back)' });
   const btnExport = act('Save as SVG file', () => exportSvg(), { keep: true });
-  const fileGroup = h('div', { class: 'td-group', role: 'group', 'aria-label': 'Key and files' }, btnDots, btnKey, btnImport, fileIn, btnExport);
+  const fileGroup = h('div', { class: 'td-group', role: 'group', 'aria-label': 'Key and files' }, btnDots, ...(btnPins ? [btnPins] : []), btnKey, btnImport, fileIn, btnExport);
   bar.append(toolGroup, editGroup, viewGroup, fileGroup);
   body.append(h('div', { role: 'toolbar', 'aria-label': 'Drawing tools and actions', class: 'td-bar-wrap' }, bar));
 
@@ -129,6 +141,14 @@ export function openTactileDraw(opts = {}) {
   const stage = createStage(ctx);
   const dotsCanvas = h('canvas', { class: 'td-dots', role: 'img', 'aria-label': 'The drawing as raised dots' });
   const dotsWrap = h('div', { class: 'td-stage td-dots-wrap', hidden: true }, dotsCanvas);
+  const pinEditor = display ? createPinEditor({
+    display, label: displayLabel,
+    get: () => ({ hex: pinState.hex, hand: pinState.hand, outOfDate: pinState.outOfDate }),
+    set: (hex, hand) => { pinState.hex = hex; pinState.hand = hand; pinState.sig = drawingSig(); pinState.outOfDate = false; doc.modified = true; },
+    fit: () => fitPins(drawingSig(), display),
+    announce: (m) => announce(m),
+  }, h) : null;
+  const pinsWrap = h('div', { class: 'td-stage td-pins-wrap', hidden: true }, ...(pinEditor ? [pinEditor.el] : []));
   const side = h('div', { class: 'td-side' });
   const inspector = h('section', { class: 'td-panel', 'aria-labelledby': 'tdInspH' });
   const layersPanel = h('section', { class: 'td-panel', 'aria-labelledby': 'tdLayH' });
@@ -148,7 +168,7 @@ export function openTactileDraw(opts = {}) {
     ].flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])));
   side.append(inspector, layersPanel, keyPanel, checksPanel, help);
   body.append(h('p', { id: 'tdKeys', class: 'sr-only', text: 'Drawing area. Choose a tool with a letter key, move with the arrow keys, press Enter to place, Tab to move between shapes, question mark for the keyboard help.' }));
-  body.append(h('div', { class: 'td-main' }, h('div', { style: 'min-height:0;display:flex;flex-direction:column;' }, stage.el, dotsWrap), side));
+  body.append(h('div', { class: 'td-main' }, h('div', { style: 'min-height:0;display:flex;flex-direction:column;' }, stage.el, dotsWrap, pinsWrap), side));
   stage.el.style.flex = '1 1 0'; dotsWrap.style.flex = '1 1 0';
 
   // ------------------------------------------------------------------ footer
@@ -167,8 +187,17 @@ export function openTactileDraw(opts = {}) {
     stage.render();
   }
   function updateView() {
-    stage.el.hidden = state.showDots; dotsWrap.hidden = !state.showDots;
+    stage.el.hidden = state.showDots || state.showPins; dotsWrap.hidden = !state.showDots; pinsWrap.hidden = !state.showPins;
     if (state.showDots) scheduleDots();
+    if (state.showPins && pinEditor) showPinsNow();
+  }
+  // the pins shown: set by hand (kept, but marked out of date when the drawing has changed since), or fitted from the drawing as it is now
+  let pinsGen = 0;
+  async function showPinsNow() {
+    const gen = ++pinsGen;
+    if (pinState.hand) pinState.outOfDate = pinState.sig !== drawingSig();
+    else { const hex = await fitPins(drawingSig(), display); if (gen !== pinsGen) return; pinState.hex = hex; }
+    pinEditor.render();
   }
   let dotsTimer = 0, dotsGen = 0;
   function scheduleDots() {
@@ -341,8 +370,10 @@ export function openTactileDraw(opts = {}) {
 
   // checks ----------------------------------------------------------------------
   let lastWarnCount = -1;
+  // R28: the checks use this document's page and standard; the title and the description (which becomes the braille note) take lines off the page.
+  const checkCtx = () => ({ standard: opts.standard || 'bana', title: !!titleIn.value.trim(), noteLines: altIn.value.trim() ? Math.ceil(altIn.value.trim().length / Math.max(1, doc.cells - 4)) : 0 });
   function refreshChecks() {
-    const warns = checkDrawing(doc);
+    const warns = checkDrawing(doc, checkCtx());
     const list = h('ul', { class: 'td-warns' });
     for (const w of warns) {
       list.append(h('li', {}, h('div', { text: w.message }), h('div', { class: 'td-rule', text: w.rule }),
@@ -364,6 +395,7 @@ export function openTactileDraw(opts = {}) {
     if (o.selection && !o.keepWarn) state.warnIds = new Set();
     stage.render(); refreshToolbar(); refreshInspector(); refreshLayers(); refreshKey(); refreshChecks();
     if (state.showDots) scheduleDots();
+    if (state.showPins && pinEditor) showPinsNow();
   }
 
   // files ----------------------------------------------------------------------
@@ -394,8 +426,12 @@ export function openTactileDraw(opts = {}) {
   let saved = false, resolveDone;
   const done = new Promise((res) => { resolveDone = res; });
   function save() {
-    const warnings = checkDrawing(doc);
+    const warnings = checkDrawing(doc, checkCtx());
     const title = titleIn.value.trim(), alt = altIn.value.trim();
+    if (display) {   // pins set by hand for this display are saved with the drawing; fitted pins are not (they are fitted again from the drawing)
+      if (pinState.hand && pinState.hex) doc.pins = { ...(doc.pins || {}), [display]: pinState.hex };
+      else if (doc.pins) { const { [display]: _drop, ...rest } = doc.pins; doc.pins = Object.keys(rest).length ? rest : undefined; }
+    }
     const svg = writeSvg(doc, { title: title || undefined });
     saved = true;
     try { opts.onSave && opts.onSave({ svg, title, alt, warnings }); } finally { dlg.close(); }

@@ -80,13 +80,14 @@ const labelState = (page) => page.evaluate(() => {
 });
 const shown = (s, text) => !!s && !s.hidden && s.text === text;
 const gone = (s) => !!s && s.hidden;
-// Settings opens on the Template tab; the Contractions line is in the "Template settings" disclosure (closed at first, X1), directly under Braille code
+// With Transcriber tools Settings opens on This document (R4b, Paul 13 Nov 2026), so go to the Template tab first; the Contractions line is in the "Template settings" disclosure (closed at first, X1), directly under Braille code
 const openSettings = async (page) => {
   await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]');
+  if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
   if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
 };
 const openChoose = async (page) => { await openSettings(page); await page.click('#contractionsBtn'); await page.waitForSelector('#contractionsDialog[open]'); await page.waitForTimeout(150); };
-const pickTemplate = async (page, label) => { await page.selectOption('#tplSelect', { label }); await page.waitForTimeout(500); };
+const pickTemplate = async (page, label) => { await page.selectOption('#tplSelect', { label: label === 'BANA' ? 'BANA (USA and Canada)' : label }); await page.waitForTimeout(500); };   // R3 (Paul, 11 Nov 2026, D-R2): the built-in is shown as "BANA (USA and Canada)"
 
 // ---- both pages: the same story about the label ------------------------------------------------------------------------------------
 async function labelStory(kind) {
@@ -99,7 +100,7 @@ async function labelStory(kind) {
   try {
     await load(page, '?relaxed=0');
     let s = await labelState(page);
-    ok(`${name}: relaxed braille switched off - no label (even with a template that relaxes contractions in use)`, gone(s), s);
+    ok(`${name}: ?relaxed=0 changes nothing (${'no switch: Paul, 19 Nov 2026, feedback of 14 Nov item 6'}) - the template that relaxes contractions is named`, shown(s, `Template: ${SAM}`), s);   // was: switched off - no label
 
     await load(page, '?relaxed=1');
     s = await labelState(page);
@@ -111,9 +112,9 @@ async function labelStory(kind) {
         return { inPaneHead: !!l.closest('#brailleLabel'), aboveBraille: !!(l.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), samePane: l.closest('.pane-braille') === b.closest('.pane-braille') };
       }
       const size = document.getElementById('settingsSummary');
-      return { inHeader: !!l.closest('header'), besideSize: l.parentElement === size.parentElement, afterSize: !!(size.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) };
+      return { inHeader: !!l.closest('main > .sub')   /* the summary line moved from the header to the top of the page: Paige handover, Paul 18 Nov 2026 ("Happy to change ... quick mode") */, besideSize: l.parentElement === size.closest('.sub')   /* R5, fable-review-11nov.md (Paul, 11 Nov 2026): the size is now inside a button in the same line */, afterSize: !!(size.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) };
     }, isEditor);
-    ok(`${name}: ${isEditor ? 'it is in the braille pane\'s heading, above the braille' : 'it is in the header, beside the page size'}`, isEditor ? where.inPaneHead && where.aboveBraille && where.samePane : where.inHeader && where.besideSize && where.afterSize, where);
+    ok(`${name}: ${isEditor ? 'it is in the braille pane\'s heading, above the braille' : 'it is in the summary line, beside the page size'}`, isEditor ? where.inPaneHead && where.aboveBraille && where.samePane : where.inHeader && where.besideSize && where.afterSize, where);
     const sr = await page.evaluate(() => {
       const l = document.getElementById('contractionsLabel');
       const live = (e) => e.closest('[aria-live],[role=status],[role=alert],[role=log]');
@@ -228,15 +229,17 @@ async function explain(page, word) {
 try {
   console.log(`--- the status bar (${ENGINE_LABEL}) ---`);
   const { ctx, page, errors } = await newPage({ simple: false });
-  // today's explanations: relaxed braille off
+  // today's explanations: the full code. Changed (no switch: Paul, 19 Nov 2026, feedback of 14 Nov item 6): ?relaxed=0 no longer turns the ticks off, so the full code is the All template.
+  await editorLoad(page, '?relaxed=0');
+  await useTemplate(page, false, 'BANA');
   await editorLoad(page, '?relaxed=0');
   const off = { teacher: await explain(page, 'teacher'), the: await explain(page, 'the'), garden: await explain(page, 'garden') };
-  ok('relaxed off: the explanation of "teacher" is the usual one (contracted, no spelled-out note)', /contracted/.test(off.teacher.text) && !/spelled out/.test(off.teacher.text), off.teacher.text);
+  ok('the full code: the explanation of "teacher" is the usual one (contracted, no spelled-out note)', /contracted/.test(off.teacher.text) && !/spelled out/.test(off.teacher.text), off.teacher.text);
   // All, switch on: the same, byte for byte
   await useTemplate(page, false, 'BANA');
   await editorLoad(page, '?relaxed=1');
   const all = { teacher: await explain(page, 'teacher'), the: await explain(page, 'the'), garden: await explain(page, 'garden') };
-  ok('All in use: the explanations are exactly what they were with the switch off (teacher, the, garden)', ['teacher', 'the', 'garden'].every((w) => all[w].html === off[w].html), { off: off.teacher.html, all: all.teacher.html });
+  ok('All in use: the explanations are the same on every load, whatever the link says (teacher, the, garden)', ['teacher', 'the', 'garden'].every((w) => all[w].html === off[w].html), { off: off.teacher.html, all: all.teacher.html });
   // the strong-contractions-only template
   await useTemplate(page, false, SAM);
   await editorLoad(page, '?relaxed=1');

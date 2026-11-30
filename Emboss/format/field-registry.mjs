@@ -114,7 +114,7 @@ export const FIELDS = [
   // chapter/major section), not dot-2s — UK-1's original dot-2s choice is superseded; dot-2s is now UK-6's
   // own after-table / after-subsection marker.
   { key: 'endMarkerBefore', where: ['heading'], type: 'bool', default: false, save: [{ class: 'bana-end-marker-before' }], carry: ['heading'], audience: T,
-    ui: [check('fmtEndMarkerBefore', 'heading', 'end_marker_before', 'End marker before this heading', 'UKAAF only: a colons indicator line closing the previous section before this level-1 heading (B004 Glossary; James, UK-6). Off by default (UK-1).')],
+    ui: [check('fmtEndMarkerBefore', 'heading', 'end_marker_before', 'End marker before this heading', 'UKAAF only: a colons indicator line closing the previous section before this level-1 heading (B004 Glossary). Off by default.')],
     affectsBraille: true, cache: 'key', rule: 'B004 Glossary (indicator line / end marker); UK-1/UK-6', sample: { type: 'heading', level: 1, text: 'Method', endMarkerBefore: true } },
   { key: 'directions', where: ['para'], type: 'bool', default: false, save: [{ class: 'bana-directions' }], carry: ['para'], audience: E,
     ui: [], toolbar: 'btnDirectionsPara', affectsBraille: true, cache: 'key', rule: 'BANA 10.3.2', sample: { type: 'para', text: 'Read the passage.', directions: true } },
@@ -513,7 +513,7 @@ export const FIELDS = [
   // buildDocPages/buildDocPagesAsync default it true whenever the mode isn't BANA, unless explicitly turned
   // off here or on the loaded doc); no longer provisional. BANA never reads this flag.
   { key: 'pilPrintPage', where: ['doc'], type: 'bool', default: true, save: [{ meta: 'bana-pil-print-page', off: true }], audience: T,
-    ui: [docCheck('docPilPrintPage', 'pilPrintPage', 'Print page number on the page-information line', 'UKAAF: the print page number sits at cell 1 of the page information line, on every page (B004 7; James, UK-7). On by default; irrelevant in BANA.', 'docOff')],
+    ui: [docCheck('docPilPrintPage', 'pilPrintPage', 'Print page number on the page-information line', 'UKAAF: the print page number sits at cell 1 of the page information line, on every page (B004 7). On by default.', 'docOff')],
     affectsBraille: true, cache: 'doc', rule: 'UKAAF B004 7; UK-7', sample: { doc: { pilPrintPage: false } } },
   { key: 'spacedEllipsis', where: ['doc'], type: 'bool', default: false, save: [{ meta: 'bana-spaced-ellipsis' }], audience: T,
     ui: [docCheck('docSpacedEllipsis', 'spacedEllipsis', 'Spaced ellipsis', 'Print typed as spaced periods (". . .") is written as the ellipsis symbol (UEB 7.3.1, Sample 15-4).')],
@@ -548,26 +548,26 @@ export const FIELDS = [
   // option. UKAAF only. UK-6 (28 Sep, James): the marker is now the COLONS form (B004/RNIB: closes a chapter
   // or the whole book), not dot-2s.
   { key: 'endMarkers', where: ['doc'], type: 'bool', default: false, save: [{ meta: 'bana-end-markers' }], audience: T,
-    ui: [docCheck('docEndMarkers', 'endMarkers', 'End markers before every section heading', 'UKAAF only: a colons indicator line before every level-1 heading after the first, closing the section before it (B004 Glossary; James, UK-6). Off by default (UK-1) — turn on here for the whole document, or on one heading with its own "End marker before this heading" option.')],
+    ui: [docCheck('docEndMarkers', 'endMarkers', 'End markers before every section heading', 'UKAAF only: a colons indicator line before every level-1 heading after the first, closing the section before it (B004 Glossary). Off by default — turn on here for the whole document, or on one heading with its own "End marker before this heading" option.')],
     affectsBraille: true, cache: 'doc', rule: 'B004 Glossary (indicator line / end marker); UK-1/UK-6', sample: { doc: { endMarkers: true } } },
   // UK-6 (28 Sep, James / decisions.md "UKAAF"): the dot-2s marker "before resuming normal text" after each
   // table — on by DEFAULT in UKAAF (withTableCitation/withTableCitationTrace, document.mjs). No BANA equivalent.
   { key: 'tableEndMarker', where: ['doc'], type: 'bool', default: true, save: [{ meta: 'bana-table-end-marker', off: true }], audience: T,
-    ui: [docCheck('docTableEndMarker', 'tableEndMarker', 'End marker after every table', 'UKAAF only: a dot-2s indicator line after each table (and its citation, if any) before text resumes (B004 Glossary; James, UK-6). On by default.', 'docOff')],
+    ui: [docCheck('docTableEndMarker', 'tableEndMarker', 'End marker after every table', 'UKAAF only: a dot-2s indicator line after each table (and its citation, if any) before text resumes (B004 Glossary). On by default.', 'docOff')],
     affectsBraille: true, cache: 'doc', rule: 'B004 Glossary (indicator line / end marker); UK-6', sample: { doc: { tableEndMarker: false } } },
   // UK-6 (28 Sep, James): a colons marker as the very last line of the document (the last volume only, in a
   // multi-volume book) — on by DEFAULT in UKAAF (buildDocPages/buildDocPagesAsync, document.mjs).
   { key: 'docEndMarker', where: ['doc'], type: 'bool', default: true, save: [{ meta: 'bana-doc-end-marker', off: true }], audience: T,
-    ui: [docCheck('docDocEndMarker', 'docEndMarker', 'End marker at the end of the document', 'UKAAF only: a colons indicator line as the last line of the document — the last volume only, in a multi-volume book (B004 Glossary; James, UK-6). On by default.', 'docOff')],
+    ui: [docCheck('docDocEndMarker', 'docEndMarker', 'End marker at the end of the document', 'UKAAF only: a colons indicator line as the last line of the document — the last volume only, in a multi-volume book (B004 Glossary). On by default.', 'docOff')],
     affectsBraille: true, cache: 'doc', rule: 'B004 Glossary (indicator line / end marker); UK-6', sample: { doc: { docEndMarker: false } } },
   // UK-10 (28 Sep, James / decisions.md "UKAAF"): "UKAAF transcribers may leave bullets out and show the list
   // by layout" — on by default (bullets shown, today's behaviour); off drops an UNORDERED bullet cell entirely
   // (numbered/lettered markers are unaffected). Both modes — see the traceBlock 'list' case, document.mjs.
   { key: 'showBullets', where: ['doc'], type: 'bool', default: true, save: [{ meta: 'bana-show-bullets', off: true }], audience: T,
-    ui: [docCheck('docShowBullets', 'showBullets', 'Show bullets', 'Off leaves unordered-list bullets out, showing the list by its layout instead (UKAAF convention; James, UK-10). Numbered and lettered items are unaffected. On by default.', 'docOff')],
+    ui: [docCheck('docShowBullets', 'showBullets', 'Show bullets', 'Off leaves unordered-list bullets out, showing the list by its layout instead (UKAAF convention). Numbered and lettered items are unaffected. On by default.', 'docOff')],
     affectsBraille: true, cache: 'doc', rule: 'UK-10', sample: { doc: { showBullets: false } } },
   { key: 'tocHeading', where: ['doc'], type: 'string', default: '', save: [{ meta: 'bana-toc-heading', text: true }], audience: T,
-    ui: [docText('docTocHeading', 'tocHeading', 'Contents page heading', 'Your own wording for the generated contents page heading. Empty gives "Contents" (finding F-149).')],
+    ui: [docText('docTocHeading', 'tocHeading', 'Contents page heading', 'Your own wording for the generated contents page heading. Empty gives "Contents".')],
     affectsBraille: true, cache: 'doc', finding: 'F-149', rule: 'BANA 2.10.3a', sample: { doc: { tocHeading: 'What You Will Study' } } },
   { key: 'lineIndicator', where: ['doc'], type: 'string', default: '', save: [{ meta: 'bana-line-indicator', text: true }], audience: T, provisional: true,
     ui: [docText('docLineIndicator', 'lineIndicator', 'Line indicator (braille ASCII)', 'UKAAF poem line indicator, in braille ASCII. Empty gives the default underscore. Provisional: the dots (456 or 456-34) are a transcriber question (B004 Appendix J).',
@@ -1035,6 +1035,45 @@ export const GROUPS = [
       'docSpacedEllipsis', 'docElisionApostrophe', 'docTypeformWordPunct', 'docPilPrintPage', 'docExhaustiveSymbols', 'docForeignText', 'docForeignTitle', 'docGuideWords', 'docIndexGuideWords',
       'docTableEndMarker', 'docDocEndMarker', 'docShowBullets'] },   // UK-6 / UK-10
 ];
+
+// R4 (three places for three kinds of setting; Emboss/docs/fable-review-11nov.md, Paul, 11 Nov 2026: stage 2). The Settings pane "This document" shows the
+// document options (docOptionsGroup above) under these headings, and only the ones that apply to the document's standard. `standard` is read from what the
+// formatter does (format/document.mjs, format/page.mjs), not from the wording of the help text: 'bana' = read only when the standard is BANA, 'ukaaf' = only when
+// it is not BANA, absent = used by both. Where a help text says "BANA" but the code does not look at the standard (nestedBullets, tocHeading, exhaustiveSymbols,
+// foreignText, foreignTitle) the option is shown for both. tests/test-settings-places.mjs carries the same table and checks the page against it.
+export const DOC_OPTION_GROUPS = [
+  { id: 'pages', key: L('doc_group_pages'), text: 'Pages and volumes' },
+  { id: 'lists', key: L('doc_group_lists'), text: 'Lists' },
+  { id: 'contents', key: L('doc_group_contents'), text: 'Contents' },
+  { id: 'glossaries', key: L('doc_group_glossaries'), text: 'Glossaries and indexes' },
+  { id: 'marks', key: L('doc_group_marks'), text: 'Emphasis and marks' },
+  { id: 'foreign', key: L('doc_group_foreign'), text: 'Foreign language' },
+  { id: 'endmarkers', key: L('doc_group_endmarkers'), text: 'End markers' },
+];
+export const DOC_OPTION_PLACE = {
+  docPilPrintPage: { group: 'pages', standard: 'ukaaf' },
+  docVerseKeep: { group: 'pages', standard: 'bana' },
+  docInterpointOmitEven: { group: 'pages', standard: 'bana' },
+  docEndOfVolume: { group: 'pages', standard: 'bana' },
+  docRunningHeadKeyWords: { group: 'pages', standard: 'bana' },
+  docListPageRules: { group: 'lists', standard: 'bana' },
+  docNestedBullets: { group: 'lists' },
+  docShowBullets: { group: 'lists' },
+  docTocHeading: { group: 'contents' },
+  docTocRightBuffer: { group: 'contents', standard: 'bana' },
+  docGuideWords: { group: 'glossaries', standard: 'bana' },
+  docIndexGuideWords: { group: 'glossaries', standard: 'bana' },
+  docSpacedEllipsis: { group: 'marks' },
+  docElisionApostrophe: { group: 'marks' },
+  docTypeformWordPunct: { group: 'marks' },
+  docExhaustiveSymbols: { group: 'marks' },
+  docLineIndicator: { group: 'marks', standard: 'ukaaf' },
+  docForeignText: { group: 'foreign' },
+  docForeignTitle: { group: 'foreign' },
+  docEndMarkers: { group: 'endmarkers', standard: 'ukaaf' },
+  docTableEndMarker: { group: 'endmarkers', standard: 'ukaaf' },
+  docDocEndMarker: { group: 'endmarkers', standard: 'ukaaf' },
+};
 
 // ---- codecs: a field's stored value (the editor node's fmt value, or the doc option) <-> its control value(s) ----
 // read(v, ctl)            -> control value (boolean for a checkbox, string otherwise); a composite returns { part: value }

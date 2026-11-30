@@ -11,7 +11,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { openSuite, openEditor, openTemplateSettings, URL_BASE } from './lib/suite.mjs';
 
-const BANA = { simpleMode: false, mode: 'bana' };
+// R3 (Paul, 11 Nov 2026, D-R2/R3): the Template pane, its picker, Save as / Export / Import and Template settings are Transcriber tools; with them off Settings shows the four everyday
+// questions (tests/test-everyday-settings.mjs). This suite is about templates, so it runs with Transcriber tools on. The built-ins are SHOWN as "BANA (USA and Canada)" / "UKAAF (UK and international)".
+const BANA = { simpleMode: false, mode: 'bana', transcriberTools: true };
 const s = await openSuite('Templates', { settings: BANA });
 const { page, ok } = s;
 const wait = (ms) => page.waitForTimeout(ms);
@@ -33,18 +35,21 @@ try {
   console.log('--- the editor ---');
   await openEditor(page);
   await page.click('#settingsBtn');
-  const tabs = await page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.textContent.trim()));
-  ok('the first tab is called Template', tabs[0] === 'Template' && !tabs.includes('Rules & Standards'), tabs);
+  // Paul, 13 Nov 2026, R4b: with Transcriber tools on Settings opens on This document, so the Template pane is chosen here (it used to be the open one).
+  if (await page.evaluate(() => document.querySelector('#settingsDialog .settings-nav .tab-btn.active')?.getAttribute('data-tab') === 'tab-document')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.innerText.trim()));
+  ok('the Template tab is the second tab, after This document (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2: This document, Template, Emboss on this computer)', tabs[0] === 'This document' && tabs[1] === 'Template' && !tabs.includes('Rules & Standards'), tabs);
   let p = await picker();
-  ok('the picker offers BANA and UKAAF and shows BANA, not modified', p.options.join('|') === 'BANA|UKAAF' && p.shown === 'BANA', p);
+  ok('the picker offers BANA and UKAAF and shows BANA, not modified', p.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)' && p.shown === 'BANA (USA and Canada)', p);
   ok('Undo changes, Save, Rename and Delete are not offered on a built-in; Save as, Export and Import are', !(await shown('tplRevert')) && !(await shown('tplSave')) && !(await shown('tplRename')) && !(await shown('tplDelete')) && (await shown('tplSaveAs')) && (await shown('tplExport')) && (await shown('tplImport')));
-  ok('the braille settings are behind "Template settings", closed at first', !(await shown('set-cells')) && !(await shown('set-language')) && !(await page.evaluate(() => document.getElementById('tplSettings').open)));
+  // R3 (Paul, 11 Nov 2026, D-R2): Paper (page size, Cells, Lines) is an everyday question now, on the first screen; the rest is behind "Template settings"
+  ok('the detailed braille settings are behind "Template settings", closed at first; Paper is on the first screen', (await shown('set-cells')) && (await shown('set-pageSize')) && !(await shown('set-language')) && !(await shown('set-mathCode')) && !(await page.evaluate(() => document.getElementById('tplSettings').open)));
   ok('the disclosure is a details element with a summary', await page.evaluate(() => { const d = document.getElementById('tplSettings'); return d.tagName === 'DETAILS' && d.firstElementChild.tagName === 'SUMMARY' && d.firstElementChild.textContent.trim() === 'Template settings'; }));
   ok('the picker has a real label', await page.evaluate(() => document.querySelector('label[for="tplSelect"]')?.textContent.trim() === 'Template'));
   await page.click('#tplSettings > summary');
   ok('opening it shows the braille code, standard, page size and volume controls', (await shown('set-language')) && (await shown('set-mode')) && (await shown('set-pageSize')) && (await shown('set-cells')));
   // the Layout Standard etc. are still the editor's controls, with their old ids
-  ok('the Advanced Production tab no longer holds the page size', await page.evaluate(() => !document.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages, #docOptionsGroup')));
+  ok('the This document tab (was Advanced Production) does not hold the page size', await page.evaluate(() => !document.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages')));   // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): it holds the document options now
   await page.click('#settingsDialog .dialog-foot button');
   await wait(300);
 
@@ -57,7 +62,7 @@ try {
   ok('choosing UKAAF puts the UKAAF values in force', JSON.stringify(subset(st)) === JSON.stringify(UKAAF_VALUES), subset(st));
   ok('... the controls follow (38 x 27)', (await page.inputValue('#set-cells')) === '38' && (await page.inputValue('#set-lines')) === '27' && (await page.inputValue('#set-mode')) === 'ukaaf');
   p = await picker();
-  ok('... the picker says so, in the dialog\'s live region', p.shown === 'UKAAF' && /UKAAF/.test(p.status) && /is on/.test(p.status), p);
+  ok('... the picker says so, in the dialog\'s live region', p.shown === 'UKAAF (UK and international)' && /UKAAF/.test(p.status) && /is on/.test(p.status), p);
   await page.selectOption('#tplSelect', 'bana');
   await settle();
   st = await settingsOf();
@@ -67,14 +72,14 @@ try {
   console.log('--- modified ---');
   await setNumber('set-cells', 40);
   p = await picker();
-  ok('a changed setting shows as "BANA (modified)"', p.shown === 'BANA (modified)', p);
+  ok('a changed setting shows as "BANA (modified)"', p.shown === 'BANA (USA and Canada) (modified)', p);
   ok('... and the picker says what changed', /cells per line/.test(p.state), p.state);
   ok('Undo changes is offered; Save is not (a built-in)', (await shown('tplRevert')) && !(await shown('tplSave')));
   await page.click('#tplRevert');
   await settle();
   p = await picker();
   st = await settingsOf();
-  ok('Undo changes puts the template back', p.shown === 'BANA' && st.cells === 38 && (await page.inputValue('#set-cells')) === '38', { p, cells: st.cells });
+  ok('Undo changes puts the template back', p.shown === 'BANA (USA and Canada)' && st.cells === 38 && (await page.inputValue('#set-cells')) === '38', { p, cells: st.cells });
   ok('... and the keyboard goes to the picker, not to the page behind', (await focused()) === 'tplSelect', await focused());
 
   // ---- Save as
@@ -92,7 +97,7 @@ try {
   await page.press('#tplAskName', 'Enter');
   await settle();
   p = await picker();
-  ok('a name of its own saves the settings in force as a new template, now active, not modified', p.shown === 'House style' && p.options.join('|') === 'BANA|UKAAF|House style', p);
+  ok('a name of its own saves the settings in force as a new template, now active, not modified', p.shown === 'House style' && p.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)|House style', p);
   ok('... announced in the dialog', /Saved as the new template/.test(p.status) && /House style/.test(p.status), p.status);
   ok('... and the keyboard is back on the Save as button', (await focused()) === 'tplSaveAs', await focused());
   ok('Save, Rename and Delete are now offered (Save waits for a change)', (await shown('tplSave')) && (await shown('tplRename')) && (await shown('tplDelete')) && (await page.evaluate(() => document.getElementById('tplSave').disabled)));
@@ -118,7 +123,7 @@ try {
   await page.click('#tplAskOk');
   await settle();
   p = await picker();
-  ok('Rename changes the name and keeps the template active', p.shown === 'Agency' && p.options.join('|') === 'BANA|UKAAF|Agency' && /Renamed to/.test(p.status), p);
+  ok('Rename changes the name and keeps the template active', p.shown === 'Agency' && p.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)|Agency' && /Renamed to/.test(p.status), p);
 
   // ---- Export and Import
   console.log('--- Export and Import ---');
@@ -154,7 +159,7 @@ try {
   await settle();
   p = await picker();
   st = await settingsOf();
-  ok('Delete removes it and returns to the built-in of its standard, with its values in force', p.shown === 'BANA' && !p.options.includes('Agency (2)') && p.options.includes('Agency') && JSON.stringify(subset(st)) === JSON.stringify(BANA_VALUES) && /Deleted the template/.test(p.status), { p, st: subset(st) });
+  ok('Delete removes it and returns to the built-in of its standard, with its values in force', p.shown === 'BANA (USA and Canada)' && !p.options.includes('Agency (2)') && p.options.includes('Agency') && JSON.stringify(subset(st)) === JSON.stringify(BANA_VALUES) && /Deleted the template/.test(p.status), { p, st: subset(st) });
   ok('... and the keyboard is on the picker', (await focused()) === 'tplSelect', await focused());
 
   // ---- the document part and the document
@@ -163,25 +168,30 @@ try {
   await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('emboss-settings')); l.transcriberTools = true; localStorage.setItem('emboss-settings', JSON.stringify(l)); });
   await openEditor(page);
   await openTemplateSettings(page);
-  ok('with Transcriber tools on, the document\'s Braille formatting options are in the disclosure', await shown('docEndMarkers'));
+  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document's options are in Settings > This document, and only those for the document's standard show. The
+  // template is BANA here, so this uses a BANA option (Omit even braille page numbers, was End markers - a UKAAF option that is now hidden in a BANA document).
+  ok('with Transcriber tools on, the document\'s Braille formatting options are in This document, not in the Template pane', !(await page.evaluate(() => !!document.getElementById('tab-rules').querySelector('#docOptionsGroup'))));
   await setNumber('set-cells', 36);
-  await page.check('#docEndMarkers');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+  ok('... and the BANA option shows there', await shown('docInterpointOmitEven'));
+  await page.check('#docInterpointOmitEven');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
   p = await picker();
-  ok('a document option changes the template state', /modified/.test(p.shown) && /End markers/.test(p.state), p);
+  ok('a document option changes the template state', /modified/.test(p.shown) && /Omit even braille page numbers/.test(p.state), p);
   await page.click('#tplSaveAs');
   await page.fill('#tplAskName', 'With markers');
   await page.click('#tplAskOk');
   await settle();
   store = await ls('emboss-templates');
   const mk = store.list.find((t) => t.name === 'With markers');
-  ok('Save as keeps the document part', mk && mk.doc.endMarkers === true && mk.settings.cells === 36, mk);
+  ok('Save as keeps the document part', mk && mk.doc.interpointOmitEven === true && mk.settings.cells === 36, mk);
   await page.selectOption('#tplSelect', 'ukaaf');
   await settle();
-  ok('choosing another template replaces the document options with its own (none)', !(await page.isChecked('#docEndMarkers')) && !/bana-end-markers/.test(await page.evaluate(() => window.exportCurrentDocumentXml())));
+  ok('choosing another template replaces the document options with its own (none)', !(await page.isChecked('#docInterpointOmitEven')) && !/bana-interpoint-omit-even/.test(await page.evaluate(() => window.exportCurrentDocumentXml())));
   await page.selectOption('#tplSelect', mk.id);
   await settle();
   const xml1 = await page.evaluate(() => window.exportCurrentDocumentXml());
-  ok('choosing it again brings them back, and the saved file has them', (await page.isChecked('#docEndMarkers')) && /<meta name="bana-end-markers"/.test(xml1));
+  ok('choosing it again brings them back, and the saved file has them', (await page.isChecked('#docInterpointOmitEven')) && /<meta name="bana-interpoint-omit-even"/.test(xml1));
   ok('the saved file records the template: its name and the settings in force', /<meta name="emboss-template" content="With markers" \/>/.test(xml1) && /<meta name="emboss-template-settings" content="[^"]*&quot;cells&quot;:36/.test(xml1), xml1.match(/<meta name="emboss-template[^>]*>/g));
   await page.click('#settingsDialog .dialog-foot button');
 
@@ -196,7 +206,7 @@ try {
   p = await picker();
   st = await settingsOf();
   ok('reopening it makes its template active again, with the settings it was saved with', p.shown === 'With markers' && st.cells === 36 && st.mode === 'bana', { p, cells: st.cells, mode: st.mode });
-  ok('... and its document options', await page.isChecked('#docEndMarkers'));
+  ok('... and its document options', await page.isChecked('#docInterpointOmitEven'));
   await page.click('#settingsDialog .dialog-foot button');
 
   // a template nobody here has
@@ -277,26 +287,26 @@ try {
   ok('opening a document leaves its producer fields as they were (a missing transcriber stays missing)', metaOf(xml4, 'bana-tp-agency') === 'Opened Agency' && metaOf(xml4, 'bana-tp-transcriber') === undefined, xml4.match(/<meta name="bana-tp-[^>]*>/g));
 
   // ---------------------------------------------------------------- Quick Mode
-  console.log('--- Quick Mode ---');
-  await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('emboss-settings')); l.simpleMode = true; l.transcriberTools = false; localStorage.setItem('emboss-settings', JSON.stringify(l)); });
+  console.log('--- Quick Mode ---');   // (R3, Paul, 11 Nov 2026, D-R2/R3: the Template pane is a Transcriber tool in Quick Mode too, so tools stay on here)
+  await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('emboss-settings')); l.simpleMode = true; l.transcriberTools = true; localStorage.setItem('emboss-settings', JSON.stringify(l)); });
   await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => document.getElementById('tplSelect') && document.getElementById('tplSelect').options.length >= 2, null, { timeout: 20000 });
   await wait(1200);
   await openTemplateSettings(page);
   p = await picker();
-  ok('Quick Mode has the same picker, with the same templates', p.options.includes('BANA') && p.options.includes('UKAAF') && p.options.includes('Agency'), p);
+  ok('Quick Mode has the same picker, with the same templates', p.options.includes('BANA (USA and Canada)') && p.options.includes('UKAAF (UK and international)') && p.options.includes('Agency'), p);
   ok('... and no document part (the document\'s Braille formatting options are the editor\'s)', !(await page.evaluate(() => !!document.getElementById('docOptionsGroup'))));
   await page.selectOption('#tplSelect', 'ukaaf');
   await settle();
   st = await settingsOf();
   ok('choosing UKAAF in Quick Mode puts its values in force', JSON.stringify(subset(st)) === JSON.stringify(UKAAF_VALUES), subset(st));
-  ok('... the header summary follows', /UKAAF/.test(await page.textContent('#settingsSummary')), await page.textContent('#settingsSummary'));
+  ok('... the header summary follows', /UK braille rules/.test(await page.textContent('#settingsSummary'))  /* R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): plain words, was /UKAAF/ */, await page.textContent('#settingsSummary'));
   await page.click('#settingsDialog .dialog-foot button');
   await page.setInputFiles('#fileInput', { name: 'saved.xml', mimeType: 'application/xml', buffer: Buffer.from(xml1) });
   await page.waitForFunction(() => window.lastBrf, null, { timeout: 30000 });
   await wait(800);
   st = await settingsOf();
-  ok('a saved document dropped on Quick Mode applies its template', st.mode === 'bana' && st.cells === 36 && /BANA/.test(await page.textContent('#settingsSummary')), { mode: st.mode, cells: st.cells });
+  ok('a saved document dropped on Quick Mode applies its template', st.mode === 'bana' && st.cells === 36 && /US braille rules/.test(await page.textContent('#settingsSummary'))  /* R5/R21 (as above): was /BANA/ */, { mode: st.mode, cells: st.cells });
   await openTemplateSettings(page);
   p = await picker();
   ok('... and the picker shows it', p.shown === 'With markers', p);
@@ -314,6 +324,7 @@ try {
       await pg.waitForFunction(ready, null, { timeout: 30000 });
       await pg.waitForTimeout(1500);
       await pg.click('#settingsBtn');
+      await pg.click('.settings-nav .tab-btn[data-tab="tab-rules"]');   // Paul, 13 Nov 2026, R4b: the editor opens on This document with Transcriber tools on; this scan is of the Template pane
       await pg.click('#tplSettings > summary');
       await pg.fill('#set-cells', '36'); await pg.press('#set-cells', 'Tab');   // modified: Undo changes, the sentence about what changed
       await pg.click('#tplSaveAs');                                              // the name box open
@@ -332,7 +343,15 @@ try {
   // ---------------------------------------------------------------- nothing lost on upgrade, a language with no words, a beta
   console.log('--- upgrade, translation, beta ---');
   const ctx2 = await s.browser.newContext({ viewport: { width: 1400, height: 900 } });
-  await ctx2.addInitScript(() => { try { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('emboss-settings', JSON.stringify({ simpleMode: false, mode: 'bana', cells: 40, lines: 25, paragraphStyle: 'block', uiLanguage: 'fr' })); } } catch { /* no storage */ } });
+  await ctx2.addInitScript(() => { try { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('emboss-settings', JSON.stringify({ simpleMode: false, mode: 'bana', cells: 40, lines: 25, paragraphStyle: 'block', uiLanguage: 'fr', transcriberTools: true })); } } catch { /* no storage */ } });
+  // A language with no template words (Changed 19 Nov 2026: French now has them - tester feedback of 14 Nov, item 2): the page is given
+  // French with its "templates" section and its template-related settings words taken out, so this keeps testing the English fallback.
+  await ctx2.route(/\/web\/locales\/fr\.json/, async (route) => {
+    const res = await route.fetch(); const d = await res.json();
+    delete d.templates;
+    for (const k of Object.keys(d.settings || {})) if (/templ|tpl/i.test(k)) delete d.settings[k];
+    await route.fulfill({ response: res, body: JSON.stringify(d), headers: { ...res.headers(), 'content-type': 'application/json' } });
+  });
   const p2 = await ctx2.newPage();
   const errs2 = [];
   p2.on('pageerror', (e) => errs2.push(String(e)));
@@ -340,8 +359,9 @@ try {
   await p2.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 30000 });
   await p2.waitForTimeout(1500);
   await p2.click('#settingsBtn');
+  await p2.click('.settings-nav .tab-btn[data-tab="tab-rules"]');   // Paul, 13 Nov 2026, R4b: the editor opens on This document with Transcriber tools on; this reads the Template pane
   const up = await p2.evaluate(() => { const sel = document.getElementById('tplSelect'); return { shown: sel.options[sel.selectedIndex]?.textContent, options: [...sel.options].map((o) => o.textContent), text: document.getElementById('settingsDialog').innerText }; });
-  ok('settings that already differ from the built-in become the first own template, "My settings", active', up.shown === 'My settings' && up.options.join('|') === 'BANA|UKAAF|My settings', up);
+  ok('settings that already differ from the built-in become the first own template, "My settings", active', up.shown === 'My settings' && up.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)|My settings', up);
   ok('with a language that has no template words, English shows and no raw key does', !/\b(?:templates|settings|app)\.[a-z_]+/i.test(up.text) && /Template settings/.test(up.text), up.text.slice(0, 300));
   ok('no page errors (upgrade, French)', errs2.length === 0, errs2);
   await ctx2.close();
@@ -357,18 +377,14 @@ try {
     await p3.waitForFunction(ready, null, { timeout: 30000 });
     await p3.waitForTimeout(1500);
     await p3.click('#settingsBtn');
-    await p3.click('#tplSettings > summary');   // Paul, 4 Nov 2026 (one Emboss, EMBOSS-TASKS section P): List Format and Table Layout show for everyone, inside the (now opened) Template settings
+    // R3 (Paul, 11 Nov 2026, D-R2): an everyday start (Transcriber tools off) shows no Template pane at all - the four questions instead (tests/test-everyday-settings.mjs has the detail).
     const b = await p3.evaluate(() => {
-      const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
-      const tabs = [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter(vis).map((x) => x.textContent.trim());
-      return { tabs, picker: vis(document.getElementById('tplSelect')), listStyle: vis(document.getElementById('set-listStyle')?.closest('.field')), tableFormat: vis(document.getElementById('set-tableFormat')?.closest('.field')), paragraph: vis(document.getElementById('set-paragraphStyle')?.closest('.field')), volume: vis(document.getElementById('set-volumePages')?.closest('.field')) };
+      const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0 && !e.closest('.fmt-transcriber');
+      const tabs = [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.innerText.trim());
+      return { tabs, picker: vis(document.getElementById('tplSelect')), rules: vis(document.getElementById('set-rules')), size: vis(document.getElementById('set-cells')), listStyle: vis(document.getElementById('set-listStyle')), tableFormat: vis(document.getElementById('set-tableFormat')) };
     });
-    // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P). The beta marker (window.EMBOSS_BETA) is ignored now; a new user's Settings are Template and User Interface only,
-    // List Format and Table Layout show for everyone (they were beta-hidden), paragraph style and volume size stay Transcriber tools.
-    ok(`everyday start (${label}): the template picker shows for everyone`, b.picker, b);
-    ok(`everyday start (${label}): the tabs are Template and User Interface only`, b.tabs.join('|') === 'Template|User Interface', b.tabs);
-    ok(`everyday start (${label}): List Format and Table Layout show; paragraph style and volume size stay transcriber settings`, b.listStyle && b.tableFormat && !b.paragraph && !b.volume, b);
-    ok(`everyday start (${label}): the page size is reachable in Template settings`, await p3.evaluate(() => { const e = document.getElementById('set-cells'); return getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }));
+    ok(`everyday start (${label}): the tabs are Braille and Emboss on this computer only (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed), with no template picker`, b.tabs.join('|') === 'Braille|Emboss on this computer' && !b.picker, b);
+    ok(`everyday start (${label}): the four questions are there; List Format and Table Layout are not asked`, b.rules && b.size && !b.listStyle && !b.tableFormat, b);
     await p3.click('#settingsDialog .dialog-foot button');
     p3.off('pageerror', onErr);   // fetches still running when the page is closed fail by design
     await p3.close();

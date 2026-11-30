@@ -53,6 +53,7 @@ async function initNow({ tablesBaseUrl, wasmFactory } = {}) {
   if (cs !== 2) throw new Error(`liblouis charSize ${cs}, expected 2`);
   // everything succeeded: publish. TABLE_FILES is the complete UEB include closure, so these are ready as they stand.
   M = engine;
+  memoClear();                       // W18: nothing remembered from an earlier engine
   baseUrl = tablesBaseUrl || '';
   present.clear(); ready.clear(); includesOf.clear();
   for (const [name, bytes] of loaded) { present.add(name); ready.add(name); includesOf.set(name, includesIn(bytes)); }
@@ -482,13 +483,50 @@ function withMarks(prep, rawPos) {
   return prep.swaps && prep.swaps.length ? applySwaps(prep.swaps, braille, inputPos) : { braille, inputPos };
 }
 
+// W18 (Firefox is slow, 13 Nov 2026): the same text is translated more than once in one run (BANA's icon-symbol pre-pass translates
+// every plain run of the document before the real layout translates it again; the editor re-lays out the whole document on a key), and in
+// Firefox every liblouis call is 10 to 20 times slower than in Chrome and WebKit (docs/firefox-liblouis-performance.md). liblouis is a pure
+// function of (table list, text, typeform) once its tables are installed, so the answer is remembered. Only a call that RETURNED is
+// remembered (a throw, e.g. a missing table, is never cached); the whole memory is dropped when init() publishes a new engine and when it
+// passes a size limit (counted in characters, so one huge paragraph cannot pin memory). translatePos hands out a copy of inputPos.
+const MEMO_MAX_CHARS = 3000000;      // key + value characters held at most
+const MEMO_MAX_ENTRY = 20000;        // a single run longer than this is not remembered
+const memoT = new Map();             // key -> braille string                       (translate)
+const memoP = new Map();             // key -> { braille, inputPos }                (translatePos)
+let memoChars = 0;
+export const memoStats = { hits: 0, misses: 0 };
+function memoKey(text, tableList, typeform) {
+  return tableList + '\u0000' + text + (typeform ? '\u0000' + (Array.isArray(typeform) ? typeform.join(',') : String(typeform)) : '');
+}
+function memoClear() { memoT.clear(); memoP.clear(); memoChars = 0; }
+function memoPut(map, key, value, size) {
+  if (key.length > MEMO_MAX_ENTRY) return;
+  if (memoChars + size > MEMO_MAX_CHARS) memoClear();
+  map.set(key, value);
+  memoChars += size;
+}
+
 export function translate(text, tableList = TABLES.uebG2, typeform = null) {
+  const key = memoKey(String(text), tableList, typeform);
+  const hit = memoT.get(key);
+  if (hit !== undefined) { memoStats.hits++; return hit; }
+  memoStats.misses++;
   ({ text, typeform } = normalizeNfc(String(text), typeform));
   const prep = prepareMarks(text, typeform, tableList, (s) => rawTranslate(s, tableList));
-  if (!prep) return rawTranslate(text, tableList, typeform);
-  return withMarks(prep, (t, tf) => rawTranslatePos(t, tableList, tf)).braille;
+  const out = !prep ? rawTranslate(text, tableList, typeform) : withMarks(prep, (t, tf) => rawTranslatePos(t, tableList, tf)).braille;
+  memoPut(memoT, key, out, key.length + out.length);
+  return out;
 }
 export function translatePos(text, tableList = TABLES.uebG2, typeform = null) {
+  const key = memoKey(String(text), tableList, typeform);
+  const hit = memoP.get(key);
+  if (hit !== undefined) { memoStats.hits++; return { braille: hit.braille, inputPos: hit.inputPos.slice() }; }
+  memoStats.misses++;
+  const r = translatePosUncached(text, tableList, typeform);
+  memoPut(memoP, key, { braille: r.braille, inputPos: r.inputPos.slice() }, key.length + r.braille.length * 3);
+  return r;
+}
+function translatePosUncached(text, tableList, typeform) {
   const nfc = normalizeNfc(String(text), typeform);
   text = nfc.text; typeform = nfc.typeform;
   const prep = prepareMarks(text, typeform, tableList, (s) => rawTranslate(s, tableList));

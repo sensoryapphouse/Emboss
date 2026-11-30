@@ -336,7 +336,8 @@ test('a paragraph whose language gave it segments brailles exactly as its plain 
 
 // ---- editor ----------------------------------------------------------------------------------------------------------
 test('editor: lang rides a CSS custom property on the text node and comes back out as seg.lang', async () => {
-  const src = fs.readFileSync(path.join(EMBOSS, 'web/editor/editor.mjs'), 'utf8');
+  // R33 step 14 (D-R7): nodeToRuns and the run marks moved to web/editor/build-model.mjs; the check reads both files.
+  const src = fs.readFileSync(path.join(EMBOSS, 'web/editor/editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(EMBOSS, 'web/editor/build-model.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(EMBOSS, 'web/editor/import-file.mjs'), 'utf8');   // R33 step 16 (D-R7): the loader (appendBlock, fillFromBlock, applyEmphasis) moved to web/editor/import-file.mjs
   assert.match(src, /const LANG_STYLE_RE = \/--bana-lang/);
   const body = src.slice(src.indexOf('function nodeToRuns('), src.indexOf('function paraBlock('));
   assert.equal((body.match(/langOfNode\(child\)/g) || []).length >= 3, true, 'link, cite and plain runs read it');

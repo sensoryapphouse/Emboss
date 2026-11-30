@@ -46,7 +46,7 @@ async function openEditor(ctx) {
 async function openSettings(page) {
   await page.click('#settingsBtn');
   await page.waitForSelector('#settingsDialog[open]', { timeout: 10000 });
-  // The Advanced Production tab holds "Book details…". Paul, 4 Nov 2026 (one Emboss, EMBOSS-TASKS section P item 2): that tab shows only while Transcriber tools is
+  // The This document tab (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2; was Advanced Production, renamed and now first) holds "Book details…". Paul, 4 Nov 2026 (one Emboss, EMBOSS-TASKS section P item 2): that tab shows only while Transcriber tools is
   // on, and the switch is in User Interface; so with the tools off this opens User Interface.
   const adv = await page.evaluate(() => getComputedStyle(document.querySelector('.settings-nav .tab-btn[data-tab="tab-document"]')).display !== 'none');
   await page.click(adv ? '.settings-nav .tab-btn[data-tab="tab-document"]' : '.settings-nav .tab-btn[data-tab="tab-display"]');
@@ -72,7 +72,7 @@ console.log('--- Transcriber tools gate ---');
   ok('body has no transcriber-tools class while the setting is off', btnState.bodyHasClass === false);
   ok('Book details button is not rendered while Transcriber tools is off', btnState.rendered === false, btnState);
 
-  // Turn Transcriber tools on (the checkbox is in User Interface now); the Advanced Production tab appears, with Book details.
+  // Turn Transcriber tools on (the checkbox is in Emboss on this computer, was User Interface; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2); the This document tab appears, with Book details.
   await page.check('#set-transcriberTools');
   await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
   const btnAfter = await page.evaluate(() => {

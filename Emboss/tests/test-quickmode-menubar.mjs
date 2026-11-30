@@ -60,8 +60,9 @@ try {
     await ready(page);
     const head = await page.locator('#headRight').ariaSnapshot().catch((e) => String(e));
     // Changed 17 Oct 2026 (Paul, item 9b): Advanced Editor, Load, Export, Help, Settings; 18 Oct (Paul): no Load (drag and drop, or Choose file)
-    ok('the header is a toolbar with a name, holding Advanced Editor, Export, Help and Settings in that order (the gear last, as in Translate)',
-      /toolbar "[^"]+"/.test(head) && !/button "Load"/.test(head) && /button "Advanced Editor"[\s\S]*button "Export"[\s\S]*button "Help"[\s\S]*button "Settings"/.test(head), head);
+    // // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): the button's name is Editor (was Advanced Editor)
+    ok('the header is a toolbar with a name, holding Editor, Export, Help and Settings in that order (the gear last, as in Translate)',
+      /toolbar "[^"]+"/.test(head) && !/button "Load"/.test(head) && /button "Editor"[\s\S]*button "Export"[\s\S]*button "Help"[\s\S]*button "Settings"/.test(head), head);
     const names = await page.evaluate(() => [...document.querySelectorAll('button, [role=button], a[href], input, select, summary')]
       .filter((e) => e.offsetParent !== null || e.getClientRects().length)
       .filter((e) => !(e.type === 'file' || e.type === 'hidden'))
@@ -86,7 +87,8 @@ try {
     await press(page, 'ArrowRight'); const r3 = await active(page);
     await press(page, 'ArrowRight'); const r4 = await active(page);
     ok('Right moves Advanced Editor → Help → Settings and wraps to the first', r1 === 'helpBtn' && r2 === 'settingsBtn' && r3 === 'advancedBtn' && r4 === 'helpBtn', { r1, r2, r3, r4 });
-    ok('Export is disabled, with its reason in its title, until a document is brailled', await page.evaluate(() => { const b = document.getElementById('downloadBtn'); return b.disabled && /Export/.test(b.title); }));
+    // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): the tooltip now says what the button does, "Download the braille (BRF or eBraille)" (was "Export the braille ... or send it to an embosser")
+    ok('Export is disabled, with its reason in its title, until a document is brailled', await page.evaluate(() => { const b = document.getElementById('downloadBtn'); return b.disabled && /Download/.test(b.title); }));
     await page.focus('#advancedBtn');
     await press(page, 'ArrowLeft'); const l1 = await active(page);
     await press(page, 'End'); const e1 = await active(page);
@@ -133,7 +135,11 @@ try {
       ok('revealed, "Send to embosser" is the last item of the Export menu', await page.evaluate(() => { const items = [...document.querySelectorAll('#downloadMenu [role=menuitem]')].filter((b) => b.offsetParent !== null); return items[items.length - 1].id === 'downloadEmbossItem'; }));
       await press(page, 'Escape');
       await page.keyboard.down('Control'); await page.keyboard.down('Shift'); await page.keyboard.press('Backslash'); await page.keyboard.up('Shift'); await page.keyboard.up('Control');
-    } else { await press(page, 'Escape'); console.log(`  skipped in ${ENGINE_LABEL}: the hardware shortcut did not reveal Send to embosser here`); }
+    } else {
+      // Changed (Paul, 11 Nov 2026, D-R1/R20): Ctrl/Cmd+Shift+\ is the graphics switch now; it no longer reveals "Send to embosser" (writing to devices is put aside, P-HW).
+      ok('Ctrl/Cmd+Shift+\\ does not reveal "Send to embosser" (it is the graphics switch)', !shown);
+      await press(page, 'Escape');
+    }
 
     const open = () => page.evaluate(() => ({ hidden: document.getElementById('downloadMenu').hidden, expanded: document.getElementById('downloadBtn').getAttribute('aria-expanded'), active: document.activeElement?.id || document.activeElement?.tagName }));
     ok('the menu is labelled by its button and the button names it', await page.evaluate(() => document.getElementById('downloadMenu').getAttribute('aria-labelledby') === 'downloadBtn' && document.getElementById('downloadBtn').getAttribute('aria-controls') === 'downloadMenu'));

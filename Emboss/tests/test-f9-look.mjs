@@ -106,10 +106,11 @@ try {
       };
     });
     ok('C1: opening it shows a listbox, aria-expanded true', !!menu && menu.visible && menu.role === 'listbox' && menu.expanded === 'true', menu);
-    ok('C1: one row per style the old list offered (7 everyday styles)', !!menu && menu.n === menu.selects && menu.n >= 7, menu);
+    // // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): Table (Spatial) is no longer in the everyday style menu (Insert > Table does it), so six everyday styles
+    ok('C1: one row per style the old list offered (6 everyday styles)', !!menu && menu.n === menu.selects && menu.n >= 6, menu);
     ok('C1: every row has an icon', !!menu && menu.n > 0 && menu.iconless.length === 0, menu?.iconless);
     ok('C1: the current style (Body Text) is the one marked', !!menu && menu.selected.join() === 'p', menu?.selected);
-    ok('C1: Body Text, Heading, Bullet List, Numbered List and Table are in the menu', !!menu && ['Body Text', 'Heading', 'Bullet List', 'Numbered List', 'Table (Spatial)'].every((w) => menu.labels.includes(w)), menu?.labels);
+    ok('C1: Body Text, Heading, Bullet List and Numbered List are in the menu, and Table (Spatial) is not', !!menu && ['Body Text', 'Heading 1', 'Bullet List', 'Numbered List'].every((w) => menu.labels.includes(w)) /* Changed (19 Nov 2026): the style names now come from the language file (tester feedback of 14 Nov, item 2, Paul: "Adopt"); before, the menu was built before the file loaded and showed the code's own English ("H1 Heading"). Everyday mode shows the language file's name without its margin code. */ && !menu.labels.some((w) => /Spatial/.test(w)), menu?.labels);
     ok('C1: opening it puts the keyboard on the current style', !!menu && menu.focused === 'p', menu?.focused);
     // the same look as Insert
     const look = async (ddId, itemSel) => page.evaluate(([d, s]) => {
@@ -145,7 +146,7 @@ try {
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await wait(500);
     const afterPick = await page.evaluate(() => ({ value: document.getElementById('blockStyle').value, h1: document.querySelectorAll('#editor h1').length, closed: document.getElementById('styleDropdown')?.hidden === true, label: document.getElementById('btnStyleMenu')?.textContent.trim(), name: document.getElementById('btnStyleMenu')?.getAttribute('aria-label'), active: document.activeElement?.closest('#editor') ? 'editor' : (document.activeElement?.id || document.activeElement?.tagName) }));
     ok('C1 keyboard: Enter picks the style: the paragraph becomes a Heading 1, the menu closes, the keyboard goes back to the text', afterPick.value === 'h1' && afterPick.h1 >= 1 && afterPick.closed && afterPick.active === 'editor', afterPick);
-    ok('C1: the button now names the new style', /H1 Heading/.test(afterPick.label) && /H1 Heading/.test(afterPick.name || ''), afterPick);
+    ok('C1: the button now names the new style', /Heading 1/.test(afterPick.label) && /Heading 1/.test(afterPick.name || '') && !/Centered/.test(afterPick.label) /* Changed (19 Nov 2026): the style names now come from the language file (tester feedback of 14 Nov, item 2, Paul: "Adopt"); before, the menu was built before the file loaded and showed the code's own English ("H1 Heading"). Everyday mode shows the language file's name without its margin code. */, afterPick);
     // mouse: pick Bullet List from the menu
     await page.click('#btnStyleMenu').catch(() => {}); await wait(250);
     await page.click('#styleDropdown [role=option][data-value="bullet"]').catch(() => {}); await wait(500);
@@ -154,11 +155,11 @@ try {
     const sel = await page.evaluate(() => { const s = document.getElementById('blockStyle'); const r = s.getBoundingClientRect(); return { w: r.width, h: r.height, hidden: s.getAttribute('aria-hidden'), tab: s.tabIndex }; });
     ok('C1: the native <select> stays as the model, hidden from sight and from screen readers', sel.w <= 2 && sel.h <= 2 && sel.hidden === 'true' && sel.tab === -1, sel);
 
-    // ---- C2: Equation Templates
+    // ---- C2: Equation from a list // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1) (was Equation Templates)
     await page.click('#btnInsertMenu'); await wait(250);
-    ok('C2: the Insert menu item is "Equation Templates"', (await page.evaluate(() => document.getElementById('btnFormula').textContent.replace(/\s+/g, ' ').trim())) === 'Equation Templates', await page.evaluate(() => document.getElementById('btnFormula').textContent));
+    ok('C2: the Insert menu item is "Equation from a list"', (await page.evaluate(() => document.getElementById('btnFormula').textContent.replace(/\s+/g, ' ').trim())) === 'Equation from a list', await page.evaluate(() => document.getElementById('btnFormula').textContent));
     await page.click('#btnFormula'); await wait(800);
-    ok('C2: its dialog is titled "Equation Templates"', (await page.evaluate(() => document.getElementById('formulaTitle').textContent.trim())) === 'Equation Templates', await page.evaluate(() => document.getElementById('formulaTitle').textContent));
+    ok('C2: its dialog is titled "Equation from a list"', (await page.evaluate(() => document.getElementById('formulaTitle').textContent.trim())) === 'Equation from a list', await page.evaluate(() => document.getElementById('formulaTitle').textContent));
     await page.keyboard.press('Escape'); await wait(300);
 
     // ---- E1: Settings has no six-key checkbox; the toolbar button toggles
@@ -200,7 +201,7 @@ try {
       const me = rect(btn);
       const overlaps = [...document.querySelectorAll('#toolbar > *')].filter((e) => e !== btn && e.offsetParent !== null && e.getBoundingClientRect().width > 0 && getComputedStyle(e).position !== 'absolute')
         .filter((e) => { const o = rect(e); return o.l < me.r - 0.5 && o.r > me.l + 0.5 && o.t < me.b - 0.5 && o.b > me.t + 0.5; }).map((e) => e.id || e.className);
-      const ref = document.getElementById('btnBrailleFmt'); const cs = getComputedStyle(btn), rs = getComputedStyle(ref);
+      const ref = document.getElementById('btnLayoutMenu');   /* R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the Layout button is now one menu button, #btnLayoutMenu */ const cs = getComputedStyle(btn), rs = getComputedStyle(ref);
       return { shown: true, me, overlaps, textFits: btn.scrollWidth <= btn.clientWidth + 1, h: cs.height, refH: rs.height, font: cs.fontSize + '/' + cs.fontWeight, refFont: rs.fontSize + '/' + rs.fontWeight, radius: cs.borderTopLeftRadius, refRadius: rs.borderTopLeftRadius, border: cs.borderTopWidth, refBorder: rs.borderTopWidth, pad: cs.paddingLeft, wide: me.w > 36 };
     });
     ok(`J [${width}px]: Unbox is shown with the caret in a box`, r.shown, r);

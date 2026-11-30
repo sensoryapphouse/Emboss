@@ -45,7 +45,8 @@ test('Tactile SVG: createLeadLineSvg generates BANA compliant pointer, line, and
     translator: (t) => '⠠⠧⠑⠗⠞⠑⠭'
   });
   assert.ok(leadSvg.includes('class="tactile-lead-line-group"'));
-  assert.ok(leadSvg.includes('<circle cx="100.0" cy="150.0" r="3.2"'));
+  // R25 (2022 edition 6.6.2.2 / 3.4.3.11): the pointer dot is drawn in millimetres (MM.poiR, 1.8 mm), not 3.2 pixels; a picture with no units is CSS pixels
+  assert.ok(leadSvg.includes('<circle cx="100.0" cy="150.0" r="6.8"'));
   assert.ok(leadSvg.includes('<line x1="100.0" y1="150.0"'));
   assert.ok(leadSvg.includes('<rect'));
 });

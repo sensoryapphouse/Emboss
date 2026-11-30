@@ -8,7 +8,7 @@
 // force are the setting `contractions` of web/settings.mjs (null = All). This file only shows and changes them.
 //
 //   Settings > Template > Template settings, directly under Braille code, ONE line:   Contractions: All   [ Choose… ]
-//                                   or  "Contractions: 41 of 181". It is shown only when relaxed braille is switched on (?relaxed=1, web/settings.mjs)
+//                                   or  "Contractions: 41 of 181". It is shown whenever (no switch since Paul, 19 Nov 2026)
 //                                   AND the selected braille code is UEB contracted (grade 2); with grade 1 or any other code there is nothing to choose.
 //                                   There are no checkboxes in Settings itself.
 //   The dialog "Choose contractions": the sample sentence (live from the working ticks), then ONE ROW PER GROUP of contractions, every group collapsed:
@@ -130,7 +130,7 @@ export function refreshContractionsLine() {
   let show = false;
   try { show = relaxedEnabled() && !!v && RELAXABLE_TABLE_RE.test(resolveTable({ brailleCode: v, grade: 'g2' })); } catch { show = false; }
   cfg.field.hidden = !show;
-  // the help's section on relaxed braille is there whenever relaxed braille is switched on (?relaxed=1), whatever the code
+  // the help's section on relaxed braille is always there (no switch since Paul, 19 Nov 2026), whatever the code
   const help = document.getElementById('helpRelaxed');
   if (help) { let on = false; try { on = relaxedEnabled(); } catch { on = false; } help.hidden = !on; }
   const ticks = inForce();

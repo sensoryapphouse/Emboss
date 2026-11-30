@@ -1,23 +1,28 @@
 // First, so it records any error from the moment the page starts (A89 step 2, Report a problem).
 import { openProblemDialog } from '/web/problem-report.mjs';
-import { initContractionsUI, refreshContractionsLine } from '/web/contractions-ui.mjs';   // relaxed braille (A91; Paul, 2 Nov 2026: part of the template): the Contractions line in Settings; hidden unless ?relaxed=1
+import { initContractionsUI, refreshContractionsLine } from '/web/contractions-ui.mjs';   // relaxed braille (A91; Paul, 2 Nov 2026: part of the template): the Contractions line in Settings (no ?relaxed= switch since Paul, 19 Nov 2026)
 import * as louis from '/engine/louis-browser.mjs';
-import { formatDocument } from '/format/document.mjs';
+import { formatDocument, formatDocumentAsync } from '/format/document.mjs';
 import { parseFile, BINARY_EXTS } from '/input/parse.mjs';
 import * as maths from '/engine/maths.mjs';
 import { initMaths, isMathsReady } from '/engine/maths.mjs';
 import { styledTranslate } from '/format/text-style.mjs';
-import { loadSettings, saveSettings, effectiveMathCode, isPhoneScreen, hardwareEnabled, keepNumbersInRange, largeFileWarning, largeFileQuestion, stayInQuickMode, clearStayInQuick, activeRelaxedProfile, relaxedProfileKey } from '/web/settings.mjs';
+import { loadSettings, saveSettings, graphicsTargetOf, setGraphics, graphicsOn, isGraphicsKey, effectiveMathCode, isPhoneScreen, hardwareEnabled, keepNumbersInRange, largeFileWarning, largeFileQuestion, stayInQuickMode, clearStayInQuick, activeRelaxedProfile, relaxedProfileKey } from '/web/settings.mjs';
 import { mountSettingsDialog, bindSettingsDialog } from '/web/settings-panes.mjs';
 import { adoptDocumentTemplate, settingsPatch, adoptReaderProfiles } from '/web/templates.mjs';
 import { renderBraille } from '/web/braille-render.mjs';
 import { resolveTable, makeTranslators, UEB_TABLES, registryName, codeLanguage, settingsForTable } from '/web/braille-table.mjs';
 import '/web/icons.mjs';   // adds the page's icon symbols (feedback 30 Sep, item 18)
 
-import { spoolToEmbosser, chooseEmbosserTarget, sendToEmbosserTarget, isWebSerialSupported, initEmbosserAutoDetect } from '/format/spooler.mjs';
+// R34 (Paul's review of 11 Nov 2026): writing to embossers and live displays is put aside (P-HW), so the embosser spooler and the display connection module are
+// not part of start-up; they are imported, once, only where a test switches the hardware on (hardwareEnabled). `onHardware(fn)` runs fn with both when loaded
+// (never, with the hardware off).
+const hardwareReady = hardwareEnabled()
+  ? Promise.all([import('/format/spooler.mjs'), import('/format/tactile-display-connect.mjs')]).then(([spooler, display]) => ({ spooler, tactileDisplay: display.tactileDisplay }))
+  : null;
+const onHardware = (fn) => { if (hardwareReady) hardwareReady.then(fn).catch((e) => console.warn('Hardware modules failed to load:', e)); };
 import { exportToPef } from '/format/pef.mjs';
 import { exportToEbraille, ebrailleWarningText } from '/format/ebraille.mjs';
-import { tactileDisplay } from '/format/tactile-display.mjs';
 import { setHandoffDoc, readHandoff, confirmHandoff, newHandoffId, handoffHash, brailleKey, brailleFlags } from '/web/handoff-db.mjs';
 import { initI18n, t, setLocale, getLocale, getOrderedLocales, translateDOM } from '/web/i18n.mjs';
 import { getBuildInfo } from '/web/build-info.mjs';
@@ -49,6 +54,16 @@ const el = {
 };
 
 let currentDoc = null;      // parsed document model
+// The document as it is brailled (Paul, 14 Nov 2026: "make Quick Mode do the same as the editor"). A document with no title of its own takes its first heading
+// as the title when the title goes into the braille (Transcriber tools on; F9 E2a) - the editor's rule (buildModel: `loadedDocInfo.title || firstHeading.text`).
+// Without it the same file had UKAAF running heads in the editor and none here, and this page's braille changed after Advanced editor and back (random-action
+// testing, seed 490109356). The document itself is not changed: only what the formatter and the exports are given.
+function docForBraille(doc) {
+  if (!doc || doc.title || !document.body.classList.contains('transcriber-tools')) return doc;
+  const h = (doc.blocks || []).find((b) => b && b.type === 'heading');
+  const text = !h ? '' : typeof h.text === 'string' ? h.text : Array.isArray(h.segments) ? h.segments.map((x) => (x && x.text) || '').join('') : '';
+  return text ? { ...doc, title: text } : doc;
+}
 let currentName = 'document';
 let unsavedFromEditor = false;   // the document came back from the editor with edits not yet saved to a file
 let lastBrf = null;
@@ -66,9 +81,10 @@ function onSettingsChange(info = {}) {
   updateSummary();
   refreshContractionsLine();                        // the Contractions line follows the code (UEB contracted only)
   if (info.locale) return;                          // the words changed, not the braille
+  if (info.graphics) return;                        // the graphics switch (R20): Quick Mode has no graphics to show or hide, and the braille is unchanged
   transcribe();
 }
-(async () => {
+const i18nStarted = (async () => {   // the hand-over below waits for this, so its words are never shown as raw keys (29 Nov 2026: Firefox showed "quick.braille_ready")
   try { await initI18n(loadSettings().uiLanguage || 'en'); } catch (_) {}
   watchOfflineReady({ text: (k, f) => { const v = t(k); return v && v !== k ? v : f; }, say: (m) => { offlineSay = m; sayOfflineWhenFree(); } });   // S4-Q2
   // Feedback item 6 (Paul, 1 Oct): the header and the preset list describe the settings just loaded (the header was worked out before they were).
@@ -109,7 +125,7 @@ const engineLoadingText = () => { const v = t('app.engine.loading'); return v &&
 
 // ---- build identity (Help dialog) ----
 getBuildInfo().then((info) => {
-  if (el.buildInfo) el.buildInfo.textContent = info ? `${info.hash}, built ${info.date}` : 'development';
+  if (el.buildInfo) el.buildInfo.textContent = info ? t('quick.build_info', { hash: info.hash, date: info.date }) : t('quick.build_development');
 });
 
 // ---- engine bootstrap ----
@@ -120,13 +136,13 @@ getBuildInfo().then((info) => {
     el.engineVer.textContent = ver;
     engineReady = true;
     if (currentDoc && lastBrf == null) transcribe();  // a file dropped before the engine was ready (braille that came with the document is already shown)
-    else if (!currentDoc) setStatus('Ready. Drop or choose a document to begin.', 'ok');
+    else if (!currentDoc) setStatus(tQ('quick.ready', {}, 'Ready. Drop or choose a document to begin.'), 'ok');
     sayOfflineWhenFree();   // S4-Q2: held back while the engine loaded
     // Maths engine (MathCAT) loads in the background; non-fatal if it fails.
     // When it arrives, re-transcribe so any equations appear.
     initMaths().then(() => { if (currentDoc && lastOpts && documentHasMaths(currentDoc)) transcribe(); }).catch((e) => console.warn('maths engine unavailable:', e));   // not for a document without equations (item 13), nor for braille that came from the editor, made with the maths engine up
   } catch (e) {
-    setStatus('Engine failed to load: ' + e.message, 'err');
+    setStatus(tQ('quick.engine_failed', { message: e.message }, 'Engine failed to load: ' + e.message), 'err');
     console.error(e);
   }
 })();
@@ -139,6 +155,7 @@ getBuildInfo().then((info) => {
   let doc = null, handoff = null;
   try { handoff = await readHandoff(); doc = handoff && handoff.doc; } catch (e) { console.warn('handoff retrieval error:', e); }
   if (!doc || !(doc.blocks || []).length) { await confirmHandoff(handoff); return; }
+  await i18nStarted;                                 // the page's words first: the carried braille's status line and the file name use them
   unsavedFromEditor = !!doc._unsavedEdits;
   delete doc._unsavedEdits;
   // The braille the editor had already made comes with the document (feedback 17 Oct 2026, item 13): it is used, at once, with no formatting and no
@@ -148,13 +165,13 @@ getBuildInfo().then((info) => {
   const carried = handoff.braille;
   const s = loadSettings();
   if (carried && typeof carried.brf === 'string' && carried.brf && carried.key) {
-    const key = await brailleKey(doc, brailleFlags(s, { titleInBraille: document.body.classList.contains('transcriber-tools'), toc: false, suppressHeader: false, mathsReady: true, relaxed: relaxedProfileKey() }));
+    const key = await brailleKey(docForBraille(doc), brailleFlags(s, { titleInBraille: document.body.classList.contains('transcriber-tools'), toc: false, suppressHeader: false, mathsReady: true, relaxed: relaxedProfileKey() }));
     carriedOk = !!key && key === carried.key && !currentDoc && !selectionPending;
   }
   currentDoc = doc;
   const title = String(doc.title || '').trim();
   currentName = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'document';
-  el.fileName.textContent = title || 'Document from the editor';
+  el.fileName.textContent = title || t('quick.editor_document_name');
   window.__quickBrailleCarried = carriedOk;          // tests
   if (carriedOk) showBraille(carried.brf, carried.warnings, null, s);
   else if (engineReady) transcribe();                // otherwise the engine bootstrap transcribes it when ready
@@ -190,7 +207,7 @@ function adoptTemplateOf(doc) {
 let loadGen = 0;                  // number of the latest file selection
 let selectionPending = false;     // the latest selection is still being read
 let beforeSelection = null;       // what the page showed before the pending selection(s) began, to put back on a hard failure
-const STILL_READING = 'Still reading the file you chose. Try again in a moment.';
+const STILL_READING = () => t('quick.still_reading');
 // S2B-Q1 (Paul 15 Oct): the import's own warnings (model.warnings) in a short notice, worded as the editor's ("Notice: ..."), in a polite
 // live region, cleared with the next file. importNoticeText() is what is shown now (put back if the next file cannot be read at all).
 function importNoticeText() { const n = $('importNotice'); return n && !n.hidden ? ($('importNoticeText').dataset.raw || '') : ''; }
@@ -205,7 +222,7 @@ function showImportNotice(warnings, raw = false) {
 }
 $('importNoticeDismiss')?.addEventListener('click', () => showImportNotice([]));
 async function acceptFile(file) {
-  if (unsavedFromEditor && currentDoc && !window.confirm('The document you edited has changes that have not been saved to a file. Open the new file anyway?')) return;
+  if (unsavedFromEditor && currentDoc && !window.confirm(t('quick.unsaved_open_anyway'))) return;
   const big = largeFileWarning(file.name, file.size);   // a very large book asks first (A89 / A90)
   if (big && !window.confirm(largeFileQuestion(t, big))) return;
   const gen = ++loadGen;
@@ -217,14 +234,14 @@ async function acceptFile(file) {
   el.downloadBtn.disabled = true;                                  // nothing to export until the new braille is made
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   try {
-    setStatus('Reading “' + file.name + '”…');
+    setStatus(t('quick.reading', { name: file.name }));
     const payload = BINARY_EXTS.has(ext) ? await file.arrayBuffer() : await file.text();
     const doc = await parseFile(file.name, payload);
     if (gen !== loadGen) return;                                   // a newer file was chosen meanwhile: this one is dropped
     currentDoc = doc;
     adoptTemplateOf(doc);                                          // X1: a document saved under a template reopens with its settings
     currentName = file.name.replace(/\.[^.]+$/, '') || 'document';   // set the download name only after a good parse
-    el.fileName.textContent = file.name;
+    el.fileName.textContent = shownFileName(file.name);
     unsavedFromEditor = false;
     selectionPending = false;
     lastBrf = null;                                                // the old document's braille is not downloadable while this one is brailled
@@ -243,9 +260,9 @@ async function acceptFile(file) {
       if (b) { el.fileName.textContent = b.name; el.result.hidden = b.resultHidden; el.downloadBtn.disabled = b.resultHidden || lastBrf == null; if (b.notice) showImportNotice([b.notice], true); }
       setStatus(e.message, 'err');
     } else {
-      el.fileName.textContent = file.name;
+      el.fileName.textContent = shownFileName(file.name);
       currentDoc = null; lastBrf = null; lastOpts = null; el.result.hidden = true; el.downloadBtn.disabled = true;
-      setStatus('Could not read that file: ' + e.message, 'err');
+      setStatus(t('quick.could_not_read', { message: e.message }), 'err');
     }
     console.error(e);
   }
@@ -254,8 +271,62 @@ async function acceptFile(file) {
 el.chooseBtn.addEventListener('click', () => el.fileInput.click());
 // No Load button in Quick Mode's header (Paul, 18 Oct 2026): a document comes in by dragging it on, or the drop zone's Choose file.
 el.dropzone.addEventListener('click', (e) => { if (e.target === el.dropzone || e.target.closest('.dz-inner') && e.target.tagName !== 'BUTTON') el.fileInput.click(); });
-el.dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.fileInput.click(); } });
+el.dropzone.addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('button')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.fileInput.click(); } });   // a button inside (Type or paste text) keeps its own keys; Choose file clicks the chooser itself
 el.fileInput.addEventListener('change', () => { if (el.fileInput.files[0]) acceptFile(el.fileInput.files[0]); });
+
+// ---- Type or paste text (R7; Paul, 11 Nov 2026, D-R4) ----
+// The text is made into a File named "Typed text.txt" and goes through acceptFile, the very route a dropped .txt takes (parseFile -> the model ->
+// transcribe), so paragraphs, line breaks, blank lines and $maths$ behave exactly as in a .txt file, Export names it "Typed text", and Report a
+// problem (lastFile) includes it as original/Typed text.txt. The box keeps its text for another go, and the tab's session remembers it (sessionStorage only).
+const TYPED_KEY = 'emboss-typed-text';
+const typeEl = { btn: $('typeBtn'), panel: $('typePanel'), text: $('typeText'), go: $('typeGoBtn'), clear: $('typeClearBtn') };
+let focusResultNext = false;   // set by "Braille it": showBraille moves the keyboard focus to the braille once it is drawn
+function setTypePanel(open) {
+  typeEl.panel.hidden = !open;
+  typeEl.btn.setAttribute('aria-expanded', String(open));
+  // Walk-through, 14 Nov 2026: under the full-height drop zone the box's "Braille it" button sat below the fold of a 1280 x 800 window (and far below on a
+  // phone). While the box is open the drop zone is a short strip: its two buttons only.
+  el.dropzone.classList.toggle('dz-compact', open);
+}
+const TYPED_FILE = 'Typed text.txt';
+const tOrQ = (key, fallback) => { const v = t(key); return v && v !== key ? v : fallback; };
+// The words of the status line and its questions (keys quick.*). Messages that can appear before the dictionary has loaded keep their English as the fallback.
+const tQ = (key, params, fallback) => { const v = t(key, params); return v && v !== key ? v : fallback; };
+// What the page shows as the document's name: a typed text is not a file the person chose, so it is not shown as "Typed text.txt".
+const shownFileName = (name) => (name === TYPED_FILE ? tOrQ('typetext.typed_name', 'Your typed text') : name);
+function saveTyped() { try { if (typeEl.text.value) sessionStorage.setItem(TYPED_KEY, typeEl.text.value); else sessionStorage.removeItem(TYPED_KEY); } catch { /* private mode */ } }
+async function typedTextToBraille() {
+  const text = typeEl.text.value;
+  saveTyped();
+  if (!text.trim()) { setStatus(t('typetext.empty'), 'err'); typeEl.text.focus(); return; }
+  focusResultNext = true;
+  await acceptFile(new File([text], TYPED_FILE, { type: 'text/plain' }));
+  if (el.status.classList.contains('err')) focusResultNext = false;   // it could not be read: nothing to move to
+}
+typeEl.btn.addEventListener('click', () => {
+  if (typeEl.panel.hidden) { setTypePanel(true); typeEl.text.focus(); } else { setTypePanel(false); }
+});
+typeEl.go.addEventListener('click', typedTextToBraille);
+typeEl.clear.addEventListener('click', () => { typeEl.text.value = ''; saveTyped(); typeEl.text.focus(); });
+typeEl.text.addEventListener('input', saveTyped);
+typeEl.text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); typedTextToBraille(); } });
+// Pasted rich text is taken as plain text: the text/plain flavour, or the text of the HTML when there is none.
+typeEl.text.addEventListener('paste', (e) => {
+  const cd = e.clipboardData;
+  if (!cd) return;
+  let plain = cd.getData('text/plain');
+  if (!plain) {
+    const html = cd.getData('text/html');
+    if (!html) return;
+    const d = new DOMParser().parseFromString(html.replace(/<\/(p|div|h[1-6]|li|tr|br)>|<br\s*\/?>/gi, '$&\n'), 'text/html');
+    plain = (d.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  e.preventDefault();
+  const ta = typeEl.text;
+  ta.setRangeText(plain.replace(/\r\n?/g, '\n'), ta.selectionStart, ta.selectionEnd, 'end');
+  saveTyped();
+});
+try { const kept = sessionStorage.getItem(TYPED_KEY); if (kept) { typeEl.text.value = kept; setTypePanel(true); } } catch { /* private mode */ }
 
 ['dragenter', 'dragover'].forEach((ev) => el.dropzone.addEventListener(ev, (e) => { e.preventDefault(); el.dropzone.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach((ev) => el.dropzone.addEventListener(ev, (e) => { e.preventDefault(); el.dropzone.classList.remove('drag'); }));
@@ -264,7 +335,9 @@ el.dropzone.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0];
 // ---- settings summary (the line under the name) ----
 function updateSummary() {
   const s = loadSettings();
-  el.settingsSummary.textContent = `${s.mode.toUpperCase()} · Grade ${s.grade === 'g1' ? 1 : 2} · ${s.cells}×${s.lines}`;
+  // R5 (fable-review-11nov.md; Paul, 11 Nov 2026: stage 1): plain words, not "UKAAF · Grade 2 · 38×27"; the line is a button that opens Settings.
+  const word = (k, fb) => { const v = t('toolbar.' + k); return v && v !== 'toolbar.' + k ? v : fb; };
+  el.settingsSummary.textContent = [s.mode === 'bana' ? word('summary_bana', 'US braille rules') : word('summary_ukaaf', 'UK braille rules'), s.grade === 'g1' ? word('summary_g1', 'uncontracted') : word('summary_g2', 'contracted'), `${s.cells} × ${s.lines}`].join(' · ');
 }
 updateSummary();
 
@@ -284,7 +357,7 @@ function documentText(doc) {
   return out.join('\n');
 }
 
-// Relaxed braille (A91; Paul, 2 Nov 2026: part of the template): the Contractions line under Braille code (shown only with ?relaxed=1 and a UEB contracted code).
+// Relaxed braille (A91; Paul, 2 Nov 2026: part of the template): the Contractions line under Braille code (shown with a UEB contracted code; no ?relaxed= switch since Paul, 19 Nov 2026).
 // Done in the Choose contractions dialog saves the ticks and brailles the loaded document again at once, and the template picker shows "(modified)" if they
 // differ from the template's; with no document loaded transcribe() does nothing and the next document is made with the ticks in force. A second tab (editor or
 // Quick Mode) reads the ticks afresh at its next render, and web/contractions-ui.mjs also listens for the storage event, so it is made again at once too.
@@ -304,20 +377,20 @@ initContractionsUI({
 });   // label: "Template: <name>" in the header, beside the page size, when the template relaxes something
 
 // Automatic hardware embosser USB hotplug detection
-initEmbosserAutoDetect((profile) => {
+onHardware(({ spooler }) => spooler.initEmbosserAutoDetect((profile) => {
   saveSettings(profile.presets);
   settingsUi?.apply();                              // the Settings controls show what was detected
   updateSummary();
   transcribe();
-  setStatus(`Detected ${profile.name} — configured to ${profile.presets.cells}×${profile.presets.lines} at ${profile.presets.baudRate || 9600} baud.`, 'ok');
+  setStatus(t('quick.embosser_detected', { name: profile.name, cells: profile.presets.cells, lines: profile.presets.lines, baud: profile.presets.baudRate || 9600 }), 'ok');
 }, () => {
-  setStatus('Embosser disconnected.');
-});
+  setStatus(t('quick.embosser_disconnected'));
+}));
 
 // Switch to the live editor, carrying the uploaded document across so it opens there
 // (the editor loads this stashed model instead of its demo). No re-parsing.
 async function goEditor() {
-  if (selectionPending) { setStatus(STILL_READING); return; }   // the document shown is about to be replaced (S2a #1)
+  if (selectionPending) { setStatus(STILL_READING()); return; }   // the document shown is about to be replaced (S2a #1)
   // S2a #4: this transfer has an id of its own, carried to the editor in the address, so another tab's transfer cannot take it
   const id = newHandoffId();
   if (currentDoc) {
@@ -333,8 +406,17 @@ async function goEditor() {
 if (el.advancedBtn) el.advancedBtn.addEventListener('click', () => { if (!isPhoneScreen()) goEditor(); });
 // The class is set before paint (index.html); keep it in step if the screen changes while the page is open (a browser's device mode, a window moved to
 // another screen), so a shown button always works and a hidden one stays hidden (4 Nov 2026: random-action testing found the button shown but doing nothing).
-window.addEventListener('resize', () => document.documentElement.classList.toggle('is-phone', isPhoneScreen()));
-el.settingsBtn.addEventListener('click', () => { settingsUi?.templates?.refresh(); el.settingsDialog.showModal(); });   // the template picker shows what is in force now (X1)
+// WebKit updates window.screen only after the resize event (29 Nov 2026: the class lagged one change behind there), so check again just after it.
+const syncPhoneClass = () => document.documentElement.classList.toggle('is-phone', isPhoneScreen());
+window.addEventListener('resize', () => { syncPhoneClass(); setTimeout(syncPhoneClass, 50); });
+el.settingsBtn.addEventListener('click', () => {
+  settingsUi?.templates?.refresh();
+  // R4b (Paul, 13 Nov 2026): Settings opens on "This document" with Transcriber tools on - in the editor. Quick Mode's "This document" holds only the volume covers (no document is
+  // being edited), so there it opens on Template, the pane that holds the braille choices.
+  if (loadSettings().transcriberTools === true) el.settingsDialog.querySelector('.tab-btn[data-tab="tab-rules"]')?.click();
+  el.settingsDialog.showModal();
+});   // the template picker shows what is in force now (X1)
+$('settingsSummaryBtn')?.addEventListener('click', () => el.settingsBtn.click());   // the header line under the name opens Settings too (R5)
 el.helpBtn.addEventListener('click', () => el.helpDialog.showModal());
 el.helpClose.addEventListener('click', () => el.helpDialog.close());
 // Report a problem (A89 step 2): one file for the tester to email — the file they loaded, its braille, the settings, the errors.
@@ -367,7 +449,7 @@ async function buildOpts(s = loadSettings()) {
   // The code's own table list, fetched on demand (most of the 142 codes are not in the engine's filesystem until first use). The translators
   // normalise to BRF ASCII — the codes are listed with unicode.dis, and a .brf must never carry Unicode.
   await louis.ensureTables(table);
-  // Relaxed braille (A91, off unless ?relaxed=1; settings.mjs): the profile's contractions only, UEB grade 2 only. The grade 1 translator below
+  // Relaxed braille (A91; always available since Paul, 19 Nov 2026; settings.mjs): the profile's contractions only, UEB grade 2 only. The grade 1 translator below
   // (translateG1) is never relaxed. The braille shown, the BRF/PEF/eBraille downloads and the embosser all come from these options.
   const tr = makeTranslators(louis, table, { relaxed: activeRelaxedProfile() });
   const translateG1 = /en-ueb/.test(table) ? (t, tf) => makeTranslators(louis, UEB_TABLES.g1).translate(t, tf) : undefined;
@@ -397,6 +479,31 @@ async function ensureOpts() {
   lastOpts = await buildOpts();
   return lastOpts;
 }
+// The preview's cells are sized to the width of its box when it is drawn (renderBraille), so braille drawn in a wider window and shown in a narrower one
+// (or the other way) looked different from the same braille drawn at that width: the cells, the row heights and so the rows in view were not the same
+// (found by random-action testing, 14 Nov 2026: "after Advanced editor and back the braille preview is not the one before", the window having been
+// narrowed in between). So the preview is drawn again when its width changes, as a fresh draw at the new width would have drawn it, keeping its place.
+let previewDraw = null, previewDrawnW = 0;
+function drawPreview() {
+  if (!previewDraw) return;
+  el.preview.textContent = '';                       // measured empty, as a first draw is (a scrollbar would change the width the cells are sized to)
+  previewDrawnW = Math.round(el.preview.getBoundingClientRect().width);
+  renderBraille(el.preview, previewDraw.brf, previewDraw.opts);
+}
+// Watched with the window's resize event, not a ResizeObserver: an observer on the preview made WebKit report "ResizeObserver loop completed with
+// undelivered notifications" (a page error) whenever the result panel was shown and drawn in the same frame.
+let previewRedrawTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(previewRedrawTimer);
+  previewRedrawTimer = setTimeout(() => {
+    if (!previewDraw || el.result.hidden) return;
+    const w = Math.round(el.preview.getBoundingClientRect().width);   // the box's own width: it does not change when a scrollbar comes or goes
+    if (!w || w === previewDrawnW) return;
+    const p = el.preview, frac = p.scrollHeight > 0 ? p.scrollTop / p.scrollHeight : 0;
+    drawPreview();
+    p.scrollTop = Math.round(frac * p.scrollHeight);
+  }, 100);
+});
 // Show braille that has been made (here, or by the editor): the preview drawn by the editor's own renderer (web/braille-render.mjs: dot cells,
 // "page N" markers, the same size and spacing as the editor's braille pane), the meta line, the warnings badge and the Export menu.
 function showBraille(brf, warnings, opts, s = loadSettings()) {
@@ -405,47 +512,62 @@ function showBraille(brf, warnings, opts, s = loadSettings()) {
   lastWarnings = Array.isArray(warnings) ? warnings : [];   // Fable review #5: transcription-warnings channel
   updateQuickWarningsUI();
   el.result.hidden = false;                          // before drawing: the renderer sizes the cells to the box's width
-  renderBraille(el.preview, brf, {
+  previewDraw = { brf, opts: {
     cells: Number(s.cells) || 38, textMode: false, asciiBraille: !!s.asciiBraille, volumePages: Number(s.volumePages) || 0,
-    embosser: s.embosser, tactileGraphics: s.tactileGraphics, hardwarePreview: false,
-  });
+    graphicsTarget: graphicsTargetOf(s), hardwarePreview: false,   // R1: Quick Mode shows no pictures; it follows the same one target
+  } };
+  drawPreview();
   const pages = brf.split('\x0c').length;
-  const gradeStr = String(s.brailleCode || 'en-ueb-g2').includes('g1') ? 'Grade 1' : 'Grade 2';
-  el.resultMeta.textContent = `${Number(s.cells) || 38}×${Number(s.lines) || 25} · ${String(s.mode || 'ukaaf').toUpperCase()} · ${gradeStr} · ${pages} page${pages === 1 ? '' : 's'}`;
+  // Walk-through, 14 Nov 2026: this line said "38×27 · UKAAF · Grade 2 · 1 page" under a header that says "UK braille rules · contracted · 38 × 27" (R5's plain
+  // words). The header carries the settings; this line says how much braille there is.
+  el.resultMeta.textContent = pages === 1 ? tOrQ('typetext.pages_one', '1 braille page') : tOrQ('typetext.pages_many', '{n} braille pages').replace('{n}', String(pages));
   el.downloadBtn.disabled = false;                   // there is braille to export
-  if (s.embosser === 'monarch' && tactileDisplay.isConnected()) tactileDisplay.updateBraille(brf);
-  setStatus('Braille ready below — change any setting to update it, then Export the .brf.', 'ok');
+  if (graphicsTargetOf(s) === 'monarch') onHardware(({ tactileDisplay }) => { if (tactileDisplay.isConnected()) tactileDisplay.updateBraille(brf); });   // a live display: hardware only (R34)
+  setStatus(t('quick.braille_ready'), 'ok');
+  if (focusResultNext) { focusResultNext = false; el.preview.focus({ preventScroll: false }); }   // R7: after "Braille it" the keyboard is on the braille (the status line announces it)
 }
+// M6 (random-action testing, 14 Nov 2026): the whole book used to be brailled in one synchronous call, which froze the page for about 6 s in Firefox
+// (liblouis's WebAssembly is about 13 times slower there; Alice in Wonderland: 4.9 s of it inside the translator). formatDocumentAsync, which the editor
+// uses, gives the same braille and lets the page answer between chunks of 150 blocks. Only the newest request's result is shown: a settings change or a
+// new file while a book is being brailled starts another run, and this one stops without showing anything.
+let transcribeGen = 0;
 async function transcribe() {
   if (!currentDoc || selectionPending) return;   // a file is being read: its own commit transcribes (S2a #1)
   if (!engineReady) { setStatus(engineLoadingText(), 'loading'); return; }   // will re-run once init resolves
+  const gen = ++transcribeGen, doc = currentDoc;
+  // While the braille is being made again (now in chunks, so the page answers), the braille shown is for the old settings: Export is off until the
+  // new braille is shown (showBraille turns it back on), so a download can never give braille that contradicts the settings now chosen.
+  el.downloadBtn.disabled = true;
   try {
-    setStatus('Transcribing…');
+    setStatus(t('quick.transcribing'));
     const s = loadSettings();
     const opts = await buildOpts(s);
-    const brf = formatDocument(currentDoc, opts);
+    const brf = await formatDocumentAsync(docForBraille(doc), opts);
+    if (gen !== transcribeGen || doc !== currentDoc || selectionPending) return;   // a newer run (or file) has taken over
     showBraille(brf, opts.warnings, opts, s);
   } catch (e) {
+    if (gen !== transcribeGen) return;
     // Never leave a stale, downloadable BRF that contradicts the current settings/preview.
     lastBrf = null; lastOpts = null; el.result.hidden = true; el.downloadBtn.disabled = true;
-    setStatus('Transcription failed: ' + e.message, 'err');
+    setStatus(t('quick.transcription_failed', { message: e.message }), 'err');
     console.error(e);
   }
 }
 // Test hook (tests/test-mode-switch.mjs): the braille this page would make for the document now, formatted here with the saved settings.
-window.__quickFreshBrf = async () => formatDocument(currentDoc, await buildOpts());
+window.__quickFreshBrf = async () => formatDocument(docForBraille(currentDoc), await buildOpts());
+window.__quickBrf = () => lastBrf;                  // tests (tests/test-quickmode-responsive.mjs): the braille shown now
 // Does the document have any maths? Only then does the maths engine's arrival need the braille to be made again.
 const documentHasMaths = (doc) => { try { return /"type":"(?:math|equation)"|"(?:mathml|latex)":/.test(JSON.stringify(doc, (k, v) => (k === 'resources' ? undefined : v))); } catch { return true; } };
 
 // ---- unified emboss / print & direct spool ----
-async function handleEmbossPrint() {
-  if (selectionPending) { setStatus(STILL_READING); return; }
+async function handleEmbossPrint(spooler) {
+  if (selectionPending) { setStatus(STILL_READING()); return; }
   if (!lastBrf) return;
   const s = loadSettings();
   const conn = s.connectionType || 'serial';
   try {
-    const modeLabel = conn === 'ble' ? 'Bluetooth' : (conn === 'hid' ? 'USB HID' : (conn === 'network' ? 'Network' : 'USB Serial'));
-    setStatus(`Connecting to ${modeLabel} embosser…`);
+    const modeLabel = t(conn === 'ble' ? 'quick.conn_bluetooth' : (conn === 'hid' ? 'quick.conn_hid' : (conn === 'network' ? 'quick.conn_network' : 'quick.conn_serial')));
+    setStatus(t('quick.embosser_connecting', { mode: modeLabel }));
     const opts = {
       connectionType: conn,
       embosser: s.embosser || 'generic',
@@ -461,28 +583,28 @@ async function handleEmbossPrint() {
     // (the browser's device chooser first, inside this click), with a plain message when the browser cannot do it.
     let res;
     if (conn === 'network') {
-      res = await spoolToEmbosser(lastBrf, opts);
+      res = await spooler.spoolToEmbosser(lastBrf, opts);
     } else {
-      const choice = await chooseEmbosserTarget(conn, opts);
-      if (!choice.ok) { setStatus(choice.method === 'cancelled' ? `${choice.message} Nothing was sent.` : choice.message); return; }
-      res = await sendToEmbosserTarget(lastBrf, choice, opts);
+      const choice = await spooler.chooseEmbosserTarget(conn, opts);
+      if (!choice.ok) { setStatus(choice.method === 'cancelled' ? t('quick.nothing_sent', { message: choice.message }) : choice.message); return; }
+      res = await spooler.sendToEmbosserTarget(lastBrf, choice, opts);
     }
     if (res.success) {
       setStatus(res.message, 'ok');
     } else if (res.method === 'cancelled') {
-      setStatus('Embosser selection cancelled. Nothing was sent.');
+      setStatus(t('quick.embosser_cancelled'));
     } else if (res.message) {
       setStatus(res.message);
     }
   } catch (err) {
     console.warn('Direct embosser error:', err);
-    setStatus(`Embosser error: ${err.message}`);
+    setStatus(t('quick.embosser_error', { message: err.message }));
   }
 }
 
 // "Send to embosser" is an item of the Export menu now (it was a button beside Read and Download, and another in the drop zone); it is shown only
 // once the hardware controls are revealed (Ctrl/Cmd+Shift+\), and never in a beta build that has not been unlocked.
-$('downloadEmbossItem')?.addEventListener('click', () => { closeDownloadMenu(true); handleEmbossPrint(); });
+onHardware(({ spooler }) => $('downloadEmbossItem')?.addEventListener('click', () => { closeDownloadMenu(true); handleEmbossPrint(spooler); }));   // hardware only (R34)
 
 // registryName (the eBraille Braille Codes Registry value of a braille code) now lives in web/braille-table.mjs, shared with the editor (S3b #17).
 
@@ -561,13 +683,13 @@ $('exportWarnNoticeDismiss')?.addEventListener('click', () => {
 
 async function triggerQuickDownload(format = 'brf') {
   closeDownloadMenu(true);
-  if (selectionPending) { setStatus(STILL_READING); return; }
+  if (selectionPending) { setStatus(STILL_READING()); return; }
   if (lastBrf == null) return;
   maybeShowExportWarningNotice();
   const s = loadSettings();
   // PEF and eBraille are made again from the document, with the options the braille was made with: braille that came with the document
   // from the editor has none yet (nothing was formatted here), so they are made now (the .brf is the braille shown, as it is).
-  if (format !== 'brf' && !lastOpts) { try { await ensureOpts(); } catch (e) { setStatus('Could not prepare the export: ' + e.message, 'err'); return; } }
+  if (format !== 'brf' && !lastOpts) { try { await ensureOpts(); } catch (e) { setStatus(t('quick.export_prepare_failed', { message: e.message }), 'err'); return; } }
   const opts = {
     ...(lastOpts || {}),
     mode: s.mode, width: Number(s.cells) || 38, depth: Number(s.lines) || 25,
@@ -580,12 +702,12 @@ async function triggerQuickDownload(format = 'brf') {
   let ebrlWarnings = [];
 
   if (format === 'pef') {
-    content = exportToPef(currentDoc || { title: currentName, blocks: [] }, opts);
+    content = exportToPef(docForBraille(currentDoc) || { title: currentName, blocks: [] }, opts);
     mimeType = 'application/x-pef+xml';
     ext = '.pef';
   } else if (format === 'ebrl' || format === 'ebrf') {
     // The document's own language, author, identifier and publisher come first; the code's language next; the browser's is the last fallback (B1).
-    content = exportToEbraille(currentDoc || { title: currentName, blocks: [] }, { ...opts, language: (navigator.language || 'en') });
+    content = exportToEbraille(docForBraille(currentDoc) || { title: currentName, blocks: [] }, { ...opts, language: (navigator.language || 'en') });
     mimeType = 'application/epub+zip';
     ext = '.ebrl';
     ebrlWarnings = content.warnings || [];
@@ -599,7 +721,7 @@ async function triggerQuickDownload(format = 'brf') {
   URL.revokeObjectURL(url);
   // S3b #20 (Paul C1): table cells or labels that could not be brailled stand as transcriber's notes in the eBraille; say so, not just "Exported".
   if (ebrlWarnings.length) setStatus(ebrailleWarningText(ebrlWarnings, `${currentName}${ext}`), 'warn');
-  else setStatus(`Exported ${currentName}${ext} document.`, 'ok');
+  else setStatus(t('quick.exported', { name: `${currentName}${ext}` }), 'ok');
 }
 
 $('downloadBrfItem')?.addEventListener('click', () => triggerQuickDownload('brf'));
@@ -639,41 +761,24 @@ function wireToolbar(toolbar, selector) {
 }
 wireToolbar($('headRight'), '#advancedBtn, #downloadBtn, #helpBtn, #settingsBtn');
 
-// ---- Expert Hardware & Serial mode toggle (Ctrl+Shift+\) ----
-// The state is remembered across reloads (G1, 16 Sep): it lives in the shared settings
-// (settings.expertHardware), the same setting the editor uses.
+// ---- Hardware controls (only where a test switches them on) ----
 try { localStorage.removeItem('emboss_expert_hardware'); } catch {}   // the old, never-persisted key
-// A beta build (feedback item 15): the hardware controls are not offered unless unlocked with ?tools=1.
-// One Emboss (Paul, 4 Nov 2026, section P): no beta lock. Writing to devices is put aside (P-HW): the hardware controls and Ctrl/Cmd+Shift+\ are available
-// only where a test switches them on (hardwareEnabled, settings.mjs); the code below stays.
-let expertHardwareMode = hardwareEnabled() && loadSettings().expertHardware === true;
-document.body.classList.toggle('expert-hardware', expertHardwareMode);
+// One Emboss (Paul, 4 Nov 2026, section P): no beta lock. Writing to devices is put aside (P-HW): the hardware controls are available only where a test switches
+// them on (hardwareEnabled, settings.mjs); the saved expertHardware then shows them. Ctrl/Cmd+Shift+\ no longer toggles this (it is the graphics switch, below).
+document.body.classList.toggle('expert-hardware', hardwareEnabled() && loadSettings().expertHardware === true);
 // Settings shown only to transcribers (Paul, 7 Oct 2026: paragraph style and quotation marks): Transcriber tools is switched on in Settings > User Interface
 // (either page) and shared through the saved settings.
 document.body.classList.toggle('transcriber-tools', loadSettings().transcriberTools === true);
 
-function toggleHardwareExpertMode() {
-  if (!hardwareEnabled()) return;
-  expertHardwareMode = !expertHardwareMode;
-  document.body.classList.toggle('expert-hardware', expertHardwareMode);
-  saveSettings({ expertHardware: expertHardwareMode });
-  if (!expertHardwareMode) {
-    const tabBtn = document.querySelector('.tab-btn[data-tab="tab-hardware"]');
-    if (tabBtn && tabBtn.classList.contains('active')) {
-      const rulesBtn = document.querySelector('.tab-btn[data-tab="tab-rules"]');
-      rulesBtn?.click();
-    }
-  }
-  const msg = expertHardwareMode
-    ? 'Hardware Embosser & Serial controls revealed (Ctrl+Shift+\\ to hide).'
-    : 'Hardware Embosser & Serial controls hidden (Ctrl+Shift+\\ to show).';
-  setStatus(msg, 'ok');
-}
-
+// ---- The graphics switch (Paul, 11 Nov 2026, D-R1 / R20) ----
+// One tick box (Settings > User Interface > Tactile graphics, settings.graphics), off at first, also toggled by Ctrl/Cmd+Shift+\. Quick Mode has no graphics of its own,
+// but the setting is shared with the editor, so the key and the tick box work here too, and say what they did on screen and (the status line is a live region) to a screen reader.
+document.body.classList.toggle('graphics-on', graphicsOn(loadSettings()));
 window.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '\\' || e.code === 'Backslash' || e.key === '|')) {
-    if (!hardwareEnabled()) return;   // Ctrl/Cmd+Shift+\ does nothing in this version (P-HW)
-    e.preventDefault();
-    toggleHardwareExpertMode();
-  }
+  if (!isGraphicsKey(e)) return;
+  e.preventDefault();
+  const on = !graphicsOn(loadSettings());
+  setGraphics(on);
+  settingsUi?.apply?.();   // an open Settings shows the box as it now is
+  setStatus(t(on ? 'app.settings.graphics_on' : 'app.settings.graphics_off'), 'ok');
 });

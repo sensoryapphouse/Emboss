@@ -85,17 +85,17 @@ try {
   const widthOf = (brf) => Math.max(...brf.split(/\r?\n/).map((l) => l.replace(/\f/g, '').length));
   const before = await page.evaluate(() => ({ brf: window.lastBrf, summary: document.getElementById('settingsSummary').textContent }));
   await page.click('#settingsBtn'); await page.click('.tab-btn[data-tab="tab-rules"]');
-  if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');   // the page size is in Template settings (X1)
+  // (R3, Paul, 11 Nov 2026, D-R2/R3: Paper - the page size list - is on the first screen of Settings now; Template settings is a Transcriber tool)
   await page.selectOption('#set-pageSize', 'uk-28x27');
   await page.waitForFunction((b) => window.lastBrf && window.lastBrf !== b, before.brf, { timeout: 30000 });
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({ brf: window.lastBrf, summary: document.getElementById('settingsSummary').textContent, cells: document.getElementById('set-cells').value, lines: document.getElementById('set-lines').value, saved: JSON.parse(localStorage.getItem('emboss-settings')) }));
-  ok('picking "UK A4 (28 × 27)" fills Cells and Lines, re-brailles the document at that size, and the line under the name says so', after.cells === '28' && after.lines === '27' && widthOf(after.brf) <= 28 && /28×27/.test(after.summary) && after.saved.cells === 28 && after.saved.lines === 27, { after: { ...after, brf: undefined }, w: widthOf(after.brf) });
+  ok('picking "UK A4 (28 × 27)" fills Cells and Lines, re-brailles the document at that size, and the line under the name says so', after.cells === '28' && after.lines === '27' && widthOf(after.brf) <= 28 && /28 × 27/.test(after.summary) && after.saved.cells === 28 && after.saved.lines === 27, { after: { ...after, brf: undefined }, w: widthOf(after.brf) });
   await page.click('.tab-btn[data-tab="tab-rules"]');
-  await page.selectOption('#set-mode', 'ukaaf');
+  await page.selectOption('#set-rules', 'ukaaf');   // R3 (Paul, 11 Nov 2026, D-R2): the standard is the everyday question "Braille rules" (UK and international)
   await page.waitForTimeout(800);
   const std = await page.evaluate(() => ({ summary: document.getElementById('settingsSummary').textContent, cells: document.getElementById('set-cells').value, lines: document.getElementById('set-lines').value }));
-  ok('changing the standard to UKAAF takes its page size (38 × 27), as in the editor', /UKAAF/.test(std.summary) && std.cells === '38' && std.lines === '27', std);
+  ok('changing the standard to UKAAF takes its page size (38 × 27), as in the editor', /UK braille rules/.test(std.summary)  /* R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): the header line is plain words, was /UKAAF/ */ && std.cells === '38' && std.lines === '27', std);
   await page.keyboard.press('Escape');
   await page.goto(`${URL_BASE}/web/editor/index.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 }); await page.waitForTimeout(1200);

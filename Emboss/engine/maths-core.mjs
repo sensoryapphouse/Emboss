@@ -6,7 +6,7 @@
 //
 // No import of MathCAT here, and only relative imports: this file loads unchanged in the browser (/engine/maths-core.mjs) and in Node.
 import { unicodeBrailleToBrf } from './brf-ascii.mjs';
-import { spacingAccentsInMathML, uebFunctionSpaceInMathML, limitMathMLNesting, tidyMathMLForBraille, isEmptyMathML, mathRejectedError } from '../input/omml.mjs';
+import { spacingAccentsInMathML, repairMathLiveScripts, uebFunctionSpaceInMathML, limitMathMLNesting, tidyMathMLForBraille, isEmptyMathML, mathRejectedError } from '../input/omml.mjs';
 
 // UKAAF mode -> UEB (Technical) maths; BANA mode -> Nemeth. The wrappers' callers say 'nemeth' or 'bana' for Nemeth, anything else is UEB.
 export function mathCodeForMode(mode) {
@@ -58,10 +58,11 @@ export function cleanMathCatBraille(braille) {
 
 // The MathML as MathCAT is given it, for the code ('UEB' | 'Nemeth'): tidy (a bare editor fragment / loose text, as a save would write it, A89);
 // a combining accent in an <mo> -> its spacing form (#44: MathCAT has no braille for the combining one); nesting MathCAT cannot take (about
-// 4 times the time per level of a script nested in a script base) flattened first (A89 step 4); and UEB's space before a function after a
-// script ending in a letter (A84), for every reader.
+// 4 times the time per level of a script nested in a script base) flattened first (A89 step 4); MathLive's function-application mark inside
+// a script, and its primes, repaired (f'(x) was rejected; 11 Nov 2026); and UEB's space before a function after a script ending in a
+// letter (A84), for every reader.
 export function prepareMathMLForCode(mathml, code) {
-  const prepared = limitMathMLNesting(spacingAccentsInMathML(tidyMathMLForBraille(mathml)));
+  const prepared = limitMathMLNesting(repairMathLiveScripts(spacingAccentsInMathML(tidyMathMLForBraille(mathml))));
   return code === 'UEB' ? uebFunctionSpaceInMathML(prepared) : prepared;
 }
 
@@ -70,7 +71,20 @@ export function prepareMathMLForCode(mathml, code) {
 //   isReady differ between the browser (the web WASM build) and Node (the CommonJS build of the same MathCAT).
 //   isReady() -> boolean; while it is false every translation throws 'maths engine not initialised'.
 //   getTemml() -> the Temml library for LaTeX segments, or null (browser: globalThis.temml, vendored and loaded via <script>).
-export function createMathsEngine({ callMathCat, isReady, getTemml }) {
+//   resetEngine() -> (optional) starts a fresh MathCAT instance. Called, synchronously, after MathCAT trapped (see isMathCatTrap).
+//
+// R12 (11 Nov 2026): a MathCAT panic is a WebAssembly trap ("RuntimeError: unreachable"; Rust is built with panic=abort), and the instance is
+// DEAD afterwards: its stack and locks are left as they were at the panic, so every later call - UEB too - traps again (the formula test saw
+// 378 of 407 equations fail after one panic, in a page that had met \dots in Nemeth). So after a trap the wrappers start a new instance
+// before the next call. And MathML holding an <merror> (MathLive's \dots; TeX Temml could not read) is never given to MathCAT: in Nemeth
+// it panics, and in UEB it brailles the words "UNKNOWN MATH ML ELEMENT".
+const MERROR_RE = /<(?:[\w.-]+:)?merror\b/;
+// R12a: MathLive writes <mo>undefined</mo> for \widehat and \widetilde; MathCAT would braille the word. Such a token is rejected like an merror.
+const UNDEFINED_TOKEN_RE = /<(?:[\w.-]+:)?(?:mi|mo|mn|mtext|ms)\b[^>]*>\s*undefined\s*<\/(?:[\w.-]+:)?(?:mi|mo|mn|mtext|ms)>/;
+export function isMathCatTrap(e) {
+  return (typeof WebAssembly !== 'undefined' && e instanceof WebAssembly.RuntimeError) || /^(?:RuntimeError:\s*)?(?:unreachable|memory access out of bounds|divide by zero|integer overflow|call stack exhausted|table index is out of bounds|indirect call)/i.test(String((e && e.message) || e));
+}
+export function createMathsEngine({ callMathCat, isReady, getTemml, resetEngine }) {
   // Convert a MathML string to BRF-ASCII braille for the given mode/mathCode.
   // Returns '' only for an equation that is genuinely empty in print. An equation with content that MathCAT cannot translate THROWS
   // (audit batch S2b, item 11): an error marker cell in the braille would be indistinguishable from real maths to the reader, and an
@@ -80,11 +94,16 @@ export function createMathsEngine({ callMathCat, isReady, getTemml }) {
     if (!isReady()) throw new Error('maths engine not initialised');
     const code = mathCodeForMode(mode);
     if (isEmptyMathML(mathml)) return '';              // nothing in print → nothing in braille (no ⠿/⠬ wrapper)
+    if (UNDEFINED_TOKEN_RE.test(mathml)) throw mathRejectedError('the equation holds a token whose text is "undefined" (MathLive could not convert part of its source)');
+    if (MERROR_RE.test(mathml)) throw mathRejectedError('the equation holds an error element (MathML merror): its source could not be read');
     let braille;
     try {
       braille = callMathCat(prepareMathMLForCode(mathml, code), code);
     } catch (e) {
       console.warn('MathCAT translation error (equation rejected):', e);
+      if (resetEngine && isMathCatTrap(e)) {
+        try { resetEngine(); } catch (re) { console.warn('MathCAT could not be restarted after a trap:', re); }
+      }
       throw mathRejectedError((e && e.message) || e);
     }
     if (typeof braille !== 'string' || braille.startsWith('ERROR:')) {

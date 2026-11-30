@@ -44,10 +44,14 @@ test('9781946636171NIMAS.xml: every equation, including the 27 in table cells, s
 });
 
 test('editor MathNode keeps the source MathML and only converts edited equations', () => {
-  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 14 (D-R7): buildModel and nodeToRuns moved to web/editor/build-model.mjs; the check reads both files (the same text, two spaces deeper inside createBuildModel()).
+  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'build-model.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'import-file.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor-nodes.mjs'), 'utf8');   // R33 step 22, D-R7: MathNode moved to editor-nodes.mjs   // R33 step 16 (D-R7): the loader (appendBlock, fillFromBlock, applyEmphasis) moved to web/editor/import-file.mjs
   assert.match(ed, /getSourceMathml\(\)\s*\{[^}]*__latex === n\.__srcLatex/);
   assert.match(ed, /const source = child\.getSourceMathml\(\);/, 'nodeToRuns prefers the source MathML');
-  assert.match(ed, /runs\.push\(mathml \? \{ type: 'math', mathml, latex \} : \{ type: 'math', latex \}\)/, 'a failed conversion keeps the LaTeX');
+  // R12 (Fable review 11 Nov 2026) changes this expectation: a failed MathLive conversion still keeps the LaTeX when Temml can convert it, and
+  // when Temml cannot either the equation is an <merror> equation (the note "Equation could not be read" and a warning), never nothing
+  // (behaviour: tests/test-equation-unreadable.mjs)
+  assert.match(ed, /runs\.push\(mathml \? \{ type: 'math', mathml, latex \}\s*: texToPresentationMathML\(latex\) \? \{ type: 'math', latex \}\s*: \{ type: 'math', mathml: `<math><merror>/, 'a failed conversion keeps the LaTeX, or is marked unreadable');
   assert.doesNotMatch(ed, /if \(mathml\) \{\s*runs\.push\(\{ type: 'math', mathml, latex \}\);/, 'the old drop-on-failure path is gone');
   assert.match(ed, /exportJSON\(\)\s*\{[\s\S]{0,200}j\.mathml = this\.__mathml/, 'undo history keeps the MathML');
   assert.match(ed, /if \(b\.type === 'math' && !b\.segments\)/, 'display maths inside a sidebar is loaded');

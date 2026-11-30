@@ -47,8 +47,15 @@ const GIVEN_PORT = flag('--port', null);
 
 // The one definition of "browser suite": whatever run-all-tests.mjs classifies as 'browser'.
 const listing = execFileSync(process.execPath, [path.join(__dirname, 'run-all-tests.mjs'), '--list'], { cwd: EMBOSS, encoding: 'utf8' });
-const SUITES = listing.split('\n').map((l) => /^browser\s+(\S+)/.exec(l)?.[1]).filter(Boolean).filter((f) => !FILTER || f.includes(FILTER));
+// Suites that cannot run against the dev server this script uses. tests/test-offline-dist.mjs tests the BUILT app (dist/, served by
+// its own serve.mjs) with the network cut, in Chrome only; against the dev server it failed in every engine, every run (14 Nov 2026).
+// It is run by scripts/release-check.mjs on the build being deployed. Left out here, and said so, never counted as a pass.
+const NEEDS_BUILD = { 'tests/test-offline-dist.mjs': 'tests the built app, offline, in Chrome: run by release-check.mjs (or build-dist, serve dist/, then run it by hand)' };
+const ALL_SUITES = listing.split('\n').map((l) => /^browser\s+(\S+)/.exec(l)?.[1]).filter(Boolean).filter((f) => !FILTER || f.includes(FILTER));
+const LEFT_OUT = ALL_SUITES.filter((f) => NEEDS_BUILD[f]);
+const SUITES = ALL_SUITES.filter((f) => !NEEDS_BUILD[f]);
 if (!SUITES.length) { console.error('No browser suites matched.'); process.exit(2); }
+for (const f of LEFT_OUT) console.log(`not run here: ${f} (${NEEDS_BUILD[f]})`);
 if (argv.includes('--list')) { for (const s of SUITES) console.log(s); console.log(`\n${SUITES.length} browser suite(s) x ${ENGINES.length} engine(s)`); process.exit(0); }
 
 function freePort() {

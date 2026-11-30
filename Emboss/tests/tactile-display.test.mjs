@@ -17,6 +17,7 @@ import {
   isWebBluetoothSupported,
   TactileDisplayManager
 } from '../format/tactile-display.mjs';
+import '../format/tactile-display-connect.mjs';   // R34: connect / disconnect / the hardware write moved here; importing it installs them on TactileDisplayManager
 
 test('charToDotMask: Unicode Braille Patterns', () => {
   // \u2800 = empty cell (0x00)

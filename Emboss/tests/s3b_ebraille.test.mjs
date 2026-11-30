@@ -217,15 +217,16 @@ describe('#19 blank lines of code and blank rows of a raster graphic', () => {
   });
 
   const raster = async (type, lines) => rows((await open(exportToEbraille({ title: 'T', blocks: [{ type, title: 'G', lines }] }, opts()))).html, 'tactile-raster');
-  const TITLE = U('[TACTILE GRAPHIC: G]');
+  // R22 (BANA Tactile Graphics 2022, 5.3.1 and 2.7): the title is a centred heading with a blank line after it, no longer the line "[Tactile graphic: G]"; the picture's own rows follow, as before.
+  const TITLE = U('G');
   test('a raster graphic keeps an internal blank row', async () => {
-    assert.deepEqual(await raster('tactile', ['⠁', '', '⠃']), [TITLE, U('A'), BLANK, U('B')]);
+    assert.deepEqual(await raster('tactile', ['⠁', '', '⠃']), [TITLE, BLANK, U('A'), BLANK, U('B')]);
   });
   test('leading, internal and trailing blank rows of a raster are kept', async () => {
-    assert.deepEqual(await raster('graphic', ['', '⠁', '', '', '⠃', '']), [TITLE, BLANK, U('A'), BLANK, BLANK, U('B'), BLANK]);
+    assert.deepEqual(await raster('graphic', ['', '⠁', '', '', '⠃', '']), [TITLE, BLANK, BLANK, U('A'), BLANK, BLANK, U('B'), BLANK]);
   });
   test('a raster without blank rows is as before', async () => {
-    assert.deepEqual(await raster('tactile', ['⠁', '⠃']), [TITLE, U('A'), U('B')]);
+    assert.deepEqual(await raster('tactile', ['⠁', '⠃']), [TITLE, BLANK, U('A'), U('B')]);
   });
   test('ordinary paragraphs are unchanged: no blank-cell paragraph appears', async () => {
     const e = await open(exportToEbraille({ title: 'T', blocks: [{ type: 'para', text: 'one' }, { type: 'para', text: 'two' }] }, opts()));

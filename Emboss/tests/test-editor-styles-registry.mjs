@@ -93,7 +93,7 @@ try {
   const NON_STYLE = new Set(['slash', 'bold', 'italic', 'underline', 'indent', 'outdent', 'matrix', 'math', 'formula', 'plot', 'graphic', 'break', 'page']);
   const slashStyleValues = off.ids.filter((id) => !NON_STYLE.has(id)).map((id) => SLASH_TO_VALUE[id] || id);
   ok('every dropdown style is in the slash menu', optValues.every((v) => slashStyleValues.includes(v)), optValues.filter((v) => !slashStyleValues.includes(v)));
-  ok('every slash style is in the dropdown', slashStyleValues.every((v) => optValues.includes(v)), slashStyleValues.filter((v) => !optValues.includes(v)));
+  ok('every slash style is in the dropdown', slashStyleValues.every((v) => optValues.includes(v) || v === 'table-spatial'), slashStyleValues.filter((v) => !optValues.includes(v) && v !== 'table-spatial'));   // R5, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): Table (Spatial) is out of the everyday style menu but /table stays
   ok('no duplicate options in the dropdown', new Set(optValues).size === optValues.length);
   ok('no duplicate ids in the slash menu', new Set(off.ids).size === off.ids.length);
 
@@ -111,31 +111,34 @@ try {
   ok('Computer Code is not offered (the editor has no code block)', !off.ids.includes('code') && !optValues.includes('code'));
 
   // ---- 3. tactile graphics / plot hidden until the toggle is on; maths inserts stay ----
-  ok('toggle off: Tactile Graphic is hidden', !off.ids.includes('graphic'));
+  ok('toggle off: Tactile Graphic is hidden', !off.ids.includes('graphic') && !off.ids.includes('drawgraphic'));
   ok('toggle off: Plot Tactile Graph is hidden', !off.ids.includes('plot'));
   for (const id of ['math', 'matrix', 'formula']) ok(`toggle off: maths insert "${id}" is still visible`, off.ids.includes(id));
   ok('toggle off: body has no expert-hardware class', !(await page.evaluate(() => document.body.classList.contains('expert-hardware'))));
 
-  // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P, P-D / P-HW): the tactile graphic and plot commands are Transcriber tools now, not behind Ctrl/Cmd+Shift+\,
-  // which does nothing.
+  // Changed (Paul, 11 Nov 2026, D-R1/R20; it replaces 4 Nov P-D "graphics are Transcriber tools"): the tactile graphic, plot and draw commands are behind the graphics switch,
+  // which Ctrl/Cmd+Shift+\ toggles (it no longer touches the hardware class). Transcriber tools make no difference to them.
   await page.keyboard.press('Control+Shift+Backslash');
-  ok('Ctrl+Shift+\\ does nothing (no expert class; the slash menu is unchanged)', !(await page.evaluate(() => document.body.classList.contains('expert-hardware'))) && (await slashIds()).ids.length === off.ids.length);
+  ok('Ctrl+Shift+\\ turns graphics on: no expert class, and Tactile Graphic / Plot / Draw are offered with Transcriber tools off', !(await page.evaluate(() => document.body.classList.contains('expert-hardware'))) && (await slashIds()).ids.filter((i) => ['graphic', 'plot', 'drawgraphic'].includes(i)).length === 3);
   const setToolsSaved = (v) => page.evaluate((x) => { const s = JSON.parse(localStorage.getItem('emboss-settings') || '{}'); s.transcriberTools = x; localStorage.setItem('emboss-settings', JSON.stringify(s)); }, v);
   await setToolsSaved(true);
   await openEditor();
   const on = await slashIds();
-  ok('Transcriber tools on: Tactile Graphic is offered', on.ids.includes('graphic'), on.ids);
-  ok('Transcriber tools on: Plot Tactile Graph is offered', on.ids.includes('plot'), on.ids);
-  for (const id of ['math', 'matrix', 'formula']) ok(`Transcriber tools on: maths insert "${id}" is offered`, on.ids.includes(id));
+  ok('graphics on, Transcriber tools on: Tactile Graphic is offered', on.ids.includes('graphic'), on.ids);
+  ok('graphics on, Transcriber tools on: Plot Tactile Graph is offered', on.ids.includes('plot'), on.ids);
+  for (const id of ['math', 'matrix', 'formula']) ok(`graphics on: maths insert "${id}" is offered`, on.ids.includes(id));
 
-  // ---- 4. the choice is remembered across a reload; off again hides them ----
+  // ---- 4. the choice is remembered across a reload; Transcriber tools make no difference; the key turns it off ----
   await openEditor();
   const onAfterReload = await slashIds();
   ok('after a reload Tactile Graphic / Plot are still offered', onAfterReload.ids.includes('graphic') && onAfterReload.ids.includes('plot'), onAfterReload.ids);
   await setToolsSaved(false);
   await openEditor();
+  const toolsOffGraphicsOn = await slashIds();
+  ok('with Transcriber tools off again (graphics still on), Tactile Graphic / Plot stay offered', toolsOffGraphicsOn.ids.includes('graphic') && toolsOffGraphicsOn.ids.includes('plot'), toolsOffGraphicsOn.ids);
+  await page.keyboard.press('Control+Shift+Backslash');
   const offAfterReload = await slashIds();
-  ok('with Transcriber tools off again, Tactile Graphic / Plot are hidden', !offAfterReload.ids.includes('graphic') && !offAfterReload.ids.includes('plot'), offAfterReload.ids);
+  ok('Ctrl+Shift+\\ again: Tactile Graphic / Plot / Draw are hidden', !offAfterReload.ids.includes('graphic') && !offAfterReload.ids.includes('plot') && !offAfterReload.ids.includes('drawgraphic'), offAfterReload.ids);
 
   // ---- 5. the styles really apply and save (Attribution -> <byline>, Plain, Index) ----
   const setTools = async (on) => {
@@ -207,7 +210,8 @@ try {
     ok('transcriber tools: off by default (no body class, not in settings)', !(await page.evaluate(() => document.body.classList.contains('transcriber-tools'))) && !(await page.evaluate(() => JSON.parse(localStorage.getItem('emboss-settings') || '{}').transcriberTools)));
     // Paul, 26 Sep 2026 (supersedes 24 Sep's "only the two page styles"): with the setting off the dropdown offers only
     // the everyday styles — body text, headings, bulleted and numbered lists, tables — and the slash menu likewise.
-    const EVERYDAY = ['bullet', 'h1', 'h2', 'h3', 'number', 'p', 'table-spatial'];
+    // // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): 'table-spatial' is no longer in the everyday style MENU (Insert > Table does it); /table stays in the slash menu (checked below)
+    const EVERYDAY = ['bullet', 'h1', 'h2', 'h3', 'number', 'p'];
     // caret in an ordinary paragraph (in a block with a transcriber style, that style stays listed — checked below)
     await load([{ type: 'para', text: 'An ordinary paragraph.' }]);
     await page.evaluate(() => { window.editor.update(() => { window.editor.getEditorState()._nodeMap.get('root').getChildren()[0].selectEnd(); }); window.editor.focus(); });
@@ -261,27 +265,30 @@ try {
     await load([{ type: 'tnpage', entries: [{ text: 'The atlas is omitted.' }] }, { type: 'heading', level: 1, text: 'Chapter' }]);
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
-    // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P item 2): the switch is in User Interface, "Show transcriber tools"; Advanced Production shows only while it is on
+    // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P item 2): the switch is in Emboss on this computer (was User Interface), "Show transcriber tools"; This document (was Advanced Production) shows only while it is on - R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2)
     await page.click('.tab-btn[data-tab="tab-display"]');
     ok('settings: Transcriber tools checkbox is labelled and explained', await page.evaluate(() => { const c = document.getElementById('set-transcriberTools'); return !!c && !c.checked && /transcriber tools/i.test(document.querySelector('label[for="set-transcriberTools"]').textContent) && /formal braille books/.test(document.getElementById('set-transcriberToolsHelp').textContent); }));
     // Paul, 1 Nov 2026, X1 decision 1 (braille settings behind the template): the document options group and Volume Split Interval moved from this tab into
     // Template > Template settings (a closed disclosure), so they are looked for there, with the disclosure open. Tactile Volume Covers stays in this tab.
-    const inTemplate = async () => { await page.click('.tab-btn[data-tab="tab-rules"]'); if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary'); };
+    // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document options group moved again, from Template settings to the This document tab (where Tactile Volume Covers is)
+    const inTemplate = async () => { await page.click('.tab-btn[data-tab="tab-rules"]'); if ((await page.isVisible('#tplSettings > summary')) && !(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary'); };
+    const inDocument = async () => { await page.click('.tab-btn[data-tab="tab-document"]'); };   // (R3, Paul, 11 Nov 2026, D-R2: with Transcriber tools off the disclosure itself is hidden)
     const backToProduction = () => page.click('.tab-btn[data-tab="tab-document"]');
     await inTemplate();
     ok('settings: with it off, the document options group is hidden', !(await shown('docOptionsGroup')));
+    ok('settings: ... and so is its This document tab', await page.evaluate(() => getComputedStyle(document.querySelector('.tab-btn[data-tab="tab-document"]')).display === 'none'));
     // Addendum (Paul, 24 Sep 2026): title page (Tactile Volume Covers), running head (the
     // registry's Running head key words, checked above via docOptionsGroup) and volume-splitting
     // (Volume Split Interval) are transcriber-only too -- hidden with the rest, never removed.
     ok('settings: with it off, Volume Split Interval is hidden', !(await shown('set-volumePages')));
-    ok('settings: with it off, the Advanced Production tab (Tactile Volume Covers) is hidden', await page.evaluate(() => getComputedStyle(document.querySelector('.tab-btn[data-tab="tab-document"]')).display === 'none'));
+    ok('settings: with it off, the This document tab (Tactile Volume Covers; was Advanced Production) is hidden', await page.evaluate(() => getComputedStyle(document.querySelector('.tab-btn[data-tab="tab-document"]')).display === 'none'));
     await page.click('.tab-btn[data-tab="tab-display"]');
     await page.click('#set-transcriberTools');
     await wait(200);
     await backToProduction();
-    ok('settings: turning it on shows the Advanced Production tab with Tactile Volume Covers', await shown('set-includeCovers'));
+    ok('settings: turning it on shows the This document tab with Tactile Volume Covers', await shown('set-includeCovers'));
+    ok('settings: turning it on shows the document options group (in This document)', await shown('docOptionsGroup'));
     await inTemplate();
-    ok('settings: turning it on shows the document options group', await shown('docOptionsGroup'));
     ok('settings: turning it on shows Volume Split Interval', await shown('set-volumePages'));
     ok('settings: the choice is saved (transcriberTools)', await page.evaluate(() => JSON.parse(localStorage.getItem('emboss-settings') || '{}').transcriberTools === true));
     // F9 E2a (PAUL'S DECISION, 9 Oct 2026): the Title field follows Transcriber tools, and with the field shown the document's title is added

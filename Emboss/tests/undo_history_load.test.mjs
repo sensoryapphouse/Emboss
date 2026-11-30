@@ -11,7 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+// R33 step 16 (D-R7): the file import (importFile, modelToLexical) moved to web/editor/import-file.mjs; the checks read both files.
+const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'import-file.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor-node-patches.mjs'), 'utf8');   // R33 step 22, D-R7: the importJSON wrappers (ownImportJSON, origXImportJSON) moved to editor-node-patches.mjs
 
 test('importJSON wrappers only call a class\'s own importJSON', () => {
   assert.match(ed, /const ownImportJSON = \(Klass\) => \(Object\.prototype\.hasOwnProperty\.call\(Klass, 'importJSON'\)/);

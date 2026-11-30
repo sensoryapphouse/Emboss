@@ -21,13 +21,15 @@ const ok = (name, cond, detail = '') => {
   if (cond) { pass++; console.log(`  ✓ ok    ${name}`); }
   else { failures.push({ name, detail }); console.error(`  ✖ FAIL  ${name}${detail ? ': ' + JSON.stringify(detail).slice(0, 700) : ''}`); }
 };
-const SETTINGS = (tools) => ({ simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', expertHardware: false, transcriberTools: tools, cells: 38, lines: 25 });
+// Changed (Paul, 11 Nov 2026, D-R1/R20): the drawing tool is behind the graphics switch (settings.graphics), not Transcriber tools. This suite's "tools" argument now sets both, so
+// "off" is everything off and "on" has the switch on; the hidden/shown-by-switch cases at every Transcriber tools setting are proved in test-graphics-switch.mjs.
+const SETTINGS = (tools) => ({ simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', expertHardware: false, transcriberTools: tools, graphics: tools, cells: 38, lines: 25 });
 const browser = await launchBrowser();
 const errors = [];
 
-async function open(scheme, tools) {
+async function open(scheme, tools, extra = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 }, colorScheme: scheme, acceptDownloads: true });
-  await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem('td')) { sessionStorage.setItem('td', '1'); localStorage.setItem('emboss-settings', JSON.stringify(s)); } } catch {} }, SETTINGS(tools));
+  await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem('td')) { sessionStorage.setItem('td', '1'); localStorage.setItem('emboss-settings', JSON.stringify(s)); } } catch {} }, { ...SETTINGS(tools), ...extra });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${scheme}/${tools}: ${e}`));
   await page.goto(`http://localhost:${PORT}/web/editor/index.html`, { waitUntil: 'load' });
@@ -41,7 +43,7 @@ const drag = async (page, a, b) => { const p = await px(page, a[0], a[1]), q = a
 const click = async (page, x, y) => { const p = await px(page, x, y); await page.mouse.click(p.x, p.y); };
 const status = async (page) => { await page.waitForTimeout(90); return page.evaluate(() => document.getElementById('tdStatus').textContent); };
 const tool = (page, id) => page.click(`#tactileDrawDialog [data-tool="${id}"]`);
-const insertMenuItemShown = (page) => page.evaluate(() => { const b = document.getElementById('btnDrawGraphic'); return !!b && getComputedStyle(b).display !== 'none'; });
+const insertMenuItemShown = (page) => page.evaluate(() => { const b = document.getElementById('btnDrawGraphic'); return !!b && getComputedStyle(b).display !== 'none' && b.offsetParent !== null; });   // R30/R21a (fable-review-11nov.md): offsetParent: the item sits in the Graphic submenu, which must be open to be seen
 async function axeScan(page) {
   if (!(await page.evaluate(() => typeof window.axe === 'object'))) await page.addScriptTag({ path: AXE });
   const r = await page.evaluate(() => window.axe.run(document.getElementById('tactileDrawDialog'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } }));
@@ -64,7 +66,8 @@ try {
   await page.evaluate(() => { window.markDocumentClean(); window.modelToLexical({ blocks: [{ type: 'para', text: 'Before the drawing.' }] }); });
   await page.waitForTimeout(600);
   await page.click('#btnInsertMenu');
-  ok('with Transcriber tools on, Insert has Draw a tactile graphic', await insertMenuItemShown(page));
+  await page.click('#btnGraphicMenu');   // R30: Draw is in the Graphic submenu of Insert
+  ok('with Transcriber tools on, Insert > Graphic has Draw', await insertMenuItemShown(page));
   await page.click('#btnDrawGraphic');
   await page.waitForSelector('#tactileDrawDialog[open]');
   let s = await td(page);
@@ -259,6 +262,16 @@ try {
     const a = await axeScan(p2);
     ok('axe WCAG 2 A/AA: nothing to fix in the drawing dialog (dark)', a.length === 0, a);
     await c2.close();
+  }
+  // R28 (2022 edition 3.4.2): the checks follow the document's own page and standard. A UKAAF 38 x 27 page is not reported against BANA's 40 x 25.
+  console.log(`--- ${ENGINE_LABEL}: checks follow the document (R28) ---`);
+  for (const [name, extra, want] of [['UKAAF 38 x 27', { mode: 'ukaaf', cells: 38, lines: 27 }, false], ['BANA 42 x 26', { mode: 'bana', cells: 42, lines: 26 }, true]]) {
+    const { ctx: c3, page: p3 } = await open('light', true, extra);
+    await p3.evaluate(() => { window.openTactileDrawing(); });
+    await p3.waitForSelector('#tactileDrawDialog[open]');
+    const txt = await p3.evaluate(() => document.getElementById('tactileDrawDialog').querySelector('.td-warns')?.textContent || '');
+    ok(`${name}: ${want ? 'BANA 3.4.2 is reported' : 'no "at most 40 cells by 25 lines" against a UKAAF page'}`, want ? /at most 40 cells by 25 lines/.test(txt) && /BANA 3\.4\.2/.test(txt) : !/at most 40 cells by 25 lines/.test(txt), txt.slice(0, 300));
+    await c3.close();
   }
   ok('no page errors', errors.length === 0, errors);
 } catch (e) {

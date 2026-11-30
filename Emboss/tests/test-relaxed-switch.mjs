@@ -1,5 +1,7 @@
-// Relaxed braille, task 3 (A91; Paul 3 Oct 2026, decision L): the switch. Relaxed braille is OFF unless a link says ?relaxed=1 (then
-// remembered on that computer); ?relaxed=0 turns it off again.
+// Relaxed braille, task 3 (A91; Paul 3 Oct 2026, decision L): the switch. Relaxed braille was OFF unless a link said ?relaxed=1.
+// PAUL, 19 NOV 2026 (feedback of 14 Nov, item 6): "remove the switch. The default is that the full braille code is used and someone has to
+// explicitly turn it off." The expectations below that named ?relaxed=1 / ?relaxed=0 were changed for that reason: the ticks now apply with
+// no query, and ?relaxed=0 changes nothing.
 // STAGE 2 (Paul's plan, 3 Oct 2026) replaced the temporary ?profile=none|all|groupsigns|strong chooser by real reader profiles; then
 // PAUL, 2 NOV 2026: "relaxed braille is part of the template (one name)" - there are no separately named profiles now; the contractions a reader
 // has learned are the ticks of the template in force, kept in the setting `contractions` of emboss-settings (web/settings.mjs). This file puts
@@ -92,21 +94,19 @@ try {
   ok('Quick Mode, no ?relaxed: today\'s contracted braille', flat(r.shown).includes(CONTRACTED), r.shown);
   ok('Quick Mode, no ?relaxed: the downloaded .brf is the braille shown', JSON.stringify(rtrimLines(r.file).filter((l) => l)) === JSON.stringify(r.shown.replace(/\x0c/g, '').split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l)), { file: r.file, shown: r.shown });
   await prime(page, 'none');
-  r = await quickBrf(page, '?relaxed=1');
-  ok('Quick Mode, ?relaxed=1 with nothing ticked: every contraction spelled out', flat(r.shown).includes(SPELLED) && !flat(r.shown).includes(CONTRACTED), r.shown);
+  r = await quickBrf(page, '');
+  ok('Quick Mode, nothing ticked, no query (no switch, Paul 19 Nov 2026): every contraction spelled out', flat(r.shown).includes(SPELLED) && !flat(r.shown).includes(CONTRACTED), r.shown);
   ok('Quick Mode, relaxed: the downloaded .brf is the braille shown', flat(r.file).includes(SPELLED) && JSON.stringify(rtrimLines(r.file).filter((l) => l)) === JSON.stringify(r.shown.replace(/\x0c/g, '').split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l)), { file: r.file, shown: r.shown });
   r = await quickBrf(page, '');
-  ok('Quick Mode, a later visit with no query: still spelled out (remembered)', flat(r.shown).includes(SPELLED), r.shown);
+  ok('Quick Mode, a later visit: still spelled out', flat(r.shown).includes(SPELLED), r.shown);
   await prime(page, 'all');
   r = await quickBrf(page, '');
-  ok('Quick Mode, All ticked (switch on): today\'s braille', flat(r.shown).includes(CONTRACTED), r.shown);
+  ok('Quick Mode, All ticked: today\'s braille', flat(r.shown).includes(CONTRACTED), r.shown);
   await prime(page, 'none');
   r = await quickBrf(page, '');
   ok('Quick Mode, nothing ticked again: spelled out again', flat(r.shown).includes(SPELLED), r.shown);
   r = await quickBrf(page, '?relaxed=0');
-  ok('Quick Mode, ?relaxed=0: contracted again', flat(r.shown).includes(CONTRACTED), r.shown);
-  r = await quickBrf(page, '');
-  ok('Quick Mode, a later visit with no query: still contracted (?relaxed=0 is remembered)', flat(r.shown).includes(CONTRACTED), r.shown);
+  ok('Quick Mode, ?relaxed=0 changes nothing (no switch, Paul 19 Nov 2026): still spelled out', flat(r.shown).includes(SPELLED), r.shown);
   ok('Quick Mode: no page errors', errors.length === 0, errors);
   await ctx.close();
 } catch (e) { ok('Quick Mode run completed', false, String(e && e.stack || e)); }
@@ -135,18 +135,18 @@ try {
   ok('editor, no ?relaxed: today\'s contracted braille', flat(r.brf).includes(CONTRACTED), r.brf);
   ok('editor, no ?relaxed: the braille pane and the downloaded .brf are the document\'s braille', JSON.stringify(noBlank(r.paneLines)) === JSON.stringify(noBlank(rtrimLines(r.file))) && JSON.stringify(noBlank(rtrimLines(r.brf))) === JSON.stringify(noBlank(rtrimLines(r.file))), r);
   await prime(page, 'none');
-  r = await editorState(page, '?relaxed=1');
-  ok('editor, ?relaxed=1 with nothing ticked: every contraction spelled out', flat(r.brf).includes(SPELLED) && !flat(r.brf).includes(CONTRACTED), r.brf);
+  r = await editorState(page, '');
+  ok('editor, nothing ticked, no query (no switch, Paul 19 Nov 2026): every contraction spelled out', flat(r.brf).includes(SPELLED) && !flat(r.brf).includes(CONTRACTED), r.brf);
   ok('editor, relaxed: the braille pane and the downloaded .brf are the document\'s braille', flat(r.file).includes(SPELLED) && JSON.stringify(noBlank(r.paneLines)) === JSON.stringify(noBlank(rtrimLines(r.file))) && JSON.stringify(noBlank(rtrimLines(r.brf))) === JSON.stringify(noBlank(rtrimLines(r.file))), r);
   r = await editorState(page, '');
-  ok('editor, a later visit with no query: still spelled out (remembered)', flat(r.brf).includes(SPELLED), r.brf);
+  ok('editor, a later visit: still spelled out', flat(r.brf).includes(SPELLED), r.brf);
   await prime(page, 'all');
   r = await editorState(page, '');
-  ok('editor, All ticked (switch on): today\'s braille', flat(r.brf).includes(CONTRACTED), r.brf);
+  ok('editor, All ticked: today\'s braille', flat(r.brf).includes(CONTRACTED), r.brf);
+  await prime(page, 'none');
   r = await editorState(page, '?relaxed=0');
-  ok('editor, ?relaxed=0: contracted again', flat(r.brf).includes(CONTRACTED), r.brf);
-  r = await editorState(page, '');
-  ok('editor, a later visit with no query: still contracted (?relaxed=0 is remembered)', flat(r.brf).includes(CONTRACTED), r.brf);
+  ok('editor, ?relaxed=0 changes nothing (no switch, Paul 19 Nov 2026): nothing ticked is still spelled out', flat(r.brf).includes(SPELLED), r.brf);
+  await prime(page, 'all');
   // groupsigns / strong: the sentence changes, and "teacher" keeps only the signs ticked
   await prime(page, 'strong');
   r = await editorState(page, '?relaxed=1');

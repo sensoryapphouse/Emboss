@@ -109,9 +109,12 @@ for (const [s, d] of [
   ['web/docx-export.mjs', 'docx-export.mjs'],
   ['web/export-formats.mjs', 'export-formats.mjs'],   // S5d: the txt / Markdown / HTML saves (imported by editor.mjs)
   ['web/build-info.mjs', 'build-info.mjs'],
+  // R10 (11 Nov 2026): Help's "Standards Emboss follows", built from the data file by the module (both pages load it with a <script>).
+  ['web/standards-help.mjs', 'standards-help.mjs'],
+  ['web/standards.json', 'standards.json'],
   ['web/formulas.js', 'formulas.js'],
-  ['web/tactile-library.js', 'tactile-library.js'],
   ['web/tactile-browser.mjs', 'tactile-browser.mjs'],
+  ['web/tactile-library-store.mjs', 'tactile-library-store.mjs'],   // R27: reads the tactile graphics library (index, records, drawings)
   // W14 (Paul, 4 Nov 2026): the tactile drawing tool, loaded by editor.mjs on demand
   ['web/tactile-draw/index.mjs', 'tactile-draw/index.mjs'],
   ['web/tactile-draw/dialog.mjs', 'tactile-draw/dialog.mjs'],
@@ -125,12 +128,52 @@ for (const [s, d] of [
   ['web/tactile-draw/describe.mjs', 'tactile-draw/describe.mjs'],
   ['web/tactile-draw/dots.mjs', 'tactile-draw/dots.mjs'],
   ['web/tactile-draw/styles.mjs', 'tactile-draw/styles.mjs'],
+  ['web/tactile-draw/pins.mjs', 'tactile-draw/pins.mjs'],   // the Pins view (Paul, 14 Nov 2026)
   ['web/editor/index.html', 'editor/index.html'],
   ['web/editor/editor.mjs', 'editor/editor.mjs'],
   // 28 Sep 2026: the editor's autosave (imported by editor.mjs).
   ['web/editor/autosave.mjs', 'editor/autosave.mjs'],
   // 4 Nov 2026 (X9 / W16): the box over a run of six-key braille (imported by editor.mjs).
   ['web/editor/sixkey-box.mjs', 'editor/sixkey-box.mjs'],
+  // 13 Nov 2026 (R33 step 1): modules split out of editor.mjs, one per step (imported by editor.mjs).
+  ['web/editor/graph-dialog.mjs', 'editor/graph-dialog.mjs'],
+  ['web/editor/print-pages.mjs', 'editor/print-pages.mjs'],
+  ['web/editor/tn-suggest.mjs', 'editor/tn-suggest.mjs'],
+  ['web/editor/reading-voice.mjs', 'editor/reading-voice.mjs'],
+  ['web/editor/box-remove.mjs', 'editor/box-remove.mjs'],
+  ['web/editor/toolbar-fit.mjs', 'editor/toolbar-fit.mjs'],
+  ['web/editor/toc-preview.mjs', 'editor/toc-preview.mjs'],
+  ['web/editor/braille-tabs.mjs', 'editor/braille-tabs.mjs'],
+  ['web/editor/read-aloud.mjs', 'editor/read-aloud.mjs'],
+  ['web/editor/sixkey-input.mjs', 'editor/sixkey-input.mjs'],
+  ['web/editor/dirty-tracking.mjs', 'editor/dirty-tracking.mjs'],
+  ['web/editor/proof-warnings.mjs', 'editor/proof-warnings.mjs'],
+  ['web/editor/block-linking.mjs', 'editor/block-linking.mjs'],
+  ['web/editor/slash-menu.mjs', 'editor/slash-menu.mjs'],
+  ['web/editor/settings-ui.mjs', 'editor/settings-ui.mjs'],
+  ['web/editor/book-details.mjs', 'editor/book-details.mjs'],
+  ['web/editor/word-linking.mjs', 'editor/word-linking.mjs'],
+  ['web/editor/build-model.mjs', 'editor/build-model.mjs'],
+  ['web/editor/render.mjs', 'editor/render.mjs'],
+  ['web/editor/import-file.mjs', 'editor/import-file.mjs'],
+  ['web/editor/ask-text.mjs', 'editor/ask-text.mjs'],
+  ['web/editor/transcriber-tools.mjs', 'editor/transcriber-tools.mjs'],
+  ['web/editor/braille-fmt-dialog.mjs', 'editor/braille-fmt-dialog.mjs'],
+  ['web/editor/insert-layout-menus.mjs', 'editor/insert-layout-menus.mjs'],
+  ['web/editor/emphasis-toolbar.mjs', 'editor/emphasis-toolbar.mjs'],
+  ['web/editor/list-item-commands.mjs', 'editor/list-item-commands.mjs'],
+  ['web/editor/style-menu.mjs', 'editor/style-menu.mjs'],
+  ['web/editor/block-style-toolbar.mjs', 'editor/block-style-toolbar.mjs'],
+  ['web/editor/graphic-card.mjs', 'editor/graphic-card.mjs'],
+  ['web/editor/picture-card.mjs', 'editor/picture-card.mjs'],
+  ['web/editor/table-widget.mjs', 'editor/table-widget.mjs'],
+  ['web/editor/editor-node-patches.mjs', 'editor/editor-node-patches.mjs'],   // R33 step 22: the prototype patches on Lexical's own nodes, the fmt helpers, the list-marker plan
+  ['web/editor/editor-nodes.mjs', 'editor/editor-nodes.mjs'],   // R33 step 22: the 19 node classes
+  ['web/editor/labels.mjs', 'editor/labels.mjs'],   // R33 step 22: tOr
+  ['web/editor/math-fields.mjs', 'editor/math-fields.mjs'],   // R33 step 23: the equation fields and the MathLive field builder
+  ['web/editor/print-page-card.mjs', 'editor/print-page-card.mjs'],   // R33 step 24: the print-page card
+  ['web/editor/editor-state.mjs', 'editor/editor-state.mjs'],   // R33 step 5: the editor's shared state
+  ['web/editor/notices.mjs', 'editor/notices.mjs'],
   ['web/word/index.html', 'word/index.html'],
   ['web/word/word.mjs', 'word/word.mjs'],
   ['engine/louis-browser.mjs', 'engine/louis-browser.mjs'],
@@ -154,6 +197,10 @@ for (const [s, d] of [
   ['format/index-raster.mjs', 'format/index-raster.mjs'],
   ['format/spooler.mjs', 'format/spooler.mjs'],
   ['format/tactile-display.mjs', 'format/tactile-display.mjs'],
+  ['format/tactile-display-connect.mjs', 'format/tactile-display-connect.mjs'],   // R34: the live-connection half; loaded only where the hardware is switched on, but shipped
+  ['format/devices.mjs', 'format/devices.mjs'],
+  ['format/tactile-library.mjs', 'format/tactile-library.mjs'],   // R27: the tactile graphics library's names and pin arithmetic (the dialog, the graphic card)
+  ['format/tactile-rules.mjs', 'format/tactile-rules.mjs'],   // R25: the one set of tactile rules (imported by devices.mjs, tactile-svg, math-plotter and tactile-draw/constants)
   ['format/pef.mjs', 'format/pef.mjs'],
   ['format/ebraille.mjs', 'format/ebraille.mjs'],
   // format/ebraille.mjs is an adapter over the shared eBraille writer, which
@@ -205,6 +252,8 @@ for (const [s, d] of [
   ['input/lang.mjs', 'input/lang.mjs'],
   // 28 Sep 2026: the title page's print copy (imported by the editor).
   ['format/titlepage-print.mjs', 'format/titlepage-print.mjs'],
+  // 13 Nov 2026 (R23): the printed graphic pages for swell paper (imported by the editor).
+  ['format/graphic-pages.mjs', 'format/graphic-pages.mjs'],
 ]) await copyRewrite(resolveSrc(s), path.join(DIST, d));
 
 await copyRaw(path.join(EMBOSS_DIR, 'web/logo.svg'), path.join(DIST, 'logo.svg'));
@@ -225,7 +274,10 @@ await copyRaw(path.join(EMBOSS_DIR, 'web/vendor/speech-script.js'), path.join(DI
 await copyDir(path.join(EMBOSS_DIR, 'web/fonts'), path.join(DIST, 'fonts'));
 await copyDir(path.join(EMBOSS_DIR, 'web/vendor/fonts'), path.join(DIST, 'vendor/fonts'));
 await copyDir(path.join(EMBOSS_DIR, 'web/vendor/sounds'), path.join(DIST, 'vendor/sounds'));
-await copyDir(path.join(EMBOSS_DIR, 'web/tactile-assets'), path.join(DIST, 'tactile-assets'));
+// The tactile graphics library (R27; Paul, 14 Nov 2026): Sensory App House's own, imported by scripts/import-tactile-library.mjs. It is fetched a
+// file at a time as it is used (the index, then a meaning's record and drawing), never precached: about 4,600 files, 91 MB. The placeholder
+// picture-symbol packs (web/tactile-assets, web/tactile-symbols, web/data; D-R5, 11 Nov 2026) were deleted from the repository (Paul, 14 Nov 2026).
+await copyDir(path.join(EMBOSS_DIR, 'web/tactile-library'), path.join(DIST, 'tactile-library'));
 // i18n.mjs tries `/web/locales/<lang>.json` then `/locales/<lang>.json`; the
 // rewrite above turns the first into the second, so only dist/locales is fetched.
 await copyDir(path.join(EMBOSS_DIR, 'web/locales'), path.join(DIST, 'locales'));

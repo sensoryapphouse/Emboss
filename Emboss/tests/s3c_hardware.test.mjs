@@ -63,8 +63,13 @@ function usbMock() {
 }
 
 test('settings keep all four connection choices; anything else is serial; the lists agree', () => {
-  for (const type of ['serial', 'hid', 'ble', 'network']) assert.equal(sanitizeSettings({ connectionType: type }).connectionType, type, type);
-  for (const bad of ['usb', '', null, undefined, 'BLE', 42]) assert.equal(sanitizeSettings({ connectionType: bad }).connectionType, 'serial', String(bad));
+  // R9 (Paul's review of 11 Nov 2026, tests/settings_storage_cleanup.test.mjs): the connection keys are kept only where the hardware is switched on
+  // (hardwareEnabled: window.EMBOSS_HARDWARE), so this check switches it on, as the page half of this suite does; otherwise they are dropped.
+  globalThis.window = { EMBOSS_HARDWARE: true };
+  try {
+    for (const type of ['serial', 'hid', 'ble', 'network']) assert.equal(sanitizeSettings({ connectionType: type }).connectionType, type, type);
+    for (const bad of ['usb', '', null, undefined, 'BLE', 42]) assert.equal(sanitizeSettings({ connectionType: bad }).connectionType, 'serial', String(bad));
+  } finally { delete globalThis.window; }
   assert.deepEqual([...SETTINGS_TYPES], [...CONNECTION_TYPES], 'settings.mjs and spooler.mjs list the same connection types');
 });
 

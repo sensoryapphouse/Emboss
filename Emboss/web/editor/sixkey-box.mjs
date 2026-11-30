@@ -52,7 +52,9 @@ export function initSixkeyBox(opts) {
   box.id = 'sixkeyBox';
   box.hidden = true;
   box.setAttribute('role', 'note');
-  box.setAttribute('aria-label', opts.t('app.sixkey.box_label', 'Braille typed with the six keys'));
+  const setBoxLabel = () => box.setAttribute('aria-label', opts.t('app.sixkey.box_label', 'Braille typed with the six keys'));
+  setBoxLabel();
+  window.addEventListener('i18n:localechange', setBoxLabel);   // made before the interface language is loaded
   document.body.appendChild(box);
 
   let shownEl = null;          // the run's element the box is under

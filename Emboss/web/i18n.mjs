@@ -132,7 +132,8 @@ export function t(key, params = {}) {
   // Parameter interpolation: {name} -> value
   if (params && typeof params === 'object') {
     for (const [k, v] of Object.entries(params)) {
-      raw = raw.replaceAll(`{${k}}`, String(v !== undefined && v !== null ? v : ''));
+      const val = String(v !== undefined && v !== null ? v : '');
+      raw = raw.replaceAll(`{${k}}`, () => val);   // a function, so a value holding "$&" or "$'" is put in as it is
     }
   }
 

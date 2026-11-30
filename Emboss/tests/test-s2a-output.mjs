@@ -32,6 +32,9 @@ const browser = await launchBrowser({ args: ['--no-sandbox'] });
 // A fresh context per section: its own localStorage / IndexedDB, no service worker (so page.route sees every request).
 const newCtx = async (settings, extra = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true, serviceWorkers: 'block', locale: 'en-US', ...extra });
+  // R34 (Paul's review of 11 Nov 2026): the Emboss button's code is not wired up unless the hardware is switched on (hardwareEnabled), and this suite proves the
+  // Emboss output is the current document's, so it switches the hardware on, as tests/test-s3c-hardware.mjs does.
+  await ctx.addInitScript(() => { window.EMBOSS_HARDWARE = true; });
   await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem('s2a-init')) { sessionStorage.setItem('s2a-init', '1'); if (!localStorage.getItem('emboss-settings')) localStorage.setItem('emboss-settings', JSON.stringify(s)); } } catch {} }, settings);
   return ctx;
 };

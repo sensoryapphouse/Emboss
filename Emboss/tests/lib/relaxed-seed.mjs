@@ -16,7 +16,9 @@ export const OLD_ACTIVE_KEY = 'emboss-reader-profile';
  *   active: the name of the template in use (a built-in 'BANA' / 'UKAAF', or one of `templates`); its ticks are put in force
  */
 export function seedEntries({ settings = {}, templates = [], active = null } = {}) {
-  const base = { mode: 'bana', grade: 'g2', brailleCode: 'en-ueb-g2', uiLanguage: 'en', ...settings };
+  // R3 (Paul, 11 Nov 2026, D-R2/R3): the Template pane (picker, Template settings, Braille code) is a Transcriber tool, so these tests - which work with templates and the Braille code list -
+  // start with Transcriber tools on unless a test says otherwise.
+  const base = { mode: 'bana', grade: 'g2', brailleCode: 'en-ueb-g2', uiLanguage: 'en', transcriberTools: true, ...settings };
   const clean = cleanTemplateSettings(base);
   const list = templates.map((t, i) => ({ id: `u-seed${i + 1}`, name: t.name, settings: clean, doc: {}, producer: {}, contractions: cleanContractions(t.contractions) }));
   const mine = list.find((t) => t.name === active);

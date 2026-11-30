@@ -6,6 +6,8 @@
 import { brfCharDots, brfToUnicodeBraille } from '/engine/brf-ascii.mjs';
 import { renderTactileDotCanvas } from '/format/tactile-svg.mjs';
 import { iconSvg } from '/web/icons.mjs';
+import { getDevice, targetFlags } from '/format/devices.mjs';
+import { t } from '/web/i18n.mjs';
 
 // dot d (0..5) → dot numbers 1-6 laid out  1 4 / 2 5 / 3 6
 const COL = (d) => (d < 3 ? 0 : 1);
@@ -79,6 +81,7 @@ export function renderBraille(container, brf, opts = {}) {
   const cellW = Math.round(fontSize / 1.55);
   const rows = opts.rows || null;
   const rowCells = opts.rowCells || null;            // per-row cell→source map (word/cell linking)
+  if (container && container._virtualBraille && container._virtualBraille.cleanup) { try { container._virtualBraille.cleanup(); } catch {} }   // the last draw's scroll and size watchers go
   container.textContent = '';
   container.style.fontSize = `${fontSize}px`;
   container.style.lineHeight = '1.4';
@@ -88,11 +91,12 @@ export function renderBraille(container, brf, opts = {}) {
     brlInput.style.lineHeight = '1.4';
   }
   container.setAttribute('role', 'region');
-  container.setAttribute('aria-label', opts.textMode ? 'Braille cells' : 'Braille');
+  { const k = opts.textMode ? 'app.braille.region_cells' : 'app.braille.region', v = t(k); container.setAttribute('aria-label', v !== k ? v : (opts.textMode ? 'Braille cells' : 'Braille')); }
   if (!opts.textMode) {
     const hint = document.createElement('p');
     hint.className = 'brl-sr-hint';
-    hint.textContent = 'Braille. Each line is exposed as BRF braille ASCII, so a braille display shows the real cells. Set your braille table to English (Eight dot) computer braille.';
+    const h = t('app.braille.sr_hint');
+    hint.textContent = h !== 'app.braille.sr_hint' ? h : 'Braille. Each line is exposed as BRF braille ASCII, so a braille display shows the real cells. Set your braille table to English (Eight dot) computer braille.';
     container.appendChild(hint);
   }
   if (!brf) return;
@@ -126,7 +130,8 @@ export function renderBraille(container, brf, opts = {}) {
       items.push({
         type: 'pagebreak',
         pageNum: pi + 1,
-        height: 32,
+        totalPages: pages.length,
+        height: 44,          // tester feedback of 14 Nov 2026, item 11 (Paul, 19 Nov 2026): a clearer band; style.css .brl-pagebreak is this tall
       });
     }
     const lines = page.split(/\r\n|\n/);
@@ -149,7 +154,7 @@ export function renderBraille(container, brf, opts = {}) {
       const isGraphic = (preview && blockObj && blockObj.type === 'graphic' && !renderedGraphicBlocks.has(b));
       if (isGraphic) renderedGraphicBlocks.add(b);
 
-      const isGraphicSkip = (preview && blockObj && blockObj.type === 'graphic' && opts.tactileGraphics !== false && blockObj.svg && !isGraphic);
+      const isGraphicSkip = (preview && blockObj && blockObj.type === 'graphic' && blockObj.svg && !isGraphic);
       if (isGraphicSkip) {
         rowIndex++;
         continue;
@@ -187,7 +192,13 @@ export function renderBraille(container, brf, opts = {}) {
     if (it.type === 'pagebreak') {
       const sep = document.createElement('div');
       sep.className = 'brl-pagebreak';
-      sep.textContent = `page ${it.pageNum}`;
+      // "Page 2 of 8" in a pill on a dashed line across the pane (was a small grey "PAGE 2"): tester feedback of 14 Nov 2026, item 11,
+      // Paul 19 Nov 2026 "make them clearer in the braille pane". The braille page's own number is still in the braille, as the standard puts it.
+      const label = document.createElement('span');
+      label.className = 'brl-page-label';
+      const said = t('app.braille.page_of', { n: it.pageNum, total: it.totalPages });
+      label.textContent = said === 'app.braille.page_of' ? `Page ${it.pageNum} of ${it.totalPages}` : said;
+      sep.appendChild(label);
       return sep;
     }
 
@@ -207,51 +218,47 @@ export function renderBraille(container, brf, opts = {}) {
       const gWrap = document.createElement('div');
       gWrap.className = 'brl-tactile-graphic-view size-' + (blockObj.size || 'half');
       
-      const emb = opts.embosser || 'generic';
-      const hasGraphics = opts.tactileGraphics !== false;
-      const isTiger = hasGraphics && (emb === 'viewplus' || emb === 'aph');
-      const isIndex = hasGraphics && (emb === 'index');
-      const isMonarch = hasGraphics && (emb === 'monarch');
-      const isDotpad = hasGraphics && (emb === 'dotpad');
-      const isSwell = hasGraphics && (emb === 'swell' || emb === 'piaf');
+      // R1/R2 (Paul, 11 Nov 2026, D-R3): the picture follows the document's one graphics target - opts.graphicsTarget, from devices.mjs graphicsTargetOf(settings):
+      // 'monarch' | 'dotpad' | 'swell' | a graphics embosser model | null (text-only paper: the picture is the BRF's one-line note, not a drawing).
+      const emb = opts.graphicsTarget || null;
+      const { isSwell, isMonarch, isDotpad, isTiger, isIndex } = targetFlags(emb);
 
+      // R21 (fable-review-11nov.md; Paul, 11 Nov 2026: stage 1): the badge says only what this picture is: a preview, for the device the document is made for. Nothing
+      // is sent to a device, and the BRF holds a one-line note, so the old claims ("8-Height 3D Relief", "ESC +g Dot Matrix", "Microcapsule Thermal Tactile",
+      // "60x40 Pin Grid", "Transcriber Note Mode") are gone. Device names come from format/devices.mjs; the colour classes are kept.
       const badge = document.createElement('div');
-      if (isTiger) {
-        badge.className = 'hardware-badge tiger';
-        badge.innerHTML = '<span>' + iconSvg('printer', 'icon icon-inline') + ' ViewPlus Tiger / PixBlaster</span> · <span>8-Height 3D Relief</span>';
-      } else if (isMonarch) {
-        badge.className = 'hardware-badge monarch';
-        badge.innerHTML = '<span>' + iconSvg('printer', 'icon icon-inline') + ' APH Monarch Dynamic Display</span> · <span>32×10 Refreshable Tactile Grid</span>';
-      } else if (isDotpad) {
-        badge.className = 'hardware-badge dotpad';
-        badge.innerHTML = '<span>' + iconSvg('printer', 'icon icon-inline') + ' DotPad 320 Dynamic Display</span> · <span>60×40 Pin Grid + 20-Cell Braille</span>';
-      } else if (isIndex) {
-        badge.className = 'hardware-badge index';
-        badge.innerHTML = '<span>' + iconSvg('printer', 'icon icon-inline') + ' Index Braille / PageBlaster</span> · <span>ESC +g Dot Matrix</span>';
-      } else if (isSwell) {
-        badge.className = 'hardware-badge swell';
-        badge.innerHTML = '<span>' + iconSvg('printer', 'icon icon-inline') + ' Swell Paper / PIAF</span> · <span>Microcapsule Thermal Tactile</span>';
-      } else {
-        badge.className = 'hardware-badge textonly';
-        badge.innerHTML = '<span>' + iconSvg('printer', 'icon icon-inline') + ' Text Embosser</span> · <span>Transcriber Note Mode</span>';
-      }
+      const devName = (id, fallback) => { const d = getDevice(id); return d && d.name ? d.name : fallback; };
+      let kind = 'textonly', badgeName = devName('generic', 'Text braille embosser');
+      if (isTiger) { kind = 'tiger'; badgeName = devName(emb, 'ViewPlus embosser'); }
+      else if (isMonarch) { kind = 'monarch'; badgeName = devName('monarch', 'APH Monarch'); }
+      else if (isDotpad) { kind = 'dotpad'; badgeName = devName('dotpad', 'Dot Pad'); }
+      else if (isIndex) { kind = 'index'; badgeName = devName('index', 'Index braille embosser'); }
+      else if (isSwell) { kind = 'swell'; badgeName = devName('swell', 'Swell paper'); }
+      else if (emb) { kind = 'index'; badgeName = devName(emb, 'Braille embosser'); }   // another graphics embosser (Romeo / Juliet): drawn like an Index
+      badge.className = 'hardware-badge ' + kind;
+      const previewText = emb
+        ? (() => { const v = t('app.graphic.preview_badge', { name: badgeName }); return v && v !== 'app.graphic.preview_badge' ? v : `Preview: ${badgeName}`; })()
+        : (() => { const v = t('app.graphic.text_only_badge'); return v && v !== 'app.graphic.text_only_badge' ? v : 'Text-only paper: the braille holds a note for this picture'; })();
+      badge.textContent = previewText;
       gWrap.appendChild(badge);
 
-      if (hasGraphics && blockObj.svg) {
+      if (emb && blockObj.svg) {
         const canvas = document.createElement('canvas');
         canvas.className = 'tactile-dot-canvas';
         canvas.style.cssText = 'max-width:100%; border-radius:6px; border:1px solid var(--line); margin:4px auto; display:block;';
         gWrap.appendChild(canvas);
         
         renderTactileDotCanvas(canvas, blockObj.svg, {
-          embosser: emb,
+          targetDevice: emb,
           widthCells: blockObj.widthCells || opts.cells || 38,
           heightLines: blockObj.heightLines || 15,
         });
       } else {
         const noteEl = document.createElement('div');
         noteEl.style.cssText = 'padding:10px; font-family:monospace; font-size:1.1em; color:var(--ink); background:var(--btn-bg); border-radius:6px; white-space:normal; overflow-wrap:anywhere;';   // wraps: the braille row around it is white-space:pre (a long description ran off the pane, 4 Nov 2026)
-        noteEl.textContent = `[Transcriber's Note: Tactile diagram — ${blockObj.title || blockObj.alt || 'Graphic'}]`;
+        // what the BRF really holds for this picture (format/document.mjs traceTactileGraphic)
+        const noteTitle = blockObj.title || blockObj.alt || 'Tactile Graphic';
+        noteEl.textContent = (() => { const v = t('app.graphic.note_in_brf', { title: noteTitle }); return v && v !== 'app.graphic.note_in_brf' ? v : `${noteTitle} — Tactile graphic (a note in the BRF file)`; })();
         gWrap.appendChild(noteEl);
       }
       row.appendChild(gWrap);
@@ -441,6 +448,20 @@ export function renderBraille(container, brf, opts = {}) {
     });
   };
   container.addEventListener('scroll', onScroll, { passive: true });
+  // The rows drawn depend on the container's height (renderVisible), so a container made taller after the draw (a window resized, a phone turned, a
+  // panel shown) is drawn again: otherwise it showed a few rows and blank space, and the same braille drawn at the new height looked different
+  // (found by random-action testing, 14 Nov 2026: Quick Mode's preview "after Advanced editor and back" was not the one before).
+  let sizeObserver = null;
+  if (typeof ResizeObserver === 'function') {
+    let lastH = container.clientHeight;
+    sizeObserver = new ResizeObserver(() => {
+      const h = container.clientHeight;
+      if (h === lastH) return;
+      lastH = h;
+      setTimeout(() => { if (container._virtualBraille && container._virtualBraille.isVirtualized() && windowEl.isConnected) renderVisible(); }, 0);   // after the observer's frame
+    });
+    sizeObserver.observe(container);
+  }
 
   renderVisible(true);
 
@@ -544,6 +565,7 @@ export function renderBraille(container, brf, opts = {}) {
     },
     cleanup: () => {
       container.removeEventListener('scroll', onScroll);
+      if (sizeObserver) sizeObserver.disconnect();
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
     },
   };

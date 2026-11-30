@@ -314,7 +314,7 @@ if (on('beta')) {
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true })));
   await sleep(300);
   s = await shown(page);
-  ok('... Ctrl/Cmd+Shift+\\ does nothing', !s.expert && !s.emboss, s);
+  ok('... Ctrl/Cmd+Shift+\\ never reveals the hardware (it is the graphics switch since Paul, 11 Nov 2026, D-R1/R20)', !s.expert && !s.emboss, s);
   await page.goto(`${BASE}/web/editor/index.html?tools=1`, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 });
   await sleep(1000);

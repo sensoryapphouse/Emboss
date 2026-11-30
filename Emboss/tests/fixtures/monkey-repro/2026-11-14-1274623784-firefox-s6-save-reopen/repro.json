@@ -1,0 +1,384 @@
+{
+ "version": 2,
+ "runSeed": "1274623784",
+ "session": 6,
+ "engine": "firefox",
+ "kind": "editor",
+ "doc": "tests/nimas_samples/9780076996285NIMAS.xml",
+ "docSource": "nimas-samples",
+ "docFeatures": null,
+ "docs": {
+  "tests/nimas_samples/9780076996285NIMAS.xml": "docs/00-9780076996285NIMAS.xml"
+ },
+ "settings": {
+  "simpleMode": false,
+  "mode": "bana",
+  "standard": "bana",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": true
+ },
+ "viewport": {
+  "width": 1300,
+  "height": 900
+ },
+ "invariant": "save-reopen",
+ "key": "save-reopen: empty-content-not-saved",
+ "message": "the saved file reopens to different braille [first differing block: empty-content-not-saved] (6 blocks, reopened 5): first tab has 51 lines, reopened tab has 51; first differences: line 28: first tab \"------------------------------------#A\\r\" / reopened tab \"\\r\" | line 29: first tab \"\\r\" / reopened tab \"------------------------------------#A\\r\"",
+ "reproducedWhenShrinking": true,
+ "shrinkTests": 9,
+ "originalActions": 56,
+ "actions": [
+  {
+   "t": "key",
+   "key": "Escape",
+   "n": 1
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.3669,
+   "i": 5,
+   "q": "b",
+   "end": "Enter"
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowRight",
+   "n": 4,
+   "word": true
+  },
+  {
+   "t": "selectAllType",
+   "text": "é"
+  },
+  {
+   "t": "insertAll",
+   "i": 3
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.1916,
+   "i": 6,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnSymRegen",
+   "close": "button"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowRight",
+   "n": 10
+  },
+  {
+   "t": "clickCard",
+   "f": 0.352,
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 3
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.095,
+   "i": 7,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "clickText",
+   "fx": 0.8989,
+   "fy": 0.2318,
+   "n": 2
+  },
+  {
+   "t": "modNav",
+   "key": "ArrowDown",
+   "shift": false
+  },
+  {
+   "t": "menu",
+   "which": "help",
+   "f": 0.8866,
+   "g": 0.3453,
+   "close": "escape"
+  },
+  {
+   "t": "paste",
+   "how": "html",
+   "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>",
+   "text": "\tindented\n\t\tdeeper\nback"
+  },
+  {
+   "t": "selOp",
+   "fx": 0.6031,
+   "fy": 0.2821,
+   "ext": "triple",
+   "n": 10,
+   "fx2": 0.5762,
+   "fy2": 0.8296,
+   "op": "typeOver",
+   "dx": 0.7188,
+   "dy": 0.2306,
+   "key": "Delete",
+   "text": "مرحبا",
+   "f": 0.6905,
+   "fmt": "u"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 1
+  },
+  {
+   "t": "insertAll",
+   "i": 4
+  },
+  {
+   "t": "slash",
+   "q": "",
+   "down": 3,
+   "end": "Backspace"
+  },
+  {
+   "t": "setting",
+   "what": "standard",
+   "close": "escape",
+   "val": "bana"
+  },
+  {
+   "t": "selOp",
+   "fx": 0.5616,
+   "fy": 0.0328,
+   "ext": "shiftClick",
+   "n": 9,
+   "fx2": 0.3969,
+   "fy2": 0.6342,
+   "op": "typeOver",
+   "dx": 0.2301,
+   "dy": 0.8779,
+   "key": "Backspace",
+   "text": "\\",
+   "f": 0.759,
+   "fmt": "b"
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowUp",
+   "n": 11,
+   "word": true
+  },
+  {
+   "t": "blockStyle",
+   "f": 0.332
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.0755,
+   "i": 8,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "selOp",
+   "fx": 0.0377,
+   "fy": 0.9793,
+   "ext": "shiftClick",
+   "n": 5,
+   "fx2": 0.6552,
+   "fy2": 0.7036,
+   "op": "copyPaste",
+   "dx": 0.3758,
+   "dy": 0.073,
+   "key": "Delete",
+   "text": "مرحبا",
+   "f": 0.54,
+   "fmt": "i"
+  },
+  {
+   "t": "check",
+   "which": "perf"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 6
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.5361,
+   "i": 9,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.7706,
+   "i": 10,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.6721,
+   "i": 11,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "insertAll",
+   "i": 5
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.7212,
+   "i": 12,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.3727,
+   "i": 13,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "modNav",
+   "key": "ArrowUp",
+   "shift": false
+  },
+  {
+   "t": "resize",
+   "w": 800,
+   "h": 800
+  },
+  {
+   "t": "key",
+   "key": "End",
+   "n": 1
+  },
+  {
+   "t": "zoom",
+   "how": "key",
+   "dir": "in",
+   "n": 1
+  },
+  {
+   "t": "selOp",
+   "fx": 0.2446,
+   "fy": 0.3805,
+   "ext": "shiftDown",
+   "n": 4,
+   "fx2": 0.9506,
+   "fy2": 0.7653,
+   "op": "typeOver",
+   "dx": 0.7638,
+   "dy": 0.1437,
+   "key": "Backspace",
+   "text": "—",
+   "f": 0.466,
+   "fmt": "i"
+  },
+  {
+   "t": "type",
+   "text": "中文3.14.brown"
+  },
+  {
+   "t": "clickText",
+   "fx": 0.1471,
+   "fy": 0.1942,
+   "n": 1
+  },
+  {
+   "t": "check",
+   "which": "save"
+  },
+  {
+   "t": "paste",
+   "how": "text",
+   "text": "\u0000\u0007 control chars \u001b"
+  },
+  {
+   "t": "type",
+   "text": ":"
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowLeft",
+   "n": 8,
+   "word": false
+  },
+  {
+   "t": "type",
+   "text": "#"
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowLeft",
+   "n": 10,
+   "word": false
+  },
+  {
+   "t": "insertAll",
+   "i": 6
+  },
+  {
+   "t": "dragText",
+   "fx": 0.4887,
+   "fy": 0.7323,
+   "ext": "dbl",
+   "n": 3,
+   "tx": 0.7335,
+   "ty": 0.6305,
+   "alt": false
+  },
+  {
+   "t": "zoom",
+   "how": "key",
+   "dir": "reset",
+   "n": 1
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnTitlepageRegen",
+   "close": "escape"
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.4299,
+   "i": 14,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "setting",
+   "what": "grade",
+   "close": "escape",
+   "val": "g1"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 3
+  },
+  {
+   "t": "type",
+   "text": "``` &amp; ß مرحبا / <b> שלום / >  ? / مرحبا"
+  },
+  {
+   "t": "undoRun",
+   "n": 14,
+   "redo": 6
+  },
+  {
+   "t": "check",
+   "which": "save"
+  }
+ ]
+}

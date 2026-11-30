@@ -1,10 +1,10 @@
 // ONE EMBOSS (Paul, 4 Nov 2026: EMBOSS-TASKS.md section P, "One Emboss — bringing Plus into the beta"). This file used to test the beta lock (feedback 30 Sep 2026,
 // item 15: a page marked <meta name="emboss-beta"> hid Transcriber tools and the hardware controls unless a link had ?tools=1). There is one build now, so it tests that:
 //   - a page marked emboss-beta or emboss-plus (the deploy scripts still write the marker) behaves exactly like an unmarked one;
-//   - everyone starts in everyday braille mode: a first visit saves Transcriber tools OFF, asks no question, and a new user's Settings are Template and User Interface;
+//   - everyone starts in everyday braille mode: a first visit saves Transcriber tools OFF, asks no question, and a new user's Settings are Braille and Emboss on this computer (R4: was Template and User Interface);
 //   - ?tools=1 (links out with testers) turns Transcriber tools on and keeps them on, ?tools=0 turns them off;
-//   - Settings > User Interface > "Show transcriber tools" reveals the Advanced Production tab, the transcriber settings and the tactile graphics, and hides them again;
-//   - writing to devices is put aside: no Emboss button, no Embosser & Hardware tab, Ctrl/Cmd+Shift+\ does nothing;
+//   - Settings > Emboss on this computer > "Show transcriber tools" reveals the This document tab (R4: was Advanced Production) and the transcriber settings, and hides them again (tactile graphics are the separate graphics switch since 11 Nov 2026, R20);
+//   - writing to devices is put aside: no Emboss button, no Embosser & Hardware tab, Ctrl/Cmd+Shift+\ never reveals them (it is the graphics switch, R20);
 //   - "Made for" (Paper / Monarch / DotPad, a template setting): Monarch is 32 x 10 and DotPad 20 x 10, their emulator tab shows beside the braille with Transcriber tools OFF;
 //   - the embosser model shows for everyone (Transcriber tools off too; Paul, 4 Nov 2026) under Made for: Paper and no longer sets the page size; List Format and Table Layout show for everyone;
 //   - "Made for", the embosser model and interpoint / single-sided are saved with a template, the exported template file and the saved document, and come back.
@@ -49,12 +49,12 @@ const goQuick = async (page, q = '') => { await page.goto(BASE + QUICK + q, { wa
 const saved = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emboss-settings') || 'null'); } catch { return null; } });
 const store = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emboss-templates') || 'null'); } catch { return null; } });
 // what a person would see of a thing: not display:none (the dialog may be closed, so its own state, not whether it is on screen)
-const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && (!e.closest('.field') || getComputedStyle(e.closest('.field')).display !== 'none'); }, sel);
-const tabs = (page) => page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.textContent.trim()));
+const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e || e.hidden || getComputedStyle(e).display === 'none') return false; for (let n = e.parentElement; n && n !== document.body && n.tagName !== 'DIALOG' && !n.classList.contains('settings-panel'); n = n.parentElement) if (n.hidden || getComputedStyle(n).display === 'none') return false; return !e.closest('.field') || getComputedStyle(e.closest('.field')).display !== 'none'; }, sel);   // (every ancestor too: R3 hides whole panes with .fmt-transcriber / .fmt-everyday)
+const tabs = (page) => page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => [...b.querySelectorAll('span')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.textContent.trim()).join(' ')));   // innerText: the first tab holds two words, Braille (everyday) and Template (Transcriber tools), one hidden (R3, Paul, 11 Nov 2026, D-R2)
 const state = (page) => page.evaluate(() => ({ tt: document.body.classList.contains('transcriber-tools'), expert: document.body.classList.contains('expert-hardware'), betaClass: document.body.classList.contains('beta-locked') }));
 const pressHardwareToggle = (page) => page.evaluate(() => { const ev = new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }); return window.dispatchEvent(ev) === true; });   // true = nobody took the key
 const openSettings = async (page) => { if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) await page.click('#settingsBtn'); };
-const openTpl = async (page) => { await openSettings(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary'); };
+const openTpl = async (page) => { await openSettings(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); if ((await page.isVisible('#tplSettings > summary')) && !(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary'); };   // (the disclosure is a Transcriber tool; R3, Paul, 11 Nov 2026, D-R2)
 const closeSettings = async (page) => { if (await page.evaluate(() => document.getElementById('settingsDialog').open)) await page.click('#settingsDialog .dialog-foot button'); await page.waitForTimeout(200); };
 const switchTools = async (page, on) => {
   await openSettings(page);
@@ -73,11 +73,12 @@ try {
     await goEditor(page);
     const s = await state(page);
     ok(`${label}: Transcriber tools are off, no beta lock`, !s.tt && !s.betaClass, s);
-    ok(`${label}: Settings has the Template and User Interface tabs only`, (await tabs(page)).join('|') === 'Template|User Interface', await tabs(page));
+    ok(`${label}: Settings has the Braille and Emboss on this computer tabs only (R3, Paul, 11 Nov 2026, D-R2: no "Template" in everyday mode; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed)`, (await tabs(page)).join('|') === 'Braille|Emboss on this computer', await tabs(page));
     ok(`${label}: no Emboss button, no Embosser & Hardware tab`, !(await shown(page, '#embossBtn')) && !(await shown(page, '.tab-btn[data-tab="tab-hardware"]')));
-    ok(`${label}: Ctrl/Cmd+Shift+\\ does nothing (the key is not even taken)`, (await pressHardwareToggle(page)) === true && !(await state(page)).expert);
+    // Changed (Paul, 11 Nov 2026, D-R1/R20): Ctrl/Cmd+Shift+\\ is the graphics switch now, so the key IS taken. What still holds: it never reveals the hardware controls and saves no expertHardware.
+    ok(`${label}: Ctrl/Cmd+Shift+\\ is taken (it is the graphics switch) but never reveals the hardware controls`, (await pressHardwareToggle(page)) === false && !(await state(page)).expert);
     await page.waitForTimeout(200);
-    ok(`${label}: ... and nothing was saved for it`, !((await saved(page)) || {}).expertHardware, await saved(page));
+    ok(`${label}: ... and no expertHardware was saved for it (only graphics)`, !((await saved(page)) || {}).expertHardware && (await saved(page)).graphics === true, await saved(page));
     ok(`${label}: no page errors (editor)`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -87,8 +88,8 @@ try {
     await goQuick(page);
     const st = await saved(page);
     ok(`first visit (${marker || 'unmarked'}): Transcriber tools are saved OFF, and no question is asked`, st && st.transcriberTools === false && (await page.evaluate(() => document.querySelectorAll('dialog[open]').length)) === 0, st);
-    ok(`first visit (${marker || 'unmarked'}): Quick Mode shows no Emboss item and Ctrl/Cmd+Shift+\\ does nothing`, !(await shown(page, '#downloadEmbossItem')) && (await pressHardwareToggle(page)) === true && !(await state(page)).expert);
-    ok(`first visit (${marker || 'unmarked'}): Settings has Template and User Interface only`, (await tabs(page)).join('|') === 'Template|User Interface', await tabs(page));
+    ok(`first visit (${marker || 'unmarked'}): Quick Mode shows no Emboss item and Ctrl/Cmd+Shift+\\ never reveals the hardware (it is the graphics switch; Paul, 11 Nov 2026, D-R1/R20)`, !(await shown(page, '#downloadEmbossItem')) && (await pressHardwareToggle(page)) === false && !(await state(page)).expert);
+    ok(`first visit (${marker || 'unmarked'}): Settings has Braille and Emboss on this computer only (R3, Paul, 11 Nov 2026, D-R2; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed)`, (await tabs(page)).join('|') === 'Braille|Emboss on this computer', await tabs(page));
     ok(`first visit (${marker || 'unmarked'}): no page errors`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -101,7 +102,7 @@ try {
     ok('before the link: Transcriber tools are off', !(await state(page)).tt);
     await goEditor(page, '?tools=1');
     ok('?tools=1 turns Transcriber tools on, and saves the choice', (await state(page)).tt && (await saved(page)).transcriberTools === true);
-    ok('... the Advanced Production tab shows, and the switch in User Interface is ticked', (await tabs(page)).join('|') === 'Template|User Interface|Advanced Production' && (await page.evaluate(() => document.getElementById('set-transcriberTools').checked)), await tabs(page));
+    ok('... the This document tab shows (first), and the switch in Emboss on this computer is ticked (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2: three places in the order This document, Template, Emboss on this computer)', (await tabs(page)).join('|') === 'This document|Template|Emboss on this computer' && (await page.evaluate(() => document.getElementById('set-transcriberTools').checked)), await tabs(page));
     await goEditor(page);
     ok('... and a later visit without the link keeps it on (it is a saved choice, not a lock)', (await state(page)).tt);
     await goEditor(page, '?tools=0');
@@ -114,7 +115,7 @@ try {
     await q.ctx.close();
   }
 
-  // ------------------------------------------------------------------------------------------------ the switch in User Interface
+  // ------------------------------------------------------------------------------------------------ the switch in Emboss on this computer (R4: was User Interface)
   console.log(`--- Show transcriber tools (${ENGINE_LABEL}) ---`);
   {
     const { ctx, page, errors } = await open('', { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en' });
@@ -122,26 +123,27 @@ try {
     await openSettings(page);
     await page.click('.settings-nav .tab-btn[data-tab="tab-display"]');
     const sw = await page.evaluate(() => { const e = document.getElementById('set-transcriberTools'); const l = e.closest('label'); return { inUI: !!e.closest('#tab-display'), label: l.textContent.replace(/\s+/g, ' ').trim(), described: !!document.getElementById(e.getAttribute('aria-describedby')), checked: e.checked }; });
-    ok('the switch is in User Interface, labelled "Show transcriber tools", with one line saying what it adds, and off', sw.inUI && /^Show transcriber tools/.test(sw.label) && /formal braille books/.test(sw.label) && sw.described && !sw.checked, sw);
-    ok('with it off: no Advanced Production tab, no paragraph style, no Insert > Graphic, no Book details', !(await shown(page, '.tab-btn[data-tab="tab-document"]')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')) && !(await shown(page, '#btnTitlepageDetails')));
+    ok('the switch is in Emboss on this computer, labelled "Show transcriber tools", with one line saying what it adds, and off', sw.inUI && /^Show transcriber tools/.test(sw.label) && /formal braille books/.test(sw.label) && sw.described && !sw.checked, sw);
+    ok('with it off: no This document tab (R4: was Advanced Production), no paragraph style, no Book details (and no Insert > Graphic: that is the graphics switch)', !(await shown(page, '.tab-btn[data-tab="tab-document"]')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')) && !(await shown(page, '#btnTitlepageDetails')));
     await page.click('label[for="set-transcriberTools"]');
     await page.waitForTimeout(500);
-    ok('ticking it: the Advanced Production tab appears (Template, User Interface, Advanced Production)', (await tabs(page)).join('|') === 'Template|User Interface|Advanced Production', await tabs(page));
-    ok('... and the transcriber settings, Insert > Graphic and Book details show', (await shown(page, '#set-paragraphStyle')) && (await shown(page, '#btnGraphic')) && (await shown(page, '#btnTitlepageDetails')));
+    ok('ticking it: the This document tab appears (This document, Template, Emboss on this computer) - R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2', (await tabs(page)).join('|') === 'This document|Template|Emboss on this computer', await tabs(page));
+    // Changed (Paul, 11 Nov 2026, D-R1/R20): Insert > Graphic is behind the graphics switch, not Transcriber tools - it stays hidden here.
+    ok('... and the transcriber settings and Book details show, but Insert > Graphic does not (graphics are off)', (await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')) && (await shown(page, '#btnTitlepageDetails')));
     ok('... and it is saved', (await saved(page)).transcriberTools === true);
     await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
-    ok('Advanced Production holds Book details and the covers (not the switch)', (await shown(page, '#btnTitlepageDetails')) && !(await page.evaluate(() => !!document.querySelector('#tab-document #set-transcriberTools'))));
+    ok('This document holds Book details and the covers (not the switch; R4: Advanced Production is folded into it)', (await shown(page, '#btnTitlepageDetails')) && !(await page.evaluate(() => !!document.querySelector('#tab-document #set-transcriberTools'))));
     await page.click('.settings-nav .tab-btn[data-tab="tab-display"]');
     await page.click('label[for="set-transcriberTools"]');
     await page.waitForTimeout(500);
-    ok('unticking it hides them all again', (await tabs(page)).join('|') === 'Template|User Interface' && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')));
-    // unticking while Advanced Production is the open tab goes back to User Interface (the tab disappears under the user)
+    ok('unticking it hides them all again (the first tab is Braille again, R3)', (await tabs(page)).join('|') === 'Braille|Emboss on this computer' && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')));
+    // unticking while This document is the open tab goes back to Emboss on this computer (the tab disappears under the user; R4: renamed)
     await page.click('label[for="set-transcriberTools"]');
     await page.waitForTimeout(300);
     await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
     await page.evaluate(() => { document.getElementById('set-transcriberTools').click(); });   // from outside the tab: the page must not leave an empty panel
     await page.waitForTimeout(400);
-    ok('... if Advanced Production was open it is left, for User Interface (no empty panel)', await page.evaluate(() => document.querySelector('#settingsDialog .tab-btn.active')?.getAttribute('data-tab') === 'tab-display'));
+    ok('... if This document was open it is left, for Emboss on this computer (no empty panel)', await page.evaluate(() => document.querySelector('#settingsDialog .tab-btn.active')?.getAttribute('data-tab') === 'tab-display'));
     ok('no page errors (switch)', errors.length === 0, errors);
     await ctx.close();
   }
@@ -152,10 +154,12 @@ try {
     const { ctx, page, errors } = await open('beta', { simpleMode: label === 'Quick Mode', mode: 'bana', grade: 'g2', uiLanguage: 'en' });
     await go(page);
     await openTpl(page);
-    ok(`${label}: List Format and Table Layout show; paragraph style and volume size stay transcriber settings`, (await shown(page, '#set-listStyle')) && (await shown(page, '#set-tableFormat')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#set-volumePages')));
-    ok(`${label}: Made for, the embosser model and Interpoint / single-sided show for everyone (Transcriber tools off)`, (await shown(page, '#set-madeFor')) && (await shown(page, '#set-embosser')) && (await shown(page, '#set-embosserDuplex')));
+    // Changed (Paul, 11 Nov 2026, D-R2/R3): List Format and Table Layout are no longer asked in everyday mode - they follow the braille rules (the old "show for everyone" decision of 4 Nov is replaced)
+    ok(`${label}: List Format, Table Layout, paragraph style and volume size are not asked (they follow the braille rules)`, !(await shown(page, '#set-listStyle')) && !(await shown(page, '#set-tableFormat')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#set-volumePages')));
+    // Changed (Paul, 11 Nov 2026, D-R3/R2), then (Paul, 28 Nov 2026, replacing D-R3): the embosser model is shown for everyone, for every answer
+    ok(`${label}: Made for and the embosser model show for everyone (Transcriber tools off); Interpoint is not asked (D-R2; Paul, 28 Nov 2026)`, (await shown(page, '#set-madeFor')) && (await shown(page, '#set-embosser')) && !(await shown(page, '#set-embosserDuplex')));
     const labels = await page.evaluate(() => ({ made: document.querySelector('label[for="set-madeFor"]').textContent.trim(), duplex: document.querySelector('label[for="set-embosserDuplex"]').textContent.trim(), simple: document.querySelector('[data-i18n="settings.simple_mode_label"]').textContent.trim(), code: document.querySelector('label[for="set-language"]').textContent.trim() }));
-    ok(`${label}: plain labels ("Made for", "Interpoint or single-sided", "Braille code", "Start in Quick Mode")`, labels.made === 'Made for' && labels.duplex === 'Interpoint or single-sided' && labels.code === 'Braille code' && labels.simple === 'Start in Quick Mode', labels);
+    ok(`${label}: plain labels ("What is this braille made for?" (D-R3), "Interpoint or single-sided", "Braille code", "Start in Quick Mode")`, labels.made === 'What is this braille made for?' && labels.duplex === 'Interpoint or single-sided' && labels.code === 'Braille code' && labels.simple === 'Start in Quick Mode', labels);
     ok(`${label}: no page errors`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -168,7 +172,8 @@ try {
     ok('Transcriber tools are off for this part', !(await state(page)).tt);
     ok('on Paper there is no Monarch or DotPad tab, and the braille pane has a plain label', !(await shown(page, '#tabViewMonarch')) && !(await shown(page, '#tabViewDotPad')) && (await page.evaluate(() => !document.getElementById('brailleSoloLabel').hidden)));
     await openTpl(page);
-    ok('Made for offers Paper, APH Monarch and DotPad', await page.evaluate(() => [...document.querySelectorAll('#set-madeFor option')].map((o) => o.value).join('|') === 'paper|monarch|dotpad'));
+    // Changed (Paul, 11 Nov 2026, D-R3/R2): five answers - paper text only, paper with embossed graphics, paper with swell graphics, Monarch, DotPad
+    ok('Made for offers the five answers', await page.evaluate(() => [...document.querySelectorAll('#set-madeFor option')].map((o) => o.value).join('|') === 'paper|paper-graphics|paper-swell|monarch|dotpad'));
     await page.selectOption('#set-madeFor', 'monarch');
     await page.waitForTimeout(700);
     let st = await saved(page);
@@ -214,7 +219,12 @@ try {
     await goEditor(page);
     await openTpl(page);
     // Paul, 4 Nov 2026 (changed brief): the embosser model is for everyone, not only transcribers
-    ok('Transcriber tools off: the embosser model is shown under Made for: Paper, with its names', (await shown(page, '#set-embosser')) && await page.evaluate(() => [...document.querySelectorAll('#set-embosser option')].map((o) => o.value).join('|') === 'generic|custom|aph|viewplus|braillo|index|romeo'));
+    // Changed (Paul, 11 Nov 2026, D-R3/R2), then (Paul, 28 Nov 2026, replacing D-R3): the model list is always shown, with every paper model; under
+    // "Paper, with embossed graphics" only the models that emboss graphics can be chosen
+    ok('Transcriber tools off: the embosser model is shown under Paper, text only', await shown(page, '#set-embosser'));
+    await page.selectOption('#set-madeFor', 'paper-graphics');
+    await page.waitForTimeout(400);
+    ok('... and under Paper, with embossed graphics, where only the graphics models can be chosen', (await shown(page, '#set-embosser')) && await page.evaluate(() => [...document.querySelectorAll('#set-embosser option')].filter((o) => !o.disabled).map((o) => o.value).join('|') === 'aph|viewplus|index|romeo'));
     await page.selectOption('#set-embosser', 'viewplus');
     await page.waitForTimeout(600);
     let st = await saved(page);
@@ -222,7 +232,7 @@ try {
     ok('... and the template says the embosser model changed', await page.evaluate(() => /embosser model/.test(document.getElementById('tplState').textContent)), await page.textContent('#tplState'));
     await page.selectOption('#set-madeFor', 'monarch');
     await page.waitForTimeout(500);
-    ok('Made for a Monarch: the embosser model goes (it is a paper choice)', !(await shown(page, '#set-embosser')));
+    ok('Made for a Monarch: the embosser model stays shown (Paul, 28 Nov 2026)', await shown(page, '#set-embosser'));
     ok('no page errors (embosser model)', errors.length === 0, errors);
     await ctx.close();
   }
@@ -234,6 +244,7 @@ try {
     await goEditor(page);
     await openTpl(page);
     await page.selectOption('#set-embosserDuplex', 'single');
+    await page.selectOption('#set-madeFor', 'paper-graphics');   // D-R3/R2: the model can be chosen only under this answer; the model is kept when the answer becomes DotPad
     await page.selectOption('#set-embosser', 'index');
     await page.selectOption('#set-madeFor', 'dotpad');
     await page.waitForTimeout(600);
@@ -275,7 +286,7 @@ try {
     await goEditor(page);
     ok('"embosser: Monarch" from the old Settings becomes Made for Monarch: its tab shows; an old hardware switch does nothing', (await shown(page, '#tabViewMonarch')) && !(await state(page)).expert && !(await shown(page, '#embossBtn')));
     await openTpl(page);
-    ok('... Settings shows Made for Monarch, the paper model back at generic, page 32 x 10', (await page.inputValue('#set-madeFor')) === 'monarch' && (await page.inputValue('#set-embosser')) === 'generic' && (await page.inputValue('#set-cells')) === '32' && (await page.inputValue('#set-lines')) === '10');
+    ok('... Settings shows Made for Monarch, the stored paper model back at generic (D-R3: the model list holds graphics models only, so the stored value is read from the settings), page 32 x 10', (await page.inputValue('#set-madeFor')) === 'monarch' && (await page.evaluate(async () => (await import('/web/settings.mjs')).loadSettings().embosser)) === 'generic' && (await page.inputValue('#set-cells')) === '32' && (await page.inputValue('#set-lines')) === '10');
     ok('no page errors (older setup)', errors.length === 0, errors);
     await ctx.close();
   }

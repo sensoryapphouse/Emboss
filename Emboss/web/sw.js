@@ -1,5 +1,5 @@
 // Offline app shell + engine + tables. Cache-first for known assets.
-const CACHE = 'emboss-v121';
+const CACHE = 'emboss-v174';
 const SHELL_WAIT_MS = 3500;   // a page or script the network has not answered in this long comes from the store (when it is stored)
 const ASSETS = [
   '/web/index.html', '/web/style.css', '/web/app.mjs', '/web/manifest.webmanifest', '/web/logo.svg',
@@ -9,17 +9,17 @@ const ASSETS = [
   // with a ?v= cache-buster, which the shell fallback below ignores (ignoreSearch)
   '/web/i18n.mjs', '/web/locales-data.mjs', '/web/locales/en.json',
   '/web/settings.mjs', '/web/settings-panes.mjs', '/web/templates.mjs', '/web/offline-ready.mjs', '/web/icons.mjs', '/web/problem-report.mjs', '/web/braille-table.mjs', '/web/braille-render.mjs', '/web/proofread.mjs', '/web/zip.mjs', '/web/tts.mjs',
-  '/web/handoff-db.mjs', '/web/docx-export.mjs', '/web/export-formats.mjs', '/web/formulas.js', '/web/tactile-library.js', '/web/tactile-browser.mjs',
+  '/web/handoff-db.mjs', '/web/docx-export.mjs', '/web/export-formats.mjs', '/web/formulas.js', '/web/tactile-browser.mjs', '/web/tactile-library-store.mjs',
   // output + hardware layer (imported by both modes — without these an offline first
   // load of app.mjs fails at import time even though the shell itself is cached)
   '/format/spooler.mjs', '/format/pef.mjs', '/format/ebraille.mjs', '/format/cover.mjs',
-  '/format/tactile-display.mjs', '/format/cell-markup.mjs', '/format/cell-dom.mjs',
+  '/format/tactile-display.mjs', '/format/tactile-display-connect.mjs', '/format/cell-markup.mjs', '/format/cell-dom.mjs',
   // the optional-field registry: imported by input/nimas-export.mjs and the editor
   '/format/field-registry.mjs',
   // the eBraille export is an adapter over the shared writer (2026-09-02); offline
   // export needs the writer and its unzip cached too
   '/Translate/ebraille.mjs', '/Translate/unmxl.mjs',
-  '/format/tactile-svg.mjs', '/format/math-plotter.mjs', '/format/tiger-raster.mjs', '/format/index-raster.mjs',
+  '/format/tactile-svg.mjs', '/format/math-plotter.mjs', '/format/devices.mjs', '/format/tactile-rules.mjs', '/format/tactile-library.mjs', '/format/graphic-pages.mjs', '/format/tiger-raster.mjs', '/format/index-raster.mjs',
   '/Translate/braille-codes.mjs', '/Translate/ueb-maths-to-latex.mjs', '/Translate/ueb-symbols.mjs', '/Translate/nemeth-symbols.mjs',
   // offline fonts
   '/web/fonts/inter-latin.woff2', '/web/fonts/inter-latin-ext.woff2',
@@ -28,7 +28,7 @@ const ASSETS = [
   '/web/fonts/inter-vietnamese.woff2',
   '/web/fonts/APH_Braille_Shadows.woff2', '/web/fonts/APH_Braille_Shadows.woff', '/web/fonts/APH_Braille_Shadows.ttf',
   // editor mode
-  '/web/editor/index.html', '/web/editor/editor.mjs', '/web/editor/vendor-lexical.mjs', '/web/vendor/mathlive.min.js',
+  '/web/editor/index.html', '/web/editor/editor.mjs', '/web/editor/editor-state.mjs', '/web/editor/graph-dialog.mjs', '/web/editor/print-pages.mjs', '/web/editor/tn-suggest.mjs', '/web/editor/reading-voice.mjs', '/web/editor/toolbar-fit.mjs', '/web/editor/toc-preview.mjs', '/web/editor/notices.mjs', '/web/editor/box-remove.mjs', '/web/editor/braille-tabs.mjs', '/web/editor/read-aloud.mjs', '/web/editor/sixkey-input.mjs', '/web/editor/dirty-tracking.mjs', '/web/editor/proof-warnings.mjs', '/web/editor/block-linking.mjs', '/web/editor/slash-menu.mjs', '/web/editor/settings-ui.mjs', '/web/editor/book-details.mjs', '/web/editor/word-linking.mjs', '/web/editor/build-model.mjs', '/web/editor/render.mjs','/web/editor/import-file.mjs','/web/editor/ask-text.mjs','/web/editor/transcriber-tools.mjs','/web/editor/braille-fmt-dialog.mjs','/web/editor/insert-layout-menus.mjs', '/web/editor/emphasis-toolbar.mjs', '/web/editor/list-item-commands.mjs', '/web/editor/style-menu.mjs', '/web/editor/block-style-toolbar.mjs', '/web/editor/graphic-card.mjs', '/web/editor/picture-card.mjs', '/web/editor/table-widget.mjs', '/web/editor/editor-node-patches.mjs', '/web/editor/editor-nodes.mjs', '/web/editor/math-fields.mjs', '/web/editor/print-page-card.mjs', '/web/editor/labels.mjs', '/web/editor/autosave.mjs', '/web/editor/sixkey-box.mjs','/web/editor/vendor-lexical.mjs', '/web/vendor/mathlive.min.js',
   '/web/vendor/temml.min.js', '/web/vendor/speech-script.js',
   '/engine/liblouis-wasm.js', '/engine/liblouis-wasm.wasm', '/engine/louis-browser.mjs', '/engine/unicode-nfc.mjs',
   '/engine/maths.mjs', '/engine/maths-core.mjs', '/engine/brf-ascii.mjs',

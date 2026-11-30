@@ -1,4 +1,4 @@
-// The editor's status bar names a word's contractions from COMMON_CONTRACTIONS (web/editor/editor.mjs) when it cannot split the word
+// The editor's status bar names a word's contractions from COMMON_CONTRACTIONS (web/editor/word-linking.mjs) when it cannot split the word
 // into signs. Every entry must be the cells liblouis's UEB grade 2 table actually uses for that contraction: three were wrong
 // (gg as ⠛ = the letter g, character as ⠐⠉, ought as ⠐⠪), so the bar could call any g "gg" (Paul, 3 Oct 2026).
 import test from 'node:test';
@@ -14,7 +14,8 @@ await louis.init(path.join(EMBOSS, 'liblouis', 'tables'));
 const g2 = (t) => brfToUnicodeBraille(louis.translate(t, louis.TABLES.uebG2));
 const g1 = (t) => brfToUnicodeBraille(louis.translate(t, louis.TABLES.uebG1));
 
-const src = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'editor.mjs'), 'utf8');
+// R33 step 13 (D-R7): COMMON_CONTRACTIONS moved with the explanation bar's rule explanation to web/editor/word-linking.mjs (the table's text is unchanged).
+const src = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'word-linking.mjs'), 'utf8');
 const body = src.match(/const COMMON_CONTRACTIONS = \{([\s\S]*?)\};/)[1];
 const entries = [...body.matchAll(/'([^']+)': '([^']+)'/g)].map(([, cell, name]) => ({ cell, name }));
 

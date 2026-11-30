@@ -1,0 +1,824 @@
+{
+ "version": 2,
+ "runSeed": "1274623784",
+ "session": 1,
+ "engine": "webkit",
+ "kind": "editor",
+ "doc": "gen:1274623784-s1",
+ "docSource": "generated",
+ "docFeatures": [
+  "break",
+  "h1",
+  "h3",
+  "h6",
+  "pagenum",
+  "picture-alt",
+  "picture-noalt",
+  "poem",
+  "sidebar",
+  "table"
+ ],
+ "docs": {
+  "gen:1274623784-s1": "docs/00-gen-1274623784-s1.xml",
+  "gen:1274623784-s1-l5": "docs/01-gen-1274623784-s1-l5.html"
+ },
+ "settings": {
+  "simpleMode": false,
+  "mode": "bana",
+  "standard": "bana",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": false
+ },
+ "viewport": {
+  "width": 1600,
+  "height": 1000
+ },
+ "invariant": "save-reopen",
+ "key": "save-reopen: play",
+ "message": "the saved file reopens to different braille [first differing block: play] (block #8 not counting empty ones, play / play): first tab has 451 lines, reopened tab has 451; first differences: line 31: first tab \"  .<#A.> FOX A\\\"6B LR RIV] OV] %AD[\\r\" / reopened tab \"    .<#A.> FOX A\\\"6B LR RIV] OV] %AD[\\r\" | line 32: first tab \"  PAGE /UD5T AB A\\\"6B4^W ^W ^W ^W ^W ^W\\r\" / reopened tab \"    PAGE /UD5T AB A\\\"6B4^W ^W ^W ^W ^W\\r\" | line 33: first tab \"  ^W ^W ^W ^W ^W ^W ^W ^W ^W ^W ^W ^W\\r\" / reopened tab \"    ^W ^W ^W ^W ^W ^W ^W ^W ^W ^W ^W\\r\"",
+ "reproducedWhenShrinking": true,
+ "shrinkTests": 12,
+ "originalActions": 134,
+ "actions": [
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 2
+  },
+  {
+   "t": "clickText",
+   "fx": 0.3738,
+   "fy": 0.66,
+   "n": 2
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnDirectionsPara",
+   "close": "button"
+  },
+  {
+   "t": "clickCard",
+   "f": 0.5666,
+   "n": 1
+  },
+  {
+   "t": "dragText",
+   "fx": 0.0204,
+   "fy": 0.9438,
+   "ext": "shiftDown",
+   "n": 4,
+   "tx": 0.9601,
+   "ty": 0.4959,
+   "alt": true
+  },
+  {
+   "t": "type",
+   "text": "Emboss brown"
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnBlockedPara",
+   "close": "button"
+  },
+  {
+   "t": "expert"
+  },
+  {
+   "t": "undoRedo",
+   "dir": "undo",
+   "n": 2
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 2
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.5235,
+   "i": 39,
+   "q": "",
+   "end": "Escape"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 2
+  },
+  {
+   "t": "expert"
+  },
+  {
+   "t": "expert"
+  },
+  {
+   "t": "setting",
+   "what": "tools",
+   "close": "escape",
+   "val": true
+  },
+  {
+   "t": "clickText",
+   "fx": 0.0757,
+   "fy": 0.3048,
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 6
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowRight",
+   "n": 4
+  },
+  {
+   "t": "insertAll",
+   "i": 3
+  },
+  {
+   "t": "clickCard",
+   "f": 0.5216,
+   "n": 1
+  },
+  {
+   "t": "modNav",
+   "key": "End",
+   "shift": false
+  },
+  {
+   "t": "key",
+   "key": "Shift+Enter",
+   "n": 2
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 5
+  },
+  {
+   "t": "expert"
+  },
+  {
+   "t": "check",
+   "which": "perf"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 6
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnSymRegen",
+   "close": "escape"
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.941,
+   "i": 40,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "clickCard",
+   "f": 0.2879,
+   "n": 1
+  },
+  {
+   "t": "type",
+   "text": "مرحبا\n\\"
+  },
+  {
+   "t": "clickText",
+   "fx": 0.5313,
+   "fy": 0.1772,
+   "n": 1
+  },
+  {
+   "t": "setting",
+   "what": "ui",
+   "close": "escape",
+   "lang": "ru"
+  },
+  {
+   "t": "type",
+   "text": "<b>\nS"
+  },
+  {
+   "t": "undoRedo",
+   "dir": "undo",
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 5
+  },
+  {
+   "t": "zoom",
+   "how": "css",
+   "z": 1.25
+  },
+  {
+   "t": "type",
+   "text": "{x} ("
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.5266,
+   "i": 41,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "clickCard",
+   "f": 0.6651,
+   "n": 1
+  },
+  {
+   "t": "selOp",
+   "fx": 0.2725,
+   "fy": 0.2051,
+   "ext": "shiftDown",
+   "n": 6,
+   "fx2": 0.4666,
+   "fy2": 0.1404,
+   "op": "copyPaste",
+   "dx": 0.6127,
+   "dy": 0.822,
+   "key": "Backspace",
+   "text": "( Braille",
+   "f": 0.3982,
+   "fmt": "u"
+  },
+  {
+   "t": "setting",
+   "what": "ui",
+   "lang": "en",
+   "close": "escape"
+  },
+  {
+   "t": "insert",
+   "f": 0.0278
+  },
+  {
+   "t": "load",
+   "doc": "gen:1274623784-s1-l5"
+  },
+  {
+   "t": "format",
+   "which": "btnScript"
+  },
+  {
+   "t": "zoom",
+   "how": "css",
+   "z": 1
+  },
+  {
+   "t": "clickCard",
+   "f": 0.5037,
+   "n": 1
+  },
+  {
+   "t": "type",
+   "text": "/ - "
+  },
+  {
+   "t": "docTitle",
+   "text": "2"
+  },
+  {
+   "t": "check",
+   "which": "recovery"
+  },
+  {
+   "t": "download",
+   "f": 0.6637
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowRight",
+   "n": 5
+  },
+  {
+   "t": "resize",
+   "w": 1600,
+   "h": 1000
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 11
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 5
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowRight",
+   "n": 2
+  },
+  {
+   "t": "key",
+   "key": "Alt+ArrowDown",
+   "n": 1
+  },
+  {
+   "t": "scroll",
+   "where": "editor",
+   "dy": -800
+  },
+  {
+   "t": "clickCard",
+   "f": 0.8024,
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 4
+  },
+  {
+   "t": "selOp",
+   "fx": 0.9783,
+   "fy": 0.3111,
+   "ext": "shiftDown",
+   "n": 8,
+   "fx2": 0.5237,
+   "fy2": 0.1848,
+   "op": "delete",
+   "dx": 0.4956,
+   "dy": 0.3245,
+   "key": "Delete",
+   "text": "it's",
+   "f": 0.5759,
+   "fmt": "i"
+  },
+  {
+   "t": "dragText",
+   "fx": 0.7818,
+   "fy": 0.4746,
+   "ext": "dbl",
+   "n": 1,
+   "tx": 0.148,
+   "ty": 0.8213,
+   "alt": false
+  },
+  {
+   "t": "blockStyle",
+   "f": 0.0702
+  },
+  {
+   "t": "resize",
+   "w": 560,
+   "h": 800
+  },
+  {
+   "t": "slash",
+   "q": "br",
+   "down": 3,
+   "end": "Enter"
+  },
+  {
+   "t": "dragText",
+   "fx": 0.6686,
+   "fy": 0.991,
+   "ext": "triple",
+   "n": 1,
+   "tx": 0.6547,
+   "ty": 0.9205,
+   "alt": false
+  },
+  {
+   "t": "format",
+   "which": "kbdBold"
+  },
+  {
+   "t": "menu",
+   "which": "settings",
+   "f": 0.7528,
+   "g": 0.6783,
+   "close": "escape"
+  },
+  {
+   "t": "check",
+   "which": "all"
+  },
+  {
+   "t": "key",
+   "key": "Alt+Backspace",
+   "n": 2
+  },
+  {
+   "t": "docTitle",
+   "text": "h,"
+  },
+  {
+   "t": "menu",
+   "which": "insert",
+   "f": 0.0472,
+   "g": 0.154,
+   "close": "escape"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 4
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnDirectionsPara",
+   "close": "escape"
+  },
+  {
+   "t": "type",
+   "text": "\"quoted\""
+  },
+  {
+   "t": "docTitle",
+   "text": "&amp;"
+  },
+  {
+   "t": "selOp",
+   "fx": 0.4312,
+   "fy": 0.5293,
+   "ext": "shiftEnd",
+   "n": 1,
+   "fx2": 0.0451,
+   "fy2": 0.4381,
+   "op": "style",
+   "dx": 0.7024,
+   "dy": 0.901,
+   "key": "Backspace",
+   "text": "½ßΩ```",
+   "f": 0.1245,
+   "fmt": "u"
+  },
+  {
+   "t": "toolbarBtn",
+   "id": "btnSymRegen",
+   "close": "escape"
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.3334,
+   "i": 42,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "type",
+   "text": "12"
+  },
+  {
+   "t": "undoRedo",
+   "dir": "undo",
+   "n": 2
+  },
+  {
+   "t": "dragText",
+   "fx": 0.3807,
+   "fy": 0.1565,
+   "ext": "triple",
+   "n": 2,
+   "tx": 0.1055,
+   "ty": 0.29,
+   "alt": false
+  },
+  {
+   "t": "clickText",
+   "fx": 0.8862,
+   "fy": 0.4286,
+   "n": 3
+  },
+  {
+   "t": "selOp",
+   "fx": 0.3814,
+   "fy": 0.1059,
+   "ext": "shiftDown",
+   "n": 4,
+   "fx2": 0.0351,
+   "fy2": 0.7494,
+   "op": "format",
+   "dx": 0.576,
+   "dy": 0.4188,
+   "key": "Delete",
+   "text": "CAPS",
+   "f": 0.5652,
+   "fmt": "b"
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowRight",
+   "n": 11,
+   "word": false
+  },
+  {
+   "t": "selOp",
+   "fx": 0.589,
+   "fy": 0.4289,
+   "ext": "shiftDown",
+   "n": 9,
+   "fx2": 0.3193,
+   "fy2": 0.0705,
+   "op": "copyPaste",
+   "dx": 0.1181,
+   "dy": 0.8687,
+   "key": "Backspace",
+   "text": "http://x.org Ωשלום",
+   "f": 0.0055,
+   "fmt": "b"
+  },
+  {
+   "t": "clickBraille",
+   "fx": 0.0052,
+   "fy": 0.4608,
+   "n": 1
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowLeft",
+   "n": 8,
+   "word": false
+  },
+  {
+   "t": "slash",
+   "q": "ta",
+   "down": 1,
+   "end": "Enter"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 6
+  },
+  {
+   "t": "selOp",
+   "fx": 0.4146,
+   "fy": 0.4999,
+   "ext": "shiftClick",
+   "n": 2,
+   "fx2": 0.7093,
+   "fy2": 0.0013,
+   "op": "typeOver",
+   "dx": 0.1013,
+   "dy": 0.9741,
+   "key": "Delete",
+   "text": ".",
+   "f": 0.6452,
+   "fmt": "i"
+  },
+  {
+   "t": "blockStyle",
+   "f": 0.4673
+  },
+  {
+   "t": "paste",
+   "how": "text",
+   "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n"
+  },
+  {
+   "t": "check",
+   "which": "perf"
+  },
+  {
+   "t": "undoRedo",
+   "dir": "redo",
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowLeft",
+   "n": 12
+  },
+  {
+   "t": "paste",
+   "how": "html",
+   "html": "<ol><li>a</li><li>b</li></ol><hr><blockquote>quote</blockquote><pre>code\n  line</pre>",
+   "text": "A single pasted line."
+  },
+  {
+   "t": "slashAll",
+   "pf": 0.0965,
+   "i": 43,
+   "q": "",
+   "end": "Enter"
+  },
+  {
+   "t": "insertAll",
+   "i": 4
+  },
+  {
+   "t": "type",
+   "text": ", Emboss / - "
+  },
+  {
+   "t": "key",
+   "key": "PageUp",
+   "n": 1
+  },
+  {
+   "t": "setting",
+   "what": "ui",
+   "close": "button",
+   "lang": "pl"
+  },
+  {
+   "t": "docTitle",
+   "text": "K"
+  },
+  {
+   "t": "setting",
+   "what": "tools",
+   "close": "button",
+   "val": false
+  },
+  {
+   "t": "setting",
+   "what": "ui",
+   "lang": "en",
+   "close": "escape"
+  },
+  {
+   "t": "shiftSel",
+   "key": "ArrowUp",
+   "n": 10,
+   "word": false
+  },
+  {
+   "t": "colorScheme",
+   "v": "light"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowLeft",
+   "n": 5
+  },
+  {
+   "t": "format",
+   "which": "kbdBold"
+  },
+  {
+   "t": "check",
+   "which": "perf"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 3
+  },
+  {
+   "t": "key",
+   "key": "Enter",
+   "n": 1
+  },
+  {
+   "t": "clickText",
+   "fx": 0.2377,
+   "fy": 0.9875,
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowRight",
+   "n": 2
+  },
+  {
+   "t": "selOp",
+   "fx": 0.8533,
+   "fy": 0.7751,
+   "ext": "shiftUp",
+   "n": 5,
+   "fx2": 0.8414,
+   "fy2": 0.4216,
+   "op": "typeOver",
+   "dx": 0.096,
+   "dy": 0.2419,
+   "key": "Delete",
+   "text": "<b>",
+   "f": 0.166,
+   "fmt": "i"
+  },
+  {
+   "t": "selOp",
+   "fx": 0.2164,
+   "fy": 0.5929,
+   "ext": "triple",
+   "n": 10,
+   "fx2": 0.4732,
+   "fy2": 0.3441,
+   "op": "style",
+   "dx": 0.764,
+   "dy": 0.072,
+   "key": "Delete",
+   "text": "*Zbrownمرحبا",
+   "f": 0.5951,
+   "fmt": "u"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowLeft",
+   "n": 6
+  },
+  {
+   "t": "setting",
+   "what": "tools",
+   "close": "button",
+   "val": false
+  },
+  {
+   "t": "roundTrip"
+  },
+  {
+   "t": "clickText",
+   "fx": 0.1405,
+   "fy": 0.4773,
+   "n": 1
+  },
+  {
+   "t": "insert",
+   "f": 0.3374
+  },
+  {
+   "t": "clickBraille",
+   "fx": 0.6109,
+   "fy": 0.1094,
+   "n": 1
+  },
+  {
+   "t": "insertAll",
+   "i": 5
+  },
+  {
+   "t": "type",
+   "text": "}"
+  },
+  {
+   "t": "insertAll",
+   "i": 6
+  },
+  {
+   "t": "undoRedo",
+   "dir": "undo",
+   "n": 2
+  },
+  {
+   "t": "menu",
+   "which": "insert",
+   "f": 0.754,
+   "g": 0.9295,
+   "close": "escape"
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowLeft",
+   "n": 3
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 7
+  },
+  {
+   "t": "type",
+   "text": "andthe"
+  },
+  {
+   "t": "undoRedo",
+   "dir": "undo",
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 3
+  },
+  {
+   "t": "selOp",
+   "fx": 0.0854,
+   "fy": 0.0613,
+   "ext": "triple",
+   "n": 6,
+   "fx2": 0.7223,
+   "fy2": 0.0449,
+   "op": "copyPaste",
+   "dx": 0.1802,
+   "dy": 0.6026,
+   "key": "Backspace",
+   "text": "Z",
+   "f": 0.1962,
+   "fmt": "i"
+  }
+ ]
+}

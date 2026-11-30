@@ -10,6 +10,9 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/web/logo-16.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="/web/apple-touch-icon.png" />
   <meta name="theme-color" content="#1f2a44" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161b22" />
+  <!-- Appearance (Paul, 18 Nov 2026): the saved choice is applied before the first paint, so the page never flashes the other theme. -->
+  <script>try { var t = (JSON.parse(localStorage.getItem('emboss-settings') || '{}') || {}).theme; if (t === 'dark' || t === 'light') { document.documentElement.classList.add(t); document.documentElement.setAttribute('theme', t); } } catch (e) {}</script>
   <link rel="stylesheet" href="/web/style.css" />
   <!-- liblouis WASM glue: exposes globalThis.createLiblouis -->
   <script src="/engine/liblouis-wasm.js"></script>
@@ -96,6 +99,8 @@
     /* One Emboss (Paul, 4 Nov 2026, EMBOSS-TASKS section P): the beta lock is gone, so its .beta-hide / .beta-only rules are too. */
     /* Paragraph style and quotation marks are transcriber settings (Paul, 7 Oct 2026): shown only with Transcriber tools on (Settings > User Interface, shared settings) */
     body:not(.transcriber-tools) .fmt-transcriber { display:none !important; }
+    /* R3 (Paul, 11 Nov 2026, D-R2): the everyday Settings questions are for everyone without Transcriber tools; with them on, the Template pane shows instead. */
+    body.transcriber-tools .fmt-everyday { display:none !important; }
   </style>
 </head>
 <body>
@@ -115,26 +120,26 @@
     <div class="header-row">
       <a class="app-logo-link" href="https://paigebraille.com"
          target="_blank" rel="noopener noreferrer" tabindex="-1"
-         aria-label="Paige Braille website, opens in a new tab">
+         aria-label="Paige Braille website, opens in a new tab" data-i18n-aria="app.header.site_link_aria">
         <img class="app-logo" src="/web/logo.svg" alt="" />
       </a>
       <h1>Emboss</h1>
-      <!-- THE HEADER (Paul, 17 Oct 2026, feedback item 9b): logo and name, then Advanced Editor (the switch to the editor), Load, Export ▾, Help and the gear.
+      <!-- THE HEADER (Paul, 17 Oct 2026, feedback item 9b): logo and name, then Editor (the switch to the editor), Export ▾, Help and the gear.
            It follows Translate's order and look (tester feedback 10 Oct, item 6): pills for the actions, the gear last. Load is the drop zone's "Choose file"; Export
            ▾ holds what the Read / Emboss / Download row above the braille used to do (the braille file, eBraille, send to the embosser; Read is gone from Quick
            Mode). It is a toolbar, ARIA-wise: Left, Right, Home and End move between the buttons as an extra way round (app.mjs, "toolbar arrow keys"), and Tab
            still reaches each one. -->
       <div class="head-right" id="headRight" role="toolbar" aria-label="Emboss controls" data-i18n-aria="app.header.toolbar_aria">
-        <button id="advancedBtn" class="pill-btn" type="button" data-i18n="toolbar.advanced_editor" data-i18n-title="toolbar.advanced_editor" title="Open the Advanced editor — type &amp; format with live braille">Advanced Editor</button>
+        <button id="advancedBtn" class="pill-btn" type="button" data-i18n="toolbar.advanced_editor" data-i18n-title="toolbar.advanced_editor_title" title="Open the editor: type and format your own document, with the braille shown as you go">Editor</button>
         <div class="menu-wrap" id="downloadMenuWrap">
-          <button id="downloadBtn" type="button" class="pill-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="downloadMenu" disabled data-i18n-title="toolbar.export_title" title="Export the braille (BRF, eBraille) or send it to an embosser">
+          <button id="downloadBtn" type="button" class="pill-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="downloadMenu" disabled data-i18n-title="toolbar.export_download_title" title="Download the braille (BRF or eBraille)">
             <svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-download"/></svg>
             <span data-i18n="toolbar.export">Export</span> <svg class="icon icon-caret dropdown-caret" aria-hidden="true" focusable="false"><use href="#icon-nav-arrow-down"/></svg>
           </button>
           <div class="menu-dropdown align-right" id="downloadMenu" role="menu" aria-labelledby="downloadBtn" hidden>
-            <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadBrfItem"><span class="menu-item-icon" aria-hidden="true">⠿</span> <span class="menu-item-lbl" data-i18n="toolbar.download_brf">Braille (BRF)</span></button>
+            <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadBrfItem"><span class="menu-item-icon" aria-hidden="true">⠿</span> <span class="menu-item-lbl" data-i18n="toolbar.download_brf">Braille (BRF)</span><span class="menu-item-hint" data-i18n="toolbar.export_brf_hint">Braille for an embosser or braille display. Pictures become notes.</span></button>
             <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadPefItem" hidden><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10L16 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18L16 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L12 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.download_pef">Embosser (PEF)</span></button>
-            <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadEbrlItem"><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M12 16.01L12.01 15.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 19.4V4.6C7 4.26863 7.26863 4 7.6 4H16.4C16.7314 4 17 4.26863 17 4.6V19.4C17 19.7314 16.7314 20 16.4 20H7.6C7.26863 20 7 19.7314 7 19.4Z" stroke="currentColor" stroke-width="1.5"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.download_ebrl">eBraille 1.0 (.ebrl)</span></button>
+            <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadEbrlItem"><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M12 16.01L12.01 15.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 19.4V4.6C7 4.26863 7.26863 4 7.6 4H16.4C16.7314 4 17 4.26863 17 4.6V19.4C17 19.7314 16.7314 20 16.4 20H7.6C7.26863 20 7 19.7314 7 19.4Z" stroke="currentColor" stroke-width="1.5"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.download_ebrl">eBraille 1.0 (.ebrl)</span><span class="menu-item-hint" data-i18n="toolbar.export_ebrl_hint_quick">Braille for an eBraille reader.</span></button>
             <button type="button" role="menuitem" class="menu-dropdown-item hardware-expert-only" id="downloadEmbossItem"><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M17 13.01L17.01 12.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 17H17M6 10V3.6C6 3.26863 6.26863 3 6.6 3H17.4C17.7314 3 18 3.26863 18 3.6V10M21 20.4V14C21 11.7909 19.2091 10 17 10H7C4.79086 10 3 11.7909 3 14V20.4C3 20.7314 3.26863 21 3.6 21H20.4C20.7314 21 21 20.7314 21 20.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.emboss_menu">Send to embosser</span></button>
           </div>
         </div>
@@ -142,10 +147,11 @@
         <button id="settingsBtn" class="icon-btn" type="button" data-i18n-title="common.settings" data-i18n-aria="common.settings" title="Settings" aria-label="Settings"><svg class="icon icon-settings" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></button>
       </div>
     </div>
-    <p class="sub">document → <strong>BRF</strong> braille · UEB (<span id="settingsSummary">…</span>)<span id="contractionsLabel" class="rp-label" hidden></span></p>
   </header>
 
   <main>
+    <!-- Above the drop box, not in the header (Paul, 18 Nov 2026, from the Paige handover). R5 (fable-review-11nov.md; Paul, 11 Nov 2026: stage 1): plain words ("UK braille rules · contracted · 38 × 27"), and a button that opens Settings. -->
+    <p class="sub"><button type="button" id="settingsSummaryBtn" class="sub-link" aria-haspopup="dialog" data-i18n-title="toolbar.settings_summary_title" title="Change these in Settings"><span id="settingsSummary">…</span></button><span id="contractionsLabel" class="rp-label" hidden></span></p>
     <section id="dropzone" class="dropzone" tabindex="0" data-i18n-aria="dropzone.title" aria-label="Drop a document here or click to choose a file">
       <div class="dz-inner">
         <div class="dz-icon" aria-hidden="true">
@@ -154,9 +160,14 @@
             <path d="M32 30v18" /><path d="M24 38l8-8 8 8" />
           </svg>
         </div>
-        <h2 class="dz-title" data-i18n="dropzone.title">Drop a document here</h2>
-        <p class="dz-or" data-i18n="dropzone.or">or</p>
-        <button id="chooseBtn" type="button" class="pill-btn" data-i18n="dropzone.choose">Choose file</button>
+        <!-- Walk-through, 14 Nov 2026: nothing can be dropped on a phone, so a phone (html.is-phone) reads the second title and no "or". -->
+        <h2 class="dz-title"><span class="phone-hide" data-i18n="dropzone.title">Drop a document here</span><span class="phone-only" data-i18n="dropzone.title_phone">Choose a document or type your text</span></h2>
+        <p class="dz-or phone-hide" data-i18n="dropzone.or">or</p>
+        <div class="dz-actions">
+          <button id="chooseBtn" type="button" class="pill-btn" data-i18n="dropzone.choose">Choose file</button>
+          <!-- R7 (Paul, 11 Nov 2026, D-R4): the other way in, for a sentence or a worksheet copied from elsewhere, and for a phone. -->
+          <button id="typeBtn" type="button" class="pill-btn" aria-expanded="false" aria-controls="typePanel" data-i18n="dropzone.type">Type or paste text</button>
+        </div>
         <div class="dz-formats" data-i18n-aria="dropzone.formats" aria-label="Supported file formats">
           <span class="chip">DOCX</span><span class="chip">DOC</span><span class="chip">ODT</span><span class="chip">EPUB</span>
           <span class="chip">HTML</span><span class="chip">NIMAS XML</span><span class="chip">DAISY</span><span class="chip">MD</span><span class="chip">RTF</span><span class="chip">TXT</span>
@@ -164,6 +175,16 @@
         <input id="fileInput" type="file"
                accept=".docx,.docm,.dotx,.dotm,.doc,.dot,.odt,.ott,.fodt,.epub,.html,.htm,.md,.markdown,.rtf,.txt,.xml,.nimas,.dtbook,.zip,text/plain,text/html,text/xml,application/xml" hidden />
         <p id="fileName" class="dz-file"></p>
+      </div>
+    </section>
+
+    <!-- R7: the typed-text box. Outside the drop zone, whose Enter / Space / click open the file chooser. The text goes the .txt file's route (app.mjs). -->
+    <section id="typePanel" class="type-panel" hidden>
+      <label for="typeText" class="type-label" data-i18n="typetext.label">Text to turn into braille</label>
+      <textarea id="typeText" class="type-text" rows="8" spellcheck="true" data-i18n-placeholder="typetext.placeholder" placeholder="Type or paste your text here. A blank line starts a new paragraph."></textarea>
+      <div class="type-actions">
+        <button id="typeGoBtn" type="button" class="pill-btn type-go" data-i18n="typetext.go" data-i18n-title="typetext.go_title" title="Make the braille (Ctrl+Enter, or Cmd+Enter on a Mac)">Braille it</button>
+        <button id="typeClearBtn" type="button" class="pill-btn" data-i18n="typetext.clear">Clear</button>
       </div>
     </section>
 
@@ -205,21 +226,22 @@
         <p>Emboss has two modes that share the same settings:</p>
         <ul>
           <li><strong>Quick Mode (this screen)</strong>: drop in a document you already have and download the braille.</li>
-          <li><strong>The editor</strong>: write and format your own document, with the braille shown beside it as you type. It has maths, tables, read-aloud and a check of the braille. Open it with <strong>Advanced Editor</strong> at the top of the screen; your document goes with it, and its own Help explains it. Emboss opens at Quick Mode unless you turn off <strong>Settings&nbsp;› User Interface › Start in Quick Mode</strong>; switching between the two does not change that setting. The editor is made for a computer or tablet: on a phone, Emboss works in Quick Mode only.</li>
+          <li><strong>The editor</strong>: write and format your own document, with the braille shown beside it as you type. It has maths, tables, read-aloud and a check of the braille. Open it with <strong>Editor</strong> at the top of the screen; your document goes with it, and its own Help explains it. Emboss opens at Quick Mode unless you turn off <strong>Settings&nbsp;› Emboss on this computer › Start in Quick Mode</strong>; switching between the two does not change that setting. The editor is made for a computer or tablet: on a phone, Emboss works in Quick Mode only.</li>
         </ul>
 
         <h3>How to Use Quick Mode</h3>
         <ol>
-          <li>Drag a document onto the drop area, or click <em>Choose file</em> (<code>.docx · .doc · .odt · .epub · .html · .md · .rtf · .txt · .xml · .nimas · .dtbook</code>, or a NIMAS package <code>.zip</code>). It is brailled straight away and shown as a braille preview. Emboss cannot read PDFs, pictures, spreadsheets or slides: such a file is refused with a message that lists the formats it can read (for a PDF, save it as a Word document first).</li>
-          <li>Open <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong> to choose the braille code and grade, the braille standard, and the page size: pick a <strong>Page size preset</strong> (US braille paper 11 × 11½ in, UK 12-inch paper or A4) or type the cells and lines. The size in use is shown at the top of the screen.</li>
+          <li>Drag a document onto the drop area, or click <em>Choose file</em> (<code>.docx · .doc · .odt · .epub · .html · .md · .rtf · .txt · .xml · .nimas · .dtbook</code>, or a NIMAS package <code>.zip</code>). It is brailled straight away and shown as a braille preview, with the number of braille pages above it. Emboss cannot read PDFs, pictures, spreadsheets or slides: such a file is refused with a message that lists the formats it can read (for a PDF, save it as a Word document first).</li>
+          <li>Or click <strong>Type or paste text</strong>, type or paste into the box, and click <strong>Braille it</strong> (or press Ctrl+Enter, ⌘+Enter on a Mac). It is brailled exactly as a <code>.txt</code> file would be, and the text stays in the box so you can change it and braille it again.</li>
+          <li>Open <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong> to answer five questions: <strong>Braille rules</strong>, <strong>Braille language</strong> (a language other than English, Spanish or French is fetched from the internet the first time you choose it), <strong>Contractions</strong>, <strong>Paper</strong> (US braille paper 11 × 11½ in, UK 12-inch paper or A4, or <strong>Custom size</strong> with the cells and lines you type) and <strong>What is this braille made for?</strong>. The line under the name (rules · contractions · size) shows what is in use; click it to open Settings.</li>
           <li>Click <strong>Export</strong> and choose <strong>Braille (BRF)</strong> or <strong>eBraille</strong>.</li>
         </ol>
 
         <h3>Interface Language</h3>
-        <p>Choose the language of the buttons and menus in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg> › User Interface</strong>. This does not change the braille: choose the braille code separately, in the braille settings.</p>
+        <p>Choose the language of the buttons and menus in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg> › Emboss on this computer</strong>. This does not change the braille: choose the braille code separately, in the braille settings.</p>
 
         <h3>Working with Document Structure</h3>
-        <p>Emboss reads document <em>structure</em> rather than visual styling. In Word, apply <strong>Title</strong> and <strong>Heading&nbsp;1–3</strong> styles for headings, and standard bulleted/numbered lists for lists. In Markdown or HTML, use semantic heading and list tags. House-style choices (indented 3-1 vs block paragraphs, quotation mark exchange, and list formats) can be customized in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong>. Making formal braille books? Switch on <strong>Show transcriber tools</strong> in <strong>Settings › User Interface</strong> for the extra choices.</p>
+        <p>Emboss reads document <em>structure</em> rather than visual styling. In Word, apply <strong>Title</strong> and <strong>Heading&nbsp;1–3</strong> styles for headings, and standard bulleted/numbered lists for lists. In Markdown or HTML, use semantic heading and list tags. House-style choices (indented 3-1 vs block paragraphs, quotation mark exchange, and list formats) can be customized in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong>. Making formal braille books? Switch on <strong>Show transcriber tools</strong> in <strong>Settings › Emboss on this computer</strong> for the extra choices; Settings then has three places, and opens on <strong>Template</strong>. With it on, the document's title is also put into the braille (BANA: the top of the first page and the running heads; UKAAF: the running heads), and a document with no title of its own uses its first heading.</p>
 
         <h3>Maths &amp; Equations (MathCAT)</h3>
         <p>Emboss transcribes mathematics using <a href="https://daisy.github.io/MathCAT/" target="_blank" rel="noopener">MathCAT</a> into <strong>UEB&nbsp;maths</strong> (UKAAF) or <strong>Nemeth Code</strong> (BANA). Word equations (<kbd>Alt + =</kbd>), LaTeX math (<code>$...$</code> or <code>$$...$$</code>), and MathML (<code>&lt;math&gt;...&lt;/math&gt;</code>) are transcribed with full code-switch indicators.</p>
@@ -228,13 +250,20 @@
         <p>Tables are brailled in columns when they fit the braille page. A table too wide for columns is brailled as a listed table (BANA) or in paragraph form (UKAAF). The table layout can be changed in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong>, under <strong>Template settings</strong>.</p>
 
         <h3>Embossing</h3>
-        <p>Export the BRF file and send it to your embosser with the embosser's own software.</p>
+        <p>Export the BRF file and send it to your embosser with the embosser's own software. Emboss does not send braille to an embosser or a braille display itself. The APH Monarch and DotPad choices only show a preview beside the braille.</p>
 
         <h3>Working Offline</h3>
         <p>Emboss works without the internet once it has been opened with a connection. On that first visit it quietly downloads everything it needs (the braille tables, the maths engine and the fonts), and the status line says <strong>Emboss is ready to work offline</strong> once. Help shows whether it is ready, next to the version. A new version arrives the next time Emboss is opened online.</p>
 
         <h3>Standards</h3>
         <p><strong>UKAAF</strong> follows the UK layout guidance (38×27 default); <strong>BANA</strong> follows the US guidance (38×25 default), including the braille page number on the last line rather than the first. The first time Emboss runs it picks the standard that matches your browser's country (BANA in the United States and Canada, UKAAF elsewhere); you can change it in Settings, and changing it sets that standard's usual page size.</p>
+
+        <!-- R10: built from web/standards.json by web/standards-help.mjs (editions to be confirmed by Paul) -->
+        <section id="helpStandards" class="help-standards" aria-labelledby="helpStandardsTitle">
+          <h3 id="helpStandardsTitle" data-i18n="app.standards.title">Standards Emboss follows</h3>
+          <p data-i18n="app.standards.intro">These are the published standards Emboss works to. Where two standards cover the same ground, the one you choose in Settings (UKAAF or BANA) is used.</p>
+          <ul id="helpStandardsList"></ul>
+        </section>
 
         <section id="helpRelaxed" class="help-relaxed" hidden>
           <h3>Contractions (relaxed braille)</h3>
@@ -268,5 +297,6 @@
 
 
   <script type="module" src="/web/app.mjs"></script>
+  <script type="module" src="/web/standards-help.mjs"></script>
 </body>
 </html>

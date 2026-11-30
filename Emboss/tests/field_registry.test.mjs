@@ -135,7 +135,8 @@ test('save format: a document with no optional field writes no bana- field token
 
 // ---------------------------------------------------------------------------------------------------------------
 // 2. Editor carry.
-const EDITOR = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'editor.mjs'), 'utf8');
+// R33 step 16 (D-R7): the loader's setFmt calls moved to web/editor/import-file.mjs; the scan reads both files.
+const EDITOR = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'import-file.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'braille-fmt-dialog.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'editor-nodes.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'editor-node-patches.mjs'), 'utf8');   // R33 step 22, D-R7: the FMT_*_KEYS and the node classes' fmt code moved to editor-node-patches.mjs / editor-nodes.mjs   // R33 step 17 (D-R7): the Braille formatting dialog moved to braille-fmt-dialog.mjs (BF_SPECIAL entries are two spaces deeper there)
 const INDEX = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'index.html'), 'utf8');
 // Keys the editor keeps in a node's fmt that are not formatting fields of their own.
 const EDITOR_ONLY_FMT_KEYS = {
@@ -218,7 +219,7 @@ test('UI: the dialog and Settings controls are generated (none hand-built in ind
   assert.match(fs.readFileSync(path.join(EMBOSS, "web", "settings-panes.mjs"), "utf8"), /<fieldset id="docOptionsGroup"/);
   // every special control has its explicit editor code
   const special = R.ALL_CONTROLS.filter((c) => c.codec === 'special').map((c) => c.id);
-  const handled = new Set([...EDITOR.matchAll(/^  (fmt\w+): \{/gm)].map((m) => m[1]));
+  const handled = new Set([...EDITOR.matchAll(/^ {2,4}(fmt\w+): \{/gm)].map((m) => m[1]));
   for (const id of special) assert.ok(handled.has(id) || /^fmtSym[12]$/.test(id), `${id}: BF_SPECIAL entry`);
   for (const id of special) assert.ok(new RegExp(`${id}:`).test(EDITOR.slice(EDITOR.indexOf('function bfResolveTarget'))), `${id}: its value is read in bfResolveTarget`);
 });
@@ -303,4 +304,25 @@ test('cache key: fields without a sample that the formatter reads are in the key
   // and every such field is listed: a field with no sample that formatBlock reads must be one of these
   const noSample = R.FIELDS.filter((f) => f.affectsBraille && !samplesOf(f).length && (f.cache === 'key')).map((f) => f.key).sort();
   assert.deepEqual(noSample, ['continuation', 'continued', 'subdivisionHeading', 'xref'].sort(), 'a new cache:key field without a sample needs a check here');
+});
+
+// R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the "This document" pane groups the document options under seven headings and shows each only for the
+// standard it applies to. Every document option has a place, in a heading that exists, and the heading words are en.json's.
+test('R4: every document option has a heading and an applicable standard; the heading words are en.json\'s', () => {
+  const EN = JSON.parse(fs.readFileSync(path.join(EMBOSS, 'web', 'locales', 'en.json'), 'utf8'));
+  const get = (key) => key.split('.').reduce((o, k) => (o ? o[k] : undefined), EN);
+  const ids = R.GROUPS.find((g) => g.id === 'docOptionsGroup').controls;
+  assert.deepEqual(Object.keys(R.DOC_OPTION_PLACE).sort(), [...ids].sort(), 'DOC_OPTION_PLACE holds exactly the document options of the Settings group');
+  const groups = R.DOC_OPTION_GROUPS.map((g) => g.id);
+  assert.deepEqual(R.DOC_OPTION_GROUPS.map((g) => g.text), ['Pages and volumes', 'Lists', 'Contents', 'Glossaries and indexes', 'Emphasis and marks', 'Foreign language', 'End markers']);
+  for (const g of R.DOC_OPTION_GROUPS) assert.equal(get(g.key), g.text, `${g.key} is in en.json with the same words`);
+  for (const [id, p] of Object.entries(R.DOC_OPTION_PLACE)) {
+    assert.ok(groups.includes(p.group), `${id} is under a heading that exists`);
+    assert.ok(p.standard === undefined || p.standard === 'bana' || p.standard === 'ukaaf', `${id}: standard is bana, ukaaf or absent (both)`);
+  }
+  // the help text says which standard an option is for; the table must not contradict it
+  for (const c of R.ALL_CONTROLS.filter((x) => x.group === 'doc')) {
+    const std = R.DOC_OPTION_PLACE[c.id].standard;
+    if (/^(BANA|UKAAF) only/.test(c.help)) assert.equal(std, /^BANA/.test(c.help) ? 'bana' : 'ukaaf', `${c.id}: its help text says "${c.help.slice(0, 12)}"`);
+  }
 });

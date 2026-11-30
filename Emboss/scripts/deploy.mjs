@@ -14,9 +14,9 @@
 //   --dry-run             Do everything except the wrangler upload and the
 //                         git tag: build in the scratch worktree, run
 //                         check-dist, then report what would have shipped.
-//   --beta                A beta build: Transcriber tools and the hardware controls are locked
-//                         off and hidden unless a link with ?tools=1 unlocks them on that
-//                         computer (feedback 30 Sep item 15, Paul 2 Oct; build-dist.mjs).
+//   --beta                A beta build: writes <meta name="emboss-beta" content="1"> into both pages,
+//                         which the pages now ignore (One Emboss, Paul 4 Nov 2026: no beta lock;
+//                         was feedback 30 Sep item 15, Paul 2 Oct). It also publishes the public mirror.
 //   --plus                Deploy to Emboss Plus, https://emboss-plus.pages.dev (Paul, 16 Oct 2026): a separate Cloudflare
 //                         Pages project carrying the FULL build — Transcriber tools and the hardware controls (Ctrl+Shift+\)
 //                         available, as without --beta. Never with --beta. Its own tag series, emboss-plus-YYYY-MM-DD-vNNN.

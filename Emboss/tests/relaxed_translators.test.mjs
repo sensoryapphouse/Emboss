@@ -7,7 +7,7 @@
 //  - no option, relaxed null, or the All profile (a Set of every key): braille AND inputPos identical to today, over a sweep;
 //  - a Set that leaves signs out, with the UEB grade 2 table: exactly relaxTranslation's output; translate = translatePos().braille;
 //  - the grade 1 table and any other braille code are never relaxed;
-//  - the switch: off unless ?relaxed=1 (remembered), ?relaxed=0 turns it off, profile null when off (Stage 2: the profile in use is the stored reader profile);
+//  - no switch (Paul, 19 Nov 2026): the profile in use is always the settings' contractions, null (the full code) until someone unticks some;
 //  - a whole document formatted with the 'none' profile has no contraction cells in a sample sentence and is still laid out, in BANA
 //    and UKAAF, and the classic path (formatDocument) and the editor path (formatDocumentAsync with translatePos) agree.
 import test from 'node:test';
@@ -136,26 +136,25 @@ function withBrowserGlobals(search, store) {
 // null = All, else a list of catalogue keys; a template carries them, web/templates.mjs). The two tests below were changed for that reason only: the switch
 // (?relaxed=1 / ?relaxed=0) behaves exactly as before; the ticks now come from the settings' `contractions`, not from a stored reader profile.
 const SETTINGS = (contractions) => JSON.stringify({ mode: 'bana', grade: 'g2', brailleCode: 'en-ueb-g2', contractions });
-test('the switch: off by default; ?relaxed=1 turns it on and is remembered; ?relaxed=0 turns it off; the ticks are the settings\' contractions', async () => {
+// PAUL, 19 NOV 2026 (feedback of 14 Nov, item 6: "remove the switch. The default is that the full braille code is used and someone has to
+// explicitly turn it off"): there is no ?relaxed= switch any more. Relaxed braille is always available; the full code (every contraction, null = All)
+// is used until someone unticks contractions. This test replaces "the switch: off by default; ?relaxed=1 turns it on ..." for that reason.
+test('no switch: the ticks in force are always the settings\' contractions, whatever the link says; nothing stored is the full code', async () => {
   const { relaxedEnabled, activeRelaxedProfile } = await import('../web/settings.mjs');
-  const store = { 'emboss-settings': SETTINGS([]) };                          // a template with nothing ticked is in force (stored on this computer, the test's localStorage)
+  const store = {};
   let restore = withBrowserGlobals('', store);
   try {
-    assert.equal(relaxedEnabled(), false);
-    assert.equal(activeRelaxedProfile(), null, 'switched off: null (All) whatever ticks are in force');
-    restore(); restore = withBrowserGlobals('?relaxed=1', store);
     assert.equal(relaxedEnabled(), true);
+    assert.equal(activeRelaxedProfile(), null, 'nothing stored: the full code (All)');
+    store['emboss-settings'] = SETTINGS([]);                                 // a template with nothing ticked is in force
     const p = activeRelaxedProfile();
-    assert.ok(p instanceof Set && p.size === 0, 'the ticks in force: the empty Set');
-    restore(); restore = withBrowserGlobals('', store);                       // a later visit, no query: remembered
-    assert.equal(relaxedEnabled(), true);
-    assert.equal(activeRelaxedProfile().size, 0);
-    restore(); restore = withBrowserGlobals('?relaxed=0', store);
-    assert.equal(relaxedEnabled(), false);
-    assert.equal(activeRelaxedProfile(), null, 'null (All) whatever is stored, when off');
-    restore(); restore = withBrowserGlobals('', store);
-    assert.equal(relaxedEnabled(), false, '?relaxed=0 is remembered too');
-    assert.equal(activeRelaxedProfile(), null);
+    assert.ok(p instanceof Set && p.size === 0, 'the ticks in force: the empty Set, with no ?relaxed=1');
+    for (const q of ['?relaxed=0', '?relaxed=1', '']) {
+      restore(); restore = withBrowserGlobals(q, store);
+      assert.equal(relaxedEnabled(), true, `${q || 'no query'}: still on`);
+      assert.equal(activeRelaxedProfile().size, 0, `${q || 'no query'}: the ticks still apply`);
+    }
+    assert.ok(!Object.hasOwn(store, 'emboss-relaxed'), 'the old switch is not written');
   } finally { restore(); }
 });
 

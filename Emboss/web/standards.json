@@ -1,0 +1,85 @@
+{
+  "_comment": "R10 (Fable review 11 Nov 2026): the standards Emboss works to, shown in Help on both pages (section 'Standards Emboss follows', built from this file by web/standards-help.mjs). EDITIONS (Paul, 13 Nov 2026: keep as written, marked to check; questions STD-NEMETH-1 for KD and STD-UK-1 for a UK transcriber in docs/questions-register.md; not in the public README until confirmed): titles and editions below were read from the title pages of the reference copies in references/ (the 'source' field, not shown on screen), except Nemeth and eBraille (taken from Emboss/docs/standards-map.md and format/ebraille.mjs) and NIMAS (input/nimas-export.mjs). Plain English; no other braille software is named.",
+  "standards": [
+    {
+      "id": "rueb",
+      "title": "The Rules of Unified English Braille",
+      "issuer": "International Council on English Braille (ICEB)",
+      "edition": "Third Edition, 2024",
+      "governs": "The braille code itself for English: which signs are used for letters, contractions, capitals, numbers, punctuation and symbols.",
+      "source": "references/iceb/rueb-2024.pdf"
+    },
+    {
+      "id": "gtm",
+      "title": "Unified English Braille: Guidelines for Technical Material",
+      "issuer": "International Council on English Braille (ICEB)",
+      "edition": "2008 version, updated August 2014",
+      "governs": "Mathematics, science and computer notation in Unified English Braille.",
+      "source": "references/iceb/guidelines-technical-material-2014.pdf"
+    },
+    {
+      "id": "ukaaf-maths",
+      "title": "Additional Guidance on UEB Mathematics",
+      "issuer": "UK Association for Accessible Formats (UKAAF)",
+      "edition": "2022 copy",
+      "governs": "How UK transcribers set out Unified English Braille mathematics: spacing, dividing expressions over lines and the choice of grade 1 indicators. Used with the UKAAF standard.",
+      "source": "references/ukaaf/ueb-maths-guidelines.pdf"
+    },
+    {
+      "id": "nemeth",
+      "title": "The Nemeth Braille Code for Mathematics and Science Notation",
+      "issuer": "Braille Authority of North America (BANA)",
+      "edition": "1972 Revision, with the updates BANA has published since (2007 to 2016)",
+      "governs": "Mathematics and science in braille when the Nemeth Code is chosen. The maths is converted by the MathCAT maths engine.",
+      "source": "Emboss/docs/standards-map.md (BANA Formats 1.2.6a, 1.3.2); no copy of the code itself is held in references/"
+    },
+    {
+      "id": "bana-formats",
+      "title": "Braille Formats: Principles of Print-to-Braille Transcription",
+      "issuer": "Braille Authority of North America (BANA)",
+      "edition": "2016, with the January 2020 addendum, the March 2024 updates and errata, and the June 2024 changes to the foreign language sections",
+      "governs": "How a braille page is laid out in the BANA standard: title pages, headings, paragraphs, lists, tables, page numbers and running heads.",
+      "source": "references/bana/ (braille-formats-2016.pdf, addendum_tobraille_formats__01232020_final_v3.pdf, Updates_Braille_Formats_2016.pdf, Errata_Braille_Formats_2016.pdf, Changes_Foreign_Language_Sections_Braille_Formats_2016.pdf)"
+    },
+    {
+      "id": "ukaaf-b004",
+      "title": "Guiding Principles for the Presentation of Braille (B004)",
+      "issuer": "UK Association for Accessible Formats (UKAAF)",
+      "edition": "2016",
+      "governs": "How a braille page is laid out in the UKAAF standard: headings, running headers, page numbers, paragraphs, lists and tables.",
+      "source": "references/ukaaf/presentation-guidelines-B004.pdf"
+    },
+    {
+      "id": "ukaaf-foreign",
+      "title": "Transcribing Foreign Language Material in UEB, and UK Home Nation Languages as a Second Language in Braille",
+      "issuer": "UK Association for Accessible Formats (UKAAF)",
+      "edition": "Current UKAAF guidance (the home nation languages paper is dated January 2026)",
+      "governs": "Words and passages in other languages inside an English text, in the UKAAF standard.",
+      "source": "references/ukaaf/foreign-language-guidelines.pdf, references/ukaaf/home-nation-languages.pdf"
+    },
+    {
+      "id": "bana-tactile",
+      "title": "Guidelines and Standards for Tactile Graphics",
+      "issuer": "Braille Authority of North America (BANA)",
+      "edition": "2022",
+      "governs": "How a tactile graphic (a raised picture, graph or diagram) is drawn and placed in a braille document.",
+      "source": "references/bana-tactile-graphics/Tactile Graphics Standards and Guidelines 2022.pdf"
+    },
+    {
+      "id": "nimas",
+      "title": "NIMAS 1.1, saved as DAISY DTBook 2005-3 (ANSI/NISO Z39.86-2005)",
+      "issuer": "NIMAS: the US National Instructional Materials Accessibility Standard; DTBook: NISO and the DAISY Consortium",
+      "edition": "NIMAS 1.1; DTBook 2005-3",
+      "governs": "The structured document file Emboss saves and reads, which keeps headings, lists, tables and equations.",
+      "source": "references/dtd/ (dtbook-2005-3.dtd); Emboss/input/nimas-export.mjs"
+    },
+    {
+      "id": "ebraille",
+      "title": "eBraille",
+      "issuer": "DAISY Consortium",
+      "edition": "Version 1.0 (published August 2025)",
+      "governs": "The digital braille file (.ebrl) for refreshable braille displays and other reading devices.",
+      "source": "Emboss/format/ebraille.mjs (EBRAILLE_VERSION)"
+    }
+  ]
+}

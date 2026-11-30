@@ -198,7 +198,8 @@ test('a table with no columns is columnar (nothing to warn about)', () => {
 // ---- editor source checks (editor.mjs only runs in a browser) ----------------------
 
 test('the editor uses contenteditable table cells, not <input>, and shows the too-wide badge', () => {
-  const src = fs.readFileSync(path.join(here, '../web/editor/editor.mjs'), 'utf8');
+  // R33 step 21 (D-R7, 29 Nov 2026): the table-cell widget (contentEditable cells, the 'table-cell-input' class) moved to table-widget.mjs; the too-wide badge (updateTableWarningBadge) stays in editor.mjs. Both are read.
+  const src = fs.readFileSync(path.join(here, '../web/editor/editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '../web/editor/table-widget.mjs'), 'utf8');
   assert.match(src, /contentEditable = 'true'/, 'table cells are contenteditable');
   assert.match(src, /'table-cell-input/, 'the cell class name is kept for existing CSS/linking hooks');
   assert.doesNotMatch(src, /input\.className = 'table-cell-input/, 'no more <input> cell construction');

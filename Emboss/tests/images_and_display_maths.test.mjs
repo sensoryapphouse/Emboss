@@ -63,7 +63,8 @@ test('braille: caption, label, description; decorative image omitted', () => {
 });
 
 test('editor: ImageNode registered; equation-only paragraph saved as a math block (source check)', () => {
-  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 14 (D-R7): buildModel and nodeToRuns moved to web/editor/build-model.mjs; the check reads both files (the same text, two spaces deeper inside createBuildModel()).
+  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'build-model.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'import-file.mjs'), 'utf8');   // R33 step 16 (D-R7): the loader (appendBlock, fillFromBlock, applyEmphasis) moved to web/editor/import-file.mjs
   assert.match(ed, /nodes: \[[^\]]*ImageNode/);
   assert.match(ed, /parent\.append\((fmtFromBlock\()?\$createImageNode\(b\)/);   // fmtFromBlock carries pageBreakBefore etc. (24 Sep)
   assert.match(ed, /solid\.length === 1 && solid\[0\]\.type === 'math'/);
@@ -71,7 +72,8 @@ test('editor: ImageNode registered; equation-only paragraph saved as a math bloc
 });
 
 test('editor keeps what it loads (source checks; verified in Chrome with scripts/compare-editor-model.mjs)', () => {
-  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 14 (D-R7): buildModel and nodeToRuns moved to web/editor/build-model.mjs; the check reads both files (the same text, two spaces deeper inside createBuildModel()).
+  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'build-model.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'import-file.mjs'), 'utf8');   // R33 step 16 (D-R7): the loader (appendBlock, fillFromBlock, applyEmphasis) moved to web/editor/import-file.mjs
   // one recursive path for the document and sidebars (nested sidebars, pagenums, maths inside)
   assert.match(ed, /for \(const cb of b\.blocks\) appendBlock\(sidebar, cb\);/);
   assert.match(ed, /for \(const child of node\.getChildren\(\)\) nodeToBlocks\(child, innerBlocks\);/);

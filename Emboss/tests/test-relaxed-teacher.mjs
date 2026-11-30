@@ -98,9 +98,10 @@ const quickDoc = async (page, text = DOC, name = 'x.txt') => {
 };
 // both pages: window.lastBrf is the braille the page shows (Quick Mode's preview is the editor's renderer since 17 Oct, feedback item 8)
 const docBraille = (kind, page) => page.evaluate(() => window.lastBrf || '');
-// Settings opens on the Template tab; the Contractions line is in the "Template settings" disclosure (closed at first), directly under Braille code
+// With Transcriber tools Settings opens on This document (R4b, Paul 13 Nov 2026), so go to the Template tab first; the Contractions line is in the "Template settings" disclosure (closed at first), directly under Braille code
 const openChoose = async (page) => {
   if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) { await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]'); }
+  if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
   if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
   await page.click('#contractionsBtn'); await page.waitForSelector('#contractionsDialog[open]');
   await page.waitForFunction(() => document.getElementById('rpSampleBrl') && document.getElementById('rpSampleBrl').textContent.trim().length > 0 || document.getElementById('rpSample').hidden === true, null, { timeout: 20000 });
@@ -368,6 +369,7 @@ try {
   });
   const t0 = Date.now();
   await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]');
+  if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
   await page.click('#tplSettings > summary');
   await page.click('#contractionsBtn'); await page.waitForSelector('#contractionsDialog[open]');
   await page.waitForFunction(() => /contractions$|nothing$/.test(document.getElementById('rpLeftSum').textContent) && !/counting/.test(document.getElementById('rpLeftSum').textContent), null, { timeout: 120000, polling: 100 });

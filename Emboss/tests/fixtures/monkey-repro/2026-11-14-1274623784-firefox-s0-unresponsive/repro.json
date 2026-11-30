@@ -1,0 +1,80 @@
+{
+ "version": 2,
+ "runSeed": "1274623784",
+ "session": 0,
+ "engine": "firefox",
+ "kind": "quick",
+ "doc": "tests/nimas_samples/brf_tables.xml",
+ "docSource": "nimas-samples",
+ "docFeatures": null,
+ "docs": {
+  "tests/nimas_samples/brf_tables.xml": "docs/00-brf_tables.xml",
+  "gen:1274623784-s0-l6": "docs/01-gen-1274623784-s0-l6.xml",
+  "tests/real_samples/html/alice-in-wonderland-pg11.html": "docs/02-alice-in-wonderland-pg11.html"
+ },
+ "settings": {
+  "simpleMode": true,
+  "mode": "ukaaf",
+  "standard": "ukaaf",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": false
+ },
+ "viewport": {
+  "width": 1600,
+  "height": 1000
+ },
+ "invariant": "unresponsive",
+ "key": "unresponsive",
+ "message": "the page did not answer within 5 s after: load doc=\"tests/real_samples/html/alice-in-wonderland-pg11.html\"",
+ "reproducedWhenShrinking": false,
+ "shrinkTests": 1,
+ "originalActions": 9,
+ "actions": [
+  {
+   "t": "colorScheme",
+   "v": "dark"
+  },
+  {
+   "t": "key",
+   "key": "PageUp",
+   "n": 1
+  },
+  {
+   "t": "readAloud",
+   "n": 2
+  },
+  {
+   "t": "settings",
+   "tab": 0.6846,
+   "f": 0.7965,
+   "v": 0.7013,
+   "close": "button"
+  },
+  {
+   "t": "load",
+   "doc": "gen:1274623784-s0-l6"
+  },
+  {
+   "t": "colorScheme",
+   "v": "light"
+  },
+  {
+   "t": "settings",
+   "tab": 0.6542,
+   "f": 0.1311,
+   "v": 0.2976,
+   "close": "escape"
+  },
+  {
+   "t": "key",
+   "key": "PageUp",
+   "n": 1
+  },
+  {
+   "t": "load",
+   "doc": "tests/real_samples/html/alice-in-wonderland-pg11.html"
+  }
+ ]
+}

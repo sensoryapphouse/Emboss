@@ -156,6 +156,10 @@ for (const tableFormat of FORMATS) {
 
   const blocks = await tableBlocks(page);
   ok(`[${tableFormat}] TablesTestXml.xml's tables rendered as table blocks in the editor`, blocks.length > 0, blocks.map((b) => b.block));
+  // 13 Nov 2026: the style button's label follows the caret ("Body Text" -> "Table (Spatial)"); it once wrapped the toolbar onto a
+  // second row on the first click into a table, moving the document 25 px under the pointer, so that click missed its cell.
+  const toolbarH = () => page.evaluate(() => Math.round(document.getElementById('toolbar').getBoundingClientRect().height));
+  const hBefore = await toolbarH();
 
   for (const tb of blocks) {
     // Sample cells: every header cell (row -1), plus up to 4 data cells spread across the
@@ -169,6 +173,10 @@ for (const tableFormat of FORMATS) {
       if (!cell.text.trim()) continue; // blank cells covered separately below
       await clickPrintCell(page, tb.block, cell.unit);
       const hl = await highlightState(page);
+      if (tb === blocks[0] && cell === sample.find((c) => c.text.trim())) {
+        const hAfter = await toolbarH();
+        ok(`[${tableFormat}] the toolbar keeps its height when the caret goes into a table (it does not wrap)`, hAfter === hBefore, { hBefore, hAfter });
+      }
 
       ok(`[${tableFormat}] block ${tb.block} unit ${cell.unit}: clicking the print cell highlights exactly that cell (no stale/extra cell)`,
         hl.tableCellHl.length === 1 && hl.tableCellHl[0].unit === cell.unit && hl.tableCellHl[0].blockIdx === tb.block,

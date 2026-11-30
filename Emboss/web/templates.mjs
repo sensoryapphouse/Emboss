@@ -33,7 +33,7 @@
 //                  template per learner ("Sam - Year 2") with Save as. The ticks in force are the setting `contractions` of web/settings.mjs, so the
 //                  braille reads them from there; a template carries them as a part of its own (NOT a settings key: the settings part of the file and
 //                  of the document keeps its shape). Rules: a change of ticks makes the template "(modified)" like any braille setting - but only when
-//                  relaxed braille is on (`cur.relaxed`, from ?relaxed=1); with it off the ticks are kept and ignored. Saved with Save and Save as,
+//                  relaxed braille is on (`cur.relaxed`; always true in the app since Paul, 19 Nov 2026); with it off the ticks are kept and ignored. Saved with Save and Save as,
 //                  exported and imported in the template file (a `contractions` field, written only when not All), and saved in the document in one
 //                  more meta, emboss-template-contractions (written only when not All). A file or document without ticks reads as All.
 //   migration      the reader profiles the earlier preview stored (web/reader-profiles.mjs) become own templates, once (adoptReaderProfiles).
@@ -99,7 +99,9 @@ export function producerPatch(templateProducer, options) {
   return out;
 }
 
-export const pickSettings =(s) => Object.fromEntries(TEMPLATE_SETTING_KEYS.map((k) => [k, s ? s[k] : undefined]));
+// ... plus the `madeForV2` mark (Paul, 28 Nov 2026; web/settings.mjs): a template, an exported file and a saved document's template settings written by this build
+// carry it, so text-only braille for a graphics model is not taken for an older build's "with embossed graphics". It is not a setting (not compared, never "modified").
+export const pickSettings = (s) => ({ ...Object.fromEntries(TEMPLATE_SETTING_KEYS.map((k) => [k, s ? s[k] : undefined])), madeForV2: true });
 
 // ---- cleaning ----
 // The document part: only the Braille formatting options, only a value that differs from the default, each checked as the Settings control checks it.
@@ -131,7 +133,7 @@ export function cleanTemplateSettings(raw) {
   const merged = { ...base };
   for (const k of TEMPLATE_SETTING_KEYS) if (has(r, k) && r[k] !== undefined && r[k] !== null) merged[k] = r[k];
   if (typeof merged.brailleCode !== 'string' || !CODES.some((c) => c.id === merged.brailleCode)) merged.brailleCode = base.brailleCode;
-  const clean = sanitizeSettings(merged);
+  const clean = sanitizeSettings({ ...merged, madeForV2: r.madeForV2 === true });   // no mark: an older build's template, migrated (settings.mjs)
   clean.toc = merged.toc === true;
   return pickSettings(clean);
 }
@@ -140,10 +142,15 @@ export function cleanTemplateSettings(raw) {
 const deepFreeze = (o) => { for (const v of Object.values(o)) if (v && typeof v === 'object') deepFreeze(v); return Object.freeze(o); };
 const BANA_SETTINGS = pickSettings(sanitizeSettings({ mode: 'bana' }));
 const UKAAF_SETTINGS = pickSettings(sanitizeSettings({ mode: 'ukaaf' }));
+// R3 (Paul, 11 Nov 2026, D-R2): the built-ins are SHOWN as "UKAAF (UK and international)" and "BANA (USA and Canada)" (`label`, in the pickers and messages), but their
+// `name` stays "BANA" / "UKAAF": it is what a saved document records (emboss-template) and what a template file or an older document is matched by, so nothing
+// already saved changes. The label is also a name no own template may take, and a document that records it is matched to the built-in too.
 export const BUILTIN_TEMPLATES = deepFreeze([
-  { id: 'bana', name: 'BANA', builtin: true, settings: BANA_SETTINGS, doc: {}, producer: {}, contractions: null },
-  { id: 'ukaaf', name: 'UKAAF', builtin: true, settings: UKAAF_SETTINGS, doc: {}, producer: {}, contractions: null },
+  { id: 'bana', name: 'BANA', label: 'BANA (USA and Canada)', builtin: true, settings: BANA_SETTINGS, doc: {}, producer: {}, contractions: null },
+  { id: 'ukaaf', name: 'UKAAF', label: 'UKAAF (UK and international)', builtin: true, settings: UKAAF_SETTINGS, doc: {}, producer: {}, contractions: null },
 ]);
+// The name a person sees: a built-in's label (`names`: the page's translations by id), else the template's own name.
+export const displayName = (t, names = null) => (t && t.builtin ? ((names && names[t.id]) || t.label || t.name) : (t ? t.name : ''));
 export const DOCUMENT_TEMPLATE_ID = 'document';
 const builtinFor = (mode) => (mode === 'bana' ? BUILTIN_TEMPLATES[0] : BUILTIN_TEMPLATES[1]);
 
@@ -166,7 +173,7 @@ export function nameProblem(store, name, exceptId = null) {
   const n = tidyName(name);
   if (!n) return 'empty';
   if (n.length > MAX_NAME) return 'long';
-  if (BUILTIN_TEMPLATES.some((b) => b.name.toLowerCase() === n.toLowerCase())) return 'builtin';
+  if (BUILTIN_TEMPLATES.some((b) => b.name.toLowerCase() === n.toLowerCase() || b.label.toLowerCase() === n.toLowerCase())) return 'builtin';
   if ((store.list || []).some((t) => t.id !== exceptId && lc(t.name) === n.toLowerCase())) return 'duplicate';
   return null;
 }
@@ -246,7 +253,7 @@ export const isProtected = (t) => !!t && (t.builtin === true || t.id === DOCUMEN
 export function differences(store, cur) {
   const t = activeTemplate(store);
   const out = TEMPLATE_SETTING_KEYS.filter((k) => !same(cur.settings && cur.settings[k], t.settings[k]));
-  // The ticks count only with relaxed braille on (`cur.relaxed`, from ?relaxed=1): with it off they are kept and ignored (Paul, 2 Nov 2026).
+  // The ticks count only with relaxed braille on (`cur.relaxed`; always true in the app since Paul, 19 Nov 2026): with it off they are kept and ignored (Paul, 2 Nov 2026).
   if (cur.relaxed === true && !sameContractions(cur.settings && cur.settings.contractions, t.contractions)) out.push('contractions');
   if (cur.doc !== undefined && t.doc != null) {
     const a = cleanDoc(cur.doc), b = cleanDoc(t.doc);
@@ -259,12 +266,13 @@ export function differences(store, cur) {
 }
 export const isModified = (store, cur) => differences(store, cur).length > 0;
 const DEFAULT_WORDS = { modified: 'modified', fromDocument: 'from document' };
-// The name as the picker shows it: "BANA", "BANA (modified)", "Elsewhere (from document)".
+// The name as the picker shows it: "BANA (USA and Canada)", "BANA (USA and Canada) (modified)", "Elsewhere (from document)". `words.names`: the built-ins' translated labels.
 export function templateLabel(store, cur, words = DEFAULT_WORDS) {
   const t = activeTemplate(store);
   const w = { ...DEFAULT_WORDS, ...(words || {}) };
+  const name = displayName(t, w.names);
   const parts = [...(t.id === DOCUMENT_TEMPLATE_ID ? [w.fromDocument] : []), ...(isModified(store, cur) ? [w.modified] : [])];
-  return parts.length ? `${t.name} (${parts.join(', ')})` : t.name;
+  return parts.length ? `${name} (${parts.join(', ')})` : name;
 }
 
 // ---- changing the store (each returns a new store; the old one is not changed) ----
@@ -373,7 +381,7 @@ export function openedDocument(store, template, docOptions) {
   const given = isObj(template.settings) && TEMPLATE_SETTING_KEYS.some((k) => has(template.settings, k));
   const settings = given ? cleanTemplateSettings(template.settings) : null;
   const contractions = given ? cleanContractions(template.contractions) : undefined;
-  const known = allTemplates({ ...store, docTemplate: null }).find((t) => lc(t.name) === name.toLowerCase());
+  const known = allTemplates({ ...store, docTemplate: null }).find((t) => lc(t.name) === name.toLowerCase() || (t.builtin && lc(t.label) === name.toLowerCase()));
   if (known) return { store: { ...store, active: known.id, docTemplate: null }, settings, contractions, status: 'known', template: known };
   if (!settings) return null;
   const docTemplate = { name, settings, doc: docOptions === undefined ? null : cleanDoc(docOptions), contractions };

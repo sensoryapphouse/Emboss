@@ -84,6 +84,7 @@ export function extraPrecache(requiredTables = REQUIRED_TABLES) {
     'engine/liblouis-wasm.wasm',
     'engine/mathcat/pkg-web/emboss_mathcat_bg.wasm',
     'locales/en.json',
+    'standards.json',   // R10: fetched by standards-help.mjs (a literal fetch, which the scan does not follow)
     ...requiredTables.map((t) => `tables/${t}`),
   ];
 }

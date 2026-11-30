@@ -189,12 +189,22 @@ test('en.json contains messages for unsaved exit, load, and clear prompts', () =
 // -----------------------------------------------------------------------------
 const editorSrc = readFileSync(join(__dirname, '../web/editor/editor.mjs'), 'utf-8');
 
-function extractBlock(startMarker, endMarker) {
-  const s = editorSrc.indexOf(startMarker);
-  assert.ok(s >= 0, `editor.mjs must contain ${JSON.stringify(startMarker)}`);
-  const e = editorSrc.indexOf(endMarker, s);
-  assert.ok(e > s, `editor.mjs must contain ${JSON.stringify(endMarker)} after the start marker`);
-  return editorSrc.slice(s, e + endMarker.length);
+// R33 step 2 (13 Nov 2026): the ARIA toolbar code moved to web/editor/toolbar-fit.mjs, so a block can be looked for in another source.
+const toolbarFitSrc = readFileSync(join(__dirname, '../web/editor/toolbar-fit.mjs'), 'utf-8');
+// R33 step 8 (28 Nov 2026): the dirty-tracking code moved to web/editor/dirty-tracking.mjs.
+const dirtyTrackingSrc = readFileSync(join(__dirname, '../web/editor/dirty-tracking.mjs'), 'utf-8');
+// R33 step 14 (28 Nov 2026, D-R7): the Lexical -> block model conversion (svgToDataUri, buildModel's graphic block) moved to web/editor/build-model.mjs.
+const buildModelSrc = readFileSync(join(__dirname, '../web/editor/build-model.mjs'), 'utf-8');
+// R33 step 15 (28 Nov 2026, D-R7): render() and scheduleRender() (the live braille render) moved to web/editor/render.mjs, inside createRender().
+const renderSrc = readFileSync(join(__dirname, '../web/editor/render.mjs'), 'utf-8');
+// R33 step 16 (28 Nov 2026, D-R7): importFile() and the loader moved to web/editor/import-file.mjs, inside createImportFile().
+const importFileSrc = readFileSync(join(__dirname, '../web/editor/import-file.mjs'), 'utf-8');
+function extractBlock(startMarker, endMarker, src = editorSrc) {
+  const s = src.indexOf(startMarker);
+  assert.ok(s >= 0, `the source must contain ${JSON.stringify(startMarker)}`);
+  const e = src.indexOf(endMarker, s);
+  assert.ok(e > s, `the source must contain ${JSON.stringify(endMarker)} after the start marker`);
+  return src.slice(s, e + endMarker.length);
 }
 
 test('saveBlob no longer marks the document clean (BRF/PEF/eBraille downloads keep the unsaved guard)', () => {
@@ -216,20 +226,24 @@ test('Only the NIMAS XML/package save paths mark the document clean, after the d
   const dl = extractBlock('function triggerDownloadFormat(format = \'brf\') {', '\n  }\n');
   assert.ok(!dl.includes('markDocumentClean'), 'braille downloads must not mark the document clean');
   // exactly the expected call sites: xml save, package save, import, initial load
-  const calls = editorSrc.match(/(?<!function )markDocumentClean\(\);/g) || [];
+  // R33 step 16 (D-R7): the import's call (importFile) moved to web/editor/import-file.mjs, so the call sites are counted in both files (still four).
+  const calls = (editorSrc + '\n' + importFileSrc).match(/(?<!function )markDocumentClean\(\);/g) || [];
   assert.equal(calls.length, 4, `expected 4 markDocumentClean() call sites, found ${calls.length}`);
 });
 
 test('Dirty tracking is O(1) per update: flag set by an update listener, signature only computed lazily', () => {
-  const block = extractBlock('// ---- Document Dirty Tracking & Save State ----', '\nif (typeof window');
-  assert.ok(block.includes('contentChangedSinceClean = true'), 'update listener must set the flag');
+  // R33 step 8 (28 Nov 2026): the tracking code moved to web/editor/dirty-tracking.mjs, so it is looked for there; the window hooks stay in editor.mjs.
+  const block = extractBlock('// ---- Document Dirty Tracking & Save State ----', '\n  return {', dirtyTrackingSrc);
+  assert.ok(/window\.isDocumentDirty = isDocumentDirty/.test(editorSrc), 'the isDocumentDirty test hook stays in editor.mjs');
+  // R33 step 5c (docs/editor-split-plan.md section 8; Paul, 14 Nov 2026): the flag lives in editor-state.mjs and is set with its setter.
+  assert.ok(block.includes('setContentChangedSinceClean(true)'), 'update listener must set the flag');
   assert.ok(/if \(!contentChangedSinceClean\) return false;/.test(block), 'isDocumentDirty must short-circuit on the flag');
   assert.ok(block.includes('dirtyElements.size === 0 && dirtyLeaves.size === 0'), 'selection-only updates must not dirty');
   assert.ok(block.includes('getEditorStateSignature() === lastSavedStateSignature'), 'undo-back-to-clean is detected by lazy signature compare');
 });
 
 test('hashString (extracted) is deterministic and distinguishes small changes', () => {
-  const fnSrc = extractBlock('export function hashString(s) {', '\n}');
+  const fnSrc = extractBlock('export function hashString(s) {', '\n}', dirtyTrackingSrc);   // R33 step 8: now in dirty-tracking.mjs
   const hashString = new Function(fnSrc.replace('export ', '') + '\nreturn hashString;')();
   const a = hashString(JSON.stringify({ root: { children: [{ type: 'paragraph', text: 'Hello World' }] } }));
   const b = hashString(JSON.stringify({ root: { children: [{ type: 'paragraph', text: 'Hello World' }] } }));
@@ -254,14 +268,21 @@ test('History snapshots are debounced and flushed on blur / save / undo / redo, 
 });
 
 test('render() is generation-guarded after every await', () => {
-  const r = extractBlock('let renderGen = 0;\nasync function render() {', '\nconst scheduleRender');
+  // R33 step 15 (D-R7): the same block, read from render.mjs (two spaces deeper, inside createRender()); the checks below are unchanged.
+  const r = extractBlock('let renderGen = 0;\n  async function render() {', '\n  const scheduleRender', renderSrc);
   assert.ok(r.includes('const gen = ++renderGen;'));
   const awaits = (r.match(/\bawait\b/g) || []).length;
   const guards = (r.match(/if \(gen !== renderGen\) return;/g) || []).length;
   assert.ok(awaits >= 4, `expected the awaits to still be there (found ${awaits})`);
   assert.ok(guards >= awaits, `every await (${awaits}) needs a generation guard after it (found ${guards})`);
-  // the first guard must come before lastModel/lastBrf/lastKeys are assigned
-  assert.ok(r.indexOf('if (gen !== renderGen) return;') < r.indexOf('lastModel = model'));
+  // the first guard must come before lastModel/lastBrf/lastKeys are assigned. R33 step 5b (docs/editor-split-plan.md section 8; Paul,
+  // 14 Nov 2026): render() now sets lastModel, lastBrf and the rest with one setRenderOutput call (they live in editor-state.mjs),
+  // so the place to look for is that call; it must exist.
+  assert.ok(r.includes('setRenderOutput('), 'render() sets its output with setRenderOutput');
+  assert.ok(r.indexOf('if (gen !== renderGen) return;') < r.indexOf('setRenderOutput('));
+  // R33 step 10 (docs/editor-split-plan.md section 14; Paul's decision D-R7): lastKeys moved into web/editor/block-linking.mjs, so render() sets it
+  // with setLastKeys(model.keys); the guard must still come before that assignment (the same check, under the new name).
+  assert.ok(r.indexOf('if (gen !== renderGen) return;') < r.indexOf('setLastKeys(model.keys)'));
 });
 
 test('announce (extracted) coalesces rapid messages: latest wins and the final message is always spoken', () => {
@@ -286,7 +307,7 @@ test('announce (extracted) coalesces rapid messages: latest wins and the final m
 });
 
 test('svgToDataUri (extracted) yields a base64 SVG data URI that decodes back to the UTF-8 source', () => {
-  const src = extractBlock('function svgToDataUri(svg) {', '\n}');
+  const src = extractBlock('function svgToDataUri(svg) {', '\n}', buildModelSrc);
   const svgToDataUri = new Function('TextEncoder', 'btoa', src + '\nreturn svgToDataUri;')(TextEncoder, (s) => Buffer.from(s, 'latin1').toString('base64'));
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text data-braille-line="⠓⠑⠇⠇⠕">héllo</text></svg>';
   const uri = svgToDataUri(svg);
@@ -294,12 +315,14 @@ test('svgToDataUri (extracted) yields a base64 SVG data URI that decodes back to
   assert.equal(Buffer.from(uri.slice('data:image/svg+xml;base64,'.length), 'base64').toString('utf8'), svg);
   assert.equal(svgToDataUri(''), '');
   // buildModel's graphic block carries the src so exportToNimasXml's <img src> keeps the graphic
-  const g = extractBlock("type: 'graphic',\n      svg,", 'alt: node.getAlt()');
-  assert.ok(g.includes('src: svgToDataUri(svg)'));
+  const g = extractBlock("type: 'graphic',\n        svg,", 'alt: node.getAlt()', buildModelSrc);   // (two spaces deeper: inside createBuildModel())
+  // Changed for R21a (fable-review-11nov.md; Paul, 13 Nov 2026, the card's Textures / Braille labels boxes must survive a save): the src is the STORED svg, with a box that is off
+  // marked on the root of the saved copy (markGraphicOptions), still through svgToDataUri.
+  assert.ok(g.includes('src: svgToDataUri(markGraphicOptions(storedSvg, gOpts))'));
 });
 
 test('Toolbar implements the roving-tabindex pattern (Left/Right/Home/End, remembered focus, skips disabled)', () => {
-  const tb = extractBlock('function initToolbar() {', '\n  initResponsiveTextToolbar();\n}');
+  const tb = extractBlock('function initToolbar() {', '\n    initResponsiveTextToolbar();\n  }', toolbarFitSrc);   // same text as before, indented two more spaces inside createToolbarFit()
   for (const key of ["'ArrowLeft'", "'ArrowRight'", "'Home'", "'End'"]) assert.ok(tb.includes(key), `handles ${key}`);
   assert.ok(tb.includes("addEventListener('focusin'"), 'focus is remembered as the tab stop');
   assert.ok(tb.includes('!el.disabled'), 'disabled controls are skipped');

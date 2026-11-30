@@ -53,7 +53,48 @@ export function settingsForTable(tableList) {
 // eBraille's language (S3b #18, Paul B1): the document's own, then this, then the browser's.
 export function codeLanguage(settings) {
   const known = settings && settings.brailleCode ? CODES.find((c) => c.id === settings.brailleCode) : null;
-  return (known && known.lang) || 'en';
+  return (known && languageOfCode(known)) || 'en';
+}
+
+// ---- The language a braille code is for, and its name (13 Nov 2026) ----
+// A code's `lang` in Translate/braille-codes.mjs is the start of its liblouis file name, which is not always the language's tag: be-in-g1 is Bengali (not
+// Belarusian), br-in-g1 Braj (not Breton), si-in-g1 Sindhi (not Sinhala), se-se the Swedish 1996 table (not Northern Sami), zh-hk Cantonese; and aw, kh, pu, np,
+// eth, zhc, afr, mao, sot, tsn, bel, sin are liblouis's short forms. Both language lists showed the wrong language for the first five and a bare code ("Aw", "Kh")
+// for others, and an eBraille of Bengali braille was marked Belarusian. The truth is liblouis's own metadata (liblouis/tables/bn.tbl, bra.tbl, sd.tbl, awa.tbl,
+// kha.tbl, pa.tbl, ne.tbl, gez.tbl; the headers of se-se.ctb, zh-hk.ctb, zhcn-g1.ctb, bel.utb). Stored settings keep the code's own `lang`; only what is shown,
+// grouped and written as a document's language uses this.
+const CODE_LANGUAGE = { 'be-in-g1': 'bn', 'br-in-g1': 'bra', 'si-in-g1': 'sd', 'se-se': 'sv' };
+const LANGUAGE_ALIAS = { afr: 'af', mao: 'mi', sot: 'st', tsn: 'tn', bel: 'be', sin: 'si', zhc: 'cmn', zh: 'yue', eth: 'gez', aw: 'awa', kh: 'kha', np: 'ne', pu: 'pa' };
+export function languageOfCode(c) {
+  if (!c) return 'en';
+  return CODE_LANGUAGE[c.id] || LANGUAGE_ALIAS[c.lang] || c.lang;
+}
+// English names for every language of the codes (from full Unicode data; a browser carries names for far fewer languages and gave "Ba", "Bo", "Cop" ...), with
+// liblouis's own name where the tag is a group or the usual name would mislead. Used when the browser has no name in the interface language.
+const LANGUAGE_NAME = {
+  af: 'Afrikaans', ar: 'Arabic', as: 'Assamese', awa: 'Awadhi', ba: 'Bashkir', be: 'Belarusian', bg: 'Bulgarian', bh: 'Bihari', bn: 'Bengali', bo: 'Tibetan',
+  bra: 'Braj', ca: 'Catalan', chr: 'Cherokee', ckb: 'Central Kurdish', cmn: 'Chinese (Mandarin)', cop: 'Coptic', cs: 'Czech', cy: 'Welsh', da: 'Danish',
+  de: 'German', dra: 'Dravidian', el: 'Greek', en: 'English', eo: 'Esperanto', es: 'Spanish', et: 'Estonian', fa: 'Persian', fi: 'Finnish', fil: 'Filipino',
+  fr: 'French', ga: 'Irish', gd: 'Scottish Gaelic', gez: 'Ethiopic', gon: 'Gondi', grc: 'Ancient Greek', gu: 'Gujarati', haw: 'Hawaiian',
+  hbo: 'Biblical Hebrew', he: 'Hebrew', hi: 'Hindi', hr: 'Croatian', hu: 'Hungarian', hy: 'Armenian', is: 'Icelandic', it: 'Italian', iu: 'Inuktitut',
+  ja: 'Japanese', ka: 'Georgian', kha: 'Khasi', kk: 'Kazakh', km: 'Khmer', ko: 'Korean', kok: 'Konkani', kru: 'Kurukh', ks: 'Kashmiri', lg: 'Ganda', lo: 'Lao',
+  lt: 'Lithuanian', lv: 'Latvian', mi: 'Māori', mk: 'Macedonian', ml: 'Malayalam', mn: 'Mongolian', mr: 'Marathi', ms: 'Malay', mt: 'Maltese', mun: 'Munda',
+  mwr: 'Marwari', my: 'Burmese', ne: 'Nepali', no: 'Norwegian', nso: 'Northern Sotho', ny: 'Nyanja', or: 'Odia', ovd: 'Elfdalian', pa: 'Punjabi', pi: 'Pali',
+  pl: 'Polish', pt: 'Portuguese', ro: 'Romanian', ru: 'Russian', rw: 'Kinyarwanda', sa: 'Sanskrit', sah: 'Yakut', sd: 'Sindhi', si: 'Sinhala', sk: 'Slovak',
+  sl: 'Slovenian', smi: 'Sami', sr: 'Serbian', st: 'Southern Sotho', sv: 'Swedish', sw: 'Swahili', syc: 'Classical Syriac', ta: 'Tamil', te: 'Telugu',
+  th: 'Thai', tn: 'Tswana', tr: 'Turkish', tt: 'Tatar', uga: 'Ugaritic', uk: 'Ukrainian', ur: 'Urdu', uz: 'Uzbek', ve: 'Venda', vi: 'Vietnamese', xh: 'Xhosa',
+  yi: 'Yiddish', yue: 'Cantonese', zu: 'Zulu',
+};
+const OWN_NAME_FIRST = new Set(['gez', 'cmn', 'hbo', 'dra', 'mun', 'smi', 'ovd', 'bh']);
+// The language's name for a list: the browser's name in the interface language (`names`, an Intl.DisplayNames, or null) when it has one, else the English name.
+export function brailleLanguageName(tag, names) {
+  let name = '';
+  if (!OWN_NAME_FIRST.has(tag)) {
+    try { if (names) name = names.of(tag) || ''; } catch { /* the table */ }
+    if (name.toLowerCase() === String(tag).toLowerCase()) name = '';
+  }
+  if (!name) name = LANGUAGE_NAME[tag] || String(tag);
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 export function isUnicodeTable(tableList) { return /unicode\.dis/.test(String(tableList)); }

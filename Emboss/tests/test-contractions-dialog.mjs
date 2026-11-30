@@ -97,9 +97,10 @@ const waitBrf = async (page, pred) => {
   while (Date.now() - t0 < 20000) { last = await brfNow(page); if (pred(flat(last))) return { good: true, brf: last }; await page.waitForTimeout(250); }
   return { good: false, brf: last };
 };
-// Settings opens on the Template tab; the Contractions line is in the "Template settings" disclosure (closed at first), directly under Braille code
+// With Transcriber tools Settings opens on This document (R4b, Paul 13 Nov 2026), so go to the Template tab first; the Contractions line is in the "Template settings" disclosure (closed at first), directly under Braille code
 const openSettings = async (page, disclosure = true) => {
   if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) { await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]'); }
+  if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
   if (disclosure && !(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
 };
 const closeSettings = async (page) => { await page.evaluate(() => { const d = document.getElementById('settingsDialog'); if (d.open) d.close(); }); await page.waitForTimeout(300); };
@@ -148,12 +149,11 @@ async function story(kind) {
   console.log(`--- ${label} (${ENGINE_LABEL}) ---`);
   const { ctx, page, errors, dialogs } = await newPage({ simple: !isEditor });
   try {
-    // off: nothing shows
+    // Changed (no switch: Paul, 19 Nov 2026, feedback of 14 Nov item 6): there is no "off" any more - ?relaxed=0 changes nothing and the line shows with UEB contracted.
     await load(page, '?relaxed=0');
     await openSettings(page);
     let b = await lineState(page);
-    ok(`${label}: relaxed braille switched off - the Contractions line is hidden`, b && b.hidden, b);
-    ok(`${label}: relaxed braille switched off - no Choose contractions dialog exists`, await page.evaluate(() => !document.getElementById('contractionsDialog')));
+    ok(`${label}: ?relaxed=0 no longer hides the Contractions line`, b && !b.hidden && b.line === 'Contractions: All', b);
     await closeSettings(page);
 
     // on + UEB contracted: shown; grade 1 and other codes: hidden; back: shown
@@ -164,9 +164,10 @@ async function story(kind) {
     ok(`${label}: ?relaxed=1 with UEB contracted - the line says "Contractions: All" and has a Choose… button`, b && !b.hidden && b.line === 'Contractions: All' && b.button === 'Choose…', b);
     const place = await page.evaluate((s) => {
       const f = document.getElementById('contractionsField'), code = document.querySelector(s).closest('.field');
-      return { under: code.nextElementSibling === f, inDetails: !!f.closest('details#tplSettings'), checkboxes: f.querySelectorAll('input').length, line: f.querySelectorAll('#contractionsLine').length, buttons: f.querySelectorAll('button').length };
+      return { under: f.previousElementSibling && f.previousElementSibling.querySelector('#set-contractions') !== null, inDetails: !!f.closest('details#tplSettings'), checkboxes: f.querySelectorAll('input').length, line: f.querySelectorAll('#contractionsLine').length, buttons: f.querySelectorAll('button').length };
     }, sel);
-    ok(`${label}: it sits directly under Braille code, inside Template settings, as ONE line and ONE button - no checkbox in Settings itself`, place.under && place.inDetails && place.checkboxes === 0 && place.line === 1 && place.buttons === 1, place);
+    // Changed (Paul, 11 Nov 2026, D-R2/R3): the line belongs to the Contractions question on the first screen of Settings, directly under it, outside Template settings
+    ok(`${label}: it sits directly under the Contractions question, on the first screen, as ONE line and ONE button - no checkbox in Settings itself`, place.under && !place.inDetails && place.checkboxes === 0 && place.line === 1 && place.buttons === 1, place);
     ok(`${label}: Settings holds no contraction checkbox anywhere`, await page.evaluate(() => document.querySelectorAll('#settingsDialog input[data-key], #settingsDialog input[data-group]').length === 0));
     ok(`${label}: the button is named with its line for a screen reader ("Choose… Contractions: All")`, await page.evaluate(() => { const b = document.getElementById('contractionsBtn'); return b.getAttribute('aria-labelledby') === 'contractionsBtn contractionsLine' && b.getAttribute('aria-haspopup') === 'dialog'; }));
     await page.selectOption(sel, 'en-ueb-g1');
@@ -255,7 +256,7 @@ async function story(kind) {
     b = await lineState(page);
     ok(`${label}: the line now says "Contractions: ${STRONG_KEYS.length} of ${TOTAL}"`, b.line === `Contractions: ${STRONG_KEYS.length} of ${TOTAL}`, b);
     let p = await pickerState(page);
-    ok(`${label}: the template shows "BANA (modified)" and says "contractions" changed`, p.shown === 'BANA (modified)' && /contractions/.test(p.state), p);
+    ok(`${label}: the template shows "BANA (modified)" and says "contractions" changed`, p.shown === 'BANA (USA and Canada) (modified)'   /* R3 (Paul, 11 Nov 2026, D-R2): the built-in is shown as "BANA (USA and Canada)" */ && /contractions/.test(p.state), p);
     let st = await storedSettings(page);
     ok(`${label}: the ticks in force are stored in the settings (the strong contractions, in catalogue order)`, JSON.stringify(st.contractions) === JSON.stringify(STRONG_KEYS), st.contractions);
     // a reload: still in force
@@ -266,12 +267,12 @@ async function story(kind) {
     ok(`${label}: after a reload the ticks are still in force (stored on this computer)`, r.good, r.brf);
     await openSettings(page);
     p = await pickerState(page);
-    ok(`${label}: ... and the template is still "BANA (modified)"`, p.shown === 'BANA (modified)', p);
+    ok(`${label}: ... and the template is still "BANA (modified)"`, p.shown === 'BANA (USA and Canada) (modified)'   /* R3 (Paul, 11 Nov 2026, D-R2): the built-in is shown as "BANA (USA and Canada)" */, p);
     // Undo changes puts the ticks back
     await page.click('#tplRevert');
     r = await waitBrf(page, (f) => f.includes(flat(CONTRACTED)));
     b = await lineState(page);
-    ok(`${label}: Undo changes puts the ticks back to the template's (All): braille, line and name`, r.good && b.line === 'Contractions: All' && (await pickerState(page)).shown === 'BANA' && (await storedSettings(page)).contractions === null, { b, picker: await pickerState(page) });
+    ok(`${label}: Undo changes puts the ticks back to the template's (All): braille, line and name`, r.good && b.line === 'Contractions: All' && (await pickerState(page)).shown === 'BANA (USA and Canada)' && (await storedSettings(page)).contractions === null, { b, picker: await pickerState(page) });
 
     // Escape, and the close button, ask first when there is something to lose
     await page.click('#contractionsBtn');
@@ -394,16 +395,17 @@ try {
 
 // ---- relaxed off: the ticks are kept but ignored ----------------------------------------------------------------------------------------
 try {
-  console.log(`--- relaxed braille off: kept but ignored (${ENGINE_LABEL}) ---`);
+  console.log(`--- ?relaxed=0 changes nothing (${ENGINE_LABEL}) ---`);
   const templates = [{ name: 'Sam – Year 2', contractions: STRONG_KEYS }];
   const { ctx, page, errors } = await newPage({ simple: false, templates, active: 'Sam – Year 2' });
+  // Changed (no switch: Paul, 19 Nov 2026, feedback of 14 Nov item 6): ?relaxed=0 no longer turns the ticks off - they apply as with any other link.
   await editorLoad(page, '?relaxed=0');
   await editorDoc(page);
-  let r = await waitBrf(page, (f) => f.includes(flat(CONTRACTED)));
-  ok('?relaxed=0 with a template that holds ticks in use: the braille is full contraction (the ticks are ignored)', r.good, r.brf);
+  let r = await waitBrf(page, (f) => f.includes(flat(STRONG_ONLY)));
+  ok('?relaxed=0 with a template that holds ticks in use: the ticks still apply (no switch)', r.good, r.brf);
   await openSettings(page);
   let p = await pickerState(page);
-  ok('... the template is NOT "(modified)" - the ticks do not count while relaxed braille is off', p.shown === 'Sam – Year 2', p);
+  ok('... the template is not "(modified)"', p.shown === 'Sam – Year 2', p);
   ok('... and the ticks are still stored in the settings and the template (kept)', JSON.stringify((await storedSettings(page)).contractions) === JSON.stringify(STRONG_KEYS) && JSON.stringify((await storedTemplates(page)).list[0].contractions) === JSON.stringify(STRONG_KEYS));
   const xml = await page.evaluate(() => window.exportCurrentDocumentXml());
   ok('... and a document saved now still records them', /emboss-template-contractions/.test(xml));
@@ -502,7 +504,7 @@ try {
   for (const [label, load] of [['editor', editorLoad], ['Quick Mode', quickLoad]]) {
     await load(page, '?relaxed=0');
     const off = await helpState();
-    ok(`help, ${label}: with relaxed braille off the section is hidden`, off && off.hidden, off);
+    ok(`help, ${label}: ?relaxed=0 no longer hides the section (no switch: Paul, 19 Nov 2026, feedback of 14 Nov item 6)`, off && !off.hidden, off);
     await load(page, '?relaxed=1');
     const on = await helpState();
     ok(`help, ${label}: with it on the section is shown and tells how: Choose…, a group's box and Show, Done, Save as for a learner`, on && !on.hidden && /Choose…/.test(on.text) && /Show/.test(on.text) && /Done/.test(on.text) && /Save as/.test(on.text) && !/Reader profile|New profile/.test(on.text), on);

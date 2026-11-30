@@ -12,39 +12,103 @@
 // closed at first, so a user picks a template and is done. What is personal (interface language, appearance, speech, hardware) stays on its own tabs.
 // settings.mjs stays the single store. The editor wires these controls in editor.mjs; Quick Mode wires them with bindSettingsDialog below, which
 // is the same behaviour for the controls the two pages share (tests/settings_panes.test.mjs checks every control is wired in both).
-import { loadSettings, saveSettings, MODE_GEOMETRY, MADE_FOR_PAGE, PAGE_SIZE_PRESETS, fillPageSizeSelect, relaxedEnabled } from '/web/settings.mjs';
+import { applyTheme, loadSettings, saveSettings, setGraphics, graphicsOn, MODE_GEOMETRY, MADE_FOR_PAGE, PAGE_SIZE_PRESETS, fillPageSizeSelect, relaxedEnabled, hardwareEnabled } from '/web/settings.mjs';
+import { embosserForMadeFor, graphicsModels, paperModels } from '/format/devices.mjs';   // R1/R2: the one device list
 import { CODES } from '/Translate/braille-codes.mjs';
-import { connectionSupport } from '/format/spooler.mjs';
+import { languageOfCode, brailleLanguageName } from '/web/braille-table.mjs';   // a code's true language and its name (13 Nov 2026)
+// R34: the spooler (which judges the embosser connection choices) is loaded only where a test switches the hardware on; the connection controls are never shown otherwise.
+let connectionSupport = null;
+const spoolerReady = hardwareEnabled() ? import('/format/spooler.mjs').then((m) => { connectionSupport = m.connectionSupport; }).catch(() => {}) : null;
 import { t, getOrderedLocales, getLocale, setLocale } from '/web/i18n.mjs';
-import { loadStore, writeStore, allTemplates, activeTemplate, differences, templateLabel, saveAs, saveOver, rename, remove, select, settingsPatch, exportTemplate, exportFileName, importTemplate, DOCUMENT_TEMPLATE_ID } from '/web/templates.mjs';
-import { ALL_CONTROLS } from '/format/field-registry.mjs';
+import { loadStore, writeStore, allTemplates, activeTemplate, differences, templateLabel, displayName, saveAs, saveOver, rename, remove, select, settingsPatch, exportTemplate, exportFileName, importTemplate, BUILTIN_TEMPLATES, DOCUMENT_TEMPLATE_ID } from '/web/templates.mjs';
+import { ALL_CONTROLS, DOC_OPTION_GROUPS, DOC_OPTION_PLACE } from '/format/field-registry.mjs';
 
 export const SETTINGS_DIALOG_HTML = `
     <form method="dialog" class="dialog-body">
       <div class="dialog-head"><h2 data-i18n="settings.title">Settings</h2><button formnovalidate value="close" aria-label="Close" data-i18n-aria="common.close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-xmark"/></svg></button></div>
       <div class="settings-layout">
         <nav class="settings-nav" role="tablist" aria-label="Settings Categories" data-i18n-aria="app.dialog.settings_nav_aria">
-          <button type="button" class="tab-btn active" data-tab="tab-rules" role="tab" aria-selected="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round"/><path d="M6 17L20 17" stroke="currentColor" stroke-linecap="round"/><path d="M6 21L20 21" stroke="currentColor" stroke-linecap="round"/><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7L15 7" stroke="currentColor" stroke-linecap="round"/></svg> <span data-i18n="settings.tab_template">Template</span></button>
+          <button type="button" class="tab-btn fmt-transcriber" data-tab="tab-document" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M6.75469 17.2828L5.32612 7.28284C5.154 6.07798 6.08892 5 7.30602 5H10.694C11.9111 5 12.846 6.07797 12.6739 7.28284L11.2453 17.2828C11.1046 18.2681 10.2607 19 9.26541 19H8.73459C7.73929 19 6.89545 18.2681 6.75469 17.2828Z" stroke="currentColor" stroke-width="1.5"/><path d="M2 12L6 12M22 12L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_document">This document</span></button>
+          <button type="button" class="tab-btn active" data-tab="tab-rules" role="tab" aria-selected="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round"/><path d="M6 17L20 17" stroke="currentColor" stroke-linecap="round"/><path d="M6 21L20 21" stroke="currentColor" stroke-linecap="round"/><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7L15 7" stroke="currentColor" stroke-linecap="round"/></svg> <span class="fmt-everyday" data-i18n="settings.tab_braille">Braille</span><span class="fmt-transcriber" data-i18n="settings.tab_template">Template</span></button>
           <button type="button" class="tab-btn hardware-expert-only" data-tab="tab-hardware" role="tab" aria-selected="false" style="display:none;"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M17 13.01L17.01 12.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 17H17M6 10V3.6C6 3.26863 6.26863 3 6.6 3H17.4C17.7314 3 18 3.26863 18 3.6V10M21 20.4V14C21 11.7909 19.2091 10 17 10H7C4.79086 10 3 11.7909 3 14V20.4C3 20.7314 3.26863 21 3.6 21H20.4C20.7314 21 21 20.7314 21 20.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_embosser">Embosser &amp; Hardware</span></button>
-          <button type="button" class="tab-btn" data-tab="tab-display" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M2 21L17 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L22 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 16.4V3.6C2 3.26863 2.26863 3 2.6 3H21.4C21.7314 3 22 3.26863 22 3.6V16.4C22 16.7314 21.7314 17 21.4 17H2.6C2.26863 17 2 16.7314 2 16.4Z" stroke="currentColor" stroke-width="1.5"/></svg> <span data-i18n="settings.tab_interface">User Interface</span></button>
-          <button type="button" class="tab-btn fmt-transcriber" data-tab="tab-document" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M6.75469 17.2828L5.32612 7.28284C5.154 6.07798 6.08892 5 7.30602 5H10.694C11.9111 5 12.846 6.07797 12.6739 7.28284L11.2453 17.2828C11.1046 18.2681 10.2607 19 9.26541 19H8.73459C7.73929 19 6.89545 18.2681 6.75469 17.2828Z" stroke="currentColor" stroke-width="1.5"/><path d="M2 12L6 12M22 12L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_production">Advanced Production</span></button>
+          <button type="button" class="tab-btn" data-tab="tab-display" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M2 21L17 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L22 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 16.4V3.6C2 3.26863 2.26863 3 2.6 3H21.4C21.7314 3 22 3.26863 22 3.6V16.4C22 16.7314 21.7314 17 21.4 17H2.6C2.26863 17 2 16.7314 2 16.4Z" stroke="currentColor" stroke-width="1.5"/></svg> <span data-i18n="settings.tab_computer">Emboss on this computer</span></button>
         </nav>
         <div class="settings-panels">
           <div id="tab-rules" class="settings-panel active" role="tabpanel">
-            <h3 data-i18n="settings.tab_template">Template</h3>
-            <p class="fmt-help" id="tplIntro" data-i18n="templates.intro">A template is a named set of braille settings. Choose one and you are ready to go. BANA and UKAAF are built in and cannot be changed; save your own to keep a house style or a job&#39;s settings.</p>
-            <div class="field"><label for="tplSelect" data-i18n="templates.label">Template</label>
+            <!-- R3 (Paul, 11 Nov 2026, D-R2): with Transcriber tools off this panel is "Braille": four plain questions (Braille rules, Contractions, Paper, Made for) and nothing else - no
+                 "Template", no Save as / Export / Import, no list, table, interpoint or equation settings (they follow the braille rules). With tools on it is the Template panel as before:
+                 the picker, the actions, and the detailed settings in "Template settings" (.fmt-transcriber is hidden without tools, .fmt-everyday with them). The four questions' controls
+                 are the same elements either way, so the pages' wiring (editor.mjs onSet, bindSettingsDialog save) is unchanged; "Braille rules" and "Contractions" are everyday-only
+                 controls that act through the template machinery (bindTemplateUi). The standard is shown once with tools on: read-only in Template settings, set by the template. -->
+            <h3><span class="fmt-everyday" data-i18n="settings.tab_braille">Braille</span><span class="fmt-transcriber" data-i18n="settings.tab_template">Template</span></h3>
+            <p class="fmt-help fmt-everyday" id="evIntro" data-i18n="settings.everyday_intro">Five questions decide how your braille is made. Emboss remembers your answers.</p>
+            <p class="fmt-help fmt-transcriber" id="tplIntro" data-i18n="templates.intro">A template is a named set of braille settings. Choose one and you are ready to go. BANA and UKAAF are built in and cannot be changed; save your own to keep a house style or a job&#39;s settings.</p>
+            <div class="field fmt-transcriber"><label for="tplSelect" data-i18n="templates.label">Template</label>
               <select id="tplSelect" aria-describedby="tplState"></select></div>
-            <p id="tplState" class="tpl-state"></p>
+            <p id="tplState" class="tpl-state fmt-transcriber"></p>
+            <div class="field fmt-everyday"><label for="set-rules" data-i18n="settings.rules_label">Braille rules</label>
+              <select id="set-rules" aria-describedby="set-rulesHelp">
+                <option value="ukaaf" data-i18n="settings.rules_ukaaf">UK and international</option>
+                <option value="bana" data-i18n="settings.rules_bana">USA and Canada</option>
+              </select>
+              <small id="set-rulesHelp" class="fmt-help" data-i18n="settings.rules_help">The rules decide the page, the lists, the tables and the maths braille.</small></div>
+            <!-- R3b (Paul, 13 Nov 2026): Braille language, for everyone, second after the rules. One entry per language (English first, then each by its own name in the
+                 interface language), filled by bindTemplateUi from the same braille codes as the Transcriber tools' "Braille code" list (#set-language), which it drives. -->
+            <div class="field fmt-everyday"><label for="set-brailleLanguage" data-i18n="settings.braille_language_label">Braille language</label>
+              <select id="set-brailleLanguage" aria-describedby="set-brailleLanguageHelp"></select>
+              <small id="set-brailleLanguageHelp" class="fmt-help">English is Unified English Braille. Each other language uses its own braille code.</small></div>
+            <div class="field fmt-everyday"><label for="set-contractions" data-i18n="settings.contractions_label">Contractions</label>
+              <select id="set-contractions" aria-describedby="set-contractionsNote">
+                <option value="contracted" data-i18n="settings.contractions_contracted">Contracted</option>
+                <option value="uncontracted" data-i18n="settings.contractions_uncontracted">Uncontracted</option>
+              </select>
+              <small id="set-contractionsNote" class="fmt-help" hidden></small></div>
+            <div class="field rp-field" id="contractionsField" hidden>
+              <!-- Relaxed braille (A91; Paul, 2 Nov 2026: part of the template): one line and a button; the contractions are chosen in a dialog (web/contractions-ui.mjs).
+                     Shown with a UEB contracted braille code (no ?relaxed= switch since Paul, 19 Nov 2026). -->
+              <div class="rp-line"><span id="contractionsLine">Contractions: All</span> <button type="button" id="contractionsBtn" class="rp-btn" aria-haspopup="dialog" aria-labelledby="contractionsBtn contractionsLine">Choose…</button></div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="set-pageSize" data-i18n="settings.paper_label">Paper</label>
+              <select id="set-pageSize">
+                  <option value="" data-i18n="settings.page_size_custom">Custom size</option>
+                  <option value="us-38x25" data-i18n="settings.page_size_us_38x25">US braille paper 11 × 11½ in (38 × 25)</option>
+                  <option value="us-40x25" data-i18n="settings.page_size_us_40x25">US braille paper 11 × 11½ in (40 × 25)</option>
+                  <option value="uk-38x27" data-i18n="settings.page_size_uk_38x27">UK 12in paper (38 × 27)</option>
+                  <option value="uk-40x27" data-i18n="settings.page_size_uk_40x27">UK 12in paper (40 × 27)</option>
+                  <option value="uk-28x27" data-i18n="settings.page_size_uk_28x27">UK A4 (28 × 27)</option>
+                  <option value="uk-30x27" data-i18n="settings.page_size_uk_30x27">UK A4 (30 × 27)</option>
+                </select>
+            </div>
+            <p class="fmt-help" id="pageSizeFixed" data-i18n="templates.page_fixed" hidden>The page size is set by the device this braille is made for.</p>
+            <div class="field-row" style="margin-bottom:12px;">
+              <div class="field"><label for="set-cells" data-i18n="settings.geometry_cells">Cells / Line</label><input id="set-cells" type="number" min="10" max="60" value="38" /></div>
+              <div class="field"><label for="set-lines" data-i18n="settings.geometry_lines">Lines / Page</label><input id="set-lines" type="number" min="10" max="45" value="25" /></div>
+            </div>
             <!-- Paul, 4 Nov 2026 (interface question 3, B): "Made for" beside the template picker - a template setting, shown without opening Template settings -->
             <div class="field"><label for="set-madeFor" data-i18n="settings.made_for_label">Made for</label>
                 <select id="set-madeFor" aria-describedby="set-madeForHelp">
-                  <option value="paper" data-i18n="settings.made_for_paper">Paper (embossed or printed braille)</option>
+                  <option value="paper" data-i18n="settings.made_for_paper">Paper, text only</option>
+                  <option value="paper-graphics" data-i18n="settings.made_for_paper_graphics">Paper, with embossed graphics</option>
+                  <option value="paper-swell" data-i18n="settings.made_for_paper_swell">Paper, with the graphics on swell paper</option>
                   <option value="monarch" data-i18n="settings.made_for_monarch">APH Monarch (32 × 10)</option>
                   <option value="dotpad" data-i18n="settings.made_for_dotpad">DotPad (20 × 10)</option>
                 </select>
                 <small id="set-madeForHelp" class="fmt-help" data-i18n="settings.made_for_help">A Monarch or DotPad sets the page size, and its display shows beside the braille.</small></div>
-            <div class="tpl-actions" role="group" aria-label="Template actions" data-i18n-aria="templates.actions_aria">
+            <!-- Paul, 28 Nov 2026 (replaces D-R3, 11 Nov): the Embosser model list is always shown, for every answer, and holds every paper model (format/devices.mjs paperModels);
+                 only "Paper, with embossed graphics" reads it, and then the models that cannot emboss graphics are not offered (syncMadeForControls) -->
+            <div class="field" id="embosserField"><label for="set-embosser" data-i18n="settings.embosser_preset_label">Embosser model</label>
+                <select id="set-embosser" aria-describedby="set-embosserHelp">
+                  <option value="generic" data-i18n="app.settings.embosser_generic">Any braille embosser (text only)</option>
+                  <option value="aph" data-i18n="app.settings.embosser_aph">APH PageBlaster / PixBlaster</option>
+                  <option value="viewplus" data-i18n="app.settings.embosser_viewplus">ViewPlus Columbia / Premier</option>
+                  <option value="braillo" data-i18n="app.settings.embosser_braillo">Braillo 300 / 600</option>
+                  <option value="index" data-i18n="app.settings.embosser_index">Index Basic-D / Everest-D V5</option>
+                  <option value="romeo" data-i18n="app.settings.embosser_romeo">Romeo 60 / Enabling Juliet 120</option>
+                  <option value="custom" data-i18n="app.settings.embosser_custom">Simple one-page braille printer</option>
+                </select>
+                <small id="set-embosserHelp" class="fmt-help" data-i18n="settings.embosser_help_all">The embosser this braille is for. With embossed graphics it decides which graphics the job can have. It never changes the page size or the text.</small></div>
+            <div class="tpl-actions fmt-transcriber" role="group" aria-label="Template actions" data-i18n-aria="templates.actions_aria">
               <button type="button" id="tplRevert" class="pill-btn" data-i18n="templates.revert">Undo changes</button>
               <button type="button" id="tplSave" class="pill-btn" data-i18n="templates.save">Save</button>
               <button type="button" id="tplSaveAs" class="pill-btn" data-i18n="templates.save_as">Save as…</button>
@@ -54,7 +118,7 @@ export const SETTINGS_DIALOG_HTML = `
               <button type="button" id="tplImport" class="pill-btn" data-i18n="templates.import">Import…</button>
             </div>
             <input type="file" id="tplImportFile" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true" />
-            <div id="tplAsk" class="tpl-ask" role="group" aria-labelledby="tplAskLabel" hidden>
+            <div id="tplAsk" class="tpl-ask fmt-transcriber" role="group" aria-labelledby="tplAskLabel" hidden>
               <label id="tplAskLabel" for="tplAskName"></label>
               <input type="text" id="tplAskName" maxlength="60" autocomplete="off" aria-describedby="tplAskError" />
               <p id="tplAskError" class="tpl-error" role="alert"></p>
@@ -64,7 +128,7 @@ export const SETTINGS_DIALOG_HTML = `
               </div>
             </div>
             <p id="tplStatus" class="tpl-status" role="status" aria-live="polite"></p>
-            <details id="tplSettings" class="tpl-details">
+            <details id="tplSettings" class="tpl-details fmt-transcriber">
               <summary data-i18n="templates.details">Template settings</summary>
               <p class="fmt-help" data-i18n="templates.details_help">The braille code, page size and layout choices that make up the template. Changing one here changes the template you are using; it shows as modified until you save it.</p>
               <div class="field"><label for="set-language" data-i18n="settings.braille_code_label">Braille code</label>
@@ -84,33 +148,18 @@ export const SETTINGS_DIALOG_HTML = `
                   <option value="gaelic_g1">Gaelic (Grade 1)</option>
                   <option value="gaelic_g2">Gaelic (Grade 2)</option>
                 </select></div>
-              <div class="field rp-field" id="contractionsField" hidden>
-                <!-- Relaxed braille (A91; Paul, 2 Nov 2026: part of the template): one line and a button; the contractions are chosen in a dialog (web/contractions-ui.mjs).
-                     Shown only with ?relaxed=1 and a UEB contracted braille code. -->
-                <div class="rp-line"><span id="contractionsLine">Contractions: All</span> <button type="button" id="contractionsBtn" class="rp-btn" aria-haspopup="dialog" aria-labelledby="contractionsBtn contractionsLine">Choose…</button></div>
-              </div>
-              <div class="field"><label for="set-mathCode" data-i18n="settings.math_code_label">Math Braille Code</label>
+              <div class="field"><label for="set-mathCode" data-i18n="settings.math_code_label">Braille code for equations</label>
                 <select id="set-mathCode">
-                  <option value="auto" data-i18n="settings.math_auto">Follow layout standard (UKAAF → UEB maths, BANA → Nemeth)</option>
+                  <option value="auto" data-i18n="settings.math_auto">Follow the braille rules (Nemeth for BANA, UEB for UKAAF)</option>
                   <option value="ueb" data-i18n="settings.math_ueb">UEB Math (Unified English Braille - UK / AU / NZ / US)</option>
                   <option value="nemeth" data-i18n="settings.math_nemeth">Nemeth Code (US STEM Standard)</option>
                 </select></div>
-              <div class="field"><label for="set-mode" data-i18n="settings.standard_label">Layout Standard</label>
-                <select id="set-mode">
-                  <option value="ukaaf" data-i18n="settings.standard_ukaaf">UKAAF (UK Standard)</option>
-                  <option value="bana" data-i18n="settings.standard_bana">BANA (US Standard)</option>
-                </select></div>
-              <div class="field" id="embosserField"><label for="set-embosser" data-i18n="settings.embosser_preset_label">Embosser model</label>
-                <select id="set-embosser" aria-describedby="set-embosserHelp">
-                  <option value="generic" data-i18n="app.settings.embosser_generic">Generic BRF / standard embosser</option>
-                  <option value="custom" data-i18n="app.settings.embosser_custom">Simple one-page braille printer</option>
-                  <option value="aph" data-i18n="app.settings.embosser_aph">APH PageBlaster / PixBlaster</option>
-                  <option value="viewplus" data-i18n="app.settings.embosser_viewplus">ViewPlus Columbia / Premier</option>
-                  <option value="braillo" data-i18n="app.settings.embosser_braillo">Braillo 300 / 600</option>
-                  <option value="index" data-i18n="app.settings.embosser_index">Index Basic-D / Everest-D V5</option>
-                  <option value="romeo" data-i18n="app.settings.embosser_romeo">Romeo 60 / Enabling Juliet 120</option>
+              <div class="field"><label for="set-mode" data-i18n="settings.standard_label">Braille rules (set by the template)</label>
+                <select id="set-mode" disabled aria-describedby="set-modeHelp">
+                  <option value="ukaaf" data-i18n="settings.standard_ukaaf">UKAAF (UK and international)</option>
+                  <option value="bana" data-i18n="settings.standard_bana">BANA (USA and Canada)</option>
                 </select>
-                <small id="set-embosserHelp" class="fmt-help" data-i18n="settings.embosser_help">The model decides which tactile graphics the job can have. It does not change the page size or the text.</small></div>
+                <small id="set-modeHelp" class="fmt-help" data-i18n="settings.standard_help">Each template has its own rules. To use the other rules, choose the other built-in template above, or start from it and save your own.</small></div>
               <div class="field fmt-transcriber"><label for="set-paragraphStyle" data-i18n="settings.paragraph_style_label">Paragraph Style</label>
                 <select id="set-paragraphStyle"><option value="indented" data-i18n="settings.paragraph_indented">Indented (3-1, standard)</option><option value="block" data-i18n="settings.paragraph_block">Block (1-1, blank lines)</option><option value="indented-spaced" data-i18n="settings.paragraph_indented_spaced">Indented, blank line before each paragraph (UKAAF, young readers)</option></select></div>
               <div class="field fmt-transcriber"><label for="set-quoteStyle" data-i18n="settings.quote_style_label">Quotation Marks</label>
@@ -133,31 +182,8 @@ export const SETTINGS_DIALOG_HTML = `
                   <option value="double" data-i18n="settings.duplex_double">Interpoint (both sides of the paper)</option>
                   <option value="single" data-i18n="settings.duplex_single">Single-sided</option>
                 </select></div>
-              <h4 class="tpl-sub" data-i18n="templates.page_heading">Page size</h4>
-              <p class="fmt-help" id="pageSizeFixed" data-i18n="templates.page_fixed" hidden>The page size is set by the device this template is made for.</p>
-              <div class="field" style="margin-bottom:12px;">
-                <label for="set-pageSize" data-i18n="settings.page_size_label">Page size preset</label>
-                <select id="set-pageSize">
-                  <option value="" data-i18n="settings.page_size_custom">Custom size</option>
-                  <option value="us-38x25" data-i18n="settings.page_size_us_38x25">US braille paper 11 × 11½ in (38 × 25)</option>
-                  <option value="us-40x25" data-i18n="settings.page_size_us_40x25">US braille paper 11 × 11½ in (40 × 25)</option>
-                  <option value="uk-38x27" data-i18n="settings.page_size_uk_38x27">UK 12in paper (38 × 27)</option>
-                  <option value="uk-40x27" data-i18n="settings.page_size_uk_40x27">UK 12in paper (40 × 27)</option>
-                  <option value="uk-28x27" data-i18n="settings.page_size_uk_28x27">UK A4 (28 × 27)</option>
-                  <option value="uk-30x27" data-i18n="settings.page_size_uk_30x27">UK A4 (30 × 27)</option>
-                </select>
-              </div>
-              <div class="field-row" style="margin-bottom:12px;">
-                <div class="field"><label for="set-cells" data-i18n="settings.geometry_cells">Cells / Line</label><input id="set-cells" type="number" min="10" max="60" value="38" /></div>
-                <div class="field"><label for="set-lines" data-i18n="settings.geometry_lines">Lines / Page</label><input id="set-lines" type="number" min="10" max="45" value="25" /></div>
-              </div>
               <div class="field fmt-transcriber"><label for="set-volumePages" data-i18n="settings.volume_pages_label">Volume Split Interval (0 = single volume)</label>
                 <input id="set-volumePages" type="number" min="0" max="500" value="0" /></div>
-              <fieldset id="docOptionsGroup" data-scope="editor" style="border:1px solid var(--line); border-radius:8px; margin:16px 0 0; padding:8px 12px 10px;">
-                <legend data-i18n="app.braille_fmt.doc_title">Braille formatting options</legend>
-                <p class="fmt-help" data-i18n="app.braille_fmt.doc_intro">Options for the whole document. They are saved in the document and come back when you open it again.</p>
-                <!-- The option controls are built by editor.mjs from Emboss/format/field-registry.mjs (doc options, in GROUPS order). -->
-              </fieldset>
             </details>
           </div>
 
@@ -172,7 +198,7 @@ export const SETTINGS_DIALOG_HTML = `
               </select>
               <small id="connectionUnavailableHint" role="status" style="display:none; color:var(--muted); font-size:.78rem; margin-top:4px;"></small></div>
             <!-- One Emboss (Paul, 4 Nov 2026, section P): the embosser model and interpoint / single-sided moved to Template settings. This tab (connection, baud rate,
-                 the rasterized-graphics choice, the live display) belongs to writing to devices, which is put aside: it is never shown (hardwareEnabled, settings.mjs). -->
+                 the live display) belongs to writing to devices, which is put aside: it is never shown (hardwareEnabled, settings.mjs). -->
             <div id="networkSettingsGroup" style="display:none; background:var(--btn-bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:12px;">
               <h4 style="margin:0 0 8px 0; font-size:.9rem; color:var(--ink);" data-i18n="app.settings.network_heading">Network Embosser (REST / Port 9100 / IP)</h4>
               <div class="field-row">
@@ -196,13 +222,6 @@ export const SETTINGS_DIALOG_HTML = `
                 <option value="38400">38400 bps</option>
                 <option value="115200" data-i18n="app.settings.baud_high">115200 bps (High Speed)</option>
               </select></div>
-            <div class="field field-check" style="margin-top:8px;">
-              <label class="check-label" for="set-tactileGraphics">
-                <input type="checkbox" id="set-tactileGraphics" checked />
-                <span data-i18n="settings.tactile_graphics_label">Enable Tactile Graphics Mode (Tiger &amp; Index rasterization)</span>
-              </label>
-              <small style="display:block; margin-left:24px; color:var(--muted); font-size:.78rem;" data-i18n="app.settings.graphics_hint">When unchecked, diagrams are exported as accessible Transcriber's Note descriptions for text-only embossers and braille displays.</small>
-            </div>
             <div class="field" data-scope="editor" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px;">
               <div class="field-label" style="font-weight:600;font-size:0.88rem;color:var(--ink);" data-i18n="app.settings.tactile_heading">Tactile Display Live Stream (APH Monarch / DotPad / HID)</div>
               <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;">
@@ -218,7 +237,15 @@ export const SETTINGS_DIALOG_HTML = `
           </div>
 
           <div id="tab-display" class="settings-panel" role="tabpanel">
-            <h3 data-i18n="settings.tab_interface">User Interface &amp; View</h3>
+            <h3 data-i18n="settings.tab_computer">Emboss on this computer</h3>
+            <div class="field" style="margin-bottom:14px;">
+              <label for="set-theme" data-i18n="settings.theme_label">Appearance</label>
+              <select id="set-theme">
+                <option value="system" data-i18n="settings.theme_system">Follow the system</option>
+                <option value="light" data-i18n="settings.theme_light">Light</option>
+                <option value="dark" data-i18n="settings.theme_dark">Dark</option>
+              </select>
+            </div>
             <div class="field" style="margin-bottom:14px;">
               <label for="set-uiLanguage" data-i18n="settings.language_label">Interface Language</label>
               <select id="set-uiLanguage">
@@ -263,27 +290,51 @@ export const SETTINGS_DIALOG_HTML = `
               <div class="field"><label for="set-rate"><span data-i18n="settings.speed_label">Reading Speed</span> <span id="rateVal" class="rate-val"></span></label>
                 <input id="set-rate" type="range" min="0.5" max="2" step="0.1" value="1" /></div>
             </div>
+            <!-- The graphics switch (Paul, 11 Nov 2026, D-R1 / R20): tactile graphics in every form under one tick box, off at first; Ctrl/Cmd+Shift+\ toggles it. It stands on its own (Transcriber tools need not be on). -->
+            <div class="field field-check" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+              <label class="check-label" for="set-graphics">
+                <input type="checkbox" id="set-graphics" aria-describedby="set-graphicsHelp" />
+                <span><strong data-i18n="app.settings.graphics_label">Tactile graphics</strong><br><span id="set-graphicsHelp" data-i18n="app.settings.graphics_help" style="color:var(--muted); font-size:.78rem;">Pictures for touch: the tactile graphics library, drawing and graphs of equations. Ctrl/Cmd+Shift+\ turns them on and off.</span></span>
+              </label>
+            </div>
             <!-- One Emboss (Paul, 4 Nov 2026, section P item 2): the Transcriber tools switch is here, for everyone, off at first. With it on, the Advanced Production tab
-                 (Book details, covers), the transcriber controls and tactile graphics show. It shows and hides tools only; it never changes the braille. -->
+                 (Book details, covers) and the transcriber controls show. It shows and hides tools only; it never changes the braille. -->
             <div class="field field-check" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
               <label class="check-label" for="set-transcriberTools">
                 <input type="checkbox" id="set-transcriberTools" aria-describedby="set-transcriberToolsHelp" />
-                <span><strong data-i18n="app.settings.transcriber_tools">Show transcriber tools</strong><br><span id="set-transcriberToolsHelp" data-i18n="app.settings.transcriber_tools_help" style="color:var(--muted); font-size:.78rem;">Adds the tools for formal braille books: title and notes pages, special symbols, volumes, tactile graphics and advanced formatting.</span></span>
+                <span><strong data-i18n="app.settings.transcriber_tools">Show transcriber tools</strong><br><span id="set-transcriberToolsHelp" data-i18n="app.settings.transcriber_tools_help" style="color:var(--muted); font-size:.78rem;">Adds the tools for formal braille books: title and notes pages, special symbols, volumes and advanced formatting.</span></span>
               </label>
             </div>
           </div>
 
           <div id="tab-document" class="settings-panel" role="tabpanel">
-            <h3 data-i18n="settings.tab_production">Advanced Production</h3>
-            <div class="field fmt-transcriber">
-              <label class="check-label" for="set-includeCovers">
-                <input type="checkbox" id="set-includeCovers" />
-                <span><strong data-i18n="settings.include_covers">Tactile Volume Covers</strong> <span data-i18n="app.settings.covers_hint">— embossed title covers when splitting books</span></span>
-              </label>
+            <!-- R4 (three places for three kinds of setting; fable-review-11nov.md, Paul, 11 Nov 2026: stage 2). This document: the choices that belong to one document - the options saved in it
+                 (the doc* controls, built by editor.mjs from format/field-registry.mjs and put under their headings, and shown only for the document's standard, by bindDocumentPane below),
+                 Book details and the volume covers. "Advanced Production" is folded into it. Quick Mode has no document, so it keeps only the covers here (as before). -->
+            <h3 data-i18n="settings.tab_document">This document</h3>
+            <p class="fmt-help" data-scope="editor" data-i18n="settings.document_intro">Choices that belong to this document. They are saved in the document and come back when you open it again. Only the options for the document's braille rules are listed.</p>
+            <div class="field doc-filter" data-scope="editor">
+              <label for="docFilter" data-i18n="settings.doc_filter_label">Find an option</label>
+              <input id="docFilter" type="search" autocomplete="off" aria-describedby="docFilterCount" data-i18n-placeholder="settings.doc_filter_placeholder" placeholder="Type a word, for example bullets" />
+              <p id="docFilterCount" class="fmt-help" role="status" aria-live="polite"></p>
             </div>
-            <div class="field fmt-transcriber" data-scope="editor">
-              <button type="button" id="btnTitlepageDetails" data-i18n="app.titlepage_details.menu_item" data-i18n-title="app.titlepage_details.menu_item_title" title="The book's title, authors, publisher, ISBN, transcriber and other Title Page facts (K29)">Book details…</button>
+            <p id="docFilterNone" class="fmt-help doc-filter-none" data-scope="editor" data-i18n="settings.doc_filter_none" hidden>No options match. Clear the box to see them all.</p>
+            <div class="doc-book fmt-transcriber">
+              <h4 data-i18n="settings.book_heading">Book</h4>
+              <div class="field fmt-transcriber">
+                <label class="check-label" for="set-includeCovers">
+                  <input type="checkbox" id="set-includeCovers" />
+                  <span><strong data-i18n="settings.include_covers">Tactile Volume Covers</strong> <span data-i18n="app.settings.covers_hint">— embossed title covers when splitting books</span></span>
+                </label>
+              </div>
+              <div class="field fmt-transcriber" data-scope="editor">
+                <button type="button" id="btnTitlepageDetails" data-i18n="app.titlepage_details.menu_item" data-i18n-title="app.titlepage_details.menu_item_title" title="The book's title, authors, publisher, ISBN, transcriber and other Title Page facts (K29)">Book details…</button>
+              </div>
             </div>
+            <fieldset id="docOptionsGroup" class="doc-options" data-scope="editor">
+              <legend class="sr-only" data-i18n="app.braille_fmt.doc_title">Braille formatting options</legend>
+              <!-- The option controls are built by editor.mjs from Emboss/format/field-registry.mjs (doc options), then grouped by bindDocumentPane (DOC_OPTION_GROUPS / DOC_OPTION_PLACE). -->
+            </fieldset>
           </div>
         </div>
       </div>
@@ -292,7 +343,7 @@ export const SETTINGS_DIALOG_HTML = `
   `;
 
 // Controls that only the editor has (data-scope="editor"), by id: Quick Mode leaves these out, and a test pins the list.
-export const EDITOR_ONLY_IDS = ['set-voice', 'set-rate', 'set-showTitleField', 'set-showExplanationBar', 'btnTitlepageDetails', 'docOptionsGroup', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad'];
+export const EDITOR_ONLY_IDS = ['set-voice', 'set-rate', 'set-showTitleField', 'set-showExplanationBar', 'btnTitlepageDetails', 'docOptionsGroup', 'docFilter', 'docFilterCount', 'docFilterNone', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad'];
 
 export function mountSettingsDialog(dialog, { page = 'editor' } = {}) {
   if (!dialog) return null;
@@ -302,21 +353,35 @@ export function mountSettingsDialog(dialog, { page = 'editor' } = {}) {
 }
 
 // "Made for" (Paul, 4 Nov 2026, P-J) and the controls it governs, for both pages. A Monarch or DotPad fixes the page size (the preset list, Cells and Lines are
-// shown but cannot be changed, with a line saying why) and has no paper embosser model or interpoint choice. `root` is the dialog (Quick Mode) or the document (editor).
+// shown but cannot be changed, with a line saying why) and has no interpoint choice; the embosser model list stays shown (Paul, 28 Nov 2026). `root` is the dialog (Quick Mode) or the document (editor).
 export function syncMadeForControls(root, madeFor) {
   const q = (id) => root.querySelector('#' + id);
   const device = madeFor === 'monarch' || madeFor === 'dotpad';
   for (const id of ['set-pageSize', 'set-cells', 'set-lines']) { const e = q(id); if (e) e.disabled = device; }
-  for (const id of ['embosserField', 'duplexField']) { const e = q(id); if (e) e.style.display = device ? 'none' : ''; }
+  { const e = q('duplexField'); if (e) e.style.display = device ? 'none' : ''; }
+  // Paul, 28 Nov 2026 (replaces D-R3): the model list is always shown. With embossed graphics only the models that emboss graphics can be chosen; a text-only
+  // model in force then becomes ViewPlus in the list (what embosserForMadeFor saves).
+  { const sel = q('set-embosser'); const e = q('embosserField'); if (e) e.style.display = '';
+    if (sel) { const g = madeFor === 'paper-graphics'; for (const o of sel.options) o.disabled = g && !graphicsModels().includes(o.value);
+      if (g && sel.selectedOptions[0]?.disabled) sel.value = 'viewplus'; } }
   const note = q('pageSizeFixed');
   if (note) note.hidden = !device;
 }
 // Choosing "Made for" puts the page size in the fields (the same way a page size preset does): the device's own, or - back on Paper - the standard's usual page.
-export function applyMadeForSize(root, madeFor, mode) {
+// Between the paper answers (text only / embossed graphics / swell) the page the user chose stays (R2); `previous` is the answer being left.
+export function applyMadeForSize(root, madeFor, mode, previous) {
+  if (!MADE_FOR_PAGE[madeFor] && !MADE_FOR_PAGE[previous] && previous !== undefined) return;
   const g = MADE_FOR_PAGE[madeFor] || MODE_GEOMETRY[mode] || MODE_GEOMETRY.ukaaf;
   const cells = root.querySelector('#set-cells'), lines = root.querySelector('#set-lines');
   if (cells) cells.value = g.cells;
   if (lines) lines.value = g.lines;
+}
+
+// Appearance (Paul, 18 Nov 2026): the choice is saved and applied at once. One wiring for both pages - the editor calls it too.
+export function wireThemeControl(sel) {
+  if (!sel) return;
+  sel.value = loadSettings().theme;
+  sel.addEventListener('change', () => { const { theme } = saveSettings({ theme: sel.value }); applyTheme(theme); });
 }
 
 // The tabs: one panel shows at a time.
@@ -330,21 +395,74 @@ export function wireSettingsTabs(dialog) {
   });
 }
 
+// ---- This document (R4; fable-review-11nov.md, Paul, 11 Nov 2026: stage 2) ----
+// The document options (the doc* controls editor.mjs builds into #docOptionsGroup from format/field-registry.mjs) are put under their headings, and shown only when they
+// apply to the document's standard (DOC_OPTION_PLACE; the standard is the one in force, #set-mode). The filter box narrows what is left by the words in a label or its help
+// text (every word must be there, any case); the count under it is a polite live region and says "No options match" when nothing is left. Options that do not show are only
+// hidden: they stay in the page with their values, so a document's saved choices are never lost by looking at the other standard. Returns { apply }, or null where there is
+// no such pane (Quick Mode) or it is already organised.
+export function bindDocumentPane(dialog) {
+  const box = dialog?.querySelector('#docOptionsGroup'), filter = dialog?.querySelector('#docFilter');
+  if (!box || !filter || box.dataset.organised) return null;
+  box.dataset.organised = '1';
+  const sections = {};
+  for (const g of DOC_OPTION_GROUPS) {
+    const sec = document.createElement('div');
+    sec.className = 'doc-group'; sec.setAttribute('role', 'group'); sec.dataset.docGroup = g.id;
+    const h = document.createElement('h4');
+    h.id = 'docGroup-' + g.id; h.dataset.i18n = g.key; h.textContent = g.text;
+    sec.setAttribute('aria-labelledby', h.id);
+    sec.append(h);
+    box.append(sec);
+    sections[g.id] = sec;
+  }
+  const wraps = [...box.querySelectorAll(':scope > [data-field]')];
+  for (const w of wraps) {
+    const id = w.querySelector('input, select, textarea')?.id;
+    const place = DOC_OPTION_PLACE[id] || { group: DOC_OPTION_GROUPS[DOC_OPTION_GROUPS.length - 1].id };   // an option with no place yet still shows, under the last heading
+    (sections[place.group] || Object.values(sections).pop()).append(w);
+    if (place.standard) w.dataset.standard = place.standard;
+  }
+  const count = dialog.querySelector('#docFilterCount'), none = dialog.querySelector('#docFilterNone');
+  const apply = () => {
+    const std = dialog.querySelector('#set-mode')?.value === 'bana' ? 'bana' : 'ukaaf';
+    const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const w of wraps) {
+      const text = w.textContent.toLowerCase();
+      const show = (!w.dataset.standard || w.dataset.standard === std) && words.every((x) => text.includes(x));
+      w.hidden = !show;
+      if (show) n++;
+    }
+    for (const sec of Object.values(sections)) sec.hidden = !sec.querySelector('[data-field]:not([hidden])');
+    if (none) none.hidden = n > 0;
+    if (count) count.textContent = n === 0 ? tOr('settings.doc_filter_none', 'No options match. Clear the box to see them all.')
+      : !words.length ? tOr('settings.doc_filter_count_all', '{n} options for this document', { n })
+      : n === 1 ? tOr('settings.doc_filter_count_one', '1 option shown') : tOr('settings.doc_filter_count_n', '{n} options shown', { n });
+  };
+  filter.addEventListener('input', apply);
+  window.addEventListener('i18n:localechange', apply);   // the count line is worded again when the interface language is loaded or changed
+  // The standard can change while the dialog is shut (a template, the everyday question, a document that records its own): look again whenever Settings opens or this tab is chosen.
+  dialog.querySelector('.tab-btn[data-tab="tab-document"]')?.addEventListener('click', apply);
+  new MutationObserver(apply).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  dialog.addEventListener('change', apply);
+  apply();
+  return { apply };
+}
+
 const tOr = (key, fallback, params = {}) => { const v = t(key, params); return v && v !== key ? v : String(fallback).replace(/\{(\w+)\}/g, (_, k) => params[k] ?? ''); };
 const uiText = (key, params = {}, fallback = '') => tOr(key, fallback, params);
 const displayNames = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([globalThis.navigator?.language || 'en'], { type: 'language' }) : null;
-function languageLabel(c) {
-  let name = c.lang;
-  try { if (displayNames) name = displayNames.of(c.lang) || c.lang; } catch { /* fallback */ }
-  name = name.charAt(0).toUpperCase() + name.slice(1);
-  return `${name}${c.grade ? ' (' + c.grade + ')' : ''}`;
+function languageLabel(c) {   // the language by its true name (web/braille-table.mjs: a code's `lang` is a file-name prefix, not always the language)
+  // "English — grade 2 (contracted)", as Translate writes it (was "English (grade 2 (contracted))": tester feedback of 14 Nov 2026, item 2)
+  return `${brailleLanguageName(languageOfCode(c), displayNames)}${c.grade ? ' — ' + c.grade : ''}`;
 }
 
 // ---- Templates: the picker and its buttons (both pages) ----
 // `host` is the page: getCurrent() -> { settings, doc } (doc: the open document's Braille formatting options, or undefined where there is none, Quick Mode);
 // apply(template) -> the page puts the template's values in force (saves them, fills the controls, brailles again); say(message) -> the page's status line.
 // Messages are also written to the dialog's own live region (#tplStatus), the one a screen reader still reads while the dialog is open.
-const FIELD_WORDS = { mode: 'layout standard', brailleCode: 'braille code', mathCode: 'maths code', cells: 'cells per line', lines: 'lines per page', quoteStyle: 'quotation marks', listStyle: 'list format', paragraphStyle: 'paragraph style', tableFormat: 'table layout', volumePages: 'volume size', toc: 'contents page', madeFor: 'made for', embosser: 'embosser model', embosserDuplex: 'interpoint or single-sided', contractions: 'contractions' };
+const FIELD_WORDS = { mode: 'layout standard', brailleCode: 'braille code', mathCode: 'braille code for equations', cells: 'cells per line', lines: 'lines per page', quoteStyle: 'quotation marks', listStyle: 'list format', paragraphStyle: 'paragraph style', tableFormat: 'table layout', volumePages: 'volume size', toc: 'contents page', madeFor: 'made for', embosser: 'embosser model', embosserDuplex: 'interpoint or single-sided', contractions: 'contractions' };
 const tx = (key, fallback, params = {}) => tOr(`templates.${key}`, fallback, params);
 const docOptionLabel = (key) => { const c = ALL_CONTROLS.find((x) => x.field === key && x.group === 'doc'); return c ? tOr(c.labelKey, c.label) : key; };
 const problemWords = {
@@ -366,23 +484,150 @@ export function bindTemplateUi(dialog, host) {
   const el = { state: $('tplState'), status: $('tplStatus'), ask: $('tplAsk'), askLabel: $('tplAskLabel'), askName: $('tplAskName'), askError: $('tplAskError'), askOk: $('tplAskOk'), askCancel: $('tplAskCancel'), file: $('tplImportFile') };
   const btn = { revert: $('tplRevert'), save: $('tplSave'), saveAs: $('tplSaveAs'), rename: $('tplRename'), del: $('tplDelete'), exp: $('tplExport'), imp: $('tplImport') };
   let asking = null;   // { kind: 'saveas' | 'rename' | 'delete', opener }
-  // `relaxed`: the contractions a template holds count toward "(modified)" only with relaxed braille switched on (?relaxed=1); off, they are kept and ignored.
+  // `relaxed`: the contractions a template holds count toward "(modified)" (relaxed braille is always on since Paul, 19 Nov 2026).
   const cur = () => { const c = host.getCurrent(); return { settings: c.settings, doc: c.doc, producer: c.producer, relaxed: relaxedEnabled() }; };
   const store = () => loadStore(cur().settings);
   const say = (message) => { if (el.status) el.status.textContent = message; try { host.say?.(message); } catch { /* the page's own status line is a courtesy */ } };
-  const words = () => ({ modified: tx('modified', 'modified'), fromDocument: tx('from_document', 'from document') });
+  // The built-ins are shown as "UKAAF (UK and international)" / "BANA (USA and Canada)" (R3, Paul, 11 Nov 2026, D-R2); a document still records "UKAAF" / "BANA".
+  const builtinNames = () => Object.fromEntries(BUILTIN_TEMPLATES.map((b) => [b.id, tx(`builtin_${b.id}`, b.label)]));
+  const nameOf = (tpl) => displayName(tpl, builtinNames());
+  const words = () => ({ modified: tx('modified', 'modified'), fromDocument: tx('from_document', 'from document'), names: builtinNames() });
+  // ---- the everyday questions (R3; Paul, 11 Nov 2026, D-R2): Braille rules and Contractions, the two that are not controls of their own already ----
+  // Braille rules IS choosing the built-in template of that standard (its page, lists, tables, interpoint and equation code - everything that follows the rules),
+  // then the person's other answers put back: braille code (so contractions and language), made for and the embosser model, the contents-page switch, the volume
+  // size, and the contractions ticks. The result is the built-in template, "(modified)" if those answers differ from it - which is the true state, and what
+  // Settings shows when Transcriber tools are turned on.
+  const rulesSel = $('set-rules'), contrSel = $('set-contractions'), langPick = $('set-brailleLanguage'), contrNote = $('set-contractionsNote');
+  const isContracted = (c) => !!c && (/\bcontracted/i.test(c.grade) || /grade [2-9]/i.test(c.grade));
+  // The code that is the other answer to Contractions in the same language and family (en-ueb-g2 <-> en-ueb-g1), or null when there is none.
+  const otherGrade = (code) => {
+    if (!code) return null;
+    const family = code.id.replace(/-?g\d+$/, '');
+    const cands = CODES.filter((x) => languageOfCode(x) === languageOfCode(code) && x.id !== code.id && isContracted(x) !== isContracted(code));
+    return cands.find((x) => x.id.startsWith(family)) || cands[0] || null;
+  };
+  // ---- Braille language (R3b; Paul, 13 Nov 2026): one entry per language of the braille codes (Translate/braille-codes.mjs, the list the Transcriber tools' Braille code
+  // control shows), English first, then the others by their own name in the interface language (Intl.DisplayNames, as that control names them). It picks the code of that
+  // language with the Contractions answer in force and puts it through the Braille code control (#set-language), like Contractions does, so each page's own handler saves
+  // it and brailles again: the same settings and the same braille as choosing the code there. English is UEB (the rules question decides the rest, as before).
+  let listedFor = null, namesNow = null;
+  const languageName = (lang, names) => brailleLanguageName(lang, names);
+  function fillLanguages() {
+    if (!langPick) return;
+    const ui = loadSettings().uiLanguage || getLocale() || globalThis.navigator?.language || 'en';
+    if (listedFor === ui && langPick.options.length) return;
+    listedFor = ui;
+    let names = null;
+    try { if (typeof Intl !== 'undefined' && Intl.DisplayNames) names = new Intl.DisplayNames([ui], { type: 'language' }); } catch { /* English names */ }
+    namesNow = names;
+    const langs = [...new Set(CODES.map((c) => languageOfCode(c)))];
+    // Names only (13 Nov 2026): 109 of the 112 entries ended "(needs internet first time)". The note is now one line under the list, for the chosen language (syncEveryday).
+    const label = (lang) => languageName(lang, names);
+    const rest = langs.filter((l) => l !== 'en').map((l) => ({ l, n: languageName(l, names), text: label(l) })).sort((a, b) => a.n.localeCompare(b.n));
+    const keep = langPick.value;
+    langPick.replaceChildren(new Option(label('en'), 'en'), ...rest.map((x) => new Option(x.text, x.l)));
+    if (keep && langPick.querySelector(`option[value="${keep}"]`)) langPick.value = keep;
+  }
+  // The code to use for a language: English is UEB; otherwise the language's code with the wanted level, or its only one.
+  const pickCode = (lang, wantContracted) => {
+    const all = CODES.filter((c) => languageOfCode(c) === lang);
+    const ueb = lang === 'en' ? all.filter((c) => c.id.startsWith('en-ueb')) : [];
+    const pool = ueb.length ? ueb : all;
+    return pool.find((c) => isContracted(c) === wantContracted) || pool[0] || null;
+  };
+  let wantContracted = true;   // the Contractions answer, kept while the language has only one level
+  // What liblouis's own table metadata (#+contraction:) says about a language that has one braille code only (Paul, 13 Nov 2026: "look at liblouis for clarity").
+  // Only these 16 say; for the other one-code languages it states nothing and the note stays general (parked). Greek's table is fully contracted, so its disabled
+  // Contractions answer shows Contracted, not Uncontracted as the code list's empty grade suggested.
+  const LIBLOUIS_CONTRACTION = {
+    el: 'full', hbo: 'partial', bel: 'no', fi: 'no', 'grc-international-en': 'no', 'he-IL': 'no', 'ja-kantenji': 'no', kk: 'no', 'ny-mw': 'no',
+    'ovd-6g0': 'no', sah: 'no', 'smi-6g0': 'no', syc: 'no', tt: 'no', uga: 'no', yi: 'no',
+  };
+  function syncEveryday(settings) {
+    if (rulesSel) rulesSel.value = settings.mode === 'bana' ? 'bana' : 'ukaaf';
+    const code = CODES.find((c) => c.id === settings.brailleCode) || null;
+    if (langPick) {
+      fillLanguages();
+      langPick.value = code ? languageOfCode(code) : 'en';   // an old setting with no braille code is the English default
+      const help = $('set-brailleLanguageHelp');
+      if (help) {
+        const lang = langPick.value;
+        const fetched = lang !== 'en' && !CODES.some((c) => languageOfCode(c) === lang && c.shipped !== false);
+        help.textContent = lang === 'en' ? tOr('settings.braille_language_help', 'English is Unified English Braille. Each other language uses its own braille code.')
+          : fetched ? tOr('settings.braille_language_fetched', '{language} braille is fetched from the internet the first time you choose it. After that it works offline.', { language: languageName(lang, namesNow) })
+          : tOr('settings.braille_language_other', '{language} uses its own braille code.', { language: languageName(lang, namesNow) });
+      }
+    }
+    if (contrSel) {
+      contrSel.value = code ? (isContracted(code) ? 'contracted' : 'uncontracted') : (settings.grade === 'g1' ? 'uncontracted' : 'contracted');
+      contrSel.disabled = !otherGrade(code);   // a braille code with only one level has nothing to choose
+      if (!contrSel.disabled) wantContracted = contrSel.value === 'contracted';
+      const kind = contrSel.disabled && code ? LIBLOUIS_CONTRACTION[code.id] : undefined;
+      if (kind) contrSel.value = kind === 'no' ? 'uncontracted' : 'contracted';
+      if (contrNote) {
+        const only = contrSel.disabled && !!code;
+        contrNote.hidden = !only;
+        const language = languageName(code ? languageOfCode(code) : '', namesNow);
+        contrNote.textContent = !only ? ''
+          : kind === 'full' ? tOr('settings.contractions_only_full', '{language} has one braille code only, and it is contracted.', { language })
+          : kind === 'partial' ? tOr('settings.contractions_only_partial', '{language} has one braille code only, and it is partly contracted.', { language })
+          : kind === 'no' ? tOr('settings.contractions_only_none', '{language} has one braille code only, and it is uncontracted.', { language })
+          : tOr('settings.contractions_only', '{language} has one braille code only, so there is no choice of contractions.', { language });
+      }
+    }
+  }
+  async function chooseRules(mode) {
+    closeAsk(false);
+    const c = cur(), keep = c.settings;
+    const builtin = BUILTIN_TEMPLATES.find((b) => b.id === mode) || BUILTIN_TEMPLATES[1];
+    const tpl = {
+      ...builtin,
+      settings: { ...builtin.settings, brailleCode: keep.brailleCode, madeFor: keep.madeFor, embosser: keep.embosser, toc: keep.toc, volumePages: keep.volumePages },
+      doc: c.doc !== undefined ? c.doc : builtin.doc,   // the open document's own options stay (the editor)
+      contractions: keep.contractions,
+    };
+    writeStore(select(store(), builtin.id).store);
+    await host.apply(tpl);
+    refresh();
+    say(tx('rules_set', 'Braille rules: {name}.', { name: tOr(`settings.rules_${mode}`, mode === 'bana' ? 'USA and Canada' : 'UK and international') }));
+  }
+  rulesSel?.addEventListener('change', () => { chooseRules(rulesSel.value === 'bana' ? 'bana' : 'ukaaf'); });
+  // Contractions: the other level of the braille code in force, put through the Braille code control so each page's own handler saves it and brailles again.
+  contrSel?.addEventListener('change', () => {
+    const code = CODES.find((x) => x.id === cur().settings.brailleCode) || null;
+    const want = contrSel.value === 'uncontracted';
+    const target = code && isContracted(code) === !want ? code : otherGrade(code);
+    const langSel = $('set-language');
+    if (!target || !langSel) { refresh(); return; }
+    if (![...langSel.options].some((o) => o.value === target.id)) langSel.appendChild(new Option(target.id, target.id));
+    langSel.value = target.id;
+    langSel.dispatchEvent(new Event('change', { bubbles: true }));
+    refresh();
+    say(tx('contractions_set', 'Contractions: {name}.', { name: tOr(`settings.contractions_${want ? 'uncontracted' : 'contracted'}`, want ? 'Uncontracted' : 'Contracted') }));
+  });
+  langPick?.addEventListener('change', () => {
+    const target = pickCode(langPick.value, wantContracted);
+    const langSel = $('set-language');
+    if (!target || !langSel) { refresh(); return; }
+    if (![...langSel.options].some((o) => o.value === target.id)) langSel.appendChild(new Option(target.id, target.id));
+    langSel.value = target.id;
+    langSel.dispatchEvent(new Event('change', { bubbles: true }));
+    refresh();
+    say(tx('language_set', 'Braille language: {name}.', { name: languageName(languageOfCode(target), namesNow) }));
+  });
   const diffWord = (k) => (k.startsWith('doc.') ? docOptionLabel(k.slice(4)) : tx(`field_${k}`, FIELD_WORDS[k] || k));
 
   function refresh() {
     const st = store(), c = cur(), a = activeTemplate(st), w = words();
     const diff = differences(st, c), modified = diff.length > 0;
     const own = !a.builtin && a.id !== DOCUMENT_TEMPLATE_ID;
+    syncEveryday(c.settings);
     const rankOf = (x) => (x.builtin ? 0 : x.id === DOCUMENT_TEMPLATE_ID ? 2 : 1);
     const ordered = [...allTemplates(st)].sort((x, y) => (rankOf(x) - rankOf(y)) || (rankOf(x) === 1 ? String(x.name).localeCompare(String(y.name)) : 0));
     sel.replaceChildren(...ordered.map((tpl) => {
       const o = document.createElement('option');
       o.value = tpl.id;
-      o.textContent = tpl.id === st.active ? templateLabel(st, c, w) : (tpl.id === DOCUMENT_TEMPLATE_ID ? `${tpl.name} (${w.fromDocument})` : tpl.name);
+      o.textContent = tpl.id === st.active ? templateLabel(st, c, w) : (tpl.id === DOCUMENT_TEMPLATE_ID ? `${tpl.name} (${w.fromDocument})` : nameOf(tpl));
       return o;
     }));
     sel.value = st.active;
@@ -410,14 +655,14 @@ export function bindTemplateUi(dialog, host) {
     writeStore(r.store);
     await host.apply(r.template);
     const { a } = refresh();
-    say(tx('applied', 'Template \u201c{name}\u201d is on.', { name: a.name }));
+    say(tx('applied', 'Template \u201c{name}\u201d is on.', { name: nameOf(a) }));
   }
   sel.addEventListener('change', () => { pick(sel.value); });
 
   btn.revert.addEventListener('click', async () => {
     const a = activeTemplate(store());
     await host.apply(a);
-    refresh(); say(tx('reverted', 'Settings put back to the template \u201c{name}\u201d.', { name: a.name })); keepFocus(sel);
+    refresh(); say(tx('reverted', 'Settings put back to the template \u201c{name}\u201d.', { name: nameOf(a) })); keepFocus(sel);
   });
   btn.save.addEventListener('click', () => {
     const st = store(), a = activeTemplate(st);
@@ -465,7 +710,7 @@ export function bindTemplateUi(dialog, host) {
       closeAsk(false);
       const back = activeTemplate(r.store);
       await host.apply(back);   // "returns to the built-in of its standard" (the plan): its values are put in force
-      refresh(); say(tx('deleted', 'Deleted the template \u201c{name}\u201d. Back to {back}.', { name: a.name, back: back.name })); sel.focus();
+      refresh(); say(tx('deleted', 'Deleted the template \u201c{name}\u201d. Back to {back}.', { name: a.name, back: nameOf(back) })); sel.focus();
       return;
     }
     const r = kind === 'rename' ? rename(st, a.id, el.askName.value) : saveAs(st, el.askName.value, cur());
@@ -523,7 +768,8 @@ export function bindTemplateUi(dialog, host) {
   });
 
   // Any change made inside Settings can make the template "modified" (or not); the controls have applied their change before this runs.
-  const onEdit = (e) => { if (e.target.closest('#tplAsk, #tplSelect, #tplImportFile')) return; refresh(); };
+  // (Braille rules and Contractions do their own refresh once their change has been applied.)
+  const onEdit = (e) => { if (e.target.closest('#tplAsk, #tplSelect, #tplImportFile, #set-rules, #set-brailleLanguage, #set-contractions')) return; refresh(); };
   dialog.addEventListener('change', onEdit);
   dialog.addEventListener('input', onEdit);
   refresh();
@@ -536,6 +782,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
   const $ = (id) => dialog.querySelector('#' + id);
   let codesExpanded = false;
   wireSettingsTabs(dialog);
+  wireThemeControl($('set-theme'));
 
   function populateUiLanguage() {
     const sel = $('set-uiLanguage'); if (!sel) return;
@@ -553,7 +800,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     const top = recent.slice(0, 5);
     const sysLang = ((s.uiLanguage || globalThis.navigator?.language || 'en').split('-')[0] || 'en').toLowerCase();
     // 0-4: the codes used lately, pinned at the top; 10: the system language; 20: everything else (the "more languages" list)
-    const rank = (c) => { const i = top.indexOf(c.id); if (i !== -1) return i; if (c.lang === sysLang) return 10; return 20; };
+    const rank = (c) => { const i = top.indexOf(c.id); if (i !== -1) return i; if (languageOfCode(c) === sysLang) return 10; return 20; };
     const near = CODES.filter((c) => rank(c) < 20);
     const base = codesExpanded || !near.length ? CODES : near;
     const shown = base.slice().sort((a, b) => (rank(a) - rank(b)) || languageLabel(a).localeCompare(languageLabel(b)));
@@ -565,6 +812,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
   }
   // The four embosser connections: one the browser cannot use is shown but disabled, with the reason beside it.
   function syncConnection(type) {
+    if (!connectionSupport) return;   // hardware off (R34), or the spooler has not arrived yet (it calls this again)
     type = ['serial', 'hid', 'ble', 'network'].includes(type) ? type : 'serial';
     const sel = $('set-connectionType');
     if (sel) {
@@ -583,7 +831,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     const hint = $('connectionUnavailableHint');
     if (hint) {
       const sup = connectionSupport(type, { text: uiText });
-      hint.textContent = sup.ok ? '' : tOr('app.settings.connection_unavailable', 'This connection is not available in this browser, so Emboss cannot send to the embosser. Use Chrome or Edge, or choose another connection.');
+      hint.textContent = sup.ok ? '' : tOr('ui.connection_unavailable', 'This connection is not available in this browser, so Emboss cannot send to the embosser. Use Chrome or Edge, or choose another connection.');
       hint.style.display = sup.ok ? 'none' : 'block';
     }
   }
@@ -597,12 +845,12 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     populateUiLanguage(); populateLanguage();
     val('set-mathCode', s.mathCode || 'auto'); val('set-mode', s.mode || 'ukaaf');
     val('set-paragraphStyle', s.paragraphStyle || 'indented'); val('set-quoteStyle', s.quoteStyle || 'faithful'); val('set-listStyle', s.listStyle || 'compact'); val('set-tableFormat', s.tableFormat || 'auto');
-    val('set-madeFor', s.madeFor || 'paper'); val('set-embosser', s.embosser || 'generic'); val('set-embosserDuplex', s.embosserDuplex || 'double'); val('set-baudRate', String(s.baudRate || 9600));
+    val('set-madeFor', s.madeFor || 'paper'); val('set-embosser', paperModels().includes(s.embosser) ? s.embosser : 'generic'); val('set-embosserDuplex', s.embosserDuplex || 'double'); val('set-baudRate', String(s.baudRate || 9600));
     val('set-networkHost', s.networkHost || '192.168.1.150'); val('set-networkPort', s.networkPort || 9100);
     val('set-cells', s.cells); val('set-lines', s.lines); syncPageSize(); syncMadeForControls(dialog, s.madeFor);
     val('set-volumePages', s.volumePages || 0);
     chk('set-includeCovers', s.includeCovers); chk('set-asciiBraille', s.asciiBraille); chk('set-simpleMode', s.simpleMode);
-    chk('set-tactileGraphics', s.tactileGraphics !== false);
+    chk('set-graphics', graphicsOn(s));
     chk('set-transcriberTools', s.transcriberTools === true);
     syncConnection(s.connectionType);
   }
@@ -620,8 +868,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
       brailleCode: langVal, recentCodes: recent, language: lang, grade: gr,
       mathCode: $('set-mathCode')?.value || 'auto', mode: $('set-mode')?.value || 'ukaaf',
       connectionType: $('set-connectionType')?.value || 'serial', networkHost: $('set-networkHost')?.value || '192.168.1.150', networkPort: Number($('set-networkPort')?.value) || 9100,
-      madeFor: $('set-madeFor')?.value || 'paper', embosser: $('set-embosser')?.value || 'generic', embosserDuplex: $('set-embosserDuplex')?.value || 'double', baudRate: Number($('set-baudRate')?.value) || 9600,
-      tactileGraphics: $('set-tactileGraphics')?.checked !== false,
+      madeFor: $('set-madeFor')?.value || 'paper', embosser: embosserForMadeFor($('set-madeFor')?.value || 'paper', $('set-embosser')?.value, cur.embosser), embosserDuplex: $('set-embosserDuplex')?.value || 'double', baudRate: Number($('set-baudRate')?.value) || 9600,
       tableFormat: $('set-tableFormat')?.value || 'auto', cells: $('set-cells')?.value, lines: $('set-lines')?.value,
       quoteStyle: $('set-quoteStyle')?.value, listStyle: $('set-listStyle')?.value, paragraphStyle: $('set-paragraphStyle')?.value || 'indented',
       volumePages: $('set-volumePages')?.value, includeCovers: $('set-includeCovers')?.checked === true, asciiBraille: $('set-asciiBraille')?.checked === true,
@@ -634,13 +881,14 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     onChange({ code: code || null });
   }
 
+  spoolerReady?.then(() => syncConnection(loadSettings().connectionType));   // R34: the spooler has arrived, so the four choices can be judged
   // each of these registered before the general listener below, so the new size is what save() keeps
   // (Paul, 4 Nov 2026, P-K: the embosser model no longer sets the page size; a standard sets its usual page only on Paper, a Monarch / DotPad keeps its own)
   $('set-mode')?.addEventListener('change', () => {
     const g = MODE_GEOMETRY[$('set-mode').value];
-    if (g && ($('set-madeFor')?.value || 'paper') === 'paper') { $('set-cells').value = g.cells; $('set-lines').value = g.lines; }
+    if (g && !MADE_FOR_PAGE[$('set-madeFor')?.value || 'paper']) { $('set-cells').value = g.cells; $('set-lines').value = g.lines; }
   });
-  $('set-madeFor')?.addEventListener('change', () => { applyMadeForSize(dialog, $('set-madeFor').value, $('set-mode')?.value); save(); });
+  $('set-madeFor')?.addEventListener('change', () => { applyMadeForSize(dialog, $('set-madeFor').value, $('set-mode')?.value, loadSettings().madeFor); save(); });
   $('set-connectionType')?.addEventListener('change', () => { syncConnection($('set-connectionType').value); save(); });
   $('set-pageSize')?.addEventListener('change', () => {
     const preset = PAGE_SIZE_PRESETS.find((p) => p.id === $('set-pageSize').value);
@@ -649,7 +897,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
   });
   ['set-cells', 'set-lines'].forEach((id) => $(id)?.addEventListener('input', syncPageSize));   // typing a size shows its preset, or "Custom size"
   // set-madeFor, set-connectionType and set-pageSize call save() themselves above
-  ['set-networkHost', 'set-networkPort', 'set-baudRate', 'set-embosser', 'set-embosserDuplex', 'set-language', 'set-mathCode', 'set-mode', 'set-tableFormat', 'set-cells', 'set-lines', 'set-quoteStyle', 'set-listStyle', 'set-paragraphStyle', 'set-volumePages', 'set-includeCovers', 'set-asciiBraille', 'set-tactileGraphics'].forEach((id) => {
+  ['set-networkHost', 'set-networkPort', 'set-baudRate', 'set-embosser', 'set-embosserDuplex', 'set-language', 'set-mathCode', 'set-mode', 'set-tableFormat', 'set-cells', 'set-lines', 'set-quoteStyle', 'set-listStyle', 'set-paragraphStyle', 'set-volumePages', 'set-includeCovers', 'set-asciiBraille'].forEach((id) => {
     $(id)?.addEventListener('change', save);
     if (['set-cells', 'set-lines', 'set-volumePages', 'set-networkHost', 'set-networkPort'].includes(id)) {
       // live while typing, but only for a complete number in range (a half-typed "3" on the way to 32 must not jump to 10)
@@ -671,6 +919,12 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     // The Advanced Production tab goes with the switch; if it was the open one, Settings goes back to User Interface (where the switch is).
     if (!on) { const tab = dialog.querySelector('.tab-btn[data-tab="tab-document"]'); if (tab && tab.classList.contains('active')) dialog.querySelector('.tab-btn[data-tab="tab-display"]')?.click(); }
     onChange({ transcriber: true });
+  });
+  // The graphics switch (R20): saved at once, the page follows (the class the CSS hides things by), and the page is told so it can close dialogs.
+  $('set-graphics')?.addEventListener('change', () => {
+    const on = $('set-graphics').checked;
+    setGraphics(on);
+    onChange({ graphics: true, on });
   });
   // "Start in Quick Mode" only sets where Emboss opens; it never moves you between the pages (feedback 17 Oct, item 12).
   $('set-simpleMode')?.addEventListener('change', () => { saveSettings({ simpleMode: $('set-simpleMode').checked }); });

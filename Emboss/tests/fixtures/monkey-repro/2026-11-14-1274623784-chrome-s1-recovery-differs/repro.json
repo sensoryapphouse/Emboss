@@ -1,0 +1,166 @@
+{
+ "version": 2,
+ "runSeed": "1274623784",
+ "session": 1,
+ "engine": "chrome",
+ "kind": "editor",
+ "doc": "gen:1274623784-s1",
+ "docSource": "generated",
+ "docFeatures": [
+  "break",
+  "h1",
+  "h3",
+  "h6",
+  "pagenum",
+  "picture-alt",
+  "picture-noalt",
+  "poem",
+  "sidebar",
+  "table"
+ ],
+ "docs": {
+  "gen:1274623784-s1": "docs/00-gen-1274623784-s1.xml",
+  "gen:1274623784-s1-l5": "docs/01-gen-1274623784-s1-l5.html"
+ },
+ "settings": {
+  "simpleMode": false,
+  "mode": "bana",
+  "standard": "bana",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": false
+ },
+ "viewport": {
+  "width": 1600,
+  "height": 1000
+ },
+ "invariant": "recovery-differs",
+ "key": "recovery-differs",
+ "message": "the recovered document is not the one before the reload (nor what a save + reopen of it gives): before has 302 lines, recovered has 302; first differences: line 16: before \"    <meta name=\\\"dc:Title\\\" content=\\\"Teacher mountain\\\" />\" / recovered \"    <meta name=\\\"dc:Title\\\" content=\\\"Teacher mountain2\\\" />\" | line 27: before \"      <doctitle>Teacher mountain</doctitle>\" / recovered \"      <doctitle>Teacher mountain2</doctitle>\"",
+ "reproducedWhenShrinking": true,
+ "shrinkTests": 16,
+ "originalActions": 50,
+ "actions": [
+  {
+   "t": "expert"
+  },
+  {
+   "t": "expert"
+  },
+  {
+   "t": "setting",
+   "what": "tools",
+   "close": "escape",
+   "val": true
+  },
+  {
+   "t": "clickText",
+   "fx": 0.0757,
+   "fy": 0.3048,
+   "n": 1
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowDown",
+   "n": 6
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowRight",
+   "n": 4
+  },
+  {
+   "t": "insertAll",
+   "i": 3
+  },
+  {
+   "t": "clickCard",
+   "f": 0.5216,
+   "n": 1
+  },
+  {
+   "t": "modNav",
+   "key": "End",
+   "shift": false
+  },
+  {
+   "t": "key",
+   "key": "Shift+Enter",
+   "n": 2
+  },
+  {
+   "t": "keyrun",
+   "key": "ArrowUp",
+   "n": 5
+  },
+  {
+   "t": "expert"
+  },
+  {
+   "t": "check",
+   "which": "perf"
+  },
+  {
+   "t": "clickCard",
+   "f": 0.6651,
+   "n": 1
+  },
+  {
+   "t": "selOp",
+   "fx": 0.2725,
+   "fy": 0.2051,
+   "ext": "shiftDown",
+   "n": 6,
+   "fx2": 0.4666,
+   "fy2": 0.1404,
+   "op": "copyPaste",
+   "dx": 0.6127,
+   "dy": 0.822,
+   "key": "Backspace",
+   "text": "( Braille",
+   "f": 0.3982,
+   "fmt": "u"
+  },
+  {
+   "t": "setting",
+   "what": "ui",
+   "lang": "en",
+   "close": "escape"
+  },
+  {
+   "t": "insert",
+   "f": 0.0278
+  },
+  {
+   "t": "load",
+   "doc": "gen:1274623784-s1-l5"
+  },
+  {
+   "t": "format",
+   "which": "btnScript"
+  },
+  {
+   "t": "zoom",
+   "how": "css",
+   "z": 1
+  },
+  {
+   "t": "clickCard",
+   "f": 0.5037,
+   "n": 1
+  },
+  {
+   "t": "type",
+   "text": "/ - "
+  },
+  {
+   "t": "docTitle",
+   "text": "2"
+  },
+  {
+   "t": "check",
+   "which": "recovery"
+  }
+ ]
+}

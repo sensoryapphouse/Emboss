@@ -24,7 +24,7 @@ const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 const STYLE = read('web/style.css');
 const QUICK = read('web/index.html');
 const EDITOR = read('web/editor/index.html');
-const EDITOR_JS = read('web/editor/editor.mjs');
+const EDITOR_JS = read('web/editor/editor.mjs') + read('web/editor/toc-preview.mjs') + read('web/editor/style-menu.mjs') + read('web/editor/math-fields.mjs');   /* R33 step 23, D-R7: the maths-keyboard button's code is in math-fields.mjs */   // R33 step 2: the Table of Contents box's code (its nav-arrow icons) is in toc-preview.mjs; it is scanned with the editor. R33 step 20 (D-R7): the style list's rows (the Iconoir check tick) are in style-menu.mjs, scanned the same way
 const RENDER_JS = read('web/braille-render.mjs');
 const APP_JS = read('web/app.mjs');
 const TACTILE_JS = read('web/tactile-browser.mjs');
@@ -306,7 +306,11 @@ test('the tactile library dialog and the Settings dialog draw their icons with I
     assert.deepEqual(hits.filter((l) => !/data-i18n|<option|help|hint|—/.test(l)), [], `${name}: emoji or symbol icons`);
   }
   assert.match(TACTILE_JS, /import \{ iconSvg \} from '\/web\/icons\.mjs'/, 'the dialog uses icons.mjs');
-  for (const n of ['media-image', 'xmark', 'prohibition', 'search', 'printer', 'page', 'nav-arrow-left', 'nav-arrow-right', 'ruler', 'flask', 'tools', 'leaf', 'graduation-cap', 'apple', 'globe', 'home']) assert.match(TACTILE_JS, new RegExp(`iconSvg\\('${n}'`), `the dialog draws ${n}`);
+  // Paul, 11 Nov 2026, D-R3/R2: the library lost its device list and the "switch to..." buttons (prohibition, printer, page icons); it shows the document's Made for answer instead.
+  // Changed (Paul, 14 Nov 2026, R27: Sensory App House's own tactile graphics library replaced the placeholder picture symbols): the new dialog's topics
+  // are word buttons with a count ("Maths (213)"), so the eight topic icons (ruler, flask, tools, leaf, graduation-cap, apple, globe, home) and the
+  // header's picture icon went with the old dialog. It draws these, all Iconoir: close, search, the two page arrows, back, and the "not yet checked" note.
+  for (const n of ['xmark', 'search', 'nav-arrow-left', 'nav-arrow-right', 'arrow-left', 'info-circle']) assert.match(TACTILE_JS, new RegExp(`iconSvg\\('${n}'`), `the dialog draws ${n}`);
   const shadows = [...TACTILE_JS.matchAll(/box-shadow\s*:\s*([^;}"'`]+)/g)].filter((m) => decorative(m[1])).map((m) => m[1]);
   assert.deepEqual(shadows, [], 'no decorative shadow in the dialog either');
 });
@@ -328,7 +332,9 @@ test('the slash menu, the style button and the Table of Contents box use Iconoir
   assert.match(EDITOR, /id="styleBtnIcon"/, 'the style button has a place for the style\'s icon');
   assert.ok(!/<span class="style-btn-lbl" id="styleBtnLabel">¶/.test(EDITOR), 'the style button\'s label has no pilcrow');
   assert.ok(!/↗/.test(markup(EDITOR)), 'the outside links carry no ↗');
-  assert.ok((markup(EDITOR).match(/icon-open-new-window/g) || []).length >= 3, 'the three outside links carry the Iconoir open-new-window icon');
+  // Changed (Paul, 14 Nov 2026): this counted the three outside links of the old "Tactile Graphic Diagrams" dialog (BTactile, APH's image library,
+  // Benetech's sample book), which carried the Iconoir open-new-window icon. That dialog was removed when the tactile graphics library replaced it,
+  // so there is nothing left to count; the check above (no ↗ anywhere) stays.
   assert.ok(!/⚠/.test(EDITOR.match(/<script>[\s\S]*?<\/script>/)[0]), 'the load-error banner script uses the word "Error:", not ⚠');
   assert.match(EDITOR.match(/<script>[\s\S]*?<\/script>/)[0], /'Error: '/);
 });

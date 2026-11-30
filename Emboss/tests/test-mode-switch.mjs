@@ -177,7 +177,8 @@ try {
   }
   // the large-file question belongs to choosing a file, not to carrying one across
   const appSrc = readFileSync(path.join(HERE, '..', 'web', 'app.mjs'), 'utf8');
-  const editorSrc = readFileSync(path.join(HERE, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 16 (D-R7): importFile (the one largeFileWarning call of the editor) moved to web/editor/import-file.mjs; the check reads both files.
+  const editorSrc = readFileSync(path.join(HERE, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + readFileSync(path.join(HERE, '..', 'web', 'editor', 'import-file.mjs'), 'utf8');
   const uses = (src) => [...src.matchAll(/largeFileWarning\(/g)].length;
   ok('the large-file question is asked only where a file is chosen (one call in each page, none on the handoff path)', uses(appSrc) === 1 && uses(editorSrc) === 1 && !/readHandoff[\s\S]{0,400}largeFileWarning/.test(appSrc));
   ok('no page errors', errors.length === 0, errors);

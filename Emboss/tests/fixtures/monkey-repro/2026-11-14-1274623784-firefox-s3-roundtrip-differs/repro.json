@@ -1,0 +1,52 @@
+{
+ "version": 2,
+ "runSeed": "1274623784",
+ "session": 3,
+ "engine": "firefox",
+ "kind": "quick",
+ "doc": "gen:1274623784-s3",
+ "docSource": "generated",
+ "docFeatures": [
+  "h1",
+  "h2",
+  "inline-math",
+  "underline"
+ ],
+ "docs": {
+  "gen:1274623784-s3": "docs/00-gen-1274623784-s3.html",
+  "web/test_corpus_1000/file_0197_Volume_197_Diverse_Corpus.xml": "docs/01-file_0197_Volume_197_Diverse_Corpus.xml"
+ },
+ "settings": {
+  "simpleMode": true,
+  "mode": "ukaaf",
+  "standard": "ukaaf",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": true
+ },
+ "viewport": {
+  "width": 1300,
+  "height": 900
+ },
+ "invariant": "roundtrip-differs",
+ "key": "roundtrip-differs",
+ "message": "the braille preview after Advanced editor and back is not the one before (1372 / 2182 characters); first differences: part 23: before \"]1⠀⠀⠀⠀⠠⠃⠗⠊⠙⠛⠬⠀⠮⠕⠗⠽⠀⠁⠉⠗⠀⠮⠀⠃⠕⠗⠙⠻⠲,BRIDG+!ORYACR!BORD]4\" / after \"]1⠀⠀⠀⠀⠠⠃⠗⠊⠙⠛⠬⠀⠮⠕⠗⠽⠀⠁⠉⠗⠀⠮⠀⠃⠕⠗⠙⠻⠲,BRIDG+!ORYACR!BORD]4⠀⠀⠀⠀⠀⠀⠀⠀\" | part 24: before \"(no such line)\" / after \"⠀⠀⠀⠀⠀⠀⠀⠐⠔⠀⠐⠔⠀⠐⠔\\\"9\\\"9\\\"9⠀⠀⠀⠀⠠⠞⠁⠃⠇⠑⠀⠼⠁⠲⠁⠒⠀⠠⠑⠍⠏⠊⠗⠊⠉⠁⠇⠀⠠⠍⠂⠎⠥⠗⠑⠰⠞⠎,\" | settings: {\"simpleMode\":true,\"mode\":\"ukaaf\",\"standard\":\"ukaaf\",\"grade\":\"g2\",\"brailleCode\":\"en-ueb-g2\",\"uiLanguage\":\"en\",\"transcriberTools\":true}",
+ "reproducedWhenShrinking": true,
+ "shrinkTests": 16,
+ "originalActions": 5,
+ "actions": [
+  {
+   "t": "load",
+   "doc": "web/test_corpus_1000/file_0197_Volume_197_Diverse_Corpus.xml"
+  },
+  {
+   "t": "resize",
+   "w": 560,
+   "h": 800
+  },
+  {
+   "t": "roundTrip"
+  }
+ ]
+}

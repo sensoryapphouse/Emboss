@@ -460,6 +460,9 @@ try {
   // change the format with the real per-table button: stairstep -> linear
   const fmtBtn = page.locator('.table-context-bar .table-context-btn').first();
   const beforeState = await page.evaluate(() => JSON.stringify(window.editor.getEditorState().toJSON()));
+  // R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): at this window width the toolbar re-measures itself after an import and its buttons shrink by 2px over the
+  // 0.2s transition; a click that falls inside it lands on a bar that has moved under the pointer. Let the toolbar settle first (timing only, no expectation changed).
+  await page.waitForTimeout(500);
   await fmtBtn.click();
   await page.waitForTimeout(300);
   const linearXml = await page.evaluate(() => window.exportCurrentDocumentXml());
@@ -479,6 +482,7 @@ try {
   checkStair(undone, 'undo (state restore)');
   // one more click: linear -> auto (no bana- class), then a save round trip
   await page.evaluate(async (xml) => { window.markDocumentClean(); await window.importFile(new File([xml], 'st3.xml', { type: 'text/xml' })); }, linearXml);
+  await page.waitForTimeout(500);   // R6: let the toolbar settle (see above)
   await page.locator('.table-context-bar .table-context-btn').first().click();
   await page.waitForTimeout(300);
   const autoXml = await page.evaluate(() => window.exportCurrentDocumentXml());
@@ -984,9 +988,9 @@ try {
   // the "5-5" toolbar toggle sets directions on the paragraph under the caret, and saves
   await page.evaluate(async () => { window.markDocumentClean(); window.modelToLexical({ blocks: [{ type: 'para', text: 'Plain para.' }] }); });
   await page.locator('#editor').getByText('Plain para.', { exact: true }).click();
-  await page.click('#btnDirectionsPara');
+  await page.click('#btnLayoutMenu'); await page.click('#btnDirectionsPara');   // R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the 5-5 button is now an item of the Layout menu
   ok('formatter fields: the 5-5 toggle writes bana-directions', /<p class="bana-directions">Plain para\.<\/p>/.test(await page.evaluate(() => window.exportCurrentDocumentXml())));
-  await page.click('#btnDirectionsPara');
+  await page.click('#btnLayoutMenu'); await page.click('#btnDirectionsPara');   // R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the 5-5 button is now an item of the Layout menu
   ok('formatter fields: the 5-5 toggle switches it off again (no class left)', /<p>Plain para\.<\/p>/.test(await page.evaluate(() => window.exportCurrentDocumentXml())));
 
   // ---- "Braille formatting…" dialog: one dialog, only the fields the focused block has ----
@@ -1357,14 +1361,18 @@ try {
     page.on('console', onErr);
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const xmlNow = () => page.evaluate(() => window.exportCurrentDocumentXml());
-    const openTemplateSettings = async () => { await page.click('.tab-btn[data-tab="tab-rules"]'); if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary'); };
+    // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document now (not Template settings), and only the ones for the
+    // document's standard show. This test saves ALL of them (BANA-only and UKAAF-only together), so it sets the options directly (value + change event, the way the
+    // controls do) instead of clicking: the hidden ones cannot be clicked.
+    const openTemplateSettings = async () => { await page.click('.tab-btn[data-tab="tab-document"]'); };
+    const docSet = (id, v) => page.evaluate(([i, val]) => { const e = document.getElementById(i); if (e.type === 'checkbox') e.checked = !!val; else e.value = val; e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
     await page.evaluate(() => { window.markDocumentClean(); window.modelToLexical({ blocks: [{ type: 'heading', level: 1, text: 'Doc' }, { type: 'para', text: 'Body text.' }] }); });
     await wait(600);
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
-    await openTemplateSettings();   // Paul, 1 Nov 2026, X1 decision 1: the document options moved into Template > Template settings (a closed disclosure)
+    await openTemplateSettings();   // R4 (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document
     await page.waitForSelector('#docOptionsGroup');
-    ok('doc options: the group is in Template settings, labelled and described', await page.evaluate(() => {
+    ok('doc options: the group is in Settings > This document (R4), labelled and described', await page.evaluate(() => {
       const fs = document.getElementById('docOptionsGroup');
       return !!fs && fs.querySelector('legend')?.textContent.trim().length > 0 && [...fs.querySelectorAll('input')].every((c) => c.id && document.querySelector(`label[for="${c.id}"], label ~ #${c.id}`) || document.querySelector(`label[for="${c.id}"]`));
     }));
@@ -1372,11 +1380,11 @@ try {
     ok('doc options: verseKeep/listPageRules default to checked (on)', await page.evaluate(() => document.getElementById('docVerseKeep').checked && document.getElementById('docListPageRules').checked));
     ok('doc options: spacedEllipsis defaults to unchecked (off)', !(await page.evaluate(() => document.getElementById('docSpacedEllipsis').checked)));
     // turn a few on/off and fill in text fields
-    await page.uncheck('#docVerseKeep');
-    await page.check('#docInterpointOmitEven');
-    await page.fill('#docTocHeading', 'Table of Contents'); await page.locator('#docTocHeading').blur();
-    await page.fill('#docLineIndicator', '_'); await page.locator('#docLineIndicator').blur();
-    await page.check('#docSpacedEllipsis');
+    await docSet('docVerseKeep', false);
+    await docSet('docInterpointOmitEven', true);
+    await docSet('docTocHeading', 'Table of Contents');
+    await docSet('docLineIndicator', '_');
+    await docSet('docSpacedEllipsis', true);
     await page.click('.dialog-foot button[value="close"]');
     await page.waitForFunction(() => !document.getElementById('settingsDialog').open);
     await wait(300);
@@ -1387,12 +1395,11 @@ try {
     // a bad line indicator (a space) is refused and the good value is kept
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
-    await openTemplateSettings();   // Paul, 1 Nov 2026, X1 decision 1: the document options moved into Template > Template settings (a closed disclosure)
-    await page.fill('#docLineIndicator', 'a b');
-    await page.locator('#docLineIndicator').blur();
+    await openTemplateSettings();   // R4 (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document
+    await docSet('docLineIndicator', 'a b');
     await wait(200);
     ok('doc options: a line indicator with a space is refused with a message', /braille ASCII/.test(await page.textContent('#docLineIndicatorStatus')));
-    await page.fill('#docLineIndicator', '_'); await page.locator('#docLineIndicator').blur();
+    await docSet('docLineIndicator', '_');
     await page.click('.dialog-foot button[value="close"]');
     await page.waitForFunction(() => !document.getElementById('settingsDialog').open);
     // save -> reload keeps the document options
@@ -1401,7 +1408,7 @@ try {
     await wait(600);
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
-    await openTemplateSettings();   // Paul, 1 Nov 2026, X1 decision 1: the document options moved into Template > Template settings (a closed disclosure)
+    await openTemplateSettings();   // R4 (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document
     await page.waitForSelector('#docOptionsGroup');
     ok('doc options: save -> reload keeps the settings group in sync with the reloaded document', await page.evaluate(() =>
       !document.getElementById('docVerseKeep').checked && document.getElementById('docInterpointOmitEven').checked

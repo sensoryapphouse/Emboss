@@ -5598,34 +5598,158 @@ function traceOrFormatPrintImage(block, o, unit) {
   return out.map((x) => tcRstrip(x));
 }
 
-// Tactile Graphic raster / BRF placeholder rendering. A39: formatBlock is now a
-// projection of traceBlock for this type (formatTactileGraphic, the plain-lines
-// mirror, is deleted — this is the only implementation left).
+// A tactile graphic in the braille (R22; BANA "Guidelines and Standards for Tactile Graphics" 2022 - the 2010 numbers are the same).
+// A39: formatBlock is a projection of traceBlock for this type - this is the only implementation.
+// The BRF cannot hold the drawing, so it holds the graphic's braille parts in BANA's order:
+//   blank line (2.7, 5.3.1) / the title, a centred heading (5.3.1) / blank line (5.3.1) /
+//   the description, a transcriber's note: cell 7, runovers cell 5, opening and closing indicators (5.6.2; UKAAF: its own
+//     transcriber's-note margins). When the drawing is NOT in the BRF it starts with the label "Tactile graphic:" (5.4.1: a
+//     description instead of a graphic, with label and colon), so the reader knows a graphic is there /
+//   the key, a transcriber's note, the last item before the graphic (5.8.3, 5.8.3.3): "Key:" from cell 7, a blank line, the
+//     listing in 5.7.1 order with the 5.8.4.3 / 5.8.4.5 cells, the closing indicator after the last entry (5.8.4.6) /
+//   blank line (5.8.3.1) / the dot rows at the LEFT margin (2.7: "rather than centered") / blank line (2.7).
+// The key comes from `block.key` ([{ kind: 'texture'|'line'|'point'|'letter'|'number', sample?, symbol?, text }]): `sample` is the
+// texture / line / point sample as braille cells (Unicode braille or BRF), `symbol` the print letters or number of a letter or
+// number key (translated in the document's code). Not yet read from the SVG's own key (tactile-draw keeps it in data-legend).
+// 3.4.2.2: at most 25 lines including page number, running head, title, note and key. BANA only (B004 is silent): a warning when
+// the parts cannot fit. The blank line after "Key:" (5.8.4.1: "unless this would cause the key page information to be spread over
+// additional braille pages") is dropped first if that is what makes them fit. Page keeping: the whole block is one keep-together
+// unit (applyPageBoundaries isGraphic), so the title, note, key and rows stay on one page when they fit (5.8.3.2).
+const GRAPHIC_DEFAULT_ALT = /^\s*(tactile\s+graphic|tactile\s+diagram)?\s*$/i;
+const KEY_KIND_RANK = { texture: 0, area: 0, line: 1, point: 2, symbol: 2, letter: 3, number: 4 };
+// R26: a graph from the plotter carries its own key on the SVG (`data-key`, a JSON list of the same entries), because a line style's meaning is part of the
+// drawing (BANA Tactile Graphics 6.6.4.3: the key to the line textures goes before the graph). `block.key`, when there is one, wins.
+function svgOwnKey(svg) {
+  const m = typeof svg === 'string' ? svg.match(/\sdata-key="([^"]*)"/) : null;
+  if (!m) return [];
+  try { const v = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+// Cleanup batch item 1: the transcriber's notes a graph carries on its SVG (`data-note`, a JSON list of sentences), e.g. that numeric indicators are left off
+// the axis numbers (BANA Tactile Graphics 2022, 6.6.2.1). They go into the graphic's own transcriber's note.
+function svgOwnNotes(svg) {
+  const m = typeof svg === 'string' ? svg.match(/\sdata-note="([^"]*)"/) : null;
+  if (!m) return [];
+  try { const v = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); return Array.isArray(v) ? v.map((x) => String(x ?? '').trim()).filter(Boolean) : []; } catch { return []; }
+}
+function graphicKeyEntries(block) {
+  const list = Array.isArray(block.key) && block.key.length ? block.key : svgOwnKey(block.svg);
+  const es = list.filter((e) => e && typeof e === 'object' && (String(e.text ?? '').trim() || String(e.math ?? '').trim()) && KEY_KIND_RANK[e.kind] !== undefined)   // R30/R21a: an entry may be words, an equation (`math`: LaTeX) or both
+    .map((e, i) => ({ ...e, _i: i, _rank: KEY_KIND_RANK[e.kind] }));
+  const num = (e) => { const n = parseInt(String(e.symbol ?? ''), 10); return Number.isFinite(n) ? n : Infinity; };
+  // 5.7.1 / 5.8.4: textures, lines, points, letter keys, then number keys in numeric order (5.7.3)
+  return es.sort((a, b) => a._rank - b._rank || (a._rank === 4 ? num(a) - num(b) : 0) || a._i - b._i);
+}
+// R4a (fable-review-11nov.md; found by R4, 13 Nov 2026): the document's own braille options (Settings > This document; field-registry.mjs
+// docOptionFields, saved as <meta> in NIMAS) ride on the document - the editor's getLexicalModel copies them onto the model and a reopened
+// file carries them - but these twelve were read only from `o`, so they were saved and never reached the braille. Each is copied from the
+// document when the caller has not set it; an option the caller sets still wins. (spacedEllipsis, typeformWordPunct, elisionApostrophe,
+// pilPrintPage, exhaustiveSymbols, the foreign-text options, guide words and running-head key words were already read from the document.)
+export const DOC_ONLY_OPTION_KEYS = ['verseKeep', 'listPageRules', 'interpointOmitEven', 'endOfVolume', 'tocRightBuffer', 'nestedBullets',
+  'endMarkers', 'tableEndMarker', 'docEndMarker', 'showBullets', 'tocHeading', 'lineIndicator'];
+export function docOptionsFromDocument(doc, o) {
+  if (!doc || typeof doc !== 'object' || !o) return o;
+  for (const k of DOC_ONLY_OPTION_KEYS) if (o[k] === undefined && doc[k] !== undefined && doc[k] !== null) o[k] = doc[k];
+  return o;
+}
+
+// R23 (fable-review-11nov.md; BANA Tactile Graphics 2022, 5.12.1): when the document is made for swell paper (o.graphicPages === 'separate') a drawing
+// (a graphic with an SVG) is NOT put in the BRF: its title, note and key stay where it is, and the braille page after them is left blank, with its
+// braille page number taken, for the printed sheet that is inserted when the book is put together ("Some of the pages may need to be left blank to
+// accommodate graphics and/or keys"). A graphic with only dot rows (no SVG) cannot be printed, so it stays in the BRF. Any other value of the option
+// ('inline', absent) changes nothing.
+const hasDrawing = (block) => !!block && typeof block.svg === 'string' && block.svg.trim() !== '';
+function graphicIsSeparate(block, o) {
+  return !!o && o.graphicPages === 'separate' && !!block && (block.type === 'graphic' || block.type === 'tactile') && hasDrawing(block);
+}
 function traceTactileGraphic(block, o) {
   if (isPrintImage(block)) return traceOrFormatPrintImage(block, o, 0);
+  const separate = graphicIsSeparate(block, o);
   const w = o.width || 38;
-  const desc = String(block.title || block.alt || 'Tactile Graphic');
-  const label = `[Tactile graphic: ${desc}]`;
-  let body;
-  if (o.translatePos) {
-    const { braille, inputPos } = o.translatePos(label, null);
-    body = { s: braille, src: inputPos.map((p) => ({ u: 0, c: p })) };
-  } else {
-    const tr = typeof o?.translate === 'function' ? o.translate : (t) => t;
-    const braille = tr(label);
-    body = { s: braille, src: Array.from(braille, () => ({ u: 0, c: 0 })) };
-  }
-  const out = [tcBlank, ...tcWrap(o, body, w, 0, 2)];
+  const cat = (...parts) => ({ s: parts.map((x) => x.s).join(''), src: parts.flatMap((x) => x.src) });
+  const run = (text) => { const r = tcRun(o, text, null, 0, 0); return tcTrimBoth(r.s, r.src); };
+  const rows = !separate && Array.isArray(block.lines) ? block.lines : [];   // R23: a separate graphic's drawing is on its own page, so no dot rows here
+  const title = String(block.title ?? '').trim();
+  const alt = String(block.alt ?? '').trim();
+  const hasDescription = !!alt && !GRAPHIC_DEFAULT_ALT.test(alt) && alt.toLowerCase() !== title.toLowerCase();
+  const { first: nFirst, runover: nRunover } = tnMargins(o);
 
-  if (block.lines && Array.isArray(block.lines) && block.lines.length) {
+  // the explanation (5.6.2); with the label when the drawing is not in the BRF (5.4.1). A separate graphic IS provided (as the page after), so it is
+  // explained as a graphic that is there, not described instead of one.
+  const label = String(block.figureType ?? '').trim() || 'Tactile graphic';
+  const baseNote = (rows.length || separate) ? (hasDescription ? alt : '') : (hasDescription ? `${label}: ${alt}` : `${label}.`);
+  const noteText = [baseNote, ...svgOwnNotes(block.svg)].filter(Boolean).join(' ');   // cleanup batch item 1: the graph's own transcriber's notes (6.6.2.1) join the explanation
+  const note = noteText ? tcWrap(o, cat(tcDeco(TN_OPEN), run(noteText), tcDeco(TN_CLOSE)), w, nFirst, nRunover) : [];
+
+  const entries = graphicKeyEntries(block);
+  // R30/R21a (fable-review-11nov.md): a key entry's explanation is its words (`text`, translated in the document's code) and, when it has one, its equation
+  // (`math`, LaTeX) set in braille by the maths engine the formatter uses for any inline equation (o.mathToBrf: Nemeth inside UEB for BANA, UEB maths for UKAAF), so
+  // a graph's "y = x^2 - 4" is not brailled with a typed caret. With no maths engine, or one that refuses the equation, the typed LaTeX follows the words.
+  const keyExplanation = (e) => {
+    const words = run(String(e.text ?? '').trim());
+    const mathSrc = String(e.math ?? '').trim();
+    if (!mathSrc) return words;
+    let brf = '';
+    if (o.mathToBrf) { try { brf = String(o.mathToBrf({ type: 'math', latex: mathSrc }) || '').replace(/\s*\n\s*/g, ' ').trim(); } catch { brf = ''; } }
+    const eq = brf ? tcDeco(brf) : run(mathSrc);
+    return words.s ? cat(words, tcDeco(' '), eq) : eq;
+  };
+  const buildKey = (blankAfterKey) => {
+    if (!entries.length) return [];
+    const out = tcWrap(o, cat(tcDeco(TN_OPEN), run('Key:')), w, nFirst, nRunover);
+    if (blankAfterKey) out.push(tcBlank);
+    entries.forEach((e, i) => {
+      const text = keyExplanation(e);
+      const expl = i === entries.length - 1 ? cat(text, tcDeco(TN_CLOSE)) : text;   // 5.8.4.6: closing indicator after the last item
+      let lead, first, runover;
+      if (e._rank >= 3) {                                // 5.8.4.5: key symbol in cell 1, one blank cell, explanation, runovers cell 3
+        lead = run(String(e.symbol ?? '').trim()); first = lead.s.length + 1; runover = 2;
+      } else {                                           // 5.8.4.3: sample in cell 1 (a point symbol centred in cells 1-4), explanation cell 6, runovers cell 8
+        let cells = toBrfCells(String(e.sample ?? ''), null).replace(/\s/g, ' ').slice(0, 4).replace(/\s+$/, '');
+        if (e._rank === 2) cells = ' '.repeat(Math.floor((4 - cells.length) / 2)) + cells;
+        lead = tcDeco(cells); first = 5; runover = 7;
+      }
+      const wrapped = tcWrap(o, expl, w, first, runover);
+      const f = wrapped[0];                              // put the sample / key symbol into the first line's indent
+      wrapped[0] = tcRstrip({ s: lead.s + f.s.slice(lead.s.length), src: [...lead.src, ...f.src.slice(lead.s.length)] });
+      out.push(...wrapped);
+    });
+    return out;
+  };
+  const dotRows = [];
+  if (rows.length) {
     let blankCount = 0; const blankChars = new Set();
-    block.lines.forEach((l) => {
+    rows.forEach((l) => {
       const cells = toBrfCells(String(l ?? '').replace(/\*/g, '='), (c) => { blankCount++; blankChars.add(c); }).replace(/\s/g, ' ').slice(0, w);
-      out.push(tcDeco(centred(cells, w).replace(/\s+$/, '')));
+      dotRows.push(tcDeco(cells.replace(/\s+$/, '')));   // 2.7: at the left margin, not centred
     });
     if (blankCount) pushWarning(o, 'blanked-char', `${blankCount} character${blankCount === 1 ? '' : 's'} in the tactile graphic pattern ${blankCount === 1 ? 'is' : 'are'} not a valid braille cell and ${blankCount === 1 ? 'was' : 'were'} left blank`, { count: blankCount, chars: Array.from(blankChars) });
   }
-  out.push(tcBlank);
+  const assemble = (blankAfterKey) => {
+    const out = [tcBlank];                               // 2.7 / 5.3.1: blank line before
+    if (title) out.push(...tcCentredHeadingBlock(o, run(title), w, Math.max(1, w - 6)), tcBlank);   // 5.3.1: centred, blank line after
+    out.push(...note, ...buildKey(blankAfterKey));
+    const needBlank = () => out[out.length - 1].s !== '';
+    if (dotRows.length) { if (needBlank()) out.push(tcBlank); out.push(...dotRows); out.push(tcBlank); }   // 5.8.3.1 / 2.7: blank line before the graphic; the picture's own blank rows are kept, then the closing blank line
+    else if (needBlank()) out.push(tcBlank);             // blank line after the key / note
+    return out;
+  };
+  let out = assemble(true);
+  if (isBanaOpts(o)) {
+    // 3.4.2.2: 25 lines at most, the page number line (and a running head) included. The leading blank line counts only under a running
+    // head (5.3.5: a blank line is needed before the centred heading); the trailing blank line is not needed at the end of a page.
+    const limit = Math.min(25, Math.max(1, Number(o.depth) || 25)) - 1 - (o._runningHead ? 1 : 0);
+    const used = (arr) => arr.length - (o._runningHead ? 0 : 1) - (arr[arr.length - 1].s === '' ? 1 : 0);
+    if (used(out) > limit && entries.length) {
+      const tight = assemble(false);
+      if (used(tight) <= limit) out = tight;
+    }
+    if (used(out) > limit) {
+      const at = (o._warnCtx && typeof o._warnCtx.blockIndex === 'number') ? o._warnCtx.blockIndex : -1;
+      if (!(o._warnings || []).some((x) => x.kind === 'graphic-too-long' && x.blockIndex === at && x.title === title)) {
+        pushWarning(o, 'graphic-too-long', `A tactile graphic with its title, note and key needs ${used(out)} lines, and a braille page holds ${limit} of them for a graphic (BANA Tactile Graphics 3.4.2.2: 25 lines, page number included). Shorten the note or the key.`, { title, lines: used(out), limit });
+      }
+    }
+  }
   return out.map((x) => tcRstrip(x));
 }
 
@@ -7542,6 +7666,7 @@ function blockContextKey(block, o, atStart) {
   const iconMapKey = o._iconSymbols && o._iconSymbols.size ? [...o._iconSymbols.values()].map((e) => `${e.codePoint}:${e.slot}`).join(',') : '';
   const showBulletsKey = endnoteHeadKey + (type === 'list' ? (o.showBullets === false ? '0' : '1') : '') + iconMapKey;   // UK-10; IMP-W7: a custom bullet's braille is the symbol slot its glyph holds
   const tableEndMarkerKey = type === 'table' ? (o.tableEndMarker === false ? '0' : '1') : '';        // UK-6
+  const graphicPagesKey = (type === 'graphic' || type === 'tactile') && o.graphicPages === 'separate' ? 'sep' : '';   // R23: the drawing is on its own page, not in the BRF
   return [
     atStart ? '1' : '0',
     o.width || 0,
@@ -7566,6 +7691,7 @@ function blockContextKey(block, o, atStart) {
     o.endMarkers ? '1' : '0',   // UK-1: formatHeading/traceBlockCore's L1 UKAAF branch reads it directly
     showBulletsKey,
     tableEndMarkerKey,
+    graphicPagesKey,
   ].join('|');
 }
 function getBlockSignature(block, o, atStart) {
@@ -8460,7 +8586,34 @@ function applyPageBoundaries(content, contentBlock, contentCells, blocks, perPag
     plan.after.forEach((k) => place(content[k], bi, contentCells[k]));
   };
 
+  // R23 (BANA Tactile Graphics 5.12.1): a graphic made for swell paper (graphicPages: 'separate', see graphicIsSeparate) is followed by a whole braille
+  // page left blank for the printed sheet, with its braille page number taken. The page opens when the line after the graphic's last line is reached (or
+  // the end of the content); `reservedPages` records which page (an index into the page plan) belongs to which block, for the print pages' numbers.
+  const reserveBefore = new Map();
+  if (o.graphicPages === 'separate') {
+    // A graphic with no title, note or key has no line of its own (its only blank line is merged into its neighbour's), so its page opens after the
+    // last line of the nearest earlier block that has lines (at the very start when there is none).
+    const lastLine = new Map();
+    for (let k = 0; k < n; k++) { const b = contentBlock[k]; if (b >= 0) lastLine.set(b, k); }
+    blocks.forEach((blk, b) => {
+      if (!graphicIsSeparate(blk, o)) return;
+      let at = -1;
+      for (let j = b; j >= 0 && at < 0; j--) if (lastLine.has(j)) at = lastLine.get(j);
+      if (!reserveBefore.has(at + 1)) reserveBefore.set(at + 1, []);
+      reserveBefore.get(at + 1).push(b);
+    });
+  }
+  const reservedPages = [];
+  const reserveGraphicPages = (at) => {
+    for (const b of reserveBefore.get(at) || []) {
+      padPage();
+      reservedPages.push({ blockIndex: b, planIndex: pagePlan.length - 1 });
+      for (let k = 0; k < perPage; k++) place('', -1, null);
+    }
+  };
+
   for (let i = 0; i < n; i++) {
+    if (reserveBefore.size) reserveGraphicPages(i);
     const carryTop = bodyPos === 0 && content[i] === '' && contentBlock[i] !== TITLE_LINE && blankGoesToTop(i);
     if (bodyPos === 0 && content[i] === '' && contentBlock[i] !== TITLE_LINE && !carryTop) continue;   // no blank at the top of a page (the title's own blank line stays; K23: 1.18's carried blank)
     // K32 / BANA 21.2.1a: the title's own trailing blank line is kept even at the top of a page
@@ -8663,8 +8816,10 @@ function applyPageBoundaries(content, contentBlock, contentCells, blocks, perPag
     place(content[i], bi, contentCells[i]);
     if (carryTop) carriedBlank = out.length - 1;
   }
+  if (reserveBefore.size) reserveGraphicPages(n);
   pagePlan[pagePlan.length - 1].free = pageFree;
   if (pagePlan.length > 1 && pagePlan[pagePlan.length - 1].start === out.length) pagePlan.pop();
+  if (reservedPages.length) Object.defineProperty(pagePlan, 'reservedGraphicPages', { value: reservedPages, enumerable: false });   // R23: read by reservedGraphicPageNumbers
   return { content: out, contentBlock: outBlock, contentCells: outCells, contentNote: outNote, pagePlan };
 }
 
@@ -9116,6 +9271,7 @@ function buildDocPages(doc, o) {
     o.translateG1 = (text, tf) => rawG1(cleanForTranslate(text), tf);
   }
   installScrub(o);   // an untranslatable print character never leaks a hex escape (F-213)
+  docOptionsFromDocument(doc, o);   // R4a: the document's own options reach the braille
   if (o.spacedEllipsis || doc?.spacedEllipsis) { o.spacedEllipsis = true; applySpacedEllipsis(o); }   // spaced ellipsis (optional, default off)
   if (o.typeformWordPunct || doc?.typeformWordPunct) o.typeformWordPunct = true;   // typeform word indicator covers attached punctuation (optional, default off)
   if (o.elisionApostrophe || doc?.elisionApostrophe) { o.elisionApostrophe = true; applyElisionApostrophe(o); }   // elision apostrophe (optional, default off)
@@ -9394,6 +9550,7 @@ async function buildDocPagesAsync(doc, o) {
     o.translateG1 = (text, tf) => rawG1(cleanForTranslate(text), tf);
   }
   installScrub(o);   // an untranslatable print character never leaks a hex escape (F-213)
+  docOptionsFromDocument(doc, o);   // R4a: the document's own options reach the braille
   if (o.spacedEllipsis || doc?.spacedEllipsis) { o.spacedEllipsis = true; applySpacedEllipsis(o); }   // spaced ellipsis (optional, default off)
   if (o.typeformWordPunct || doc?.typeformWordPunct) o.typeformWordPunct = true;   // typeform word indicator covers attached punctuation (optional, default off)
   if (o.elisionApostrophe || doc?.elisionApostrophe) { o.elisionApostrophe = true; applyElisionApostrophe(o); }   // elision apostrophe (optional, default off)
@@ -9699,12 +9856,23 @@ async function buildDocPagesFullAsync(doc, o) {
   return buildDocPagesAsync(doc, withTocPages(o, tocPageMap(await buildDocPagesAsync(doc, withTocPages(o, new Map())))));
 }
 
+// R23: the braille page number of each page left blank for a swell-paper graphic (graphicPages: 'separate'), as [{ blockIndex, page }] in document order.
+// The number is the one the BRF prints on that page (the same resolver the contents list uses). Empty for every other document.
+function reservedGraphicPageNumbers(b) {
+  const list = b && b.pagePlan && b.pagePlan.reservedGraphicPages;
+  if (!list || !list.length) return [];
+  const { pageOf } = planPages(b.pagePlan, b.content.length);
+  const tSeries = b.bodyNumber ? { bodyNumber: b.bodyNumber } : null;
+  return list.map(({ blockIndex, planIndex }) => ({ blockIndex, page: headingBraillePage(b.pagePlan[planIndex].start, pageOf, tSeries, b.ukTitleOffset) }));
+}
+
 function formatDocument(doc, o) {
   const b = buildDocPagesFull(doc, o);
   if (b.empty) return '';
   if (b.opts && b.opts.untranslatable) o.untranslatable = b.opts.untranslatable;   // F-213: the distinct untranslatable print characters, for a Special Symbols page / warning
   o.warnings = (b.opts && b.opts._warnings) || [];   // transcription-warnings channel (Fable review #5) — never affects the braille above
   if (o.trace) { const t = traceRows(b.content, b.contentBlock, b.contentCells, b.tocPages, b.opts, b.hasPrintPages, b.hasTitle, b.alphaMerged); o.trace.rows = t.rows; o.trace.rowCells = t.rowCells; }
+  if (o.trace && typeof o.trace === 'object') o.trace.graphicPages = reservedGraphicPageNumbers(b);   // R23: the braille page left for each swell-paper graphic
   const finalBodyPages = shiftUkBodyPages(b.bodyPages, b.pageKinds, b.ukTitleOffset, b.opts);   // UK-9 follow-up: continuous Arabic numbering after a UKAAF title page (+ notice) — see shiftUkBodyPages' own comment
   return toBRF([...(b.titlePagePages || []), ...b.tocPages, ...finalBodyPages]);   // K29 Stage 1b: the title page (when present) is rendered standalone, outside b.bodyPages — see buildStandaloneTitlePage; UK-9: possibly 2 pages
 }
@@ -9715,6 +9883,7 @@ async function formatDocumentAsync(doc, o) {
   if (b.opts && b.opts.untranslatable) o.untranslatable = b.opts.untranslatable;   // F-213: the distinct untranslatable print characters, for a Special Symbols page / warning
   o.warnings = (b.opts && b.opts._warnings) || [];   // transcription-warnings channel (Fable review #5) — never affects the braille above
   if (o.trace) { const t = traceRows(b.content, b.contentBlock, b.contentCells, b.tocPages, b.opts, b.hasPrintPages, b.hasTitle, b.alphaMerged); o.trace.rows = t.rows; o.trace.rowCells = t.rowCells; }
+  if (o.trace && typeof o.trace === 'object') o.trace.graphicPages = reservedGraphicPageNumbers(b);   // R23: the braille page left for each swell-paper graphic
   const finalBodyPages = shiftUkBodyPages(b.bodyPages, b.pageKinds, b.ukTitleOffset, b.opts);   // UK-9 follow-up
   return toBRF([...(b.titlePagePages || []), ...b.tocPages, ...finalBodyPages]);
 }
@@ -9935,7 +10104,7 @@ function volumeChunks(pages, kinds, maxV, o, renum, origIdx, bodyStart = 1, rese
       if (cur.length && cur.length + (needPad() ? 1 : 0) + 2 + extra([orig[i], orig[i + 1]]) > maxV) close();
       if (needPad()) {
         const j = Math.max(0, i - 1);
-        cur.push({ pg: kinds[j] === 'pad' && j < i ? pages[j] : emptied(pages[j]), from: j + 1, orig: orig[j] });
+        cur.push({ pg: kinds[j] === 'pad' && j < i ? pages[j] : emptied(pages[j]), from: j + 1, orig: orig[j], synthetic: !(kinds[j] === 'pad' && j < i) });   // synthetic: a blank copy, not the page itself (cleanup batch item 4 reads the real place of a page)
       }
       cur.push({ pg: pages[i], from: i + 1, orig: orig[i] }, { pg: pages[i + 1], from: i + 2, orig: orig[i + 1] });
       i++;
@@ -9949,7 +10118,8 @@ function volumeChunks(pages, kinds, maxV, o, renum, origIdx, bodyStart = 1, rese
   // standalone title page (+ UKAAF's accessible-copy notice), its body continues from bodyStart (3) in
   // EVERY volume rather than restarting at 1 right under them (formatVolumesFromBuild's own UKAAF+hasTP
   // branch passes 3; every other caller passes the default 1, so `bodyStart + k === k + 1`, byte-identical).
-  return { pages: vols.map((v) => v.map((e, k) => renumberPage(e.pg, e.from, bodyStart + k, renum))), volOrig: vols.map((v) => v.map((e) => e.orig)) };
+  return { pages: vols.map((v) => v.map((e, k) => renumberPage(e.pg, e.from, bodyStart + k, renum))), volOrig: vols.map((v) => v.map((e) => e.orig)),
+    volReal: vols.map((v) => v.map((e) => !e.synthetic)) };   // per volume, per page: is it the book's own page (not a blank copy put in to keep a left-hand page even)
 }
 // ---- IMP-W3: the endnote section of a book of several volumes (BANA 16.9.2b) ----
 // buildDocPages lays the whole book out once, with one endnote section at its end (b.endnotes). When the book splits into
@@ -10039,6 +10209,7 @@ function formatVolumesFromBuild(b, doc, o, title) {
   const maxV = Math.max(0, o.volumePages | 0);
   if (!maxV || (b.pageKinds ? b.pageKinds.filter((k) => k === 'body').length : b.bodyPages.length) <= maxV) {
     const finalBodyPages = shiftUkBodyPages(b.bodyPages, b.pageKinds, b.ukTitleOffset, o);   // UK-9 follow-up: continuous Arabic numbering after a UKAAF title page (+ notice)
+    if (o.trace && typeof o.trace === 'object') o.trace.graphicPages = reservedGraphicPageNumbers(b).map((g) => ({ ...g, volume: 1, of: 1 }));   // cleanup batch item 4
     const pages = [...(b.titlePagePages || []), ...b.tocPages, ...finalBodyPages];
     return [{ volume: 1, of: 1, brf: toBRF(o.endOfVolume ? addEndOfVolume(pages, 1, 1, o, b) : pages), spineLabel: `${title} - VOL 1/1` }];
   }
@@ -10070,7 +10241,19 @@ function formatVolumesFromBuild(b, doc, o, title) {
     return Math.ceil(lines / Math.max(1, enPlan.perPage));
   };
   const reserve = enPlan ? (origList) => pagesOfNotes(citedOn(origList)) : null;
-  const { pages: chunks0, volOrig } = volumeChunks(bodyOnly, facingKinds, maxV, o, renum, bodyOrigIndex, ukVolBodyStart, reserve);   // Formats §1.15.1d / B004 §7; K15 facing pages
+  const { pages: chunks0, volOrig, volReal } = volumeChunks(bodyOnly, facingKinds, maxV, o, renum, bodyOrigIndex, ukVolBodyStart, reserve);   // Formats §1.15.1d / B004 §7; K15 facing pages
+  // Cleanup batch item 4 (BANA Tactile Graphics 5.12.1, 9.8.2.3): a page left blank for a graphic is numbered in ITS volume (each volume starts again at its first
+  // body page, ukVolBodyStart), so the print pages get the number the BRF really gives that page, and the volume it is in.
+  if (o.trace && typeof o.trace === 'object') {
+    const reserved = (b.pagePlan && b.pagePlan.reservedGraphicPages) || [];
+    o.trace.graphicPages = reserved.map(({ blockIndex, planIndex }) => {
+      for (let v = 0; v < volOrig.length; v++) {
+        const k = volOrig[v].findIndex((p, j) => p === planIndex && volReal[v][j]);
+        if (k >= 0) return { blockIndex, page: ukVolBodyStart + k, volume: v + 1, of: volOrig.length };
+      }
+      return null;
+    }).filter(Boolean);
+  }
   let chunks = chunks0;
   let volNotes = chunks0.map(() => []);                      // per volume: its endnote blocks
   if (enPlan) {

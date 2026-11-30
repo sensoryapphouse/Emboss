@@ -45,8 +45,22 @@ try {
     for (const t of got) seenMarkers.add(t);
   }
   await page.evaluate(() => { document.getElementById('preview').scrollTop = 0; });
-  ok('its page markers read "page 2", "page 3" … as the editor\'s do (and no "page break" line)', seenMarkers.has('page 2') && seenMarkers.has(`page ${small.pages}`) && [...seenMarkers].every((t) => /^page \d+$/.test(t)) && !small.oldMarker, { seen: [...seenMarkers], pages: small.pages });
-  ok('the cells are in the APH braille font, line height 1.4, as in the editor', /APHfont/.test(small.font) && small.lineHeight === `${Math.round(parseFloat(small.size) * 1.4 * 100) / 100}px`, small);
+  // Changed (tester feedback of 14 Nov 2026, item 11; Paul, 19 Nov 2026: "make them clearer in the braille pane"): "Page 2 of N", was "page 2".
+  ok('its page markers read "Page 2 of N" … "Page N of N", as the editor\'s do (and no "page break" line)', seenMarkers.has(`Page 2 of ${small.pages}`) && seenMarkers.has(`Page ${small.pages} of ${small.pages}`) && [...seenMarkers].every((t) => new RegExp(`^Page \\d+ of ${small.pages}$`).test(t)) && !small.oldMarker, { seen: [...seenMarkers], pages: small.pages });
+    // ... and a page break is a clear band: a line across the pane in the text colour's strength, the label in a pill at a readable size
+  const band = await page.evaluate(async () => {
+    const p = document.getElementById('preview');
+    let pb = null;
+    for (let y = 0; y < p.scrollHeight && !pb; y += 200) { p.scrollTop = y; await new Promise((r) => setTimeout(r, 60)); pb = [...p.querySelectorAll('.brl-pagebreak')].find((e) => /^Page 2 of/.test(e.textContent)); }
+    if (!pb) return null;
+    pb.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 200));
+    pb = [...p.querySelectorAll('.brl-pagebreak')].find((e) => /^Page 2 of/.test(e.textContent)); if (!pb) return null;   // the list redraws what is in view
+    const lab = pb.querySelector('.brl-page-label'), cs = getComputedStyle(pb), before = getComputedStyle(pb, '::before'), lcs = lab && getComputedStyle(lab);
+    const r = pb.getBoundingClientRect(), row = p.querySelector('.brl-row').getBoundingClientRect();
+    return { label: lab && lab.textContent, size: lcs && parseFloat(lcs.fontSize), base: parseFloat(getComputedStyle(document.body).fontSize), line: before.borderTopStyle, lineW: parseFloat(before.borderTopWidth), h: r.height, rowW: row.width, w: r.width, upper: lcs && lcs.textTransform };
+  });
+  ok('a page break is a band across the pane - a solid line 2px thick (no dashed lines: Paul, 17 Oct 2026), the label "Page 2 of N" in ordinary case at a readable size', band && band.line === 'solid' && band.lineW >= 2 && band.label === `Page 2 of ${small.pages}` && band.size >= 12 && band.upper === 'none' && band.w >= band.rowW * 0.95 && band.h >= 36, band);
+ok('the cells are in the APH braille font, line height 1.4, as in the editor', /APHfont/.test(small.font) && small.lineHeight === `${Math.round(parseFloat(small.size) * 1.4 * 100) / 100}px`, small);
   ok('the font is loaded', small.fonts.length > 0 && small.fonts.every((s) => s === 'loaded'), small.fonts);
   ok('the cells are the braille dots (Unicode braille), as the editor shows', small.dots.every((d) => /^[⠀-⣿]+$/.test(d.trim()) || d.trim() === ''), small.dots);
   ok('there is no Read button in Quick Mode, nor any read-aloud code in its page', await page.evaluate(() => !document.getElementById('readBtn')) && !/tts\.mjs|handleReadAloud|buildSpokenItems/.test(readFileSync(path.join(HERE, '..', 'web', 'app.mjs'), 'utf8')));

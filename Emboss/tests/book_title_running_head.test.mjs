@@ -45,7 +45,8 @@ test('UKAAF: no title on page 1; lowercase running head from page 2', () => {
 });
 
 test('editor keeps the loaded title (source check)', () => {
-  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 14 (D-R7): buildModel and nodeToRuns moved to web/editor/build-model.mjs; the check reads both files (the same text, two spaces deeper inside createBuildModel()).
+  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'build-model.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'import-file.mjs'), 'utf8');   // R33 step 16 (D-R7): importFile (setLoadedDocInfo then modelToLexical) moved to web/editor/import-file.mjs
   assert.match(ed, /title: loadedDocInfo\.title \|\| \(firstHeading \? firstHeading\.text : null\)/);
   assert.match(ed, /setLoadedDocInfo\(model\);\n\s*modelToLexical\(model\);/);
   assert.match(ed, /if \(loadedDocInfo\.metadata\) model\.metadata = loadedDocInfo\.metadata;/);

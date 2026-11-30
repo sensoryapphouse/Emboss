@@ -13,7 +13,7 @@ const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 const PANES = read('web/settings-panes.mjs');
 const EDITOR = read('web/editor/index.html');
 const QUICK = read('web/index.html');
-const EDITOR_JS = read('web/editor/editor.mjs');
+const EDITOR_JS = read('web/editor/editor.mjs') + read('web/editor/reading-voice.mjs');   // R33 step 2: the reading voice and speed controls (#set-voice, #set-rate) are wired in reading-voice.mjs, created by the editor
 const APP_JS = read('web/app.mjs');
 const EN = JSON.parse(read('web/locales/en.json'));
 const html = PANES.slice(PANES.indexOf('SETTINGS_DIALOG_HTML = `') + 'SETTINGS_DIALOG_HTML = `'.length, PANES.indexOf('`;\n\n// Controls that only the editor has'));
@@ -47,11 +47,15 @@ test('the markup keeps the editor\'s sections, in the editor\'s order, and adds 
 });
 
 test('every control is wired by the editor, and by Quick Mode\'s binder unless it is an editor-only control', async () => {
-  const unwiredEditor = controls.filter((id) => !new RegExp(`['"]${id}['"]`).test(EDITOR_JS));
+  // R3 (Paul, 11 Nov 2026, D-R2): "Braille rules" and "Contractions" exist only as everyday questions; settings-panes.mjs (bindTemplateUi, shared by both pages) wires them, through the template and the Braille code controls.
+  // R3b (Paul, 13 Nov 2026): "Braille language" is the same kind of everyday question (wired in bindTemplateUi through the Braille code control); set-contractionsNote is a line of text beside Contractions, like a Help line.
+  const sharedOnly = new Set(['set-rules', 'set-brailleLanguage', 'set-contractions']);
+  assert.ok([...sharedOnly].every((id) => new RegExp(`\\$\\('${id}'\\)`).test(PANES)), 'bindTemplateUi wires the everyday questions');
+  const unwiredEditor = controls.filter((id) => !sharedOnly.has(id) && !new RegExp(`['"]${id}['"]`).test(EDITOR_JS));
   // (set-...Help are the small help lines under a control, not controls)
-  assert.deepEqual(unwiredEditor.filter((id) => !/^set-\w+Help$/.test(id)), [], 'the editor wires them all');
+  assert.deepEqual(unwiredEditor.filter((id) => !/^set-\w+(Help|Note)$/.test(id)), [], 'the editor wires them all');
   const unwiredQuick = controls.filter((id) => !editorOnly.has(id) && !new RegExp(`['"]${id}['"]`).test(PANES) );
-  assert.deepEqual(unwiredQuick.filter((id) => !/^set-\w+Help$/.test(id)), [], 'bindSettingsDialog wires every shared control');
+  assert.deepEqual(unwiredQuick.filter((id) => !/^set-\w+(Help|Note)$/.test(id)), [], 'bindSettingsDialog wires every shared control');
   // the editor-only ones are exactly those inside an element marked data-scope="editor" in the markup (its controls, buttons and fieldset)
   const { JSDOM } = await import('jsdom');
   const doc = new JSDOM(`<body>${html}</body>`).window.document;
@@ -61,7 +65,7 @@ test('every control is wired by the editor, and by Quick Mode\'s binder unless i
     for (const e of holder.querySelectorAll('[id]')) inside.add(e.id);
   }
   const named = [...editorOnly];
-  assert.deepEqual([...inside].filter((i) => /^(set-|btn|docOptions)/.test(i)).sort(), named.sort(), 'EDITOR_ONLY_IDS is exactly the marked controls');
+  assert.deepEqual([...inside].filter((i) => /^(set-|btn|docOptions|docFilter)/.test(i)).sort(), named.sort(), 'EDITOR_ONLY_IDS is exactly the marked controls');
 });
 
 test('every label, hint and option text in the shared markup has its words in en.json (other languages fall back to them)', () => {
@@ -94,13 +98,25 @@ test('the first tab is the Template tab: the picker, its buttons, a name form in
   assert.equal(details.firstElementChild.tagName, 'SUMMARY');
   // everything that shapes the braille is inside it; nothing of it is left on the other tabs
   // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P): "Made for" (P-J), the embosser model (P-K) and interpoint / single-sided (P-L) are template settings now.
-  for (const id of ['set-language', 'set-mathCode', 'set-mode', 'set-embosser', 'set-embosserDuplex', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat', 'set-pageSize', 'set-cells', 'set-lines', 'set-volumePages', 'docOptionsGroup']) {
+  // R3 (Paul, 11 Nov 2026, D-R2): Paper (the page size list, Cells, Lines) and Made for are two of the four everyday questions: on the first screen of the pane, outside the disclosure and not marked transcriber-only.
+  for (const id of ['set-language', 'set-mathCode', 'set-mode', 'set-embosserDuplex', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat', 'set-volumePages']) {
     assert.ok(details.querySelector('#' + id), `${id} is in Template settings`);
   }
+  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document's own options moved out of Template settings to the "This document" tab (the template still carries their values)
+  assert.ok(!details.querySelector('#docOptionsGroup'), 'the document options are not in Template settings any more');
+  assert.ok(doc.getElementById('tab-document').querySelector('#docOptionsGroup, #docFilter, #docFilterCount, #docFilterNone'), 'they are in This document, with the filter box');
+  for (const id of ['set-rules', 'set-contractions', 'set-pageSize', 'set-cells', 'set-lines', 'set-madeFor']) {
+    assert.ok(doc.getElementById(id) && !details.querySelector('#' + id) && !doc.getElementById(id).closest('.fmt-transcriber'), `${id} is an everyday question: on the first screen, outside Template settings`);
+  }
+  for (const id of ['set-rules', 'set-contractions']) assert.ok(doc.getElementById(id).closest('.fmt-everyday'), `${id} is hidden when Transcriber tools are on (the Template pane shows instead)`);
+  assert.equal(doc.getElementById('set-mode').disabled, true, 'the standard is shown once with tools on: read-only in Template settings, set by the template');
+  for (const id of ['tplSelect', 'tplSaveAs', 'tplExport', 'tplImport', 'tplSettings', 'tplIntro']) assert.ok(doc.getElementById(id).closest('.fmt-transcriber'), `${id} is a transcriber-tools control (no "Template" for everyday use)`);
   for (const id of ['set-uiLanguage', 'set-asciiBraille', 'set-simpleMode', 'set-voice', 'set-connectionType', 'set-transcriberTools']) assert.ok(!details.querySelector('#' + id), `${id} is personal: not in the template`);
-  // Paul, 4 Nov 2026: one Emboss: the Transcriber tools switch is in User Interface and the Advanced Production tab shows only while it is on (it was .beta-hide); List Format and Table Layout show for everyone
-  assert.equal(doc.querySelector('.tab-btn[data-tab="tab-document"]').classList.contains('fmt-transcriber'), true, 'the Advanced Production tab shows only while Transcriber tools is on');
-  assert.ok(doc.getElementById('tab-display').querySelector('#set-transcriberTools'), 'the switch is in User Interface');
+  // Paul, 4 Nov 2026: one Emboss: the Transcriber tools switch is in the personal pane and the document tab shows only while it is on (it was .beta-hide); List Format and Table Layout show for everyone
+  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the tabs are renamed This document (was Advanced Production, now first) and Emboss on this computer (was User Interface)
+  assert.equal(doc.querySelector('.tab-btn[data-tab="tab-document"]').classList.contains('fmt-transcriber'), true, 'the This document tab shows only while Transcriber tools is on');
+  assert.deepEqual([...doc.querySelectorAll('.settings-nav .tab-btn')].map((b) => b.getAttribute('data-tab')), ['tab-document', 'tab-rules', 'tab-hardware', 'tab-display'], 'the three places in order: This document, Template, Emboss on this computer');
+  assert.ok(doc.getElementById('tab-display').querySelector('#set-transcriberTools'), 'the switch is in Emboss on this computer');
   assert.ok(!doc.getElementById('tab-document').querySelector('#set-transcriberTools'));
   assert.equal(doc.querySelector('.beta-hide'), null, 'no beta-hidden settings are left');
   assert.ok(!doc.getElementById('set-listStyle').closest('.field').classList.contains('fmt-transcriber') && !doc.getElementById('set-tableFormat').closest('.field').classList.contains('fmt-transcriber'));
@@ -110,10 +126,15 @@ test('the first tab is the Template tab: the picker, its buttons, a name form in
   // setting (saved with the template), but a Monarch or DotPad user should see it without opening the disclosure
   const madeFor = doc.getElementById('set-madeFor');
   assert.ok(!details.contains(madeFor), 'Made for is not inside the Template settings disclosure');
-  assert.equal(doc.getElementById('tplState').nextElementSibling, madeFor.closest('.field'), 'Made for comes straight after the template picker and its state line');
+  // R3 (Paul, 11 Nov 2026, D-R2): Made for is the fourth of the four everyday questions - it comes straight after Paper (the page size list and the Cells / Lines row)
+  assert.equal(doc.getElementById('set-cells').closest('.field-row').nextElementSibling, madeFor.closest('.field'), 'Made for comes straight after Paper');
   assert.ok(!doc.getElementById('set-madeFor').closest('.field').classList.contains('fmt-transcriber') && !doc.getElementById('duplexField').classList.contains('fmt-transcriber'), 'Made for and interpoint are for everyone');
+  // Paul, 11 Nov 2026, D-R3/R2: the embosser model folded into "Made for": its list sits straight after the Made for question (outside Template settings), shows only for
+  // "Paper, with embossed graphics" and holds only the graphics models - so it is no longer in the Template settings disclosure (the check above no longer lists set-embosser)
+  assert.ok(!details.contains(doc.getElementById('set-embosser')), 'the model list is part of the Made for question, not of Template settings');
+  assert.equal(madeFor.closest('.field').nextElementSibling, doc.getElementById('embosserField'), 'the model list follows the Made for question');
   assert.equal(doc.getElementById('tab-hardware').querySelector('#set-embosser, #set-embosserDuplex, #set-tactileRip'), null, 'the hardware tab no longer holds them (and the RIP setting is gone)');
-  assert.ok(!doc.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages, #docOptionsGroup'));
+  assert.ok(!doc.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages'));   // R4: #docOptionsGroup is here now, see above
 });
 
 test('every English word the template code asks for is in en.json, and the new module is in the offline build', () => {

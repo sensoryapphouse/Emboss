@@ -14,6 +14,7 @@ import { parsePathData, pathToD, mapSegs, fmt } from './path.mjs';
 import { TactileDoc, makeShape } from './model.mjs';
 import { LINE_STYLES, TEXTURES, lineStyle, textureById, symbolById } from './tactile.mjs';
 import { labelBox } from './geometry.mjs';
+import { DISPLAY_PINS, unpackPins } from '../../format/tactile-library.mjs';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const esc = (v) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -49,6 +50,7 @@ const axisAligned = (m) => Math.abs(m[1]) < 1e-9 && Math.abs(m[2]) < 1e-9;
 // ---------------- reading ----------------
 const IGNORED = new Set(['defs', 'title', 'desc', 'metadata', 'style', 'pattern', 'lineargradient', 'radialgradient', 'clippath', 'mask', 'marker', 'symbol', 'namedview', 'script', 'font', 'filter']);
 const WHITE = new Set(['#fff', '#ffffff', 'white', 'transparent', 'none', 'rgb(255,255,255)', 'rgb(255, 255, 255)']);
+const BLACK = new Set(['#000', '#000000', 'black', 'rgb(0,0,0)', 'rgb(0, 0, 0)']);
 
 function styleOf(el, inherited) {
   const st = { ...inherited };
@@ -84,10 +86,18 @@ export function parseSvg(text, { DOMParser: DP = globalThis.DOMParser, cells, li
   });
   if (own && root.getAttribute('data-legend')) { try { const l = JSON.parse(root.getAttribute('data-legend')); if (l && typeof l === 'object') for (const [k, v] of Object.entries(l)) doc.legend[String(k)] = String(v); } catch { /* ignore a damaged legend */ } }
   const skipped = [], notes = [];
+  if (own) {   // pins set by hand for a pin display (pins.mjs): kept only when they are the display's whole grid
+    for (const [d, g] of Object.entries(DISPLAY_PINS)) {
+      const hex = root.getAttribute(`data-${d}-matrix`);
+      if (!hex || root.getAttribute(`data-${d}-pins`) !== 'hand') continue;
+      try { unpackPins(hex, g.across, g.down); doc.pins = { ...(doc.pins || {}), [d]: hex.toLowerCase() }; } catch { notes.push(`The ${d === 'monarch' ? 'Monarch' : 'Dot Pad'} pins saved with this drawing could not be read, so they will be fitted from the drawing.`); }
+    }
+  }
   const colours = new Map();
   const textureFor = (fill) => {
     const f = String(fill ?? '#000').replace(/\s+/g, ' ').toLowerCase();
     if (WHITE.has(f)) return 'none';
+    if (BLACK.has(f)) return 'solid';   // black is raised: a solid area (the tactile graphics library's areas; swell paper raises black)
     const u = /^url\(\s*['"]?#tx-([a-z-]+)['"]?\s*\)$/.exec(f);
     if (u) return textureById(u[1]) ? u[1] : 'none';
     if (f.startsWith('url(')) return 'none';
@@ -100,7 +110,7 @@ export function parseSvg(text, { DOMParser: DP = globalThis.DOMParser, cells, li
     const w = num(st['stroke-width'], 1);
     const dash = String(st['stroke-dasharray'] || '').split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n) && n >= 0);
     if (dash.length && dash.some((n) => n > 0)) return dash[0] <= 2 ? 'dotted' : (dash.length >= 4 ? 'dash-dot' : 'dashed');
-    return w >= 1.8 ? 'thick' : (w <= 0.6 ? 'thin' : 'solid');
+    return w >= 1.8 ? 'thick' : (w <= 0.6 ? 'thin' : (w >= 1.2 ? 'medium' : 'solid'));   // 1.2-1.8 mm: Medium, the library's 1.4 mm line
   };
   const ownStyles = (el, shape, closed) => {
     const l = el.getAttribute('data-t-line');
@@ -216,7 +226,7 @@ const strokeAttrs = (s) => {
   const l = lineStyle(s.line);
   return ` stroke="#000" stroke-width="${fmt(l.width)}"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''} stroke-linecap="round" stroke-linejoin="round"`;
 };
-const fillAttr = (s) => ` fill="${s.texture && s.texture !== 'none' && textureById(s.texture) ? `url(#tx-${s.texture})` : 'none'}"`;
+const fillAttr = (s) => ` fill="${s.texture === 'solid' ? '#000' : (s.texture && s.texture !== 'none' && textureById(s.texture) ? `url(#tx-${s.texture})` : 'none')}"`;
 const meta = (s, closed) => ` data-t-line="${esc(s.line || 'none')}"${closed ? ` data-t-texture="${esc(s.texture || 'none')}"` : ''}${s.name ? ` data-name="${esc(s.name)}"` : ''}`;
 const ptsStr = (p) => p.map((q) => `${fmt(q.x)},${fmt(q.y)}`).join(' ');
 
@@ -262,12 +272,15 @@ function usedTextureIds(shapes, acc = new Set()) {
 }
 
 /** The drawing as an SVG document string. User units are millimetres on the embossed page. */
-export function writeSvg(doc, { title, noLabelText = false } = {}) {
+export function writeSvg(doc, { title, noLabelText = false, noPins = false } = {}) {
   const used = usedTextureIds(doc.shapes);
-  const defs = TEXTURES.filter((t) => used.has(t.id)).map((t) => `    ${t.pattern}\n`).join('');
+  const defs = TEXTURES.filter((t) => used.has(t.id) && t.pattern).map((t) => `    ${t.pattern}\n`).join('');
   const legend = Object.keys(doc.legend || {}).length ? ` data-legend="${esc(JSON.stringify(doc.legend))}"` : '';
   const w = fmt(doc.width), h = fmt(doc.height);
-  let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" data-tactile-draw="1" data-units="mm" data-cells="${doc.cells}" data-lines="${doc.lines}"${legend}>\n`;
+  // Pins set by hand for a pin display (pins.mjs; Paul, 14 Nov 2026): saved as the matrix the previews and the device read, marked as set by hand.
+  // noPins: the drawing alone (what fitting starts from).
+  const pins = noPins || !doc.pins ? '' : Object.keys(DISPLAY_PINS).filter((d) => typeof doc.pins[d] === 'string').map((d) => ` data-${d}-matrix="${esc(doc.pins[d])}" data-${d}-pins="hand"`).join('');
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" data-tactile-draw="1" data-units="mm" data-cells="${doc.cells}" data-lines="${doc.lines}"${pins}${legend}>\n`;
   if (title) out += `  <title>${esc(title)}</title>\n`;
   if (defs) out += `  <defs>\n${defs}  </defs>\n`;
   out += doc.shapes.map((s) => writeShape(s, '  ', { noLabelText })).join('');

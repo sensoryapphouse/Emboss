@@ -290,7 +290,14 @@ export async function runAction(env, a) {
             });
             const onBody = await page.evaluate(() => document.activeElement === document.body || document.activeElement === document.documentElement);
             // the keys belong to another control (a toolbar button, Help's button after Help closed): not the text's caret
-            const elsewhere = await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && a !== document.documentElement && !document.getElementById('editor')?.contains(a); });
+            // ... or a control of a card INSIDE the text (13 Nov 2026: Tab from a paragraph went to a picture card's description box and its Delete button; the arrow
+            // keys rightly do nothing on a button, and it was reported as "stuck"). A table cell and the text itself are not such controls.
+            const elsewhere = await page.evaluate(() => {
+              const a = document.activeElement, ed = document.getElementById('editor');
+              if (!a || a === document.body || a === document.documentElement) return false;
+              if (!ed?.contains(a)) return true;
+              return a !== ed && !a.closest('.table-cell-input, math-field') && (/^(BUTTON|SELECT|INPUT|TEXTAREA)$/.test(a.tagName) || a.classList.contains('doc-image-alt'));
+            });
             if (elsewhere) { unchanged = 0; continue; }
             res.viol.push({ inv: onBody ? 'stuck-focus-on-body' : inCell ? 'stuck-in-table-cell' : after.startsWith('mf:') ? 'stuck-in-equation' : 'stuck', msg: `${a.key} did not move the caret 3 times in a row${onBody ? ' (the focus is on the page itself, not in the editor, so the keys go nowhere)' : inCell ? ' (in a table cell)' : after.startsWith('mf:') ? ' (inside an equation)' : ''} (caret ${after})` });
             break;
@@ -446,6 +453,7 @@ export async function runAction(env, a) {
     }
     case 'toolbarBtn': {
       await closeDialogs(page);
+      if (['btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt'].includes(a.id)) await clickIf(page, '#btnLayoutMenu');   // R6: these three are items of the Layout menu
       await clickIf(page, '#' + a.id);
       await pause(page, 120);
       if (await dialogOpen(page)) { if (a.close === 'escape') await k('Escape'); await closeDialogs(page); }

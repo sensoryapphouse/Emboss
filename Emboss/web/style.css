@@ -189,6 +189,10 @@ header { padding: 10px 18px; background: var(--head-bg); border-bottom: 1px soli
 header h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; color: var(--ink); font-weight: 700; }
 .brl-title { font-weight: 400; letter-spacing: 0.06em; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+main > .sub { margin: 4px 2px 10px; }   /* the summary line sits above the drop box (Paul, 18 Nov 2026) */
+.sub-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.sub-link:hover { color: var(--ink); }
+.sub-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .toolbar { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .icon-btn {
   width: 34px; height: 34px; padding: 0; border-radius: 8px; font-size: 1.15rem; font-weight: 600;
@@ -218,7 +222,7 @@ body:not(.editor-page) main, .converter-main { max-width: min(96vw, 1440px); mar
 }
 .dropzone:hover { border-color: var(--accent); }
 .dropzone.drag { border-color: var(--accent); background: var(--sel); }
-.dropzone:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .dz-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .dz-icon {
   width: 96px; height: 96px; display: grid; place-items: center; margin-bottom: 10px;
@@ -228,6 +232,21 @@ body:not(.editor-page) main, .converter-main { max-width: min(96vw, 1440px); mar
 .dz-title { font-size: 1.3rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
 .dz-or { color: var(--muted); margin: 8px 0; font-size: 0.9rem; }
 .dz-inner #chooseBtn { min-height: 44px; padding: 0 28px; font-size: 1rem; }
+/* R7 (Paul, 11 Nov 2026, D-R4): "Type or paste text" beside Choose file, and its box. */
+.dz-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.dz-inner #typeBtn { min-height: 44px; padding: 0 28px; font-size: 1rem; }
+.type-panel { margin: 14px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--pane-bg); }
+.type-panel[hidden] { display: none; }
+/* Walk-through, 14 Nov 2026: while the text box is open the drop zone is a short strip (its two buttons), so the box and "Braille it" are in view. */
+.dropzone.dz-compact { padding: 14px 24px; }
+.dropzone.dz-compact .dz-icon, .dropzone.dz-compact .dz-title, .dropzone.dz-compact .dz-or, .dropzone.dz-compact .dz-formats { display: none; }
+.dropzone.dz-compact .dz-file:empty { display: none; }
+.type-label { display: block; font-weight: 600; margin: 0 0 8px; }
+.type-text { display: block; width: 100%; box-sizing: border-box; min-height: 9em; resize: vertical; font: inherit; line-height: 1.4; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--select-bg); color: var(--ink); }
+.type-text::placeholder { color: var(--muted); opacity: 1; }
+.type-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.type-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+body:not(.editor-page) .type-actions .pill-btn { min-height: 44px; padding: 0 24px; font-size: 1rem; }
 .dz-formats { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 22px; }
 .chip {
   font-size: 0.72rem; font-weight: 700; letter-spacing: .04em; color: var(--muted);
@@ -242,11 +261,13 @@ button {
 button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); }
 /* A phone: Quick Mode only (Paul, 18 Oct 2026) - no way to the editor, and no "Start in Quick Mode" choice (html.is-phone, set before paint) */
 html.is-phone #advancedBtn, html.is-phone .phone-hide { display: none !important; }
+.phone-only { display: none; }
+html.is-phone .phone-only { display: inline; }
 
 button:disabled { background: var(--pane-bg); color: var(--muted); cursor: not-allowed; }
 .icon-btn:disabled { background: var(--panel); }
 
-.status { min-height: 1.3em; margin: 8px 2px; font-size: 1.05rem; color: var(--muted); text-align: center; }
+.status { min-height: 1.3em; margin: 8px 2px; font-size: 0.82rem; color: var(--muted); text-align: center; }
 .status.err { color: var(--err); font-weight: 600; }
 .status.ok { color: var(--ok); }
 /* One look for a warning (as Translate's yellow boxes): the pale yellow fill, no border, ink text, 6px corners; the same in dark, where only
@@ -334,6 +355,7 @@ body.expert-hardware .tab-btn.hardware-expert-only { display: flex !important; }
 }
 .check-label input { width: 17px !important; height: 17px !important; margin: 0 !important; flex-shrink: 0; cursor: pointer; }
 .check-label strong { font-weight: 600; color: var(--ink); }
+.field .check-label, .field .check-label span { opacity: 1; }   /* R4 (Paul, 11 Nov 2026: stage 2): a tick box's words were drawn at .8 opacity by `.field label`, and its spans at .85 (twice, nested) (Quick Mode: axe colour contrast 3.9 and 3.3 on the personal and covers panes) */
 .check-label span { font-size: 0.84rem; color: var(--ink); opacity: 0.85; }
 .dialog-foot { margin-top: 20px; display: flex; justify-content: flex-end; }
 
@@ -358,6 +380,19 @@ body.expert-hardware .tab-btn.hardware-expert-only { display: flex !important; }
 .tpl-details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
 .tpl-details > summary { cursor: pointer; font-weight: 700; font-size: .92rem; color: var(--accent-text); padding: 4px 0; }
 .tpl-sub { margin: 16px 0 0; font-size: .86rem; font-weight: 700; color: var(--ink); }
+
+/* This document (R4; fable-review-11nov.md, Paul, 11 Nov 2026: stage 2): the document options under their headings, the filter box, the Book block. Shared markup, web/settings-panes.mjs. */
+.doc-filter input[type="search"] { font: inherit; font-size: 0.88rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--select-bg); width: 100%; color: var(--ink); box-sizing: border-box; }
+.doc-filter .fmt-help { min-height: 1.2em; margin: 2px 0 0; }
+.doc-filter-none { margin: 10px 0; font-weight: 600; color: var(--ink); }
+.doc-book h4, .doc-group h4 { margin: 16px 0 4px; font-size: .86rem; font-weight: 700; color: var(--ink); }
+.doc-options { border: 0; margin: 0; padding: 0; min-width: 0; }
+.doc-options .fmt-check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.doc-options .fmt-check input { margin-top: 4px; }
+.doc-options .fmt-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.doc-options .fmt-field input[type="text"] { font: inherit; font-size: 0.88rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--select-bg); width: 100%; color: var(--ink); box-sizing: border-box; }
+.doc-options .fmt-help { display: block; color: var(--muted); font-size: .82rem; margin: 0; }
+.doc-options .doc-group[hidden], .doc-options [data-field][hidden] { display: none !important; }
 
 /* Dropdown Menus */
 .menu-wrap { position: relative; display: inline-flex; }
@@ -423,6 +458,11 @@ body.expert-hardware .tab-btn.hardware-expert-only { display: flex !important; }
   flex: 1 1 auto;
   text-align: left;
 }
+
+/* R21 (fable-review-11nov.md; Paul, 11 Nov 2026: stage 1): a short line under an Export item saying what the file holds. It wraps under the label (not widening the menu). */
+.menu-dropdown-item { flex-wrap: wrap; }
+.menu-item-hint { flex: 1 0 100%; width: 0; min-width: 100%; box-sizing: border-box; padding-left: 32px; font-size: .8rem; line-height: 1.3; color: var(--muted); white-space: normal; text-align: left; }
+#downloadMenu { min-width: 220px; }
 
 /* Unified Download Pill Button */
 .download-group {
@@ -1155,7 +1195,8 @@ aside.bana-style-sidebar > :last-child {
    Every rule is scoped to body:not(.editor-page): the editor has its own header and its own copy of these classes in its page, and is
    not changed by this.
    ===================================================================================================================== */
-body:not(.editor-page) .head-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; position: relative; }
+body:not(.editor-page) .head-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; position: relative; flex: 1 1 auto; }
+body:not(.editor-page) #advancedBtn { margin-right: auto; }   /* Quick Mode: Advanced Editor on the left, beside the name (Paul, 18 Nov 2026) */
 /* min-height, not Translate's fixed height: the problem report's own buttons (padding 10px 18px, below) are taller and must stay so. */
 body:not(.editor-page) .pill-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -1341,7 +1382,12 @@ body:not(.editor-page) .menu-dropdown-item:focus-visible { background: var(--sel
 .braille .brl-svg { display:block; width:100%; max-width:100%; height:auto; }
 .braille .brl-svg .don { fill:var(--ink); }
 .braille .brl-svg .doff { fill:var(--line); }
-.braille .brl-pagebreak { color:var(--muted); font:600 .7rem/2 -apple-system,system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; text-align:center; border-top:1px solid var(--line); margin:6px 0; }
+/* A braille page break: a line across the pane with "Page 2 of 8" in a label (tester feedback of 14 Nov 2026, item 11; Paul, 19 Nov 2026:
+   "make them clearer in the braille pane"). 44px tall - braille-render.mjs gives the item that height for the long-document list. */
+.braille .brl-pagebreak { display:flex; align-items:center; gap:10px; box-sizing:border-box; height:44px; margin:0; padding:0 2px; color:var(--ink); }
+.braille .brl-pagebreak::before, .braille .brl-pagebreak::after { content:""; flex:1 1 auto; border-top:2px solid var(--muted); }   /* solid: no dashed lines in Emboss (Paul, 17 Oct 2026, item 4) */
+.braille .brl-page-label { flex:none; font:600 .8rem/1.2 -apple-system,system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink);
+  background:var(--chip-bg, var(--tint)); border:1px solid var(--line); border-radius:6px; padding:3px 12px; }   /* no pill shapes (brand style) */
 .braille .brl-volumebreak { margin:14px 0 8px; padding:6px 12px; background:var(--btn-bg, var(--chip-bg)); border:1.5px solid var(--accent, var(--accent)); border-radius:6px; display:flex; align-items:center; justify-content:space-between; color:var(--ink); font:700 .78rem/1.4 system-ui,-apple-system,sans-serif; }
 .braille .brl-vol-tag { background:var(--tint); color:var(--accent-text); padding:2px 7px; border-radius:4px; font-size:.7rem; letter-spacing:.04em; text-transform:uppercase; font-weight:700; }
 .braille .brl-vol-page { color:var(--muted); font-size:.74rem; font-weight:500; }

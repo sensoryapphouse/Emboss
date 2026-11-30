@@ -105,10 +105,10 @@ async function runBrowserTests(engine, browserName) {
     await page.waitForSelector('#settingsDialog[open]');
     recordTest('Settings dialog opened in Quick Mode', true);
 
-    // Verify Advanced Production tab
+    // Verify the document tab. R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): "Advanced Production" is now "This document" (it holds the covers, and in the editor the document's options)
     const advTabBtn = await page.$('.tab-btn[data-tab="tab-document"]');
     const advTabText = await advTabBtn.textContent();
-    recordTest('Advanced Production tab renamed properly', advTabText.includes('Advanced Production'), advTabText);
+    recordTest('This document tab (was Advanced Production) named properly', advTabText.includes('This document') && !advTabText.includes('Advanced Production'), advTabText);
 
     // Close Settings
     await page.click('#settingsDialog .dialog-head button');   // 17 Oct 2026: the Settings dialog is one shared markup (web/settings-panes.mjs); its close button is the dialog head's, with no icon-btn class
@@ -271,33 +271,38 @@ async function runBrowserTests(engine, browserName) {
     // TEST 9: Tactile Symbol Library Modal, Search & Target Display Matrix
     // -------------------------------------------------------------------------
     console.log(`\n--- [9] Testing Tactile Symbol Library Modal & Target Modes ---`);
-    // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P) — tactile graphics are a Transcriber tools feature (no hardware switch)
-    await page.evaluate(() => document.body.classList.add('transcriber-tools'));
+    // Changed (Paul, 11 Nov 2026, D-R1/R20): tactile graphics are behind the graphics switch (Ctrl/Cmd+Shift+\\), not Transcriber tools: switch it on with its key.
+    await page.evaluate(() => { if (!document.body.classList.contains('graphics-on')) window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true })); });
     await page.click('#btnInsertMenu');
+    await page.click('#btnGraphicMenu');   // R30/R21a (fable-review-11nov.md): From the library is in the Graphic submenu of Insert
     await page.click('#btnGraphic');
     await page.waitForSelector('#graphicDialog[open], #tactile-symbol-modal', { timeout: 5000 });
     recordTest('Tactile Graphic Library modal opened', true);
 
-    // Explicitly switch target to viewplus so search and grid are active
-    await page.selectOption('#tsb-target-select', 'viewplus');
+    // Changed (Paul, 11 Nov 2026, D-R3/R2): the library has no device list to switch; the grid is active for any Made for answer (text-only paper too: the picture becomes a note)
     await page.waitForTimeout(400);
 
-    // Test UK spelling search normalization
+    // Changed (Paul, 14 Nov 2026, R27): Sensory App House's own tactile graphics library replaced the placeholder picture symbols (D-R5), in the
+    // development server and in the built app alike. The search checks are now on that library: British and American spellings find the same
+    // graphics, and a graphic is listed once (the frames of an adaptation sequence are not separate entries).
+    await page.waitForSelector('#tsb-grid .tsb-card', { timeout: 15000 });
+    const countOf = async () => Number(((await page.textContent('#tsb-count-label')).match(/of (\d+) graphics/) || [])[1]);
     await page.fill('#tsb-search-input', 'centre');
     await page.waitForTimeout(400);
-    const searchCentreResults = await page.$$eval('#tsb-grid > div', els => els.map(e => e.textContent.trim()));
-    recordTest('Tactile search matches UK spelling "centre" to "Center"', searchCentreResults.some(t => t.includes('Center')), searchCentreResults.join(', '));
-
-    // Test deduplication search for book
-    await page.fill('#tsb-search-input', 'book');
+    const centreCount = await countOf();
+    await page.fill('#tsb-search-input', 'center');
     await page.waitForTimeout(400);
-    const searchBookResults = await page.$$eval('#tsb-grid > div', els => els.map(e => e.textContent.trim()));
-    recordTest('Tactile search for "book" returns clean deduplicated results (<= 3)', searchBookResults.length <= 3 && searchBookResults.some(t => t.includes('Book')), searchBookResults.join(', '));
+    recordTest('Tactile search matches UK spelling "centre" to "center"', centreCount > 0 && centreCount === await countOf(), String(centreCount));
 
-    // Test target selector modes (ViewPlus, Index, Monarch, Dot Pad, Swell)
-    const targetSelect = await page.$('#tsb-target-select');
-    const targetOptions = await page.$$eval('#tsb-target-select option', opts => opts.map(o => o.value));
-    recordTest('Tactile target selector contains all hardware modes', ['viewplus', 'index', 'monarch', 'dotpad', 'swell'].every(m => targetOptions.includes(m)), targetOptions.join(', '));
+    await page.fill('#tsb-search-input', 'alaska flag');
+    await page.waitForTimeout(400);
+    const flagResults = await page.$$eval('#tsb-grid .tsb-card', els => els.map(e => e.textContent.trim()));
+    recordTest('Tactile search lists a graphic once (its frames are not separate entries)', flagResults.length === 1 && /Alaska flag/.test(flagResults[0]), flagResults.join(', '));
+
+    // Changed (Paul, 11 Nov 2026, D-R3/R2): no device list in the library; it names the document's Made for answer and offers "Change…"
+    const noDeviceList = await page.$('#tactile-symbol-modal select');
+    const madeForLine = await page.$eval('#tsb-made-for-text', el => el.textContent.trim()).catch(() => '');
+    recordTest('Tactile library has no device list and shows the Made for answer with Change…', !noDeviceList && /^Made for: /.test(madeForLine) && !!(await page.$('#tsb-change-made-for')), madeForLine);
 
     // Close modal
     await page.click('#tsb-close-btn');
@@ -397,16 +402,15 @@ async function runBrowserTests(engine, browserName) {
 
     // Switch to BANA standard
     await page.click('button[data-tab="tab-rules"]');
-    // Paul, 1 Nov 2026, X1 decision 1: the Layout Standard sits in Template > Template settings, a closed disclosure
-    await page.click('#tplSettings > summary');
-    await page.selectOption('#set-mode', 'bana');
+    // Paul, 11 Nov 2026, D-R2/R3: with Transcriber tools off the standard is the everyday question "Braille rules" (USA and Canada = BANA); Template settings is a Transcriber tool
+    await page.selectOption('#set-rules', 'bana');
     await page.waitForTimeout(500);
 
     const statusBana = await page.$eval('#statusBar', el => el.textContent);
     recordTest('Settings update to BANA triggered live braille re-transcription', statusBana.includes('BANA'), statusBana);
 
     // Switch back to UKAAF
-    await page.selectOption('#set-mode', 'ukaaf');
+    await page.selectOption('#set-rules', 'ukaaf');
     await page.waitForTimeout(300);
     await page.click('#settingsDialog button[value="close"]');
     await page.waitForTimeout(300);
@@ -423,8 +427,16 @@ async function runBrowserTests(engine, browserName) {
     await page.click('button[data-tab="tab-rules"]');
     await page.evaluate(() => { document.getElementById('tplSettings').open = true; });
     await page.waitForTimeout(300);
+    // Changed (Paul, 28 Nov 2026, replacing D-R3 of 11 Nov): the Embosser model list is always shown, with every paper model (seven);
+    // with embossed graphics only the four graphics models can be chosen (the others stay listed, disabled). tests/test-made-for.mjs checks the same in detail.
+    const modelShownForText = await page.$eval('#embosserField', el => getComputedStyle(el).display !== 'none');
+    await page.selectOption('#set-madeFor', 'paper-graphics');
+    await page.waitForTimeout(300);
     const presetsCount = await page.$$eval('#set-embosser option', opts => opts.length);
-    recordTest('Embosser models offered under Made for: Paper (> 5)', presetsCount > 5, `${presetsCount} models`);
+    const choosableCount = await page.$$eval('#set-embosser option', opts => opts.filter(o => !o.disabled).length);
+    recordTest('Embosser model list: shown for text-only paper; seven models, four choosable under embossed graphics', modelShownForText && presetsCount === 7 && choosableCount === 4, `${presetsCount} models, ${choosableCount} choosable`);
+    await page.selectOption('#set-madeFor', 'paper');
+    await page.waitForTimeout(300);
 
     // -------------------------------------------------------------------------
     // TEST 15b: Made for Monarch — 32 x 10 and the Monarch view beside the braille
@@ -489,8 +501,9 @@ async function runBrowserTests(engine, browserName) {
     recordTest('Settings dialog closes cleanly on Escape key', !settingsOpen);
 
     // Tactile Symbol modal Escape
-    await page.evaluate(() => document.body.classList.add('transcriber-tools'));   // Paul, 4 Nov 2026: graphics are a Transcriber tools feature
+    await page.evaluate(() => { if (!document.body.classList.contains('graphics-on')) window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true })); });   // Paul, 11 Nov 2026, R20: the graphics switch
     await page.click('#btnInsertMenu');
+    await page.click('#btnGraphicMenu');   // R30/R21a (fable-review-11nov.md): From the library is in the Graphic submenu of Insert
     await page.click('#btnGraphic');
     await page.waitForSelector('#tactile-symbol-modal', { timeout: 5000 });
     await page.keyboard.press('Escape');

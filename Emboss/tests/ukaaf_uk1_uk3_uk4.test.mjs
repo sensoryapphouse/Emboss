@@ -209,9 +209,10 @@ test('UK-3: suggestTranscriberNotes offers the RUEB 7.6.4 note when quoteStyle i
 });
 
 test('UK-3: web/editor/editor.mjs threads settings.quoteStyle into the format options suggestTranscriberNotes reads', () => {
-  const editor = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 15 (D-R7): currentFormatOpts() moved from editor.mjs to web/editor/render.mjs (inside createRender(), so its closing brace is two spaces deep).
+  const editor = fs.readFileSync(path.join(EMBOSS, 'web', 'editor', 'render.mjs'), 'utf8');
   // the whole function (it grows: a fixed 2200-character slice missed the line once relaxed braille and the title option were added)
   const start = editor.indexOf('function currentFormatOpts');
-  const fn = editor.slice(start, editor.indexOf('\n}\n', start) + 2);
+  const fn = editor.slice(start, editor.indexOf('\n  }\n', start) + 2);
   assert.match(fn, /quoteStyle:\s*settings\.quoteStyle/, 'currentFormatOpts() must pass quoteStyle through so suggestTranscriberNotes(buildModel().blocks, currentFormatOpts()) can see it');
 });

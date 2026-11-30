@@ -117,7 +117,7 @@ try {
       // the general .tab-btn's 0.78 opacity: 3.6:1 in dark (needs 4.5:1)
       await page.click('#settingsBtn');
       await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
-      if (!(await page.evaluate(() => document.getElementById('tplSettings')?.open))) await page.click('#tplSettings > summary');
+      // (R3, Paul, 11 Nov 2026, D-R2/R3: Made for is an everyday question on the first screen; no disclosure to open)
       await page.selectOption('#set-madeFor', 'monarch');
       await page.click('#settingsDialog .dialog-foot button');
       await page.waitForFunction(() => !!document.getElementById('tabViewMonarch')?.getClientRects().length, null, { timeout: 30000 });

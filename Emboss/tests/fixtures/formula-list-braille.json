@@ -1,0 +1,2942 @@
+[
+  {
+    "name": "algebra/absineq: Triangle inequality",
+    "latex": "|a + b| \\le |a| + |b|",
+    "mathml": "<mrow><mi>∣</mi><mo>&#8290;</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>&#8290;</mo><mi>∣</mi><mo>≤</mo><mi>∣</mi><mo>&#8290;</mo><mi>a</mi><mo>&#8290;</mo><mi>∣</mi><mo>+</mo><mi>∣</mi><mo>&#8290;</mo><mi>b</mi><mo>&#8290;</mo><mi>∣</mi></mrow>",
+    "ueb": "_\\A\"6B_\\_@< _\\A_\\\"6_\\B_\\",
+    "nemeth": "_% \\A+B\\ \"K: \\A\\+\\B\\ _:"
+  },
+  {
+    "name": "algebra/amgm: AM–GM inequality",
+    "latex": "\\frac{x_1 + \\dots + x_n}{n} \\ge \\sqrt[n]{x_1 \\cdots x_n}",
+    "mathml": "<mrow><mfrac><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>x</mi><mi>n</mi></msub></mrow><mi>n</mi></mfrac><mo>≥</mo><mroot><mrow><msub><mi>x</mi><mn>1</mn></msub><mi>⋯</mi><msub><mi>x</mi><mi>n</mi></msub></mrow><mi>n</mi></mroot></mrow>",
+    "ueb": ";;;(X5#A\"6444\"6X5N./N) _@> %9NX5#A'_*X#JJBB;EF'X5N+;'",
+    "nemeth": "_% ?X1+ ''' +X;N\"/N# .1: <N>X1'''X;N\"] _:"
+  },
+  {
+    "name": "algebra/arith_sum: Arithmetic series",
+    "latex": "S_n = \\frac{n}{2}(2a + (n-1)d) = \\frac{n(a + a_n)}{2}",
+    "mathml": "<mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>a</mi><mo>+</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mi>d</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><msub><mi>a</mi><mi>n</mi></msub></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></mrow>",
+    "ueb": ";;;,S5N \"7 (N./#B)\"<#B;A\"6\"<N\"-#A\">D\"> \"7 (N\"<A\"6A5N\">./#B);'",
+    "nemeth": "_% ,S;N .K ?N/2#(2A+(N-1)D) .K ?N(A+A;N\")/2# _:"
+  },
+  {
+    "name": "algebra/binom_coef: Binomial coefficient",
+    "latex": "\\binom{n}{k} = \\frac{n!}{k!(n-k)!}",
+    "mathml": "<mrow><mrow><mo>(</mo><mtable><mtr><mi>n</mi></mtr><mtr><mi>k</mi></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mi>k</mi><mo>!</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ",\"<N,\">,\"<K,\"> \"7 ;;(N6./K6\"<N\"-K\">6)",
+    "nemeth": "_% ,(;N\nK,) .K ?N&/K&(N-K)&# _:"
+  },
+  {
+    "name": "algebra/binomial: Binomial theorem",
+    "latex": "(x+y)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^{n-k} y^k",
+    "mathml": "<mrow><msup><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo>)</mo></mrow><mi>n</mi></msup><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></msubsup><mrow><mo>(</mo><mtable><mtr><mi>n</mi></mtr><mtr><mi>k</mi></mtr></mtable><mo>)</mo></mrow><msup><mi>x</mi><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup><msup><mi>y</mi><mi>k</mi></msup></mrow>",
+    "ueb": ";;;\"<X\"6Y\">9N \"7 ,.S5<K\"7#J>9N,\"<N,\">,\"<K,\">X9<N\"-K>Y9K;'",
+    "nemeth": "_% (X+Y)^N .K .,S;K ;.K #0^N\",(N\nK,)X^N-K\"Y^K _:"
+  },
+  {
+    "name": "algebra/cauchy_schwarz: Cauchy–Schwarz inequality",
+    "latex": "\\left(\\sum_i a_i b_i\\right)^{\\!2} \\le \\left(\\sum_i a_i^2\\right)\\!\\left(\\sum_i b_i^2\\right)",
+    "mathml": "<mrow><msup><mrow><mo>(</mo><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mrow><mspace width=\"-0.16666666666666666em\"/><mn>2</mn></mrow></msup><mo>≤</mo><mrow><mo>(</mo><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mo>)</mo></mrow><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>b</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;\"<,.S5IA5IB5I\">9#B _@< \"<,.S5IA5I9#B\">\"<,.S5IB5I9#B\">;'",
+    "nemeth": "_% (.,S;I\"A;I\"B;I\")^2 \"K: (.,S;I\"A;I^2\")(.,S;I\"B;I^2\") _:"
+  },
+  {
+    "name": "algebra/complex_conj: Complex conjugate product",
+    "latex": "z\\bar{z} = |z|^2",
+    "mathml": "<mrow><mi>z</mi><mover accent=\"true\"><mi>z</mi><mo>&#x00af;</mo></mover><mo>=</mo><mi>∣</mi><mo>&#8290;</mo><mi>z</mi><msup><mi>∣</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";;;ZZ: \"7 _\\Z_\\9#B;'",
+    "nemeth": "_% ZZ: .K \\Z\\^2 _:"
+  },
+  {
+    "name": "algebra/demoivre: De Moivre's theorem",
+    "latex": "(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)",
+    "mathml": "<mrow><msup><mrow><mo>(</mo><mrow><mo>cos</mo><mi>θ</mi><mo>+</mo><mi>i</mi><mo>sin</mo><mi>θ</mi></mrow><mo>)</mo></mrow><mi>n</mi></msup><mo>=</mo><mo>cos</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>&#8290;</mo><mi>θ</mi></mrow><mo>)</mo></mrow><mo>+</mo><mi>i</mi><mo>sin</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>&#8290;</mo><mi>θ</mi></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": "\"<COS.?\"6I S9.?\">;9N \"7 COS\"<N.?\">\"6I S9\"<N.?\">",
+    "nemeth": "_% (COS .?+ISIN .?)^N .K COS (N.?)+ISIN (N.?) _:"
+  },
+  {
+    "name": "algebra/diffcube: Difference of cubes",
+    "latex": "a^3 - b^3 = (a-b)(a^2 + ab + b^2)",
+    "mathml": "<mrow><msup><mi>a</mi><mn>3</mn></msup><mo>−</mo><msup><mi>b</mi><mn>3</mn></msup><mo>=</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>−</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><mi>a</mi><mo>&#8290;</mo><mi>b</mi><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;A9#C\"-B9#C \"7 \"<A\"-B\">\"<A9#B\"6AB\"6B9#B\">;'",
+    "nemeth": "_% A^3\"-B^3 .K (A-B)(A^2\"+AB+B^2\") _:"
+  },
+  {
+    "name": "algebra/diffsqr: Difference of squares",
+    "latex": "a^2 - b^2 = (a-b)(a+b)",
+    "mathml": "<mrow><msup><mi>a</mi><mn>2</mn></msup><mo>−</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>−</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": "A;9#B\"-B9#B \"7 \"<A\"-B\">\"<A\"6B\">",
+    "nemeth": "_% A^2\"-B^2 .K (A-B)(A+B) _:"
+  },
+  {
+    "name": "algebra/discriminant: Discriminant",
+    "latex": "\\Delta = b^2 - 4ac",
+    "mathml": "<mrow><mi>Δ</mi><mo>=</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mo>&#8290;</mo><mi>a</mi><mo>&#8290;</mo><mi>c</mi></mrow>",
+    "ueb": ",.D \"7 B;9#B\"-#D;AC",
+    "nemeth": "_% .,D .K B^2\"-4AC _:"
+  },
+  {
+    "name": "algebra/euler_form: Euler's formula",
+    "latex": "e^{i\\theta} = \\cos\\theta + i\\sin\\theta",
+    "mathml": "<mrow><msup><mi>e</mi><mrow><mi>i</mi><mo>&#8290;</mo><mi>θ</mi></mrow></msup><mo>=</mo><mo>cos</mo><mi>θ</mi><mo>+</mo><mi>i</mi><mo>sin</mo><mi>θ</mi></mrow>",
+    "ueb": ";;E9<I.?> \"7 COS.?\"6I S9.?",
+    "nemeth": "_% E^I.? .K COS .?+ISIN .? _:"
+  },
+  {
+    "name": "algebra/euler_id: Euler's identity",
+    "latex": "e^{i\\pi} + 1 = 0",
+    "mathml": "<mrow><msup><mi>e</mi><mrow><mi>i</mi><mo>&#8290;</mo><mi>&#x03c0;</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow>",
+    "ueb": ";;E9<I.P>\"6#A \"7 #J",
+    "nemeth": "_% E^I.P\"+1 .K #0 _:"
+  },
+  {
+    "name": "algebra/expsum: Exponential of sum",
+    "latex": "e^{x+y} = e^x \\cdot e^y",
+    "mathml": "<mrow><msup><mi>e</mi><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>⋅</mo><msup><mi>e</mi><mi>y</mi></msup></mrow>",
+    "ueb": ";;;E9<X\"6Y> \"7 E9X\"4E9Y;'",
+    "nemeth": "_% E^X+Y .K E^X\"*E^Y _:"
+  },
+  {
+    "name": "algebra/geom_series_finite: Geometric series (finite)",
+    "latex": "\\sum_{k=0}^{n-1} ar^k = a\\,\\frac{1-r^n}{1-r}",
+    "mathml": "<mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mi>a</mi><msup><mi>r</mi><mi>k</mi></msup><mo>=</mo><mi>a</mi><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>r</mi><mi>n</mi></msup></mrow><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;,.S5<K\"7#J>9<N\"-#A>AR9K \"7 A(#A\"-R9N./#A\"-R);'",
+    "nemeth": "_% .,S;K ;.K #0^N-1\"AR^K .K A?1-R^N\"/1-R# _:"
+  },
+  {
+    "name": "algebra/geom_series_inf: Geometric series (infinite, |r|<1)",
+    "latex": "\\sum_{k=0}^{\\infty} ar^k = \\frac{a}{1-r}",
+    "mathml": "<mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><mi>a</mi><msup><mi>r</mi><mi>k</mi></msup><mo>=</mo><mfrac><mi>a</mi><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;,.S5<K\"7#J>9#=AR9K \"7 (A./#A\"-R);'",
+    "nemeth": "_% .,S;K ;.K #0^,=\"AR^K .K ?A/1-R# _:"
+  },
+  {
+    "name": "algebra/logchange: Change of base",
+    "latex": "\\log_b x = \\frac{\\log_a x}{\\log_a b}",
+    "mathml": "<mrow><msub><mo>log</mo><mi>b</mi></msub><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mo>log</mo><mi>a</mi></msub><mi>x</mi></mrow><mrow><msub><mo>log</mo><mi>a</mi></msub><mi>b</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;LOG5BX \"7 (LOG5AX./LOG5AB);'",
+    "nemeth": "_% LOG;B X .K ?LOG;A X/LOG;A B# _:"
+  },
+  {
+    "name": "algebra/logpow: Log of power",
+    "latex": "\\log(x^n) = n\\log x",
+    "mathml": "<mrow><mo>log</mo><mrow><mo>(</mo><msup><mi>x</mi><mi>n</mi></msup><mo>)</mo></mrow><mo>=</mo><mi>n</mi><mo>log</mo><mi>x</mi></mrow>",
+    "ueb": ";;;LOG\"<X9N\"> \"7 N LOG X;'",
+    "nemeth": "_% LOG (X^N\") .K NLOG X _:"
+  },
+  {
+    "name": "algebra/logprod: Log of product",
+    "latex": "\\log(xy) = \\log x + \\log y",
+    "mathml": "<mrow><mo>log</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>&#8290;</mo><mi>y</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>log</mo><mi>x</mi><mo>+</mo><mo>log</mo><mi>y</mi></mrow>",
+    "ueb": "LOG\"<XY\"> \"7 LOG X\"6LOG ;Y",
+    "nemeth": "_% LOG (XY) .K LOG X+LOG Y _:"
+  },
+  {
+    "name": "algebra/logquot: Log of quotient",
+    "latex": "\\log\\!\\left(\\tfrac{x}{y}\\right) = \\log x - \\log y",
+    "mathml": "<mrow><mo>log</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mi>x</mi><mi>y</mi></mfrac><mo>)</mo></mrow><mo>=</mo><mo>log</mo><mi>x</mi><mo>−</mo><mo>log</mo><mi>y</mi></mrow>",
+    "ueb": ";;;LOG\"<(X./Y)\"> \"7 LOG X\"-LOG Y;'",
+    "nemeth": "_% LOG (?X/Y#) .K LOG X-LOG Y _:"
+  },
+  {
+    "name": "algebra/qform: Quadratic formula",
+    "latex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+    "mathml": "<mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>&#177;</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mo>&#8290;</mo><mi>a</mi><mo>&#8290;</mo><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mo>&#8290;</mo><mi>a</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;X \"7 (\"-B_6%B9#B\"-#D;AC+./#B;A);'",
+    "nemeth": "_% X .K ?-B+->B^2\"-4AC]/2A# _:"
+  },
+  {
+    "name": "algebra/sum_cubes: Sum of cubes",
+    "latex": "\\sum_{k=1}^{n} k^3 = \\left(\\frac{n(n+1)}{2}\\right)^2",
+    "mathml": "<mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msup><mi>k</mi><mn>3</mn></msup><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>n</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow>",
+    "ueb": ";;;,.S5<K\"7#A>9NK9#C \"7 \"<(N\"<N\"6#A\">./#B)\">9#B;'",
+    "nemeth": "_% .,S;K ;.K #1^N\"K^3 .K (?N(N+1)/2#)^2 _:"
+  },
+  {
+    "name": "algebra/sum_n: Sum of first n integers",
+    "latex": "\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}",
+    "mathml": "<mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>k</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></mrow>",
+    "ueb": ";;;,.S5<K\"7#A>9NK \"7 (N\"<N\"6#A\">./#B);'",
+    "nemeth": "_% .,S;K ;.K #1^N\"K .K ?N(N+1)/2# _:"
+  },
+  {
+    "name": "algebra/sum_squares: Sum of squares",
+    "latex": "\\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}",
+    "mathml": "<mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>n</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow><mn>6</mn></mfrac></mrow>",
+    "ueb": ";;;,.S5<K\"7#A>9NK9#B \"7 (N\"<N\"6#A\">\"<#BN\"6#A\">./#F);'",
+    "nemeth": "_% .,S;K ;.K #1^N\"K^2 .K ?N(N+1)(2N+1)/6# _:"
+  },
+  {
+    "name": "algebra/sumcube: Sum of cubes",
+    "latex": "a^3 + b^3 = (a+b)(a^2 - ab + b^2)",
+    "mathml": "<mrow><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><msup><mi>b</mi><mn>3</mn></msup><mo>=</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>−</mo><mi>a</mi><mo>&#8290;</mo><mi>b</mi><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;A9#C\"6B9#C \"7 \"<A\"6B\">\"<A9#B\"-AB\"6B9#B\">;'",
+    "nemeth": "_% A^3\"+B^3 .K (A+B)(A^2\"-AB+B^2\") _:"
+  },
+  {
+    "name": "calculus/chain_rule: Chain rule",
+    "latex": "\\frac{d}{dx}f(g(x)) = f'(g(x))\\,g'(x)",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mrow><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mrow><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><msup><mi>g</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;(D./DX)F\"<G\"<X\">\"> \"7 F7\"<G\"<X\">\">G7\"<X\">;'",
+    "nemeth": "_% ?D/DX#F(G(X)) .K F'(G(X))G'(X) _:"
+  },
+  {
+    "name": "calculus/curl: Curl",
+    "latex": "\\nabla \\times \\vec F = \\left(\\tfrac{\\partial F_z}{\\partial y} - \\tfrac{\\partial F_y}{\\partial z},\\,\\tfrac{\\partial F_x}{\\partial z} - \\tfrac{\\partial F_z}{\\partial x},\\,\\tfrac{\\partial F_y}{\\partial x} - \\tfrac{\\partial F_x}{\\partial y}\\right)",
+    "mathml": "<mrow><mi>∇</mi><mo>&#215;</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mrow><mo>(</mo><mrow><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>y</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>z</mi></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>z</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>y</mi></mrow></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;^D\"8,F^: \"7 \"<(@D,F5Z./@DY)\"-(@D,F5Y./@DZ)1 (@D,F5X./@DZ)\"-(@D,F5Z./@DX)1 (@D,F5Y./@DX)\"-(@D,F5X./@DY)\">;'",
+    "nemeth": "_% .$@*\",F<$O] .K (?@D,F;Z\"/@DY#-?@D,F;Y\"/@DZ#, ?@D,F;X\"/@DZ#-?@D,F;Z\"/@DX#, ?@D,F;Y\"/@DX#-?@D,F;X\"/@DY#) _:"
+  },
+  {
+    "name": "calculus/deriv_cos: Derivative of cos",
+    "latex": "\\frac{d}{dx}\\cos x = -\\sin x",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>cos</mo><mi>x</mi><mo>=</mo><mo>−</mo><mo>sin</mo><mi>x</mi></mrow>",
+    "ueb": ";;;(D./DX)COS X \"7 \"-SIN X;'",
+    "nemeth": "_% ?D/DX#COS X .K -SIN X _:"
+  },
+  {
+    "name": "calculus/deriv_def: Derivative (definition)",
+    "latex": "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}",
+    "mathml": "<mrow><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><munder><mo>lim</mo><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>h</mi></mrow><mo>)</mo></mrow><mo>−</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mi>h</mi></mfrac></mrow>",
+    "ueb": ";;;F7\"<X\"> \"7 LIM.5<H\\O#J>(F\"<X\"6H\">\"-F\"<X\">./H);'",
+    "nemeth": "_% F'(X) .K \"LIM%H $O #0] ?F(X+H)-F(X)/H# _:"
+  },
+  {
+    "name": "calculus/deriv_exp: Derivative of e^x",
+    "latex": "\\frac{d}{dx}e^x = e^x",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><msup><mi>e</mi><mi>x</mi></msup><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup></mrow>",
+    "ueb": ";;;(D./DX)E9X \"7 E9X;'",
+    "nemeth": "_% ?D/DX#E^X .K E^X _:"
+  },
+  {
+    "name": "calculus/deriv_ln: Derivative of ln",
+    "latex": "\\frac{d}{dx}\\ln x = \\frac{1}{x}",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>ln</mo><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mi>x</mi></mfrac></mrow>",
+    "ueb": ";;;(D./DX)LN X \"7 (#A./X);'",
+    "nemeth": "_% ?D/DX#LN X .K ?1/X# _:"
+  },
+  {
+    "name": "calculus/deriv_log: Derivative of log_b",
+    "latex": "\\frac{d}{dx}\\log_b x = \\frac{1}{x\\ln b}",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><msub><mo>log</mo><mi>b</mi></msub><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>x</mi><mo>ln</mo><mi>b</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;(D./DX)LOG5BX \"7 (#A./X LN B);'",
+    "nemeth": "_% ?D/DX#LOG;B X .K ?1/XLN B# _:"
+  },
+  {
+    "name": "calculus/deriv_sin: Derivative of sin",
+    "latex": "\\frac{d}{dx}\\sin x = \\cos x",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>sin</mo><mi>x</mi><mo>=</mo><mo>cos</mo><mi>x</mi></mrow>",
+    "ueb": ";;;(D./DX)SIN X \"7 COS X;'",
+    "nemeth": "_% ?D/DX#SIN X .K COS X _:"
+  },
+  {
+    "name": "calculus/deriv_tan: Derivative of tan",
+    "latex": "\\frac{d}{dx}\\tan x = \\sec^2 x",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>tan</mo><mi>x</mi><mo>=</mo><msup><mo>sec</mo><mn>2</mn></msup><mi>x</mi></mrow>",
+    "ueb": ";;;(D./DX)TAN X \"7 SEC9#BX;'",
+    "nemeth": "_% ?D/DX#TAN X .K SEC^2 X _:"
+  },
+  {
+    "name": "calculus/divergence: Divergence",
+    "latex": "\\nabla \\cdot \\vec F = \\tfrac{\\partial F_x}{\\partial x} + \\tfrac{\\partial F_y}{\\partial y} + \\tfrac{\\partial F_z}{\\partial z}",
+    "mathml": "<mrow><mi>∇</mi><mo>⋅</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>x</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>y</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>y</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>∂</mi><msub><mi>F</mi><mi>z</mi></msub></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>z</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;^D\"4,F^: \"7 (@D,F5X./@DX)\"6(@D,F5Y./@DY)\"6(@D,F5Z./@DZ);'",
+    "nemeth": "_% .$*\",F<$O] .K ?@D,F;X\"/@DX#+?@D,F;Y\"/@DY#+?@D,F;Z\"/@DZ# _:"
+  },
+  {
+    "name": "calculus/divthm: Divergence theorem",
+    "latex": "\\iiint_V (\\nabla \\cdot \\vec F)\\,dV = \\oiint_{\\partial V} \\vec F \\cdot d\\vec S",
+    "mathml": "<mrow><msub><mo>∭</mo><mi>V</mi></msub><mrow><mo>(</mo><mrow><mi>∇</mi><mo>⋅</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>V</mi><mo>=</mo><msub><mo>∯</mo><mrow><mi>∂</mi><mo>&#8290;</mo><mi>V</mi></mrow></msub><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mi>d</mi><mover accent=\"true\"><mi>S</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": "'_*X#JJBBB;D'5,V\"<^D\"4,F^:\">D,V \"7 '_*X#JJBBB;F'5<@D,V>,F^:\"4D,S^:",
+    "nemeth": "_% !!!;,V\"(.$*\",F<$O])D,V .K_'_*X\"00222F_';@D,V\"\",F<$O]*D\",S<$O] _:"
+  },
+  {
+    "name": "calculus/ftc1: Fundamental theorem of calculus (I)",
+    "latex": "\\frac{d}{dx}\\!\\int_a^x f(t)\\,dt = f(x)",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mspace width=\"-0.16666666666666666em\"/><msubsup><mo>∫</mo><mi>a</mi><mi>x</mi></msubsup><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>t</mi><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": ";;(D./DX)!5A9XF\"<T\">DT \"7 F\"<X\">",
+    "nemeth": "_% ?D/DX#!;A^X\"F(T)DT .K F(X) _:"
+  },
+  {
+    "name": "calculus/ftc2: Fundamental theorem of calculus (II)",
+    "latex": "\\int_a^b f(x)\\,dx = F(b) - F(a)",
+    "mathml": "<mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mi>F</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>b</mi><mo>)</mo></mrow><mo>−</mo><mi>F</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow></mrow>",
+    "ueb": ";;!5A9BF\"<X\">DX \"7 ,F\"<B\">\"-,F\"<A\">",
+    "nemeth": "_% !;A^B\"F(X)DX .K ,F(B)-,F(A) _:"
+  },
+  {
+    "name": "calculus/gradient: Gradient",
+    "latex": "\\nabla f = \\left(\\tfrac{\\partial f}{\\partial x},\\,\\tfrac{\\partial f}{\\partial y},\\,\\tfrac{\\partial f}{\\partial z}\\right)",
+    "mathml": "<mrow><mi>∇</mi><mo>&#8290;</mo><mi>f</mi><mo>&#x2061;</mo><mo>=</mo><mrow><mo>(</mo><mrow><mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>y</mi></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>z</mi></mrow></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;^DF \"7 \"<(@DF./@DX)1 (@DF./@DY)1 (@DF./@DZ)\">;'",
+    "nemeth": "_% .$F\".K (?@DF /@DX#, ?@DF /@DY#, ?@DF /@DZ#) _:"
+  },
+  {
+    "name": "calculus/green: Green's theorem",
+    "latex": "\\oint_{\\partial D}(P\\,dx + Q\\,dy) = \\iint_D \\left(\\tfrac{\\partial Q}{\\partial x} - \\tfrac{\\partial P}{\\partial y}\\right)dA",
+    "mathml": "<mrow><msub><mo>∮</mo><mrow><mi>∂</mi><mo>&#8290;</mo><mi>D</mi></mrow></msub><mrow><mo>(</mo><mrow><mi>P</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>+</mo><mi>Q</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>y</mi></mrow><mo>)</mo></mrow><mo>=</mo><msub><mo>∬</mo><mi>D</mi></msub><mrow><mo>(</mo><mrow><mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>Q</mi></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>P</mi></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>y</mi></mrow></mfrac></mrow><mo>)</mo></mrow><mi>d</mi><mo>&#8290;</mo><mi>A</mi></mrow>",
+    "ueb": ";;@!5<@D,D>\"<,PDX\"6,QDY\"> \"7 '_*X#JJBBB;C'5,D\"<(@D,Q./@DX)\"-(@D,P./@DY)\">D,A",
+    "nemeth": "_% !@$C];@D,D\"(,PDX+,QDY) .K !!;,D\"(?@D,Q/@DX#-?@D,P/@DY#)D,A _:"
+  },
+  {
+    "name": "calculus/ibp: Integration by parts",
+    "latex": "\\int u\\,dv = uv - \\int v\\,du",
+    "mathml": "<mrow><mo>∫</mo><mi>u</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>v</mi><mo>=</mo><mi>u</mi><mo>&#8290;</mo><mi>v</mi><mo>−</mo><mo>∫</mo><mi>v</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>u</mi></mrow>",
+    "ueb": ";;;!UDV \"7 UV\"-!VDU;'",
+    "nemeth": "_% !UDV .K UV-!VDU _:"
+  },
+  {
+    "name": "calculus/intcos: Integral of cos",
+    "latex": "\\int \\cos x\\,dx = \\sin x + C",
+    "mathml": "<mrow><mo>∫</mo><mo>cos</mo><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mo>sin</mo><mi>x</mi><mo>+</mo><mi>C</mi></mrow>",
+    "ueb": ";!COSXDX \"7 S9 X\"6,C",
+    "nemeth": "_% !COS XDX .K SIN X+,C _:"
+  },
+  {
+    "name": "calculus/intexp: Integral of e^x",
+    "latex": "\\int e^x\\,dx = e^x + C",
+    "mathml": "<mrow><mo>∫</mo><msup><mi>e</mi><mi>x</mi></msup><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>+</mo><mi>C</mi></mrow>",
+    "ueb": ";;;!E9XDX \"7 E9X\"6,C;'",
+    "nemeth": "_% !E^X\"DX .K E^X\"+,C _:"
+  },
+  {
+    "name": "calculus/intinv: Integral of 1/x",
+    "latex": "\\int \\tfrac{1}{x}\\,dx = \\ln|x| + C",
+    "mathml": "<mrow><mo>∫</mo><mfrac><mn>1</mn><mi>x</mi></mfrac><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mo>ln</mo><mi>∣</mi><mo>&#8290;</mo><mi>x</mi><mo>&#8290;</mo><mi>∣</mi><mo>+</mo><mi>C</mi></mrow>",
+    "ueb": ";;!(#A./X)DX \"7 LN_\\X_\\\"6,C",
+    "nemeth": "_% !?1/X#DX .K LN\\X\\+,C _:"
+  },
+  {
+    "name": "calculus/intpow: Integral of x^n",
+    "latex": "\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C, \\quad n \\ne -1",
+    "mathml": "<mrow><mo>∫</mo><msup><mi>x</mi><mi>n</mi></msup><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mfrac><msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo>+</mo><mi>C</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>n</mi><mo>≠</mo><mo>−</mo><mn>1</mn></mrow>",
+    "ueb": ";;;!X9NDX \"7 (X9<N\"6#A>./N\"6#A)\"6,C1 N \"7@: \"-#A;'",
+    "nemeth": "_% !X^N\"DX .K ?X^N+1\"/N+1#+,C, N /.K -#1 _:"
+  },
+  {
+    "name": "calculus/intsec2: Integral of sec²",
+    "latex": "\\int \\sec^2 x\\,dx = \\tan x + C",
+    "mathml": "<mrow><mo>∫</mo><msup><mo>sec</mo><mn>2</mn></msup><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mo>tan</mo><mi>x</mi><mo>+</mo><mi>C</mi></mrow>",
+    "ueb": ";;!SEC9#BXDX \"7 TAN X\"6,C",
+    "nemeth": "_% !SEC^2 XDX .K TAN X+,C _:"
+  },
+  {
+    "name": "calculus/intsin: Integral of sin",
+    "latex": "\\int \\sin x\\,dx = -\\cos x + C",
+    "mathml": "<mrow><mo>∫</mo><mo>sin</mo><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mo>−</mo><mo>cos</mo><mi>x</mi><mo>+</mo><mi>C</mi></mrow>",
+    "ueb": ";!S9XDX \"7 \"-COS X\"6,C",
+    "nemeth": "_% !SIN XDX .K -COS X+,C _:"
+  },
+  {
+    "name": "calculus/laplacian: Laplacian",
+    "latex": "\\nabla^2 f = \\tfrac{\\partial^2 f}{\\partial x^2} + \\tfrac{\\partial^2 f}{\\partial y^2} + \\tfrac{\\partial^2 f}{\\partial z^2}",
+    "mathml": "<mrow><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mo>&#x2061;</mo><mo>=</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><msup><mi>y</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><msup><mi>z</mi><mn>2</mn></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;^D9#B;F \"7 (@D9#B;F./@DX9#B)\"6(@D9#B;F./@DY9#B)\"6(@D9#B;F./@DZ9#B);'",
+    "nemeth": "_% .$^2\"F\".K ?@D^2\"F /@DX^2\"#+?@D^2\"F /@DY^2\"#+?@D^2\"F /@DZ^2\"# _:"
+  },
+  {
+    "name": "calculus/lhopital: L'Hôpital's rule",
+    "latex": "\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}",
+    "mathml": "<mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mi>a</mi></mrow></munder><mfrac><mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mrow><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mfrac><mo>=</mo><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mi>a</mi></mrow></munder><mfrac><mrow><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mrow><msup><mi>g</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mfrac></mrow>",
+    "ueb": ";;;LIM.5<X\\OA>(F\"<X\">./G\"<X\">) \"7 LIM.5<X\\OA>(F7\"<X\">./G7\"<X\">);'",
+    "nemeth": "_% \"LIM%X $O A] ?F(X)/G(X)# .K \"LIM%X $O A] ?F'(X)/G'(X)# _:"
+  },
+  {
+    "name": "calculus/maclaurin: Maclaurin series",
+    "latex": "f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(0)}{n!}x^n",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mrow><mrow><mi>n</mi><mo>!</mo></mrow></mfrac><msup><mi>x</mi><mi>n</mi></msup></mrow>",
+    "ueb": "F\"<X\"> \"7 ;;,.S5<N\"7#J>9#=(F9\"<N\">\"<#J\">./N6)X9N",
+    "nemeth": "_% F(X) .K .,S;N ;.K #0^,=\"?F^(N)\"(0)/N&#X^N _:"
+  },
+  {
+    "name": "calculus/power_rule: Power rule",
+    "latex": "\\frac{d}{dx}\\,x^n = n x^{n-1}",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><msup><mi>x</mi><mi>n</mi></msup><mo>=</mo><mi>n</mi><msup><mi>x</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow>",
+    "ueb": ";;;(D./DX)X9N \"7 NX9<N\"-#A>;'",
+    "nemeth": "_% ?D/DX#X^N .K NX^N-1 _:"
+  },
+  {
+    "name": "calculus/product_rule: Product rule",
+    "latex": "\\frac{d}{dx}[f(x)g(x)] = f'(x)g(x) + f(x)g'(x)",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mo>&#8290;</mo><mrow><mo>[</mo><mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>&#8290;</mo><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mo>]</mo></mrow><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>&#8290;</mo><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><msup><mi>g</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;(D./DX).<F\"<X\">G\"<X\">.> \"7 F7\"<X\">G\"<X\">\"6F\"<X\">G7\"<X\">;'",
+    "nemeth": "_% ?D/DX#@(F(X)G(X)@) .K F'(X)G(X)+F(X)G'(X) _:"
+  },
+  {
+    "name": "calculus/quotient_rule: Quotient rule",
+    "latex": "\\frac{d}{dx}\\!\\left[\\tfrac{f(x)}{g(x)}\\right] = \\frac{f'(x)g(x) - f(x)g'(x)}{g(x)^2}",
+    "mathml": "<mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac><mspace width=\"-0.16666666666666666em\"/><mrow><mo>[</mo><mfrac><mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mrow><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mfrac><mo>]</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>&#8290;</mo><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>−</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><msup><mi>g</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mrow><mi>g</mi><mo>&#x2061;</mo><msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;(D./DX).<(F\"<X\">./G\"<X\">).> \"7 (F7\"<X\">G\"<X\">\"-F\"<X\">G7\"<X\">./G\"<X\">9#B);'",
+    "nemeth": "_% ?D/DX#@(?F(X)/G(X)#@) .K ?F'(X)G(X)-F(X)G'(X)/G (X)^2\"# _:"
+  },
+  {
+    "name": "calculus/stokes: Stokes' theorem",
+    "latex": "\\oint_{\\partial S} \\vec F \\cdot d\\vec r = \\iint_S (\\nabla \\times \\vec F) \\cdot d\\vec S",
+    "mathml": "<mrow><msub><mo>∮</mo><mrow><mi>∂</mi><mo>&#8290;</mo><mi>S</mi></mrow></msub><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mi>d</mi><mover accent=\"true\"><mi>r</mi><mo>&#x20d7;</mo></mover><mo>=</mo><msub><mo>∬</mo><mi>S</mi></msub><mrow><mo>(</mo><mrow><mi>∇</mi><mo>&#215;</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover></mrow><mo>)</mo></mrow><mo>⋅</mo><mi>d</mi><mover accent=\"true\"><mi>S</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;@!5<@D,S>,F^:\"4DR^: \"7 '_*X#JJBBB;C'5,S\"<^D\"8,F^:\">\"4D,S^:",
+    "nemeth": "_% !@$C];@D,S\"\",F<$O]*D\"R<$O] .K !!;,S\"(.$@*\",F<$O])*D\",S<$O] _:"
+  },
+  {
+    "name": "calculus/taylor: Taylor series",
+    "latex": "f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow></mrow><mrow><mi>n</mi><mo>!</mo></mrow></mfrac><mo>&#8290;</mo><msup><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><mi>a</mi></mrow><mo>)</mo></mrow><mi>n</mi></msup></mrow>",
+    "ueb": "F\"<X\"> \"7 ;;,.S5<N\"7#J>9#=(F9\"<N\">\"<A\">./N6)\"<X\"-A\">9N",
+    "nemeth": "_% F(X) .K .,S;N ;.K #0^,=\"?F^(N)\"(A)/N&#(X-A)^N _:"
+  },
+  {
+    "name": "calculus/ts_cos: Series for cos x",
+    "latex": "\\cos x = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n}}{(2n)!}",
+    "mathml": "<mrow><mo>cos</mo><mi>x</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><mfrac><mrow><msup><mrow><mo>(</mo><mrow><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mi>n</mi></msup><msup><mi>x</mi><mrow><mn>2</mn><mo>&#8290;</mo><mi>n</mi></mrow></msup></mrow><mrow><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>n</mi></mrow><mo>)</mo></mrow><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;COS X \"7 ,.S5<N\"7#J>9#=(\"<\"-#A\">9NX9<#BN>./\"<#BN\">6);'",
+    "nemeth": "_% COS X .K .,S;N ;.K #0^,=\"?(-1)^N\"X^2N\"/(2N)&# _:"
+  },
+  {
+    "name": "calculus/ts_exp: Series for e^x",
+    "latex": "e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}",
+    "mathml": "<mrow><msup><mi>e</mi><mi>x</mi></msup><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><mfrac><msup><mi>x</mi><mi>n</mi></msup><mrow><mi>n</mi><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;E9X \"7 ,.S5<N\"7#J>9#=(X9N./N6);'",
+    "nemeth": "_% E^X .K .,S;N ;.K #0^,=\"?X^N\"/N&# _:"
+  },
+  {
+    "name": "calculus/ts_geom: Series for 1/(1-x)",
+    "latex": "\\frac{1}{1-x} = \\sum_{n=0}^{\\infty} x^n, \\quad |x|<1",
+    "mathml": "<mrow><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>x</mi></mrow></mfrac><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><msup><mi>x</mi><mi>n</mi></msup><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>∣</mi><mo>&#8290;</mo><mi>x</mi><mo>&#8290;</mo><mi>∣</mi><mo>&lt;</mo><mn>1</mn></mrow>",
+    "ueb": ";;;(#A./#A\"-X) \"7 ,.S5<N\"7#J>9#=X9N1 _\\X_\\@< #A;'",
+    "nemeth": "_% ?1/1-X# .K .,S;N ;.K #0^,=\"X^N, \\X\\ \"K #1 _:"
+  },
+  {
+    "name": "calculus/ts_ln: Series for ln(1+x)",
+    "latex": "\\ln(1+x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1} x^n}{n}, \\quad |x|<1",
+    "mathml": "<mrow><mo>ln</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>&#x221e;</mi></msubsup><mfrac><mrow><msup><mrow><mo>(</mo><mrow><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><msup><mi>x</mi><mi>n</mi></msup></mrow><mi>n</mi></mfrac><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>∣</mi><mo>&#8290;</mo><mi>x</mi><mo>&#8290;</mo><mi>∣</mi><mo>&lt;</mo><mn>1</mn></mrow>",
+    "ueb": "LN\"<#A\"6X\"> \"7 ;;,.S5<N\"7#A>9#=(\"<\"-#A\">9<N\"6#A>X9N./N)1 _\\X_\\@< #A",
+    "nemeth": "_% LN (1+X) .K .,S;N ;.K #1^,=\"?(-1)^N+1\"X^N\"/N#, \\X\\ \"K #1 _:"
+  },
+  {
+    "name": "calculus/ts_sin: Series for sin x",
+    "latex": "\\sin x = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{(2n+1)!}",
+    "mathml": "<mrow><mo>sin</mo><mi>x</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>&#x221e;</mi></msubsup><mfrac><mrow><msup><mrow><mo>(</mo><mrow><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mi>n</mi></msup><msup><mi>x</mi><mrow><mn>2</mn><mo>&#8290;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><mrow><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;SIN X \"7 ,.S5<N\"7#J>9#=(\"<\"-#A\">9NX9<#BN\"6#A>./\"<#BN\"6#A\">6);'",
+    "nemeth": "_% SIN X .K .,S;N ;.K #0^,=\"?(-1)^N\"X^2N+1\"/(2N+1)&# _:"
+  },
+  {
+    "name": "calculus/usub: u-substitution",
+    "latex": "\\int f(g(x))\\,g'(x)\\,dx = \\int f(u)\\,du",
+    "mathml": "<mrow><mo>∫</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mrow><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><msup><mi>g</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi><mo>=</mo><mo>∫</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>u</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>u</mi></mrow>",
+    "ueb": ";;;!F\"<G\"<X\">\">G7\"<X\">DX \"7 !F\"<U\">DU;'",
+    "nemeth": "_% !F(G(X))G'(X)DX .K !F(U)DU _:"
+  },
+  {
+    "name": "chemistry/acid_carbonate: Acid + carbonate",
+    "latex": "2\\mathrm{HCl} + \\mathrm{CaCO_3} \\rightarrow \\mathrm{CaCl_2} + \\mathrm{H_2O} + \\mathrm{CO_2}\\mathrm{(g)}",
+    "mathml": "<mrow><mn>2</mn><mo>&#8290;</mo><mi mathvariant=\"normal\">HCl</mi><mo>+</mo><msub><mi mathvariant=\"normal\">CaCO</mi><mn>3</mn></msub><mo>→</mo><msub><mi mathvariant=\"normal\">CaCl</mi><mn>2</mn></msub><mo>+</mo><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi><mo>+</mo><msub><mi mathvariant=\"normal\">CO</mi><mn>2</mn></msub><mrow><mo>(</mo><mi mathvariant=\"normal\">g</mi><mo>&#x2061;</mo><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;,,,#B;HC'L\"6CACO5#C \\O CACL5#B\"6H5#BO\"6CO5#B\"<G\">,';'",
+    "nemeth": "_% #2,H,CL+,CA,,CO;3 $O ,CA,CL;2\"+,H2,O+,,CO;2\"(G) _:"
+  },
+  {
+    "name": "chemistry/arrhenius: Arrhenius equation",
+    "latex": "k = A\\,e^{-E_a/(RT)}",
+    "mathml": "<mrow><mi>k</mi><mo>=</mo><mi>A</mi><mspace width=\"0.16666666666666666em\"/><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>E</mi><mi>a</mi></msub><mi>/</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>R</mi><mo>&#8290;</mo><mi>T</mi></mrow><mo>)</mo></mrow></mrow></msup></mrow>",
+    "ueb": ";;;K \"7 ,AE9<\"-,E5A_/\"<,,RT\">>;'",
+    "nemeth": "_% K .K ,AE^-,E^;A^_/(,R,T) _:"
+  },
+  {
+    "name": "chemistry/beer_lambert: Beer–Lambert law",
+    "latex": "A = \\varepsilon\\,c\\,\\ell",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mi>ε</mi><mspace width=\"0.16666666666666666em\"/><mi>c</mi><mspace width=\"0.16666666666666666em\"/><mi>ℓ</mi></mrow>",
+    "ueb": ",A \"7 .EC@2L",
+    "nemeth": "_% ,A .K .EC@;L _:"
+  },
+  {
+    "name": "chemistry/bohr_radius: Bohr radius",
+    "latex": "a_0 = 5.292 \\times 10^{-11}\\,\\text{m}",
+    "mathml": "<mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>5.292</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >m</mtext></mrow>",
+    "ueb": "A;5#J \"7 #E4BIB\"8#AJ9<\"-#AA>M",
+    "nemeth": "_% A0 .K #5.292@*10^-11\"M _:"
+  },
+  {
+    "name": "chemistry/boiling_pt: Boiling-point elevation",
+    "latex": "\\Delta T_b = K_b\\,m\\,i",
+    "mathml": "<mrow><mi>Δ</mi><msub><mi>T</mi><mi>b</mi></msub><mo>=</mo><msub><mi>K</mi><mi>b</mi></msub><mspace width=\"0.16666666666666666em\"/><mi>m</mi><mspace width=\"0.16666666666666666em\"/><mi>i</mi></mrow>",
+    "ueb": ";;;,,.DT5B \"7 ,K5BMI;'",
+    "nemeth": "_% .,D,T;B .K ,K;B\"MI _:"
+  },
+  {
+    "name": "chemistry/bond_enthalpy: Bond enthalpy estimate",
+    "latex": "\\Delta H \\approx \\sum E_{\\text{broken}} - \\sum E_{\\text{formed}}",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>H</mi><mo>≈</mo><mo>∑</mo><msub><mi>E</mi><mtext >broken</mtext></msub><mo>−</mo><mo>∑</mo><msub><mi>E</mi><mtext >formed</mtext></msub></mrow>",
+    "ueb": ",,.DH ^9 ;;,,.SE5<BROKEN>\"-,,.SE5<FORMED>",
+    "nemeth": "_% .,D,H @:@: .,S,E;BROKEN\"-.,S,E;FORMED _:"
+  },
+  {
+    "name": "chemistry/boyle: Boyle's law",
+    "latex": "P_1 V_1 = P_2 V_2",
+    "mathml": "<mrow><msub><mi>P</mi><mn>1</mn></msub><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msub><mi>P</mi><mn>2</mn></msub><msub><mi>V</mi><mn>2</mn></msub></mrow>",
+    "ueb": ";;;,P5#A,V5#A \"7 ,P5#B,V5#B;'",
+    "nemeth": "_% ,P1,V1 .K ,P2,V2 _:"
+  },
+  {
+    "name": "chemistry/charles: Charles's law",
+    "latex": "\\frac{V_1}{T_1} = \\frac{V_2}{T_2}",
+    "mathml": "<mrow><mfrac><msub><mi>V</mi><mn>1</mn></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>V</mi><mn>2</mn></msub><msub><mi>T</mi><mn>2</mn></msub></mfrac></mrow>",
+    "ueb": ";;;(,V5#A./,T5#A) \"7 (,V5#B./,T5#B);'",
+    "nemeth": "_% ?,V1/,T1# .K ?,V2/,T2# _:"
+  },
+  {
+    "name": "chemistry/comb_methane: Methane combustion",
+    "latex": "\\mathrm{CH_4} + 2\\mathrm{O_2} \\rightarrow \\mathrm{CO_2} + 2\\mathrm{H_2O}",
+    "mathml": "<mrow><msub><mi mathvariant=\"normal\">CH</mi><mn>4</mn></msub><mo>+</mo><mn>2</mn><msub><mi mathvariant=\"normal\">O</mi><mn>2</mn></msub><mo>→</mo><msub><mi mathvariant=\"normal\">CO</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi></mrow>",
+    "ueb": ";;;,,,CH5#D\"6#BO5#B \\O CO5#B\"6#B;H5#BO,';'",
+    "nemeth": "_% ,C,H4+2,O2 $O ,C,O2+2,H2,O _:"
+  },
+  {
+    "name": "chemistry/combined_gas: Combined gas law",
+    "latex": "\\frac{P_1 V_1}{T_1} = \\frac{P_2 V_2}{T_2}",
+    "mathml": "<mrow><mfrac><mrow><msub><mi>P</mi><mn>1</mn></msub><msub><mi>V</mi><mn>1</mn></msub></mrow><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mn>2</mn></msub><msub><mi>V</mi><mn>2</mn></msub></mrow><msub><mi>T</mi><mn>2</mn></msub></mfrac></mrow>",
+    "ueb": ";;;,,,(P5#AV5#A./T5#A) \"7 (P5#BV5#B./T5#B),';'",
+    "nemeth": "_% ?,P1,V1/,T1# .K ?,P2,V2/,T2# _:"
+  },
+  {
+    "name": "chemistry/dalton_partial: Dalton's partial pressures",
+    "latex": "P_{\\text{total}} = \\sum_i P_i",
+    "mathml": "<mrow><msub><mi>P</mi><mtext >total</mtext></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub></mrow>",
+    "ueb": ";;;,P5<TOTAL> \"7 ,.S5I,P5I;'",
+    "nemeth": "_% ,P;TOTAL .K .,S;I\",P;I _:"
+  },
+  {
+    "name": "chemistry/delta_g_nf: ΔG and cell potential",
+    "latex": "\\Delta G = -nFE",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>G</mi><mo>=</mo><mo>−</mo><mi>n</mi><mo>&#8290;</mo><mi>F</mi><mo>&#8290;</mo><mi>E</mi></mrow>",
+    "ueb": ",,.DG \"7 \"-N,,FE",
+    "nemeth": "_% .,D,G .K -N,F,E _:"
+  },
+  {
+    "name": "chemistry/dilution: Dilution equation",
+    "latex": "M_1 V_1 = M_2 V_2",
+    "mathml": "<mrow><msub><mi>M</mi><mn>1</mn></msub><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msub><mi>M</mi><mn>2</mn></msub><msub><mi>V</mi><mn>2</mn></msub></mrow>",
+    "ueb": ";;;,M5#A,V5#A \"7 ,M5#B,V5#B;'",
+    "nemeth": "_% ,M1,V1 .K ,M2,V2 _:"
+  },
+  {
+    "name": "chemistry/e_cell: Standard cell potential",
+    "latex": "E^{\\circ}_{\\text{cell}} = E^{\\circ}_{\\text{cathode}} - E^{\\circ}_{\\text{anode}}",
+    "mathml": "<mrow><msubsup><mi>E</mi><mtext >cell</mtext><mo>∘</mo></msubsup><mo>=</mo><msubsup><mi>E</mi><mtext >cathode</mtext><mo>∘</mo></msubsup><mo>−</mo><msubsup><mi>E</mi><mtext >anode</mtext><mo>∘</mo></msubsup></mrow>",
+    "ueb": ";;;,E5<CELL>9^J \"7 ,E5<CATHODE>9^J\"-,E5<ANODE>9^J;'",
+    "nemeth": "_% ,E;CELL^.* .K ,E;CATHODE^.*\"-,E;ANODE^.* _:"
+  },
+  {
+    "name": "chemistry/entropy_universe: ΔS of universe",
+    "latex": "\\Delta S_{\\text{univ}} = \\Delta S_{\\text{sys}} + \\Delta S_{\\text{surr}}",
+    "mathml": "<mrow><mi>Δ</mi><msub><mi>S</mi><mtext >univ</mtext></msub><mo>=</mo><mi>Δ</mi><msub><mi>S</mi><mtext >sys</mtext></msub><mo>+</mo><mi>Δ</mi><msub><mi>S</mi><mtext >surr</mtext></msub></mrow>",
+    "ueb": ";;;,,.DS5<UNIV> \"7 ,,.DS5<SYS>\"6,,.DS5<SURR>;'",
+    "nemeth": "_% .,D,S;UNIV .K .,D,S;SYS\"+.,D,S;SURR _:"
+  },
+  {
+    "name": "chemistry/esterification: Esterification (general)",
+    "latex": "\\mathrm{RCOOH} + \\mathrm{R'OH} \\rightleftharpoons \\mathrm{RCOOR'} + \\mathrm{H_2O}",
+    "mathml": "<mrow><mi mathvariant=\"normal\">RCOOH</mi><mo>+</mo><msup><mi mathvariant=\"normal\">R</mi><mo>′</mo></msup><mi mathvariant=\"normal\">OH</mi><mo>⇌</mo><msup><mi mathvariant=\"normal\">RCOOR</mi><mo>′</mo></msup><mo>+</mo><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi></mrow>",
+    "ueb": ";;;,,RCOOH\"6,R7,,OH ^_7 ,,RCOOR7\"6,H5#B,O;'",
+    "nemeth": "_% ,,RCOOH+,R',,OH $33@O$@[33 ,R,C,O,,OR'+,H2,O _:"
+  },
+  {
+    "name": "chemistry/ethanol_combustion: Ethanol combustion",
+    "latex": "\\mathrm{C_2H_5OH} + 3\\mathrm{O_2} \\rightarrow 2\\mathrm{CO_2} + 3\\mathrm{H_2O}",
+    "mathml": "<mrow><msub><mi mathvariant=\"normal\">C</mi><mn>2</mn></msub><msub><mi mathvariant=\"normal\">H</mi><mn>5</mn></msub><mi mathvariant=\"normal\">OH</mi><mo>+</mo><mn>3</mn><msub><mi mathvariant=\"normal\">O</mi><mn>2</mn></msub><mo>→</mo><mn>2</mn><msub><mi mathvariant=\"normal\">CO</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi></mrow>",
+    "ueb": ";;;,,,C5#B;H5#EOH\"6#CO5#B \\O #B;CO5#B\"6#C;H5#BO,';'",
+    "nemeth": "_% ,C2,H5,O,H+3,O2 $O #2,C,O2+3,H2,O _:"
+  },
+  {
+    "name": "chemistry/faraday_electrolysis: Faraday's law of electrolysis",
+    "latex": "m = \\frac{MIt}{nF}",
+    "mathml": "<mrow><mi>m</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mo>&#8290;</mo><mi>I</mi><mo>&#8290;</mo><mi>t</mi></mrow><mrow><mi>n</mi><mo>&#8290;</mo><mi>F</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;M \"7 (,,MI'T./N,F);'",
+    "nemeth": "_% M .K ?,M,IT/N,F# _:"
+  },
+  {
+    "name": "chemistry/freezing_pt: Freezing-point depression",
+    "latex": "\\Delta T_f = K_f\\,m\\,i",
+    "mathml": "<mrow><mi>Δ</mi><msub><mi>T</mi><mi>f</mi></msub><mo>=</mo><msub><mi>K</mi><mi>f</mi></msub><mspace width=\"0.16666666666666666em\"/><mi>m</mi><mspace width=\"0.16666666666666666em\"/><mi>i</mi></mrow>",
+    "ueb": ";;;,,.DT5F \"7 ,K5FMI;'",
+    "nemeth": "_% .,D,T;F .K ,K;F\"MI _:"
+  },
+  {
+    "name": "chemistry/gay_lussac: Gay-Lussac's law",
+    "latex": "\\frac{P_1}{T_1} = \\frac{P_2}{T_2}",
+    "mathml": "<mrow><mfrac><msub><mi>P</mi><mn>1</mn></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>P</mi><mn>2</mn></msub><msub><mi>T</mi><mn>2</mn></msub></mfrac></mrow>",
+    "ueb": ";;;(,P5#A./,T5#A) \"7 (,P5#B./,T5#B);'",
+    "nemeth": "_% ?,P1/,T1# .K ?,P2/,T2# _:"
+  },
+  {
+    "name": "chemistry/gibbs_eq: Gibbs free energy of reaction",
+    "latex": "\\Delta G = -RT \\ln K",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>G</mi><mo>=</mo><mo>−</mo><mi>R</mi><mo>&#8290;</mo><mi>T</mi><mo>ln</mo><mi>K</mi></mrow>",
+    "ueb": ",,.DG \"7 \"-,,RT LN,K",
+    "nemeth": "_% .,D,G .K -,R,TLN ,K _:"
+  },
+  {
+    "name": "chemistry/gibbs_non_std: ΔG (non-standard)",
+    "latex": "\\Delta G = \\Delta G^{\\circ} + RT \\ln Q",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>G</mi><mo>=</mo><mi>Δ</mi><msup><mi>G</mi><mo>∘</mo></msup><mo>+</mo><mi>R</mi><mo>&#8290;</mo><mi>T</mi><mo>ln</mo><mi>Q</mi></mrow>",
+    "ueb": ",,.DG \"7 ,,.DG^J\"6,,RT LN,Q",
+    "nemeth": "_% .,D,G .K .,D,G^.*\"+,R,TLN ,Q _:"
+  },
+  {
+    "name": "chemistry/graham: Graham's law of effusion",
+    "latex": "\\frac{r_1}{r_2} = \\sqrt{\\frac{M_2}{M_1}}",
+    "mathml": "<mrow><mfrac><msub><mi>r</mi><mn>1</mn></msub><msub><mi>r</mi><mn>2</mn></msub></mfrac><mo>=</mo><msqrt><mfrac><msub><mi>M</mi><mn>2</mn></msub><msub><mi>M</mi><mn>1</mn></msub></mfrac></msqrt></mrow>",
+    "ueb": ";;;(R5#A./R5#B) \"7 %(,M5#B./,M5#A)+;'",
+    "nemeth": "_% ?R1/R2# .K >?,M2/,M1#] _:"
+  },
+  {
+    "name": "chemistry/haber: Haber process",
+    "latex": "\\mathrm{N_2} + 3\\mathrm{H_2} \\rightleftharpoons 2\\mathrm{NH_3}",
+    "mathml": "<mrow><msub><mi mathvariant=\"normal\">N</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mo>⇌</mo><mn>2</mn><msub><mi mathvariant=\"normal\">NH</mi><mn>3</mn></msub></mrow>",
+    "ueb": ";;;,N5#B\"6#C,H5#B ^_7 #B,N,H5#C;'",
+    "nemeth": "_% ,N2+3,H2 $3O$[3 #2,N,H3 _:"
+  },
+  {
+    "name": "chemistry/half_life_1st: First-order half-life",
+    "latex": "t_{1/2} = \\frac{\\ln 2}{k}",
+    "mathml": "<mrow><msub><mi>t</mi><mrow><mn>1</mn><mo>&#8290;</mo><mi>/</mi><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mo>ln</mo><mn>2</mn></mrow><mi>k</mi></mfrac></mrow>",
+    "ueb": ";;;T5<#A_/#B> \"7 (LN#B./K);'",
+    "nemeth": "_% T;1_/2 .K ?LN #2/K# _:"
+  },
+  {
+    "name": "chemistry/half_life_2nd: Second-order half-life",
+    "latex": "t_{1/2} = \\frac{1}{k[A]_0}",
+    "mathml": "<mrow><msub><mi>t</mi><mrow><mn>1</mn><mo>&#8290;</mo><mi>/</mi><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>k</mi><mo>&#8290;</mo><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mn>0</mn></msub></mrow></mfrac></mrow>",
+    "ueb": ";;;T5<#A_/#B> \"7 (#A./K.<,A.>5#J);'",
+    "nemeth": "_% T;1_/2 .K ?1/K@(,A@);0\"# _:"
+  },
+  {
+    "name": "chemistry/henderson: Henderson–Hasselbalch",
+    "latex": "\\text{pH} = pK_a + \\log\\!\\left(\\tfrac{[A^-]}{[HA]}\\right)",
+    "mathml": "<mrow><mtext >pH</mtext><mo>=</mo><mi>p</mi><msub><mi>K</mi><mi>a</mi></msub><mo>+</mo><mo>log</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mrow><mo>[</mo><msup><mi>A</mi><mo>−</mo></msup><mo>]</mo></mrow><mrow><mo>[</mo><mrow><mi>H</mi><mo>&#8290;</mo><mi>A</mi></mrow><mo>]</mo></mrow></mfrac><mo>)</mo></mrow></mrow>",
+    "ueb": "P,H \"7 ;;P,K5A\"6LOG\"<(.<,A9\"-.>./.<,,HA.>)\">",
+    "nemeth": "_% P,H .K P,K;A\"+LOG (?@(,A^-\"@)/@(,H,A@)#) _:"
+  },
+  {
+    "name": "chemistry/hess: Hess's law",
+    "latex": "\\Delta H_{\\text{rxn}}^{\\circ} = \\sum n\\,\\Delta H_f^{\\circ}(\\text{products}) - \\sum n\\,\\Delta H_f^{\\circ}(\\text{reactants})",
+    "mathml": "<mrow><mi>Δ</mi><msubsup><mi>H</mi><mtext >rxn</mtext><mo>∘</mo></msubsup><mo>=</mo><mo>∑</mo><mi>n</mi><mspace width=\"0.16666666666666666em\"/><mi>Δ</mi><msubsup><mi>H</mi><mi>f</mi><mo>∘</mo></msubsup><mrow><mo>(</mo><mtext >products</mtext><mo>)</mo></mrow><mo>−</mo><mo>∑</mo><mi>n</mi><mspace width=\"0.16666666666666666em\"/><mi>Δ</mi><msubsup><mi>H</mi><mi>f</mi><mo>∘</mo></msubsup><mrow><mo>(</mo><mtext >reactants</mtext><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;,,.DH5<RXN>9^J \"7 ,.SN,,.DH5F9^J\"<PRODUCTS\">\"-,.SN,,.DH5F9^J\"<REACTANTS\">;'",
+    "nemeth": "_% .,D,H;RXN^.* .K .,SN.,D,H;F^.*\"(PRODUCTS)-.,SN.,D,H;F^.*\"(REACTANTS) _:"
+  },
+  {
+    "name": "chemistry/iron_rust: Iron rusting",
+    "latex": "4\\mathrm{Fe} + 3\\mathrm{O_2} \\rightarrow 2\\mathrm{Fe_2O_3}",
+    "mathml": "<mrow><mn>4</mn><mo>&#8290;</mo><mi mathvariant=\"normal\">Fe</mi><mo>+</mo><mn>3</mn><msub><mi mathvariant=\"normal\">O</mi><mn>2</mn></msub><mo>→</mo><mn>2</mn><msub><mi mathvariant=\"normal\">Fe</mi><mn>2</mn></msub><msub><mi mathvariant=\"normal\">O</mi><mn>3</mn></msub></mrow>",
+    "ueb": "#D,FE\"6#C,O5#B ;\\O #B,FE5#B,O5#C",
+    "nemeth": "_% #4,FE+3,O2 $O #2,FE2,O3 _:"
+  },
+  {
+    "name": "chemistry/ka: Acid dissociation constant Ka",
+    "latex": "K_a = \\frac{[H^+][A^-]}{[HA]}",
+    "mathml": "<mrow><msub><mi>K</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mrow><mo>[</mo><msup><mi>H</mi><mo>+</mo></msup><mo>]</mo></mrow><mo>&#8290;</mo><mrow><mo>[</mo><msup><mi>A</mi><mo>−</mo></msup><mo>]</mo></mrow></mrow><mrow><mo>[</mo><mrow><mi>H</mi><mo>&#8290;</mo><mi>A</mi></mrow><mo>]</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;,K5A \"7 (.<,H9\"6.>.<,A9\"-.>./.<,,HA.>);'",
+    "nemeth": "_% ,K;A .K ?@(,H^+\"@)@(,A^-\"@)/@(,H,A@)# _:"
+  },
+  {
+    "name": "chemistry/ka_kb_kw: Ka · Kb = Kw",
+    "latex": "K_a \\cdot K_b = K_w",
+    "mathml": "<mrow><msub><mi>K</mi><mi>a</mi></msub><mo>⋅</mo><msub><mi>K</mi><mi>b</mi></msub><mo>=</mo><msub><mi>K</mi><mi>w</mi></msub></mrow>",
+    "ueb": ";;;,K5A\"4,K5B \"7 ,K5W;'",
+    "nemeth": "_% ,K;A\"*,K;B .K ,K;W _:"
+  },
+  {
+    "name": "chemistry/kb: Base dissociation constant Kb",
+    "latex": "K_b = \\frac{[BH^+][OH^-]}{[B]}",
+    "mathml": "<mrow><msub><mi>K</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mrow><mo>[</mo><mrow><mi>B</mi><msup><mi>H</mi><mo>+</mo></msup></mrow><mo>]</mo></mrow><mo>&#8290;</mo><mrow><mo>[</mo><mrow><mi>O</mi><msup><mi>H</mi><mo>−</mo></msup></mrow><mo>]</mo></mrow></mrow><mrow><mo>[</mo><mi>B</mi><mo>]</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;,K5B \"7 (.<,,BH9\"6.>.<,,OH9\"-.>./.<,B.>);'",
+    "nemeth": "_% ,K;B .K ?@(,B,H^+\"@)@(,O,H^-\"@)/@(,B@)# _:"
+  },
+  {
+    "name": "chemistry/kc: Equilibrium constant",
+    "latex": "K_c = \\frac{[C]^c [D]^d}{[A]^a [B]^b}",
+    "mathml": "<mrow><msub><mi>K</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo>[</mo><mi>C</mi><mo>]</mo></mrow><mi>c</mi></msup><msup><mrow><mo>[</mo><mi>D</mi><mo>]</mo></mrow><mi>d</mi></msup></mrow><mrow><msup><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mi>a</mi></msup><msup><mrow><mo>[</mo><mi>B</mi><mo>]</mo></mrow><mi>b</mi></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;,K5C \"7 (.<,C.>9C.<,D.>9D./.<,A.>9A.<,B.>9B);'",
+    "nemeth": "_% ,K;C .K ?@(,C@)^C\"@(,D@)^D\"/@(,A@)^A\"@(,B@)^B\"# _:"
+  },
+  {
+    "name": "chemistry/kw: Water ionization product",
+    "latex": "K_w = [H^+][OH^-] = 10^{-14}",
+    "mathml": "<mrow><msub><mi>K</mi><mi>w</mi></msub><mo>=</mo><mrow><mo>[</mo><msup><mi>H</mi><mo>+</mo></msup><mo>]</mo></mrow><mo>&#8290;</mo><mrow><mo>[</mo><mrow><mi>O</mi><msup><mi>H</mi><mo>−</mo></msup></mrow><mo>]</mo></mrow><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow>",
+    "ueb": ";;;,K5W \"7 .<,H9\"6.>.<,,OH9\"-.> \"7 #AJ9<\"-#AD>;'",
+    "nemeth": "_% ,K;W .K @(,H^+\"@)@(,O,H^-\"@) .K #10^-14 _:"
+  },
+  {
+    "name": "chemistry/latent_heat: Latent heat",
+    "latex": "q = mL",
+    "mathml": "<mrow><mi>q</mi><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mi>L</mi></mrow>",
+    "ueb": ";Q \"7 M,L",
+    "nemeth": "_% Q .K M,L _:"
+  },
+  {
+    "name": "chemistry/mass_percent: Mass percent",
+    "latex": "\\%\\,\\text{mass} = \\frac{m_{\\text{solute}}}{m_{\\text{solution}}} \\times 100",
+    "mathml": "<mrow><mi>%</mi><mspace width=\"0.16666666666666666em\"/><mtext >mass</mtext><mo>=</mo><mfrac><msub><mi>m</mi><mtext >solute</mtext></msub><msub><mi>m</mi><mtext >solution</mtext></msub></mfrac><mo>&#215;</mo><mn>100</mn></mrow>",
+    "ueb": ".0MASS \"7 ;;(M5<SOLUTE>./M5<SOLUTION>)\"8#AJJ",
+    "nemeth": "_% @0MASS .K ?M;SOLUTE\"/M;SOLUTION\"#@*100 _:"
+  },
+  {
+    "name": "chemistry/michaelis: Michaelis–Menten",
+    "latex": "v = \\frac{V_{\\max}[S]}{K_M + [S]}",
+    "mathml": "<mrow><mi>v</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mo>max</mo></msub><mrow><mo>[</mo><mi>S</mi><mo>]</mo></mrow></mrow><mrow><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mrow><mo>[</mo><mi>S</mi><mo>]</mo></mrow></mrow></mfrac></mrow>",
+    "ueb": ";;;V \"7 (,V5MAX.<,S.>./,K5,M\"6.<,S.>);'",
+    "nemeth": "_% V .K ?,V;MAX\"@(,S@)/,K;,M\"+@(,S@)# _:"
+  },
+  {
+    "name": "chemistry/molality: Molality",
+    "latex": "m = \\frac{n_{\\text{solute}}}{\\text{kg solvent}}",
+    "mathml": "<mrow><mi>m</mi><mo>=</mo><mfrac><msub><mi>n</mi><mtext >solute</mtext></msub><mtext >kg solvent</mtext></mfrac></mrow>",
+    "ueb": ";;;M \"7 (N5<SOLUTE>./KG SOLVENT);'",
+    "nemeth": "_% M .K ?N;SOLUTE\"/KG SOLVENT# _:"
+  },
+  {
+    "name": "chemistry/molarity: Molarity",
+    "latex": "M = \\frac{n_{\\text{solute}}}{V_{\\text{solution}}}",
+    "mathml": "<mrow><mi>M</mi><mo>=</mo><mfrac><msub><mi>n</mi><mtext >solute</mtext></msub><msub><mi>V</mi><mtext >solution</mtext></msub></mfrac></mrow>",
+    "ueb": ";;;,M \"7 (N5<SOLUTE>./,V5<SOLUTION>);'",
+    "nemeth": "_% ,M .K ?N;SOLUTE\"/,V;SOLUTION\"# _:"
+  },
+  {
+    "name": "chemistry/mole_fraction: Mole fraction",
+    "latex": "x_i = \\frac{n_i}{n_{\\text{total}}}",
+    "mathml": "<mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>n</mi><mi>i</mi></msub><msub><mi>n</mi><mtext >total</mtext></msub></mfrac></mrow>",
+    "ueb": ";;;X5I \"7 (N5I./N5<TOTAL>);'",
+    "nemeth": "_% X;I .K ?N;I\"/N;TOTAL\"# _:"
+  },
+  {
+    "name": "chemistry/nernst: Nernst equation",
+    "latex": "E = E^\\circ - \\frac{RT}{nF}\\ln Q",
+    "mathml": "<mrow><mi>E</mi><mo>=</mo><msup><mi>E</mi><mo>∘</mo></msup><mo>−</mo><mfrac><mrow><mi>R</mi><mo>&#8290;</mo><mi>T</mi></mrow><mrow><mi>n</mi><mo>&#8290;</mo><mi>F</mi></mrow></mfrac><mo>ln</mo><mi>Q</mi></mrow>",
+    "ueb": ";;;,E \"7 ,E^J\"-(,,RT./N,F)LN,Q;'",
+    "nemeth": "_% ,E .K ,E^.*\"-?,R,T/N,F#LN ,Q _:"
+  },
+  {
+    "name": "chemistry/neutralisation: Acid–base neutralisation",
+    "latex": "\\mathrm{HCl} + \\mathrm{NaOH} \\rightarrow \\mathrm{NaCl} + \\mathrm{H_2O}",
+    "mathml": "<mrow><mi mathvariant=\"normal\">HCl</mi><mo>+</mo><mi mathvariant=\"normal\">NaOH</mi><mo>→</mo><mi mathvariant=\"normal\">NaCl</mi><mo>+</mo><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi></mrow>",
+    "ueb": ";;;,H,CL\"6,NA,O,H \\O ,NA,CL\"6,H5#B,O;'",
+    "nemeth": "_% ,H,CL+,NA,O,H $O ,NA,CL+,H2,O _:"
+  },
+  {
+    "name": "chemistry/osmotic_pressure: Osmotic pressure",
+    "latex": "\\pi = MRT",
+    "mathml": "<mrow><mi>&#x03c0;</mi><mo>=</mo><mi>M</mi><mo>&#8290;</mo><mi>R</mi><mo>&#8290;</mo><mi>T</mi></mrow>",
+    "ueb": ".P \"7 ,,MRT",
+    "nemeth": "_% .P .K ,M,R,T _:"
+  },
+  {
+    "name": "chemistry/ph: pH",
+    "latex": "\\text{pH} = -\\log_{10}[H^+]",
+    "mathml": "<mrow><mtext >pH</mtext><mo>=</mo><mo>−</mo><msub><mo>log</mo><mn>10</mn></msub><mrow><mo>[</mo><msup><mi>H</mi><mo>+</mo></msup><mo>]</mo></mrow></mrow>",
+    "ueb": "P,H \"7 \"-LOG;5#AJ.<,H9\"6.>",
+    "nemeth": "_% P,H .K -LOG10 @(,H^+\"@) _:"
+  },
+  {
+    "name": "chemistry/ph_poh: pH + pOH",
+    "latex": "\\text{pH} + \\text{pOH} = 14",
+    "mathml": "<mrow><mtext >pH</mtext><mo>+</mo><mtext >pOH</mtext><mo>=</mo><mn>14</mn></mrow>",
+    "ueb": "P,H\"6P,,OH \"7 #AD",
+    "nemeth": "_% P,H+P,O,H .K #14 _:"
+  },
+  {
+    "name": "chemistry/photosyn: Photosynthesis",
+    "latex": "6\\mathrm{CO_2} + 6\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\mathrm{O_2}",
+    "mathml": "<mrow><mn>6</mn><msub><mi mathvariant=\"normal\">CO</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi><mo>→</mo><msub><mi mathvariant=\"normal\">C</mi><mn>6</mn></msub><msub><mi mathvariant=\"normal\">H</mi><mn>12</mn></msub><msub><mi mathvariant=\"normal\">O</mi><mn>6</mn></msub><mo>+</mo><mn>6</mn><msub><mi mathvariant=\"normal\">O</mi><mn>2</mn></msub></mrow>",
+    "ueb": ";;;,,,#F;CO5#B\"6#F;H5#BO \\O C5#F;H5#ABO5#F\"6#FO5#B,';'",
+    "nemeth": "_% #6,C,O2+6,H2,O $O ,C6,H12,O6+6,O2 _:"
+  },
+  {
+    "name": "chemistry/pka: pKa definition",
+    "latex": "pK_a = -\\log_{10} K_a",
+    "mathml": "<mrow><mi>p</mi><msub><mi>K</mi><mi>a</mi></msub><mo>=</mo><mo>−</mo><msub><mo>log</mo><mn>10</mn></msub><msub><mi>K</mi><mi>a</mi></msub></mrow>",
+    "ueb": ";;;P,K5A \"7 \"-LOG5#AJ,K5A;'",
+    "nemeth": "_% P,K;A .K -LOG10 ,K;A _:"
+  },
+  {
+    "name": "chemistry/poh: pOH",
+    "latex": "\\text{pOH} = -\\log_{10}[OH^-]",
+    "mathml": "<mrow><mtext >pOH</mtext><mo>=</mo><mo>−</mo><msub><mo>log</mo><mn>10</mn></msub><mrow><mo>[</mo><mrow><mi>O</mi><msup><mi>H</mi><mo>−</mo></msup></mrow><mo>]</mo></mrow></mrow>",
+    "ueb": "P,,OH \"7 \"-LOG;5#AJ.<,,OH9\"-.>",
+    "nemeth": "_% P,O,H .K -LOG10 @(,O,H^-\"@) _:"
+  },
+  {
+    "name": "chemistry/raoult: Raoult's law",
+    "latex": "P_i = x_i\\,P_i^*",
+    "mathml": "<mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mspace width=\"0.16666666666666666em\"/><msubsup><mi>P</mi><mi>i</mi><mo>∗</mo></msubsup></mrow>",
+    "ueb": ";;;,P5I \"7 X5I,P5I9\"9;'",
+    "nemeth": "_% ,P;I .K X;I\",P;I^@# _:"
+  },
+  {
+    "name": "chemistry/rate_0_int: 0-order integrated rate law",
+    "latex": "[A]_t = [A]_0 - kt",
+    "mathml": "<mrow><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mi>t</mi></msub><mo>=</mo><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mn>0</mn></msub><mo>−</mo><mi>k</mi><mo>&#8290;</mo><mi>t</mi></mrow>",
+    "ueb": ";;;.<,A.>5T \"7 .<,A.>5#J\"-KT;'",
+    "nemeth": "_% @(,A@);T .K @(,A@);0\"-KT _:"
+  },
+  {
+    "name": "chemistry/rate_1st_int: 1st-order integrated rate law",
+    "latex": "\\ln[A]_t = \\ln[A]_0 - kt",
+    "mathml": "<mrow><mo>ln</mo><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mi>t</mi></msub><mo>=</mo><mo>ln</mo><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mn>0</mn></msub><mo>−</mo><mi>k</mi><mo>&#8290;</mo><mi>t</mi></mrow>",
+    "ueb": ";;;LN.<,A.>5T \"7 LN.<,A.>5#J\"-KT;'",
+    "nemeth": "_% LN @(,A@);T .K LN @(,A@);0\"-KT _:"
+  },
+  {
+    "name": "chemistry/rate_2nd_int: 2nd-order integrated rate law",
+    "latex": "\\frac{1}{[A]_t} = \\frac{1}{[A]_0} + kt",
+    "mathml": "<mrow><mfrac><mn>1</mn><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mi>t</mi></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mn>0</mn></msub></mfrac><mo>+</mo><mi>k</mi><mo>&#8290;</mo><mi>t</mi></mrow>",
+    "ueb": ";;;(#A./.<,A.>5T) \"7 (#A./.<,A.>5#J)\"6KT;'",
+    "nemeth": "_% ?1/@(,A@);T\"# .K ?1/@(,A@);0\"#+KT _:"
+  },
+  {
+    "name": "chemistry/rate_law: Rate law",
+    "latex": "r = k[A]^m [B]^n",
+    "mathml": "<mrow><mi>r</mi><mo>=</mo><mi>k</mi><mo>&#8290;</mo><msup><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mi>m</mi></msup><msup><mrow><mo>[</mo><mi>B</mi><mo>]</mo></mrow><mi>n</mi></msup></mrow>",
+    "ueb": ";;;R \"7 K.<,A.>9M.<,B.>9N;'",
+    "nemeth": "_% R .K K@(,A@)^M\"@(,B@)^N _:"
+  },
+  {
+    "name": "chemistry/reaction_quotient: Reaction quotient Q",
+    "latex": "Q = \\frac{[C]^c [D]^d}{[A]^a [B]^b}",
+    "mathml": "<mrow><mi>Q</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo>[</mo><mi>C</mi><mo>]</mo></mrow><mi>c</mi></msup><msup><mrow><mo>[</mo><mi>D</mi><mo>]</mo></mrow><mi>d</mi></msup></mrow><mrow><msup><mrow><mo>[</mo><mi>A</mi><mo>]</mo></mrow><mi>a</mi></msup><msup><mrow><mo>[</mo><mi>B</mi><mo>]</mo></mrow><mi>b</mi></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;,Q \"7 (.<,C.>9C.<,D.>9D./.<,A.>9A.<,B.>9B);'",
+    "nemeth": "_% ,Q .K ?@(,C@)^C\"@(,D@)^D\"/@(,A@)^A\"@(,B@)^B\"# _:"
+  },
+  {
+    "name": "chemistry/respiration: Cellular respiration",
+    "latex": "\\mathrm{C_6H_{12}O_6} + 6\\mathrm{O_2} \\rightarrow 6\\mathrm{CO_2} + 6\\mathrm{H_2O}",
+    "mathml": "<mrow><msub><mi mathvariant=\"normal\">C</mi><mn>6</mn></msub><msub><mi mathvariant=\"normal\">H</mi><mn>12</mn></msub><msub><mi mathvariant=\"normal\">O</mi><mn>6</mn></msub><mo>+</mo><mn>6</mn><msub><mi mathvariant=\"normal\">O</mi><mn>2</mn></msub><mo>→</mo><mn>6</mn><msub><mi mathvariant=\"normal\">CO</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi></mrow>",
+    "ueb": ";;;,,,C5#F;H5#ABO5#F\"6#FO5#B \\O #F;CO5#B\"6#F;H5#BO,';'",
+    "nemeth": "_% ,C6,H12,O6+6,O2 $O #6,C,O2+6,H2,O _:"
+  },
+  {
+    "name": "chemistry/rydberg_formula: Rydberg formula",
+    "latex": "\\frac{1}{\\lambda} = R\\!\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)",
+    "mathml": "<mrow><mfrac><mn>1</mn><mi>λ</mi></mfrac><mo>=</mo><mi>R</mi><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mrow><mfrac><mn>1</mn><msubsup><mi>n</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><mo>−</mo><mfrac><mn>1</mn><msubsup><mi>n</mi><mn>2</mn><mn>2</mn></msubsup></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;(#A./.L) \"7 ,R\"<(#A./N5#A9#B)\"-(#A./N5#B9#B)\">;'",
+    "nemeth": "_% ?1/.L# .K ,R(?1/N1^2\"#-?1/N2^2\"#) _:"
+  },
+  {
+    "name": "chemistry/vant_hoff_eq: Van't Hoff equation",
+    "latex": "\\ln\\!\\left(\\tfrac{K_2}{K_1}\\right) = -\\tfrac{\\Delta H^{\\circ}}{R}\\!\\left(\\tfrac{1}{T_2} - \\tfrac{1}{T_1}\\right)",
+    "mathml": "<mrow><mo>ln</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><msub><mi>K</mi><mn>2</mn></msub><msub><mi>K</mi><mn>1</mn></msub></mfrac><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mfrac><mrow><mi>Δ</mi><msup><mi>H</mi><mo>∘</mo></msup></mrow><mi>R</mi></mfrac><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mrow><mfrac><mn>1</mn><msub><mi>T</mi><mn>2</mn></msub></mfrac><mo>−</mo><mfrac><mn>1</mn><msub><mi>T</mi><mn>1</mn></msub></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;LN\"<(,K5#B./,K5#A)\"> \"7 \"-(,,.DH^J./,R)\"<(#A./,T5#B)\"-(#A./,T5#A)\">;'",
+    "nemeth": "_% LN (?,K2/,K1#) .K -?.,D,H^.*\"/,R#(?1/,T2#-?1/,T1#) _:"
+  },
+  {
+    "name": "chemistry/vdw: Van der Waals equation",
+    "latex": "\\left(P + \\frac{an^2}{V^2}\\right)(V - nb) = nRT",
+    "mathml": "<mrow><mrow><mo>(</mo><mrow><mi>P</mi><mo>+</mo><mfrac><mrow><mi>a</mi><msup><mi>n</mi><mn>2</mn></msup></mrow><msup><mi>V</mi><mn>2</mn></msup></mfrac></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>V</mi><mo>−</mo><mi>n</mi><mo>&#8290;</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>n</mi><mo>&#8290;</mo><mi>R</mi><mo>&#8290;</mo><mi>T</mi></mrow>",
+    "ueb": ";;\"<,P\"6(AN9#B./,V9#B)\">\"<,V\"-NB\"> \"7 N,,RT",
+    "nemeth": "_% (,P+?AN^2\"/,V^2\"#)(,V-NB) .K N,R,T _:"
+  },
+  {
+    "name": "chemistry/water_diss: Water dissociation",
+    "latex": "\\mathrm{H_2O} \\rightleftharpoons \\mathrm{H^+} + \\mathrm{OH^-}",
+    "mathml": "<mrow><msub><mi mathvariant=\"normal\">H</mi><mn>2</mn></msub><mi mathvariant=\"normal\">O</mi><mo>⇌</mo><msup><mi mathvariant=\"normal\">H</mi><mo>+</mo></msup><mo>+</mo><msup><mi mathvariant=\"normal\">OH</mi><mo>−</mo></msup></mrow>",
+    "ueb": ";;;,,,H5#BO ^_7 H9\"6\"6OH9\"-,';'",
+    "nemeth": "_% ,H2,O $3O$[3 ,H^+\"+,O,H^- _:"
+  },
+  {
+    "name": "constants/G_grav: Gravitational constant G",
+    "latex": "G = 6.674 \\times 10^{-11}\\,\\text{N}\\!\\cdot\\!\\text{m}^2/\\text{kg}^2",
+    "mathml": "<mrow><mi>G</mi><mo>=</mo><mn>6.674</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >N</mtext><mspace width=\"-0.16666666666666666em\"/><mo>⋅</mo><mspace width=\"-0.16666666666666666em\"/><msup><mtext >m</mtext><mn>2</mn></msup><mi>/</mi><msup><mtext >kg</mtext><mn>2</mn></msup></mrow>",
+    "ueb": ";,G \"7 #F4FGD\"8#AJ9<\"-#AA>,N\"4M9#B_/KG9#B",
+    "nemeth": "_% ,G .K #6.674@*10^-11\",N*M^2\"_/KG^2 _:"
+  },
+  {
+    "name": "constants/R_gas: Gas constant R",
+    "latex": "R = 8.314\\,\\text{J/(mol}\\!\\cdot\\!\\text{K)}",
+    "mathml": "<mrow><mi>R</mi><mo>=</mo><mn>8.314</mn><mspace width=\"0.16666666666666666em\"/><mtext >J/(mol</mtext><mspace width=\"-0.16666666666666666em\"/><mo>⋅</mo><mspace width=\"-0.16666666666666666em\"/><mtext >K)</mtext></mrow>",
+    "ueb": ";,R \"7 #H4CAD,J_/\"<MOL\"4,K\">",
+    "nemeth": "_% ,R .K #8.314,J_/(MOL*,K) _:"
+  },
+  {
+    "name": "constants/atm: Atmospheric pressure",
+    "latex": "P_{\\text{atm}} = 1.013 \\times 10^{5}\\,\\text{Pa}",
+    "mathml": "<mrow><msub><mi>P</mi><mtext >atm</mtext></msub><mo>=</mo><mn>1.013</mn><mo>&#215;</mo><msup><mn>10</mn><mn>5</mn></msup><mspace width=\"0.16666666666666666em\"/><mtext >Pa</mtext></mrow>",
+    "ueb": ";;,P5<ATM> \"7 #A4JAC\"8#AJ9#E,PA",
+    "nemeth": "_% ,P;ATM .K #1.013@*10^5\",PA _:"
+  },
+  {
+    "name": "constants/c_light: Speed of light c",
+    "latex": "c = 2.998 \\times 10^{8}\\,\\text{m/s}",
+    "mathml": "<mrow><mi>c</mi><mo>=</mo><mn>2.998</mn><mo>&#215;</mo><msup><mn>10</mn><mn>8</mn></msup><mspace width=\"0.16666666666666666em\"/><mtext >m/s</mtext></mrow>",
+    "ueb": ";C \"7 #B4IIH\"8#AJ9#HM_/S",
+    "nemeth": "_% C .K #2.998@*10^8\"M_/S _:"
+  },
+  {
+    "name": "constants/e_charge: Elementary charge e",
+    "latex": "e = 1.602 \\times 10^{-19}\\,\\text{C}",
+    "mathml": "<mrow><mi>e</mi><mo>=</mo><mn>1.602</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>19</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >C</mtext></mrow>",
+    "ueb": ";E \"7 #A4FJB\"8#AJ9<\"-#AI>,C",
+    "nemeth": "_% E .K #1.602@*10^-19\",C _:"
+  },
+  {
+    "name": "constants/eps0: Vacuum permittivity ε₀",
+    "latex": "\\varepsilon_0 = 8.854 \\times 10^{-12}\\,\\text{F/m}",
+    "mathml": "<mrow><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>8.854</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >F/m</mtext></mrow>",
+    "ueb": ".E;5#J \"7 #H4HED\"8#AJ9<\"-#AB>,F_/M",
+    "nemeth": "_% .E0 .K #8.854@*10^-12\",F_/M _:"
+  },
+  {
+    "name": "constants/g_earth: Standard gravity g",
+    "latex": "g = 9.81\\,\\text{m/s}^2",
+    "mathml": "<mrow><mi>g</mi><mo>&#x2061;</mo><mo>=</mo><mn>9.81</mn><mspace width=\"0.16666666666666666em\"/><msup><mtext >m/s</mtext><mn>2</mn></msup></mrow>",
+    "ueb": ";G \"7 #I4HAM_/S9#B",
+    "nemeth": "_% G\".K #9.81M_/S^2 _:"
+  },
+  {
+    "name": "constants/h_planck: Planck's constant h",
+    "latex": "h = 6.626 \\times 10^{-34}\\,\\text{J}\\!\\cdot\\!\\text{s}",
+    "mathml": "<mrow><mi>h</mi><mo>=</mo><mn>6.626</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>34</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >J</mtext><mspace width=\"-0.16666666666666666em\"/><mo>⋅</mo><mspace width=\"-0.16666666666666666em\"/><mtext >s</mtext></mrow>",
+    "ueb": ";H \"7 #F4FBF\"8#AJ9<\"-#CD>,J\"4S",
+    "nemeth": "_% H .K #6.626@*10^-34\",J*S _:"
+  },
+  {
+    "name": "constants/hbar: Reduced Planck ℏ",
+    "latex": "\\hbar = \\frac{h}{2\\pi} = 1.055 \\times 10^{-34}\\,\\text{J}\\!\\cdot\\!\\text{s}",
+    "mathml": "<mrow><mi>ℏ</mi><mo>=</mo><mfrac><mi>h</mi><mrow><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi></mrow></mfrac><mo>=</mo><mn>1.055</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>34</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >J</mtext><mspace width=\"-0.16666666666666666em\"/><mo>⋅</mo><mspace width=\"-0.16666666666666666em\"/><mtext >s</mtext></mrow>",
+    "ueb": "@3H \"7 ;;(H./#B.P) \"7 #A4JEE\"8#AJ9<\"-#CD>,J\"4S",
+    "nemeth": "_% @H .K ?H/2.P# .K #1.055@*10^-34\",J*S _:"
+  },
+  {
+    "name": "constants/k_b: Boltzmann constant k_B",
+    "latex": "k_B = 1.381 \\times 10^{-23}\\,\\text{J/K}",
+    "mathml": "<mrow><msub><mi>k</mi><mi>B</mi></msub><mo>=</mo><mn>1.381</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>23</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >J/K</mtext></mrow>",
+    "ueb": "K;5,B \"7 #A4CHA\"8#AJ9<\"-#BC>,J_/,K",
+    "nemeth": "_% K;,B .K #1.381@*10^-23\",J_/,K _:"
+  },
+  {
+    "name": "constants/m_e: Electron mass",
+    "latex": "m_e = 9.109 \\times 10^{-31}\\,\\text{kg}",
+    "mathml": "<mrow><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mn>9.109</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>31</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >kg</mtext></mrow>",
+    "ueb": "M;5E \"7 #I4AJI\"8#AJ9<\"-#CA>KG",
+    "nemeth": "_% M;E .K #9.109@*10^-31\"KG _:"
+  },
+  {
+    "name": "constants/m_p: Proton mass",
+    "latex": "m_p = 1.673 \\times 10^{-27}\\,\\text{kg}",
+    "mathml": "<mrow><msub><mi>m</mi><mi>p</mi></msub><mo>=</mo><mn>1.673</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>27</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >kg</mtext></mrow>",
+    "ueb": "M;5P \"7 #A4FGC\"8#AJ9<\"-#BG>KG",
+    "nemeth": "_% M;P .K #1.673@*10^-27\"KG _:"
+  },
+  {
+    "name": "constants/mu0: Vacuum permeability μ₀",
+    "latex": "\\mu_0 = 4\\pi \\times 10^{-7}\\,\\text{T}\\!\\cdot\\!\\text{m/A}",
+    "mathml": "<mrow><msub><mi>μ</mi><mn>0</mn></msub><mo>=</mo><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><mtext >T</mtext><mspace width=\"-0.16666666666666666em\"/><mo>⋅</mo><mspace width=\"-0.16666666666666666em\"/><mtext >m/A</mtext></mrow>",
+    "ueb": ".M;5#J \"7 #D.P\"8#AJ9<\"-#G>,T\"4M_/,A",
+    "nemeth": "_% .M0 .K #4.P@*10^-7\",T*M_/,A _:"
+  },
+  {
+    "name": "constants/n_a: Avogadro's number N_A",
+    "latex": "N_A = 6.022 \\times 10^{23}\\,\\text{mol}^{-1}",
+    "mathml": "<mrow><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mn>6.022</mn><mo>&#215;</mo><msup><mn>10</mn><mn>23</mn></msup><mspace width=\"0.16666666666666666em\"/><msup><mtext >mol</mtext><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow>",
+    "ueb": ",N;5,A \"7 #F4JBB\"8#AJ9#BCMOL9<\"-#A>",
+    "nemeth": "_% ,N;,A .K #6.022@*10^23\"MOL^-1 _:"
+  },
+  {
+    "name": "constants/rydberg: Rydberg constant R∞",
+    "latex": "R_\\infty = 1.097 \\times 10^{7}\\,\\text{m}^{-1}",
+    "mathml": "<mrow><msub><mi>R</mi><mi>&#x221e;</mi></msub><mo>=</mo><mn>1.097</mn><mo>&#215;</mo><msup><mn>10</mn><mn>7</mn></msup><mspace width=\"0.16666666666666666em\"/><msup><mtext >m</mtext><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow>",
+    "ueb": ",R;5#= \"7 #A4JIG\"8#AJ9#GM9<\"-#A>",
+    "nemeth": "_% ,R;,= .K #1.097@*10^7\"M^-1 _:"
+  },
+  {
+    "name": "constants/stefan_const: Stefan–Boltzmann σ",
+    "latex": "\\sigma = 5.670 \\times 10^{-8}\\,\\text{W/(m}^2\\text{K}^4)",
+    "mathml": "<mrow><mi>σ</mi><mo>=</mo><mn>5.670</mn><mo>&#215;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mspace width=\"0.16666666666666666em\"/><msup><mtext >W/(m</mtext><mn>2</mn></msup><msup><mtext >K</mtext><mn>4</mn></msup><mo>)</mo></mrow>",
+    "ueb": ".S \"7 #E4FGJ\"8#AJ9<\"-#H>,W_/\"<M9#B,K9#D\">",
+    "nemeth": "_% .S .K #5.670@*10^-8\",W_/(M^2\",K^4\") _:"
+  },
+  {
+    "name": "discrete/euler_thm: Euler's theorem",
+    "latex": "a^{\\varphi(n)} \\equiv 1 \\pmod{n}, \\quad \\gcd(a,n)=1",
+    "mathml": "<mrow><msup><mi>a</mi><mrow><mi>φ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mrow></msup><mo>≡</mo><mn>1</mn><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mo>gcd</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo separator=\"true\">,</mo><mi>n</mi></mrow><mo>)</mo></mrow><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": ";;;A9<.F\"<N\">> _= #A1 GCD\"<A1 N\"> \"7 #A;'",
+    "nemeth": "_% A^.@F(N) _L #1, GCD (A, N) .K #1 _:"
+  },
+  {
+    "name": "discrete/fermat_little: Fermat's little theorem",
+    "latex": "a^{p-1} \\equiv 1 \\pmod{p}, \\quad \\gcd(a,p)=1",
+    "mathml": "<mrow><msup><mi>a</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>≡</mo><mn>1</mn><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mo>gcd</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo separator=\"true\">,</mo><mi>p</mi></mrow><mo>)</mo></mrow><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": ";;;A9<P\"-#A> _= #A1 GCD\"<A1 P\"> \"7 #A;'",
+    "nemeth": "_% A^P-1 _L #1, GCD (A, P) .K #1 _:"
+  },
+  {
+    "name": "discrete/fib: Fibonacci recurrence",
+    "latex": "F_n = F_{n-1} + F_{n-2}, \\; F_0 = 0, F_1 = 1",
+    "mathml": "<mrow><msub><mi>F</mi><mi>n</mi></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msub><mo separator=\"true\">,</mo><mspace width=\"0.2777777777777778em\"/><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo separator=\"true\">,</mo><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": ";;;,F5N \"7 ,F5<N\"-#A>\"6,F5<N\"-#B>1 ,F5#J \"7 #J1 ,F5#A \"7 #A;'",
+    "nemeth": "_% ,F;N .K ,F;N-1\"+,F;N-2, ,F0 .K #0, ,F1 .K #1 _:"
+  },
+  {
+    "name": "discrete/fib_closed: Fibonacci closed form",
+    "latex": "F_n = \\frac{\\varphi^n - \\psi^n}{\\sqrt{5}}, \\; \\varphi = \\tfrac{1+\\sqrt 5}{2}",
+    "mathml": "<mrow><msub><mi>F</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>φ</mi><mi>n</mi></msup><mo>−</mo><msup><mi>ψ</mi><mi>n</mi></msup></mrow><msqrt><mn>5</mn></msqrt></mfrac><mo separator=\"true\">,</mo><mspace width=\"0.2777777777777778em\"/><mi>φ</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><msqrt><mn>5</mn></msqrt></mrow><mn>2</mn></mfrac></mrow>",
+    "ueb": ";;;,F5N \"7 (.F9N\"-.Y9N./%#E+)1 .F \"7 (#A\"6%#E+./#B);'",
+    "nemeth": "_% ,F;N .K ?.@F^N\"-.Y^N\"/>5]#, .@F .K ?1+>5]/2# _:"
+  },
+  {
+    "name": "discrete/gcd_id: Bezout's identity",
+    "latex": "\\gcd(a,b) = ax + by",
+    "mathml": "<mrow><mo>gcd</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo separator=\"true\">,</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mo>&#8290;</mo><mi>x</mi><mo>+</mo><mi>b</mi><mo>&#8290;</mo><mi>y</mi></mrow>",
+    "ueb": "GCD\"<A1 ;B\"> \"7 AX\"6BY",
+    "nemeth": "_% GCD (A, B) .K AX+BY _:"
+  },
+  {
+    "name": "discrete/harmonic: Harmonic series partial sum",
+    "latex": "H_n = \\sum_{k=1}^{n} \\frac{1}{k} \\approx \\ln n + \\gamma",
+    "mathml": "<mrow><msub><mi>H</mi><mi>n</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mfrac><mn>1</mn><mi>k</mi></mfrac><mo>≈</mo><mo>ln</mo><mi>n</mi><mo>+</mo><mi>γ</mi></mrow>",
+    "ueb": ";;;,H5N \"7 ,.S5<K\"7#A>9N(#A./K) ^9 LN N\"6.G;'",
+    "nemeth": "_% ,H;N .K .,S;K ;.K #1^N\"?1/K# @:@: LN N+.G _:"
+  },
+  {
+    "name": "discrete/incl_excl: Inclusion–exclusion",
+    "latex": "|A \\cup B| = |A| + |B| - |A \\cap B|",
+    "mathml": "<mrow><mi>∣</mi><mo>&#8290;</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo>&#8290;</mo><mi>∣</mi><mo>=</mo><mi>∣</mi><mo>&#8290;</mo><mi>A</mi><mo>&#8290;</mo><mi>∣</mi><mo>+</mo><mi>∣</mi><mo>&#8290;</mo><mi>B</mi><mo>&#8290;</mo><mi>∣</mi><mo>−</mo><mi>∣</mi><mo>&#8290;</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>&#8290;</mo><mi>∣</mi></mrow>",
+    "ueb": ",,,_\\A.6B_\\\"7 _\\A_\\\"6_\\B_\\\"-_\\A.8B_\\,'",
+    "nemeth": "_% \\,A.+,B\\ .K \\,A\\+\\,B\\-\\,A.%,B\\ _:"
+  },
+  {
+    "name": "discrete/master_thm: Master theorem (recurrence)",
+    "latex": "T(n) = aT(n/b) + f(n)",
+    "mathml": "<mrow><mi>T</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mo>&#8290;</mo><mi>T</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>&#8290;</mo><mi>/</mi><mo>&#8290;</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>+</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mrow>",
+    "ueb": ",T\"<N\"> \"7 A,T\"<N_/B\">\"6F\"<N\">",
+    "nemeth": "_% ,T(N) .K A,T(N_/B)+F(N) _:"
+  },
+  {
+    "name": "discrete/modadd: Modular addition",
+    "latex": "(a + b) \\bmod n = ((a \\bmod n) + (b \\bmod n)) \\bmod n",
+    "mathml": "<mrow><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mi>n</mi><mo>=</mo><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mi>a</mi><mi>n</mi></mrow><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mrow><mi>b</mi><mi>n</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mi>n</mi></mrow>",
+    "ueb": "\"<A\"6B\">N \"7 \"<\"<AN\">\"6\"<BN\">\">N",
+    "nemeth": "_% (A+B)N .K ((AN)+(BN))N _:"
+  },
+  {
+    "name": "discrete/modinv: Modular inverse",
+    "latex": "a \\cdot a^{-1} \\equiv 1 \\pmod{n}",
+    "mathml": "<mrow><mi>a</mi><mo>⋅</mo><msup><mi>a</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>≡</mo><mn>1</mn></mrow>",
+    "ueb": ";;A\"4A9<\"-#A> _= #A",
+    "nemeth": "_% A*A^-1 _L #1 _:"
+  },
+  {
+    "name": "discrete/modmul: Modular multiplication",
+    "latex": "(ab) \\bmod n = ((a \\bmod n)(b \\bmod n)) \\bmod n",
+    "mathml": "<mrow><mrow><mo>(</mo><mrow><mi>a</mi><mo>&#8290;</mo><mi>b</mi></mrow><mo>)</mo></mrow><mi>n</mi><mo>=</mo><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mi>a</mi><mi>n</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>b</mi><mi>n</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mi>n</mi></mrow>",
+    "ueb": "\"<AB\">N \"7 \"<\"<AN\">\"<BN\">\">N",
+    "nemeth": "_% (AB)N .K ((AN)(BN))N _:"
+  },
+  {
+    "name": "discrete/pigeonhole: Pigeonhole principle",
+    "latex": "n+1 \\text{ items, } n \\text{ boxes} \\Rightarrow \\text{some box has} \\ge 2",
+    "mathml": "<mrow><mi>n</mi><mo>+</mo><mn>1</mn><mtext > items, </mtext><mo>&#8290;</mo><mi>n</mi><mtext > boxes</mtext><mo>⇒</mo><mtext >some box has</mtext><mo>≥</mo><mn>2</mn></mrow>",
+    "ueb": "N\"6#A;ITEMS1 NBOXES ;\\7O SOME BOX HAS _@> #B",
+    "nemeth": "_% N+1ITEMS, NBOXES $77O SOME BOX HAS .1: #2 _:"
+  },
+  {
+    "name": "discrete/primecount: Prime counting (PNT)",
+    "latex": "\\pi(n) \\sim \\frac{n}{\\ln n}",
+    "mathml": "<mrow><mi>&#x03c0;</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>∼</mo><mfrac><mi>n</mi><mrow><mo>ln</mo><mi>n</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;.P\"<N\"> @9 (N./LN N);'",
+    "nemeth": "_% .P(N) @: ?N/LN N# _:"
+  },
+  {
+    "name": "discrete/stirling: Stirling's approximation",
+    "latex": "n! \\approx \\sqrt{2\\pi n}\\,\\left(\\tfrac{n}{e}\\right)^{\\!n}",
+    "mathml": "<mrow><mi>n</mi><mo>!</mo><mo>≈</mo><msqrt><mrow><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><mo>&#8290;</mo><mi>n</mi></mrow></msqrt><mspace width=\"0.16666666666666666em\"/><msup><mrow><mo>(</mo><mfrac><mi>n</mi><mi>e</mi></mfrac><mo>)</mo></mrow><mrow><mspace width=\"-0.16666666666666666em\"/><mi>n</mi></mrow></msup></mrow>",
+    "ueb": ";;;N6 ^9 %#B.PN+\"<(N./E)\">9N;'",
+    "nemeth": "_% N& @:@: >2.PN](?N/E#)^N _:"
+  },
+  {
+    "name": "discrete/totient: Euler's totient",
+    "latex": "\\varphi(n) = n\\prod_{p \\mid n}\\left(1 - \\tfrac{1}{p}\\right)",
+    "mathml": "<mrow><mi>φ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>=</mo><mi>n</mi><msub><mo>∏</mo><mrow><mi>p</mi><mo>∣</mo><mi>n</mi></mrow></msub><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>p</mi></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ".F\"<N\"> \"7 ;;N,.P5<P_\\N>\"<#A\"-(#A./P)\">",
+    "nemeth": "_% .@F(N) .K N.,P;P\\N\"(1-?1/P#) _:"
+  },
+  {
+    "name": "em/ampere_max_diff: Ampère–Maxwell law",
+    "latex": "\\nabla \\times \\vec B = \\mu_0 \\vec J + \\mu_0 \\varepsilon_0 \\frac{\\partial \\vec E}{\\partial t}",
+    "mathml": "<mrow><mi>∇</mi><mo>&#215;</mo><mover accent=\"true\"><mi>B</mi><mo>&#x20d7;</mo></mover><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><mover accent=\"true\"><mi>J</mi><mo>&#x20d7;</mo></mover><mo>+</mo><msub><mi>μ</mi><mn>0</mn></msub><msub><mi>ε</mi><mn>0</mn></msub><mfrac><mrow><mi>∂</mi><mover accent=\"true\"><mi>E</mi><mo>&#x20d7;</mo></mover></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>t</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;^D\"8,B^: \"7 .M5#J,J^:\"6.M5#J.E5#J(@D,E^:./@DT);'",
+    "nemeth": "_% .$@*\",B<$O] .K .M0\",J<$O]+.M0.E0?@D\",E<$O]/@DT# _:"
+  },
+  {
+    "name": "em/biot_savart: Biot–Savart law",
+    "latex": "d\\vec B = \\frac{\\mu_0}{4\\pi}\\,\\frac{I\\,d\\vec\\ell \\times \\hat r}{r^2}",
+    "mathml": "<mrow><mi>d</mi><mover accent=\"true\"><mi>B</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mfrac><msub><mi>μ</mi><mn>0</mn></msub><mrow><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>I</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mover accent=\"true\"><mi>ℓ</mi><mo>&#x20d7;</mo></mover><mo>&#215;</mo><mover accent=\"true\"><mi>r</mi><mo>&#x005e;</mo></mover></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow>",
+    "ueb": ";;;D,B^: \"7 (.M5#J./#D.P)(,ID@2L^:\"8R\":./R9#B);'",
+    "nemeth": "_% D\",B<$O] .K ?.M0/4.P#?,ID\"@;L<$O]@*\"R<_<]/R^2\"# _:"
+  },
+  {
+    "name": "em/cap_energy: Energy in capacitor",
+    "latex": "U = \\tfrac{1}{2} C V^2 = \\tfrac{Q^2}{2C}",
+    "mathml": "<mrow><mi>U</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>C</mi><msup><mi>V</mi><mn>2</mn></msup><mo>=</mo><mfrac><msup><mi>Q</mi><mn>2</mn></msup><mrow><mn>2</mn><mo>&#8290;</mo><mi>C</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;,U \"7 #A/B,,CV9#B \"7 (,Q9#B./#B,C);'",
+    "nemeth": "_% ,U .K ?1/2#,C,V^2 .K ?,Q^2\"/2,C# _:"
+  },
+  {
+    "name": "em/cap_parallel_plate: Parallel-plate capacitance",
+    "latex": "C = \\frac{\\varepsilon_0 A}{d}",
+    "mathml": "<mrow><mi>C</mi><mo>=</mo><mfrac><mrow><msub><mi>ε</mi><mn>0</mn></msub><mi>A</mi></mrow><mi>d</mi></mfrac></mrow>",
+    "ueb": ";;;,C \"7 (.E5#J,A./D);'",
+    "nemeth": "_% ,C .K ?.E0,A/D# _:"
+  },
+  {
+    "name": "em/capacitance: Capacitance",
+    "latex": "C = \\frac{Q}{V}",
+    "mathml": "<mrow><mi>C</mi><mo>=</mo><mfrac><mi>Q</mi><mi>V</mi></mfrac></mrow>",
+    "ueb": ";;;,C \"7 (,Q./,V);'",
+    "nemeth": "_% ,C .K ?,Q/,V# _:"
+  },
+  {
+    "name": "em/coulomb: Coulomb's law",
+    "latex": "F = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{q_1 q_2}{r^2}",
+    "mathml": "<mrow><mi>F</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msub><mi>ε</mi><mn>0</mn></msub></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><msub><mi>q</mi><mn>1</mn></msub><msub><mi>q</mi><mn>2</mn></msub></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow>",
+    "ueb": ";;;,F \"7 (#A./#D.P.E5#J)(Q5#AQ5#B./R9#B);'",
+    "nemeth": "_% ,F .K ?1/4.P.E0#?Q1Q2/R^2\"# _:"
+  },
+  {
+    "name": "em/efield_pt: Electric field of point charge",
+    "latex": "E = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{q}{r^2}",
+    "mathml": "<mrow><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msub><mi>ε</mi><mn>0</mn></msub></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><mfrac><mi>q</mi><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow>",
+    "ueb": ";;;,E \"7 (#A./#D.P.E5#J)(Q./R9#B);'",
+    "nemeth": "_% ,E .K ?1/4.P.E0#?Q/R^2\"# _:"
+  },
+  {
+    "name": "em/em_wave_speed: EM wave speed",
+    "latex": "c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}",
+    "mathml": "<mrow><mi>c</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><msub><mi>μ</mi><mn>0</mn></msub><msub><mi>ε</mi><mn>0</mn></msub></mrow></msqrt></mfrac></mrow>",
+    "ueb": ";;;C \"7 (#A./%.M5#J.E5#J+);'",
+    "nemeth": "_% C .K ?1/>.M0.E0]# _:"
+  },
+  {
+    "name": "em/faraday_diff: Faraday's law (differential)",
+    "latex": "\\nabla \\times \\vec E = -\\frac{\\partial \\vec B}{\\partial t}",
+    "mathml": "<mrow><mi>∇</mi><mo>&#215;</mo><mover accent=\"true\"><mi>E</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mo>−</mo><mfrac><mrow><mi>∂</mi><mover accent=\"true\"><mi>B</mi><mo>&#x20d7;</mo></mover></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>t</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;^D\"8,E^: \"7 \"-(@D,B^:./@DT);'",
+    "nemeth": "_% .$@*\",E<$O] .K -?@D\",B<$O]/@DT# _:"
+  },
+  {
+    "name": "em/gauss_b_diff: Gauss's law for magnetism",
+    "latex": "\\nabla \\cdot \\vec B = 0",
+    "mathml": "<mrow><mi>∇</mi><mo>⋅</mo><mover accent=\"true\"><mi>B</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mn>0</mn></mrow>",
+    "ueb": ";;^D\"4,B^: \"7 #J",
+    "nemeth": "_% .$*\",B<$O] .K #0 _:"
+  },
+  {
+    "name": "em/gauss_e_diff: Gauss's law (differential)",
+    "latex": "\\nabla \\cdot \\vec E = \\frac{\\rho}{\\varepsilon_0}",
+    "mathml": "<mrow><mi>∇</mi><mo>⋅</mo><mover accent=\"true\"><mi>E</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mfrac><mi>ρ</mi><msub><mi>ε</mi><mn>0</mn></msub></mfrac></mrow>",
+    "ueb": ";;;^D\"4,E^: \"7 (.R./.E5#J);'",
+    "nemeth": "_% .$*\",E<$O] .K ?.R/.E0# _:"
+  },
+  {
+    "name": "em/gauss_e_int: Gauss's law (integral)",
+    "latex": "\\oiint_{\\partial V} \\vec E \\cdot d\\vec A = \\frac{Q_{\\text{enc}}}{\\varepsilon_0}",
+    "mathml": "<mrow><msub><mo>∯</mo><mrow><mi>∂</mi><mo>&#8290;</mo><mi>V</mi></mrow></msub><mover accent=\"true\"><mi>E</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mi>d</mi><mover accent=\"true\"><mi>A</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mfrac><msub><mi>Q</mi><mtext >enc</mtext></msub><msub><mi>ε</mi><mn>0</mn></msub></mfrac></mrow>",
+    "ueb": "'_*X#JJBBB;F'5<@D,V>,E^:\"4D,A^: \"7 ;;(,Q5<ENC>./.E5#J)",
+    "nemeth": "_% '_*X\"00222F_';@D,V\"\",E<$O]*D\",A<$O] .K ?,Q;ENC\"/.E0# _:"
+  },
+  {
+    "name": "em/ind_energy: Energy in inductor",
+    "latex": "U = \\tfrac{1}{2} L I^2",
+    "mathml": "<mrow><mi>U</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>L</mi><msup><mi>I</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";,U \"7 #A/B,,LI9#B",
+    "nemeth": "_% ,U .K ?1/2#,L,I^2 _:"
+  },
+  {
+    "name": "em/lc_freq: LC resonance frequency",
+    "latex": "\\omega_0 = \\frac{1}{\\sqrt{LC}}",
+    "mathml": "<mrow><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mi>L</mi><mo>&#8290;</mo><mi>C</mi></mrow></msqrt></mfrac></mrow>",
+    "ueb": ";;;.W5#J \"7 (#A./%,,LC+);'",
+    "nemeth": "_% .W0 .K ?1/>,L,C]# _:"
+  },
+  {
+    "name": "em/lorentz_force: Lorentz force",
+    "latex": "\\vec F = q(\\vec E + \\vec v \\times \\vec B)",
+    "mathml": "<mrow><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>q</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mover accent=\"true\"><mi>E</mi><mo>&#x20d7;</mo></mover><mo>+</mo><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover><mo>&#215;</mo><mover accent=\"true\"><mi>B</mi><mo>&#x20d7;</mo></mover></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;,F^: \"7 Q\"<,E^:\"6V^:\"8,B^:\">;'",
+    "nemeth": "_% \",F<$O] .K Q(\",E<$O]+\"V<$O]@*\",B<$O]) _:"
+  },
+  {
+    "name": "em/ohm: Ohm's law",
+    "latex": "V = IR",
+    "mathml": "<mrow><mi>V</mi><mo>=</mo><mi>I</mi><mo>&#8290;</mo><mi>R</mi></mrow>",
+    "ueb": ";,V \"7 ,,IR",
+    "nemeth": "_% ,V .K ,I,R _:"
+  },
+  {
+    "name": "em/power_elec: Electrical power",
+    "latex": "P = VI = I^2 R = \\frac{V^2}{R}",
+    "mathml": "<mrow><mi>P</mi><mo>=</mo><mi>V</mi><mo>&#8290;</mo><mi>I</mi><mo>=</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><msup><mi>V</mi><mn>2</mn></msup><mi>R</mi></mfrac></mrow>",
+    "ueb": ";;;,,,P \"7 VI \"7 I9#BR \"7 (V9#B./R),';'",
+    "nemeth": "_% ,P .K ,V,I .K ,I^2\",R .K ?,V^2\"/,R# _:"
+  },
+  {
+    "name": "em/poynting: Poynting vector",
+    "latex": "\\vec S = \\frac{1}{\\mu_0}\\,\\vec E \\times \\vec B",
+    "mathml": "<mrow><mover accent=\"true\"><mi>S</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mfrac><mn>1</mn><msub><mi>μ</mi><mn>0</mn></msub></mfrac><mspace width=\"0.16666666666666666em\"/><mover accent=\"true\"><mi>E</mi><mo>&#x20d7;</mo></mover><mo>&#215;</mo><mover accent=\"true\"><mi>B</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;,S^: \"7 (#A./.M5#J),E^:\"8,B^:;'",
+    "nemeth": "_% \",S<$O] .K ?1/.M0#\",E<$O]@*\",B<$O] _:"
+  },
+  {
+    "name": "em/rc_tau: RC time constant",
+    "latex": "\\tau = RC",
+    "mathml": "<mrow><mi>τ</mi><mo>=</mo><mi>R</mi><mo>&#8290;</mo><mi>C</mi></mrow>",
+    "ueb": ".T \"7 ,,RC",
+    "nemeth": "_% .T .K ,R,C _:"
+  },
+  {
+    "name": "em/rl_tau: RL time constant",
+    "latex": "\\tau = \\frac{L}{R}",
+    "mathml": "<mrow><mi>τ</mi><mo>=</mo><mfrac><mi>L</mi><mi>R</mi></mfrac></mrow>",
+    "ueb": ".T \"7 ;;(,L./,R)",
+    "nemeth": "_% .T .K ?,L/,R# _:"
+  },
+  {
+    "name": "engineering/bernoulli_eq: Bernoulli's equation",
+    "latex": "P + \\tfrac{1}{2}\\rho v^2 + \\rho g h = \\text{const}",
+    "mathml": "<mrow><mi>P</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mi>ρ</mi><mo>&#8290;</mo><mi>g</mi><mo>&#x2061;</mo><mi>h</mi><mo>=</mo><mtext >const</mtext></mrow>",
+    "ueb": ",P\"6#A/B.RV9#B\"6.RG ;H \"7 CON/",
+    "nemeth": "_% ,P+?1/2#.RV^2\"+.RG H .K CONST _:"
+  },
+  {
+    "name": "engineering/bulk_mod: Bulk modulus",
+    "latex": "K = -V\\,\\frac{dP}{dV}",
+    "mathml": "<mrow><mi>K</mi><mo>=</mo><mo>−</mo><mi>V</mi><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>d</mi><mo>&#8290;</mo><mi>P</mi></mrow><mrow><mi>d</mi><mo>&#8290;</mo><mi>V</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;,K \"7 \"-,V(D,P./D,V);'",
+    "nemeth": "_% ,K .K -,V?D,P/D,V# _:"
+  },
+  {
+    "name": "engineering/continuity: Continuity equation",
+    "latex": "\\rho_1 A_1 v_1 = \\rho_2 A_2 v_2",
+    "mathml": "<mrow><msub><mi>ρ</mi><mn>1</mn></msub><msub><mi>A</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msub><mi>ρ</mi><mn>2</mn></msub><msub><mi>A</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub></mrow>",
+    "ueb": ";;;.R5#A,A5#AV5#A \"7 .R5#B,A5#BV5#B;'",
+    "nemeth": "_% .R1,A1V1 .K .R2,A2V2 _:"
+  },
+  {
+    "name": "engineering/convolution: Convolution",
+    "latex": "(f * g)(t) = \\int_{-\\infty}^{\\infty} f(\\tau)\\,g(t - \\tau)\\,d\\tau",
+    "mathml": "<mrow><mrow><mo>(</mo><mrow><mi>f</mi><mo>&#x2061;</mo><mo>∗</mo><mi>g</mi><mo>&#x2061;</mo></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>&#x221e;</mi></mrow><mi>&#x221e;</mi></msubsup><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>g</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mrow><mi>t</mi><mo>−</mo><mi>τ</mi></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>τ</mi></mrow>",
+    "ueb": "\"<F\"9G\">\"<T\"> \"7 ;;!5<\"-#=>9#=F\"<.T\">G\"<T\"-.T\">D.T",
+    "nemeth": "_% (F @#G)(T) .K !;-,=^,=\"F(.T)G(T-.T)D.T _:"
+  },
+  {
+    "name": "engineering/decibel: Decibel",
+    "latex": "L = 10\\log_{10}\\!\\left(\\tfrac{I}{I_0}\\right)",
+    "mathml": "<mrow><mi>L</mi><mo>=</mo><mn>10</mn><msub><mo>log</mo><mn>10</mn></msub><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mi>I</mi><msub><mi>I</mi><mn>0</mn></msub></mfrac><mo>)</mo></mrow></mrow>",
+    "ueb": ";,L \"7 #AJLOG5#AJ\"<(,I./,I5#J)\">",
+    "nemeth": "_% ,L .K #10LOG10 (?,I/,I0#) _:"
+  },
+  {
+    "name": "engineering/drag: Drag force",
+    "latex": "F_D = \\tfrac{1}{2}\\rho v^2 C_D A",
+    "mathml": "<mrow><msub><mi>F</mi><mi>D</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><msup><mi>v</mi><mn>2</mn></msup><msub><mi>C</mi><mi>D</mi></msub><mi>A</mi></mrow>",
+    "ueb": ",F;5,D \"7 #A/B.RV9#B,C5,D,A",
+    "nemeth": "_% ,F;,D .K ?1/2#.RV^2\",C;,D\",A _:"
+  },
+  {
+    "name": "engineering/fourier_t: Fourier transform",
+    "latex": "\\hat f(\\xi) = \\int_{-\\infty}^{\\infty} f(x)\\,e^{-2\\pi i x\\xi}\\,dx",
+    "mathml": "<mrow><mover accent=\"true\"><mi>f</mi><mo>&#x005e;</mo></mover><mrow><mo>(</mo><mi>ξ</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>&#x221e;</mi></mrow><mi>&#x221e;</mi></msubsup><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><mo>&#8290;</mo><mi>i</mi><mo>&#8290;</mo><mi>x</mi><mo>&#8290;</mo><mi>ξ</mi></mrow></msup><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";;;F\":\"<.X\"> \"7 !5<\"-#=>9#=F\"<X\">E9<\"-#B.PIX.X>DX;'",
+    "nemeth": "_% \"F<_<](.X) .K !;-,=^,=\"F(X)E^-2.PIX.X\"DX _:"
+  },
+  {
+    "name": "engineering/laplace_t: Laplace transform",
+    "latex": "F(s) = \\int_0^{\\infty} f(t)\\,e^{-st}\\,dt",
+    "mathml": "<mrow><mi>F</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>&#x221e;</mi></msubsup><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><msup><mi>e</mi><mrow><mo>−</mo><mi>s</mi><mo>&#8290;</mo><mi>t</mi></mrow></msup><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>t</mi></mrow>",
+    "ueb": ",F\"<S\"> \"7 ;;!5#J9#=F\"<T\">E9<\"-ST>DT",
+    "nemeth": "_% ,F(S) .K !;0^,=\"F(T)E^-ST\"DT _:"
+  },
+  {
+    "name": "engineering/poisson: Poisson's ratio",
+    "latex": "\\nu = -\\frac{\\varepsilon_{\\text{trans}}}{\\varepsilon_{\\text{axial}}}",
+    "mathml": "<mrow><mi>ν</mi><mo>=</mo><mo>−</mo><mfrac><msub><mi>ε</mi><mtext >trans</mtext></msub><msub><mi>ε</mi><mtext >axial</mtext></msub></mfrac></mrow>",
+    "ueb": ".N \"7 ;;\"-(.E5<TRANS>./.E5<AXIAL>)",
+    "nemeth": "_% .N .K -?.E;TRANS\"/.E;AXIAL\"# _:"
+  },
+  {
+    "name": "engineering/rc_charge: RC charging",
+    "latex": "V(t) = V_0\\!\\left(1 - e^{-t/RC}\\right)",
+    "mathml": "<mrow><mi>V</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>V</mi><mn>0</mn></msub><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>&#8290;</mo><mi>/</mi><mo>&#8290;</mo><mi>R</mi><mo>&#8290;</mo><mi>C</mi></mrow></msup></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ",V\"<T\"> \"7 ,V;5#J\"<#A\"-E9<\"-T_/,,RC>\">",
+    "nemeth": "_% ,V(T) .K ,V0(1-E^-T_/,R,C\") _:"
+  },
+  {
+    "name": "engineering/reynolds: Reynolds number",
+    "latex": "\\text{Re} = \\frac{\\rho v L}{\\mu}",
+    "mathml": "<mrow><mtext >Re</mtext><mo>=</mo><mfrac><mrow><mi>ρ</mi><mo>&#8290;</mo><mi>v</mi><mo>&#8290;</mo><mi>L</mi></mrow><mi>μ</mi></mfrac></mrow>",
+    "ueb": ",RE \"7 ;;(.RV,L./.M)",
+    "nemeth": "_% ,RE .K ?.RV,L/.M# _:"
+  },
+  {
+    "name": "engineering/shear_mod: Shear modulus",
+    "latex": "G = \\frac{\\tau}{\\gamma}",
+    "mathml": "<mrow><mi>G</mi><mo>=</mo><mfrac><mi>τ</mi><mi>γ</mi></mfrac></mrow>",
+    "ueb": ";;;,G \"7 (.T./.G);'",
+    "nemeth": "_% ,G .K ?.T/.G# _:"
+  },
+  {
+    "name": "engineering/strain: Strain",
+    "latex": "\\varepsilon = \\frac{\\Delta L}{L_0}",
+    "mathml": "<mrow><mi>ε</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mo>&#8290;</mo><mi>L</mi></mrow><msub><mi>L</mi><mn>0</mn></msub></mfrac></mrow>",
+    "ueb": ".E \"7 ;;(,,.DL./,L5#J)",
+    "nemeth": "_% .E .K ?.,D,L/,L0# _:"
+  },
+  {
+    "name": "engineering/stress: Stress",
+    "latex": "\\sigma = \\frac{F}{A}",
+    "mathml": "<mrow><mi>σ</mi><mo>=</mo><mfrac><mi>F</mi><mi>A</mi></mfrac></mrow>",
+    "ueb": ".S \"7 ;;(,F./,A)",
+    "nemeth": "_% .S .K ?,F/,A# _:"
+  },
+  {
+    "name": "engineering/youngs: Young's modulus",
+    "latex": "E = \\frac{\\sigma}{\\varepsilon}",
+    "mathml": "<mrow><mi>E</mi><mo>=</mo><mfrac><mi>σ</mi><mi>ε</mi></mfrac></mrow>",
+    "ueb": ";;;,E \"7 (.S./.E);'",
+    "nemeth": "_% ,E .K ?.S/.E# _:"
+  },
+  {
+    "name": "geometry/circle_area: Circle area",
+    "latex": "A = \\pi r^2",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",A \"7 .PR;9#B",
+    "nemeth": "_% ,A .K .PR^2 _:"
+  },
+  {
+    "name": "geometry/circle_circ: Circle circumference",
+    "latex": "C = 2\\pi r",
+    "mathml": "<mrow><mi>C</mi><mo>=</mo><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><mo>&#8290;</mo><mi>r</mi></mrow>",
+    "ueb": ";,C \"7 #B.PR",
+    "nemeth": "_% ,C .K #2.PR _:"
+  },
+  {
+    "name": "geometry/circle_eq: Circle equation",
+    "latex": "(x - h)^2 + (y - k)^2 = r^2",
+    "mathml": "<mrow><msup><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><mi>h</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mrow><mi>y</mi><mo>−</mo><mi>k</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";;;\"<X\"-H\">9#B\"6\"<Y\"-K\">9#B \"7 R9#B;'",
+    "nemeth": "_% (X-H)^2\"+(Y-K)^2 .K R^2 _:"
+  },
+  {
+    "name": "geometry/cone_sa: Cone surface area",
+    "latex": "A = \\pi r^2 + \\pi r \\sqrt{r^2 + h^2}",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><mi>&#x03c0;</mi><mo>&#8290;</mo><mi>r</mi><msqrt><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>h</mi><mn>2</mn></msup></mrow></msqrt></mrow>",
+    "ueb": ",A \"7 .PR;9#B\"6.PR%R9#B\"6H9#B+",
+    "nemeth": "_% ,A .K .PR^2\"+.PR>R^2\"+H^2\"] _:"
+  },
+  {
+    "name": "geometry/cone_vol: Cone volume",
+    "latex": "V = \\tfrac{1}{3}\\pi r^2 h",
+    "mathml": "<mrow><mi>V</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup><mi>h</mi></mrow>",
+    "ueb": ";,V \"7 #A/C.PR9#B;H",
+    "nemeth": "_% ,V .K ?1/3#.PR^2\"H _:"
+  },
+  {
+    "name": "geometry/cyl_sa: Cylinder surface area",
+    "latex": "A = 2\\pi r^2 + 2\\pi r h",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><mo>&#8290;</mo><mi>r</mi><mo>&#8290;</mo><mi>h</mi></mrow>",
+    "ueb": ",A \"7 #B.PR9#B\"6#B.PRH",
+    "nemeth": "_% ,A .K #2.PR^2\"+2.PRH _:"
+  },
+  {
+    "name": "geometry/cyl_vol: Cylinder volume",
+    "latex": "V = \\pi r^2 h",
+    "mathml": "<mrow><mi>V</mi><mo>=</mo><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup><mi>h</mi></mrow>",
+    "ueb": ";;;,V \"7 .PR9#B;H;'",
+    "nemeth": "_% ,V .K .PR^2\"H _:"
+  },
+  {
+    "name": "geometry/dist: Distance formula",
+    "latex": "d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}",
+    "mathml": "<mrow><mi>d</mi><mo>=</mo><msqrt><mrow><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow>",
+    "ueb": ";;;D \"7 %\"<X5#B\"-X5#A\">9#B\"6\"<Y5#B\"-Y5#A\">9#B+;'",
+    "nemeth": "_% D .K >(X2-X1)^2\"+(Y2-Y1)^2\"] _:"
+  },
+  {
+    "name": "geometry/ellipse_eq: Ellipse equation",
+    "latex": "\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1",
+    "mathml": "<mrow><mfrac><msup><mi>x</mi><mn>2</mn></msup><msup><mi>a</mi><mn>2</mn></msup></mfrac><mo>+</mo><mfrac><msup><mi>y</mi><mn>2</mn></msup><msup><mi>b</mi><mn>2</mn></msup></mfrac><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": ";;(X9#B./A9#B)\"6(Y9#B./B9#B) \"7 #A",
+    "nemeth": "_% ?X^2\"/A^2\"#+?Y^2\"/B^2\"# .K #1 _:"
+  },
+  {
+    "name": "geometry/heron: Heron's formula",
+    "latex": "A = \\sqrt{s(s-a)(s-b)(s-c)}, \\quad s = \\tfrac{a+b+c}{2}",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><msqrt><mrow><mi>s</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>s</mi><mo>−</mo><mi>a</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>s</mi><mo>−</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>s</mi><mo>−</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow></msqrt><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>s</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi></mrow><mn>2</mn></mfrac></mrow>",
+    "ueb": ";;;,A \"7 %S\"<S\"-A\">\"<S\"-B\">\"<S\"-C\">+1 S \"7 (A\"6B\"6C./#B);'",
+    "nemeth": "_% ,A .K >S(S-A)(S-B)(S-C)], S .K ?A+B+C/2# _:"
+  },
+  {
+    "name": "geometry/hyperbola_eq: Hyperbola equation",
+    "latex": "\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1",
+    "mathml": "<mrow><mfrac><msup><mi>x</mi><mn>2</mn></msup><msup><mi>a</mi><mn>2</mn></msup></mfrac><mo>−</mo><mfrac><msup><mi>y</mi><mn>2</mn></msup><msup><mi>b</mi><mn>2</mn></msup></mfrac><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": ";;(X9#B./A9#B)\"-(Y9#B./B9#B) \"7 #A",
+    "nemeth": "_% ?X^2\"/A^2\"#-?Y^2\"/B^2\"# .K #1 _:"
+  },
+  {
+    "name": "geometry/line_pt_slope: Point–slope line",
+    "latex": "y - y_1 = m(x - x_1)",
+    "mathml": "<mrow><mi>y</mi><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;Y\"-Y5#A \"7 M\"<X\"-X5#A\">;'",
+    "nemeth": "_% Y-Y1 .K M(X-X1) _:"
+  },
+  {
+    "name": "geometry/line_si: Slope–intercept line",
+    "latex": "y = mx + b",
+    "mathml": "<mrow><mi>y</mi><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mi>x</mi><mo>+</mo><mi>b</mi></mrow>",
+    "ueb": ";Y \"7 MX\"6B",
+    "nemeth": "_% Y .K MX+B _:"
+  },
+  {
+    "name": "geometry/midpt: Midpoint",
+    "latex": "M = \\left(\\tfrac{x_1+x_2}{2},\\,\\tfrac{y_1+y_2}{2}\\right)",
+    "mathml": "<mrow><mi>M</mi><mo>=</mo><mrow><mo>(</mo><mrow><mfrac><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac><mo separator=\"true\">,</mo><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;,M \"7 \"<(X5#A\"6X5#B./#B)1 (Y5#A\"6Y5#B./#B)\">;'",
+    "nemeth": "_% ,M .K (?X1+X2/2#, ?Y1+Y2/2#) _:"
+  },
+  {
+    "name": "geometry/parabola_eq: Parabola equation",
+    "latex": "y = ax^2 + bx + c",
+    "mathml": "<mrow><mi>y</mi><mo>=</mo><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mo>&#8290;</mo><mi>x</mi><mo>+</mo><mi>c</mi></mrow>",
+    "ueb": ";;;Y \"7 AX9#B\"6BX\"6C;'",
+    "nemeth": "_% Y .K AX^2\"+BX+C _:"
+  },
+  {
+    "name": "geometry/pyramid_vol: Pyramid volume",
+    "latex": "V = \\tfrac{1}{3} A_{\\text{base}}\\, h",
+    "mathml": "<mrow><mi>V</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msub><mi>A</mi><mtext >base</mtext></msub><mspace width=\"0.16666666666666666em\"/><mi>h</mi></mrow>",
+    "ueb": ";,V \"7 #A/C,A5<BASE>H",
+    "nemeth": "_% ,V .K ?1/3#,A;BASE\"H _:"
+  },
+  {
+    "name": "geometry/pythag: Pythagorean theorem",
+    "latex": "a^2 + b^2 = c^2",
+    "mathml": "<mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";;;A9#B\"6B9#B \"7 C9#B;'",
+    "nemeth": "_% A^2\"+B^2 .K C^2 _:"
+  },
+  {
+    "name": "geometry/slope: Slope",
+    "latex": "m = \\frac{y_2 - y_1}{x_2 - x_1}",
+    "mathml": "<mrow><mi>m</mi><mo>=</mo><mfrac><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub></mrow></mfrac></mrow>",
+    "ueb": ";;;M \"7 (Y5#B\"-Y5#A./X5#B\"-X5#A);'",
+    "nemeth": "_% M .K ?Y2-Y1/X2-X1# _:"
+  },
+  {
+    "name": "geometry/sphere_sa: Sphere surface area",
+    "latex": "A = 4\\pi r^2",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",A \"7 #D.PR9#B",
+    "nemeth": "_% ,A .K #4.PR^2 _:"
+  },
+  {
+    "name": "geometry/sphere_vol: Sphere volume",
+    "latex": "V = \\tfrac{4}{3}\\pi r^3",
+    "mathml": "<mrow><mi>V</mi><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>&#x03c0;</mi><msup><mi>r</mi><mn>3</mn></msup></mrow>",
+    "ueb": ";,V \"7 #D/C.PR9#C",
+    "nemeth": "_% ,V .K ?4/3#.PR^3 _:"
+  },
+  {
+    "name": "geometry/trap_area: Trapezoid area",
+    "latex": "A = \\tfrac{1}{2}(a + b)h",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mi>h</mi></mrow>",
+    "ueb": ",A \"7 #A/B\"<A\"6B\">H",
+    "nemeth": "_% ,A .K ?1/2#(A+B)H _:"
+  },
+  {
+    "name": "geometry/tri_area_base: Triangle area (base × height)",
+    "latex": "A = \\tfrac{1}{2} b h",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>b</mi><mo>&#8290;</mo><mi>h</mi></mrow>",
+    "ueb": ",A \"7 #A/B;BH",
+    "nemeth": "_% ,A .K ?1/2#BH _:"
+  },
+  {
+    "name": "linalg/bmat2: 2×2 Bracket Matrix",
+    "latex": "\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}",
+    "mathml": "<mrow><mo>[</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>]</mo></mrow>",
+    "ueb": ",.<A B,.>,.<C D,.>",
+    "nemeth": "_% ,@(A ;B\nC D,@) _:"
+  },
+  {
+    "name": "linalg/bmat3: 3×3 Bracket Matrix",
+    "latex": "\\begin{bmatrix} a & b & c \\\\ d & e & f \\\\ g & h & i \\end{bmatrix}",
+    "mathml": "<mrow><mo>[</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd><mtd><mi>c</mi></mtd></mtr><mtr><mtd><mi>d</mi></mtd><mtd><mi>e</mi></mtd><mtd><mi>f</mi><mo>&#x2061;</mo></mtd></mtr><mtr><mtd><mi>g</mi><mo>&#x2061;</mo></mtd><mtd><mi>h</mi></mtd><mtd><mi>i</mi></mtd></mtr></mtable><mo>]</mo></mrow>",
+    "ueb": ";;;,.<A B C,.>,.<D E F,.>,.<G H I,.>;'",
+    "nemeth": "_% ,@(A ;B ;C\nD ;E F\nG ;H I,@) _:"
+  },
+  {
+    "name": "linalg/char_poly: Characteristic polynomial",
+    "latex": "\\det(A - \\lambda I) = 0",
+    "mathml": "<mrow><mo>det</mo><mrow><mo>(</mo><mrow><mi>A</mi><mo>−</mo><mi>λ</mi><mo>&#8290;</mo><mi>I</mi></mrow><mo>)</mo></mrow><mo>=</mo><mn>0</mn></mrow>",
+    "ueb": "DET\"<,A\"-.L,I\"> \"7 #J",
+    "nemeth": "_% DET (,A-.L,I) .K #0 _:"
+  },
+  {
+    "name": "linalg/colvec: Column Vector (3D)",
+    "latex": "\\begin{pmatrix} x \\\\ y \\\\ z \\end{pmatrix}",
+    "mathml": "<mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>x</mi></mtd></mtr><mtr><mtd><mi>y</mi></mtd></mtr><mtr><mtd><mi>z</mi></mtd></mtr></mtable><mo>)</mo></mrow>",
+    "ueb": ",\"<X,\">,\"<Y,\">,\"<Z,\">",
+    "nemeth": "_% ,(;X\nY\nZ,) _:"
+  },
+  {
+    "name": "linalg/cramer: Cramer's rule",
+    "latex": "x_i = \\frac{\\det(A_i)}{\\det(A)}",
+    "mathml": "<mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mo>det</mo><mrow><mo>(</mo><msub><mi>A</mi><mi>i</mi></msub><mo>)</mo></mrow></mrow><mrow><mo>det</mo><mrow><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mrow></mfrac></mrow>",
+    "ueb": ";;;X5I \"7 (DET\"<,A5I\">./DET\"<,A\">);'",
+    "nemeth": "_% X;I .K ?DET (,A;I\")/DET (,A)# _:"
+  },
+  {
+    "name": "linalg/crossprod: Cross product (3D)",
+    "latex": "\\vec a \\times \\vec b = \\det\\begin{pmatrix} \\hat\\imath & \\hat\\jmath & \\hat k \\\\ a_1 & a_2 & a_3 \\\\ b_1 & b_2 & b_3 \\end{pmatrix}",
+    "mathml": "<mrow><mover accent=\"true\"><mi>a</mi><mo>&#x20d7;</mo></mover><mo>&#215;</mo><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mo>det</mo><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mover accent=\"true\"><mi>ı</mi><mo>&#x005e;</mo></mover></mtd><mtd><mover accent=\"true\"><mi>ȷ</mi><mo>&#x005e;</mo></mover></mtd><mtd><mover accent=\"true\"><mi>k</mi><mo>&#x005e;</mo></mover></mtd></mtr><mtr><mtd><msub><mi>a</mi><mn>1</mn></msub></mtd><mtd><msub><mi>a</mi><mn>2</mn></msub></mtd><mtd><msub><mi>a</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd><msub><mi>b</mi><mn>1</mn></msub></mtd><mtd><msub><mi>b</mi><mn>2</mn></msub></mtd><mtd><msub><mi>b</mi><mn>3</mn></msub></mtd></mtr></mtable><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;A^:\"8B^: \"7 DET,\"<'_*X#JJJACA'\": '_*X#JJJBCG'\": K\":,\">,\"<A5#A A5#B A5#C,\">,\"<B5#A B5#B B5#C,\">;'",
+    "nemeth": "_% \"A<$O]@*\"B<$O] .K DET ,(\"_'_*X\"000131_'<_<] \"_'_*X\"000237_'<_<] \"K<_<]\nA1 A2 A3\nB1 B2 B3,) _:"
+  },
+  {
+    "name": "linalg/det2: Determinant (2×2)",
+    "latex": "\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc",
+    "mathml": "<mrow><mo>det</mo><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mo>&#8290;</mo><mi>d</mi><mo>−</mo><mi>b</mi><mo>&#8290;</mo><mi>c</mi></mrow>",
+    "ueb": "DET,\"<A B,\">,\"<C D,\"> \"7 AD\"-BC",
+    "nemeth": "_% DET ,(A ;B\nC D,) .K AD-BC _:"
+  },
+  {
+    "name": "linalg/det3: Determinant (3×3)",
+    "latex": "\\det\\!\\begin{pmatrix} a & b & c \\\\ d & e & f \\\\ g & h & i \\end{pmatrix} = a(ei - fh) - b(di - fg) + c(dh - eg)",
+    "mathml": "<mrow><mo>det</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd><mtd><mi>c</mi></mtd></mtr><mtr><mtd><mi>d</mi></mtd><mtd><mi>e</mi></mtd><mtd><mi>f</mi><mo>&#x2061;</mo></mtd></mtr><mtr><mtd><mi>g</mi><mo>&#x2061;</mo></mtd><mtd><mi>h</mi></mtd><mtd><mi>i</mi></mtd></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>e</mi><mo>&#8290;</mo><mi>i</mi><mo>−</mo><mi>f</mi><mo>&#x2061;</mo><mi>h</mi></mrow><mo>)</mo></mrow><mo>−</mo><mi>b</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>d</mi><mo>&#8290;</mo><mi>i</mi><mo>−</mo><mi>f</mi><mo>&#x2061;</mo><mi>g</mi><mo>&#x2061;</mo></mrow><mo>)</mo></mrow><mo>+</mo><mi>c</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>d</mi><mo>&#8290;</mo><mi>h</mi><mo>−</mo><mi>e</mi><mo>&#8290;</mo><mi>g</mi><mo>&#x2061;</mo></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;DET,\"<A B C,\">,\"<D E F,\">,\"<G H I,\"> \"7 A\"<EI\"-F H\">\"-B\"<DI\"-F G\">\"6C\"<DH\"-EG\">;'",
+    "nemeth": "_% DET ,(A ;B ;C\nD ;E F\nG ;H I,) .K A(EI-F H)-B(DI-F G)+C(DH-EG) _:"
+  },
+  {
+    "name": "linalg/dotprod: Dot product",
+    "latex": "\\vec a \\cdot \\vec b = \\sum_i a_i b_i = |\\vec a||\\vec b|\\cos\\theta",
+    "mathml": "<mrow><mover accent=\"true\"><mi>a</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><mi>∣</mi><mover accent=\"true\"><mi>a</mi><mo>&#x20d7;</mo></mover><mi>∣</mi><mo>&#8290;</mo><mi>∣</mi><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover><mi>∣</mi><mo>cos</mo><mi>θ</mi></mrow>",
+    "ueb": ";;;A^:\"4B^: \"7 ,.S5IA5IB5I \"7 _\\A^:_\\_\\B^:_\\COS.?;'",
+    "nemeth": "_% \"A<$O]*\"B<$O] .K .,S;I\"A;I\"B;I .K \\\"A<$O]\\\\\"B<$O]\\COS .? _:"
+  },
+  {
+    "name": "linalg/eigeneq: Eigenvalue equation",
+    "latex": "A\\vec v = \\lambda \\vec v",
+    "mathml": "<mrow><mi>A</mi><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>λ</mi><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;,AV^: \"7 .LV^:;'",
+    "nemeth": "_% ,A\"V<$O] .K .L\"V<$O] _:"
+  },
+  {
+    "name": "linalg/identity2: 2×2 Identity Matrix",
+    "latex": "I_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}",
+    "mathml": "<mrow><msub><mi>I</mi><mn>2</mn></msub><mo>=</mo><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow>",
+    "ueb": ",I;5#B \"7 ,\"<#A #J,\">,\"<#J #A,\">",
+    "nemeth": "_% ,I2 .K ,(#1 #0\n0 #1,) _:"
+  },
+  {
+    "name": "linalg/identity3: 3×3 Identity Matrix",
+    "latex": "I_3 = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}",
+    "mathml": "<mrow><msub><mi>I</mi><mn>3</mn></msub><mo>=</mo><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow>",
+    "ueb": ",I;5#C \"7 ,\"<#A #J #J,\">,\"<#J #A #J,\">,\"<#J #J #A,\">",
+    "nemeth": "_% ,I3 .K ,(#1 #0 #0\n0 #1 #0\n0 #0 #1,) _:"
+  },
+  {
+    "name": "linalg/inv2: 2×2 inverse",
+    "latex": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{\\!-1} = \\frac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}",
+    "mathml": "<mrow><msup><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow><mrow><mspace width=\"-0.16666666666666666em\"/><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>a</mi><mo>&#8290;</mo><mi>d</mi><mo>−</mo><mi>b</mi><mo>&#8290;</mo><mi>c</mi></mrow></mfrac><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>d</mi></mtd><mtd><mrow><mo>−</mo><mi>b</mi></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>c</mi></mrow></mtd><mtd><mi>a</mi></mtd></mtr></mtable><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;,\"<A B,\">,\"<C D,\">9<\"-#A> \"7 (#A./AD\"-BC),\"<D \"-B,\">,\"<\"-C A,\">;'",
+    "nemeth": "_% ,(;A ;B\nC D,)^-1 .K ?1/AD-BC#,(D -B\n-C ;A,) _:"
+  },
+  {
+    "name": "linalg/mat2: 2×2 Matrix",
+    "latex": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
+    "mathml": "<mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow>",
+    "ueb": ",\"<A B,\">,\"<C D,\">",
+    "nemeth": "_% ,(;A ;B\nC ;D,) _:"
+  },
+  {
+    "name": "linalg/mat3: 3×3 Matrix",
+    "latex": "\\begin{pmatrix} a & b & c \\\\ d & e & f \\\\ g & h & i \\end{pmatrix}",
+    "mathml": "<mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd><mtd><mi>c</mi></mtd></mtr><mtr><mtd><mi>d</mi></mtd><mtd><mi>e</mi></mtd><mtd><mi>f</mi><mo>&#x2061;</mo></mtd></mtr><mtr><mtd><mi>g</mi><mo>&#x2061;</mo></mtd><mtd><mi>h</mi></mtd><mtd><mi>i</mi></mtd></mtr></mtable><mo>)</mo></mrow>",
+    "ueb": ";;;,\"<A B C,\">,\"<D E F,\">,\"<G H I,\">;'",
+    "nemeth": "_% ,(;A ;B ;C\nD ;E F\nG ;H ;I,) _:"
+  },
+  {
+    "name": "linalg/matnorm: Frobenius norm",
+    "latex": "\\|A\\|_F = \\sqrt{\\sum_{i,j} |A_{ij}|^2}",
+    "mathml": "<mrow><mi>∥</mi><mo>&#8290;</mo><mi>A</mi><msub><mi>∥</mi><mi>F</mi></msub><mo>=</mo><msqrt><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo separator=\"true\">,</mo><mi>j</mi></mrow></msub><mi>∣</mi><msub><mi>A</mi><mrow><mi>i</mi><mo>&#8290;</mo><mi>j</mi></mrow></msub><msup><mi>∣</mi><mn>2</mn></msup></mrow></msqrt></mrow>",
+    "ueb": ";;;#L ,A#L5,F\"7 %,.S5<I1 J>_\\,A5<IJ>_\\9#B+;'",
+    "nemeth": "_% $L ,A$L;,F .K >.,S;I[J\"\\,A;IJ\"\\^2\"] _:"
+  },
+  {
+    "name": "linalg/outer: Outer product",
+    "latex": "(\\vec u \\otimes \\vec v)_{ij} = u_i v_j",
+    "mathml": "<mrow><msub><mrow><mo>(</mo><mrow><mover accent=\"true\"><mi>u</mi><mo>&#x20d7;</mo></mover><mo>⊗</mo><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover></mrow><mo>)</mo></mrow><mrow><mi>i</mi><mo>&#8290;</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>u</mi><mi>i</mi></msub><msub><mi>v</mi><mi>j</mi></msub></mrow>",
+    "ueb": ";;;\"<U^:$=[\"8:V^:\">5<IJ> \"7 U5IV5J;'",
+    "nemeth": "_% (\"U<$O]$C_$@*]\"V<$O]);IJ .K U;I\"V;J _:"
+  },
+  {
+    "name": "linalg/proj: Vector projection",
+    "latex": "\\text{proj}_{\\vec b}\\vec a = \\frac{\\vec a \\cdot \\vec b}{|\\vec b|^2}\\,\\vec b",
+    "mathml": "<mrow><msub><mtext >proj</mtext><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover></msub><mover accent=\"true\"><mi>a</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mfrac><mrow><mover accent=\"true\"><mi>a</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover></mrow><mrow><mi>∣</mi><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover><msup><mi>∣</mi><mn>2</mn></msup></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><mover accent=\"true\"><mi>b</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;PROJ5<B^:>A^: \"7 (A^:\"4B^:./_\\B^:_\\9#B)B^:;'",
+    "nemeth": "_% PROJ;\"B<$O]\"\"A<$O] .K ?\"A<$O]*\"B<$O]/\\\"B<$O]\\^2\"#\"B<$O] _:"
+  },
+  {
+    "name": "linalg/rank_nullity: Rank–nullity theorem",
+    "latex": "\\dim(\\ker T) + \\dim(\\text{im}\\, T) = \\dim V",
+    "mathml": "<mrow><mo>dim</mo><mrow><mo>(</mo><mrow><mo>ker</mo><mi>T</mi></mrow><mo>)</mo></mrow><mo>+</mo><mo>dim</mo><mrow><mo>(</mo><mrow><mtext >im</mtext><mspace width=\"0.16666666666666666em\"/><mi>T</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>dim</mo><mi>V</mi></mrow>",
+    "ueb": "DIM\"<KER,T\">\"6DIM\"<IM,T\"> \"7 DIM,V",
+    "nemeth": "_% DIM (KER ,T)+DIM (IM ,T) .K DIM ,V _:"
+  },
+  {
+    "name": "linalg/svd: Singular value decomposition",
+    "latex": "A = U\\Sigma V^{T}",
+    "mathml": "<mrow><mi>A</mi><mo>=</mo><mi>U</mi><mo>&#8290;</mo><mi>Σ</mi><msup><mi>V</mi><mi>T</mi></msup></mrow>",
+    "ueb": ",A \"7 ,,U.SV;9,T",
+    "nemeth": "_% ,A .K ,U.,S,V^,T _:"
+  },
+  {
+    "name": "linalg/trace: Trace",
+    "latex": "\\text{tr}(A) = \\sum_i A_{ii} = \\sum_i \\lambda_i",
+    "mathml": "<mrow><mtext >tr</mtext><mrow><mo>(</mo><mi>A</mi><mo>)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>A</mi><mrow><mi>i</mi><mo>&#8290;</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub></mrow>",
+    "ueb": ";;;TR\"<,A\"> \"7 ,.S5I,A5<II> \"7 ,.S5I.L5I;'",
+    "nemeth": "_% TR (,A) .K .,S;I\",A;II .K .,S;I\".L;I _:"
+  },
+  {
+    "name": "linalg/vecmag: Vector magnitude",
+    "latex": "|\\vec v| = \\sqrt{v_1^2 + v_2^2 + v_3^2}",
+    "mathml": "<mrow><mi>∣</mi><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover><mi>∣</mi><mo>=</mo><msqrt><mrow><msubsup><mi>v</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mn>3</mn><mn>2</mn></msubsup></mrow></msqrt></mrow>",
+    "ueb": ";;;_\\V^:_\\\"7 %V5#A9#B\"6V5#B9#B\"6V5#C9#B+;'",
+    "nemeth": "_% \\\"V<$O]\\ .K >V1^2\"+V2^2\"+V3^2\"] _:"
+  },
+  {
+    "name": "mechanics/I_disk: Moment of inertia (disk)",
+    "latex": "I = \\tfrac{1}{2} m r^2",
+    "mathml": "<mrow><mi>I</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>r</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",I \"7 #A/BMR9#B",
+    "nemeth": "_% ,I .K ?1/2#MR^2 _:"
+  },
+  {
+    "name": "mechanics/I_rod_mid: Moment of inertia (rod, centre)",
+    "latex": "I = \\tfrac{1}{12} m L^2",
+    "mathml": "<mrow><mi>I</mi><mo>=</mo><mfrac><mn>1</mn><mn>12</mn></mfrac><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",I \"7 #A/ABM,L9#B",
+    "nemeth": "_% ,I .K ?1/12#M,L^2 _:"
+  },
+  {
+    "name": "mechanics/I_sphere: Moment of inertia (solid sphere)",
+    "latex": "I = \\tfrac{2}{5} m r^2",
+    "mathml": "<mrow><mi>I</mi><mo>=</mo><mfrac><mn>2</mn><mn>5</mn></mfrac><mi>m</mi><msup><mi>r</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",I \"7 #B/EMR9#B",
+    "nemeth": "_% ,I .K ?2/5#MR^2 _:"
+  },
+  {
+    "name": "mechanics/ang_mom: Angular momentum",
+    "latex": "\\vec L = \\vec r \\times \\vec p = I\\vec\\omega",
+    "mathml": "<mrow><mover accent=\"true\"><mi>L</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mover accent=\"true\"><mi>r</mi><mo>&#x20d7;</mo></mover><mo>&#215;</mo><mover accent=\"true\"><mi>p</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>I</mi><mover accent=\"true\"><mi>ω</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;,L^: \"7 R^:\"8P^: \"7 ,I.W^:;'",
+    "nemeth": "_% \",L<$O] .K \"R<$O]@*\"P<$O] .K ,I\".W<$O] _:"
+  },
+  {
+    "name": "mechanics/centripetal_acc: Centripetal acceleration",
+    "latex": "a_c = \\frac{v^2}{r} = \\omega^2 r",
+    "mathml": "<mrow><msub><mi>a</mi><mi>c</mi></msub><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>r</mi></mfrac><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>r</mi></mrow>",
+    "ueb": ";;;A5C \"7 (V9#B./R) \"7 .W9#BR;'",
+    "nemeth": "_% A;C .K ?V^2\"/R# .K .W^2\"R _:"
+  },
+  {
+    "name": "mechanics/centripetal_f: Centripetal force",
+    "latex": "F_c = \\frac{m v^2}{r}",
+    "mathml": "<mrow><msub><mi>F</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>r</mi></mfrac></mrow>",
+    "ueb": ";;;,F5C \"7 (MV9#B./R);'",
+    "nemeth": "_% ,F;C .K ?MV^2\"/R# _:"
+  },
+  {
+    "name": "mechanics/esc_v: Escape velocity",
+    "latex": "v_{\\text{esc}} = \\sqrt{\\tfrac{2GM}{r}}",
+    "mathml": "<mrow><msub><mi>v</mi><mtext >esc</mtext></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mo>&#8290;</mo><mi>G</mi><mo>&#8290;</mo><mi>M</mi></mrow><mi>r</mi></mfrac></msqrt></mrow>",
+    "ueb": ";;;V5<ESC> \"7 %(#B,,GM./R)+;'",
+    "nemeth": "_% V;ESC .K >?2,G,M/R#] _:"
+  },
+  {
+    "name": "mechanics/hooke: Hooke's law",
+    "latex": "F = -kx",
+    "mathml": "<mrow><mi>F</mi><mo>=</mo><mo>−</mo><mi>k</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";,F \"7 \"-KX",
+    "nemeth": "_% ,F .K -KX _:"
+  },
+  {
+    "name": "mechanics/impulse: Impulse",
+    "latex": "\\vec J = \\Delta \\vec p = \\int \\vec F\\,dt",
+    "mathml": "<mrow><mover accent=\"true\"><mi>J</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>Δ</mi><mover accent=\"true\"><mi>p</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mo>∫</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>t</mi></mrow>",
+    "ueb": ";;;,J^: \"7 ,.DP^: \"7 !,F^:DT;'",
+    "nemeth": "_% \",J<$O] .K .,D\"P<$O] .K !\",F<$O]DT _:"
+  },
+  {
+    "name": "mechanics/ke: Kinetic energy",
+    "latex": "KE = \\tfrac{1}{2} m v^2",
+    "mathml": "<mrow><mi>K</mi><mo>&#8290;</mo><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",,KE \"7 #A/BMV9#B",
+    "nemeth": "_% ,K,E .K ?1/2#MV^2 _:"
+  },
+  {
+    "name": "mechanics/kepler3: Kepler's third law",
+    "latex": "T^2 = \\frac{4\\pi^2}{GM}\\,a^3",
+    "mathml": "<mrow><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>4</mn><mo>&#8290;</mo><msup><mi>&#x03c0;</mi><mn>2</mn></msup></mrow><mrow><mi>G</mi><mo>&#8290;</mo><mi>M</mi></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><msup><mi>a</mi><mn>3</mn></msup></mrow>",
+    "ueb": ";;;,T9#B \"7 (#D.P9#B./,,GM)A9#C;'",
+    "nemeth": "_% ,T^2 .K ?4.P^2\"/,G,M#A^3 _:"
+  },
+  {
+    "name": "mechanics/kin_s: Kinematics (s from u, t, a)",
+    "latex": "s = ut + \\tfrac{1}{2}at^2",
+    "mathml": "<mrow><mi>s</mi><mo>=</mo><mi>u</mi><mo>&#8290;</mo><mi>t</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";;;S \"7 UT\"6#A/B;AT9#B;'",
+    "nemeth": "_% S .K UT+?1/2#AT^2 _:"
+  },
+  {
+    "name": "mechanics/kin_s_avg: Kinematics (average velocity)",
+    "latex": "s = \\tfrac{1}{2}(u + v)\\,t",
+    "mathml": "<mrow><mi>s</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>u</mi><mo>+</mo><mi>v</mi></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>t</mi></mrow>",
+    "ueb": ";S \"7 #A/B\"<U\"6V\">T",
+    "nemeth": "_% S .K ?1/2#(U+V)T _:"
+  },
+  {
+    "name": "mechanics/kin_v2: Kinematics (v² = u² + 2as)",
+    "latex": "v^2 = u^2 + 2as",
+    "mathml": "<mrow><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&#8290;</mo><mi>a</mi><mo>&#8290;</mo><mi>s</mi></mrow>",
+    "ueb": ";;;V9#B \"7 U9#B\"6#B;AS;'",
+    "nemeth": "_% V^2 .K U^2\"+2AS _:"
+  },
+  {
+    "name": "mechanics/kin_v: Kinematics (v from u, a, t)",
+    "latex": "v = u + at",
+    "mathml": "<mrow><mi>v</mi><mo>=</mo><mi>u</mi><mo>+</mo><mi>a</mi><mo>&#8290;</mo><mi>t</mi></mrow>",
+    "ueb": ";V \"7 U\"6AT",
+    "nemeth": "_% V .K U+AT _:"
+  },
+  {
+    "name": "mechanics/momentum: Linear momentum",
+    "latex": "\\vec p = m\\vec v",
+    "mathml": "<mrow><mover accent=\"true\"><mi>p</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>m</mi><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;P^: \"7 MV^:;'",
+    "nemeth": "_% \"P<$O] .K M\"V<$O] _:"
+  },
+  {
+    "name": "mechanics/newton2: Newton's second law",
+    "latex": "\\vec F = m\\vec a",
+    "mathml": "<mrow><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>m</mi><mover accent=\"true\"><mi>a</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;,F^: \"7 MA^:;'",
+    "nemeth": "_% \",F<$O] .K M\"A<$O] _:"
+  },
+  {
+    "name": "mechanics/orb_v: Orbital velocity",
+    "latex": "v_{\\text{orb}} = \\sqrt{\\tfrac{GM}{r}}",
+    "mathml": "<mrow><msub><mi>v</mi><mtext >orb</mtext></msub><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mo>&#8290;</mo><mi>M</mi></mrow><mi>r</mi></mfrac></msqrt></mrow>",
+    "ueb": ";;;V5<ORB> \"7 %(,,GM./R)+;'",
+    "nemeth": "_% V;ORB .K >?,G,M/R#] _:"
+  },
+  {
+    "name": "mechanics/pe_grav: Gravitational PE",
+    "latex": "PE = mgh",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mi>E</mi><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mi>g</mi><mo>&#x2061;</mo><mi>h</mi></mrow>",
+    "ueb": ";;;,,PE \"7 M G H;'",
+    "nemeth": "_% ,P,E .K MG H _:"
+  },
+  {
+    "name": "mechanics/pe_spring: Spring PE",
+    "latex": "PE_s = \\tfrac{1}{2} k x^2",
+    "mathml": "<mrow><mi>P</mi><msub><mi>E</mi><mi>s</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><mi>x</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",,PE;5S \"7 #A/BKX9#B",
+    "nemeth": "_% ,P,E;S .K ?1/2#KX^2 _:"
+  },
+  {
+    "name": "mechanics/pendulum_T: Pendulum period",
+    "latex": "T = 2\\pi \\sqrt{\\tfrac{L}{g}}",
+    "mathml": "<mrow><mi>T</mi><mo>=</mo><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow>",
+    "ueb": ";,T \"7 #B.P%(,L./G)+",
+    "nemeth": "_% ,T .K #2.P>?,L/G#] _:"
+  },
+  {
+    "name": "mechanics/power: Power",
+    "latex": "P = \\frac{dW}{dt} = \\vec F \\cdot \\vec v",
+    "mathml": "<mrow><mi>P</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mo>&#8290;</mo><mi>W</mi></mrow><mrow><mi>d</mi><mo>&#8290;</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;,P \"7 (D,W./DT) \"7 ,F^:\"4V^:;'",
+    "nemeth": "_% ,P .K ?D,W/DT# .K \",F<$O]*\"V<$O] _:"
+  },
+  {
+    "name": "mechanics/rot_ke: Rotational KE",
+    "latex": "KE_{\\text{rot}} = \\tfrac{1}{2} I \\omega^2",
+    "mathml": "<mrow><mi>K</mi><msub><mi>E</mi><mtext >rot</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>I</mi><msup><mi>ω</mi><mn>2</mn></msup></mrow>",
+    "ueb": ",,KE;5ROT \"7 #A/B,I.W9#B",
+    "nemeth": "_% ,K,E;ROT .K ?1/2#,I.W^2 _:"
+  },
+  {
+    "name": "mechanics/spring_T: Spring period",
+    "latex": "T = 2\\pi \\sqrt{\\tfrac{m}{k}}",
+    "mathml": "<mrow><mi>T</mi><mo>=</mo><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msqrt><mfrac><mi>m</mi><mi>k</mi></mfrac></msqrt></mrow>",
+    "ueb": ";,T \"7 #B.P%(M./K)+",
+    "nemeth": "_% ,T .K #2.P>?M/K#] _:"
+  },
+  {
+    "name": "mechanics/torque: Torque",
+    "latex": "\\vec\\tau = \\vec r \\times \\vec F",
+    "mathml": "<mrow><mover accent=\"true\"><mi>τ</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mover accent=\"true\"><mi>r</mi><mo>&#x20d7;</mo></mover><mo>&#215;</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;.T^: \"7 R^:\"8,F^:;'",
+    "nemeth": "_% \".T<$O] .K \"R<$O]@*\",F<$O] _:"
+  },
+  {
+    "name": "mechanics/univ_grav: Universal gravitation",
+    "latex": "F = G\\,\\frac{m_1 m_2}{r^2}",
+    "mathml": "<mrow><mi>F</mi><mo>=</mo><mi>G</mi><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow>",
+    "ueb": ";;;,F \"7 ,G(M5#AM5#B./R9#B);'",
+    "nemeth": "_% ,F .K ,G?M1M2/R^2\"# _:"
+  },
+  {
+    "name": "mechanics/work: Work",
+    "latex": "W = \\int \\vec F \\cdot d\\vec r",
+    "mathml": "<mrow><mi>W</mi><mo>=</mo><mo>∫</mo><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mi>d</mi><mover accent=\"true\"><mi>r</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;,W \"7 !,F^:\"4DR^:;'",
+    "nemeth": "_% ,W .K !\",F<$O]*D\"R<$O] _:"
+  },
+  {
+    "name": "optics/bragg: Bragg's law",
+    "latex": "n\\lambda = 2d\\sin\\theta",
+    "mathml": "<mrow><mi>n</mi><mo>&#8290;</mo><mi>λ</mi><mo>=</mo><mn>2</mn><mo>&#8290;</mo><mi>d</mi><mo>sin</mo><mi>θ</mi></mrow>",
+    "ueb": "N.L \"7 #B;D S9.?",
+    "nemeth": "_% N.L .K #2DSIN .? _:"
+  },
+  {
+    "name": "optics/diffraction: Single-slit diffraction",
+    "latex": "a\\sin\\theta = m\\lambda",
+    "mathml": "<mrow><mi>a</mi><mo>sin</mo><mi>θ</mi><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mi>λ</mi></mrow>",
+    "ueb": "A S9.? \"7 M.L",
+    "nemeth": "_% ASIN .? .K M.L _:"
+  },
+  {
+    "name": "optics/doppler: Doppler effect (sound)",
+    "latex": "f' = f\\,\\frac{v + v_o}{v - v_s}",
+    "mathml": "<mrow><msup><mi>f</mi><mo>′</mo></msup><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>v</mi><mo>+</mo><msub><mi>v</mi><mi>o</mi></msub></mrow><mrow><mi>v</mi><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow></mfrac></mrow>",
+    "ueb": ";;;F7 \"7 F(V\"6V5O./V\"-V5S);'",
+    "nemeth": "_% F' .K F ?V+V;O\"/V-V;S\"# _:"
+  },
+  {
+    "name": "optics/intensity_inv_sq: Inverse-square intensity",
+    "latex": "I = \\frac{P}{4\\pi r^2}",
+    "mathml": "<mrow><mi>I</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></mrow>",
+    "ueb": ",I \"7 ;;(,P./#D.PR9#B)",
+    "nemeth": "_% ,I .K ?,P/4.PR^2\"# _:"
+  },
+  {
+    "name": "optics/lens_eq: Thin lens equation",
+    "latex": "\\frac{1}{f} = \\frac{1}{d_o} + \\frac{1}{d_i}",
+    "mathml": "<mrow><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>d</mi><mi>o</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mi>i</mi></msub></mfrac></mrow>",
+    "ueb": ";;;(#A./F) \"7 (#A./D5O)\"6(#A./D5I);'",
+    "nemeth": "_% ?1/F# .K ?1/D;O\"#+?1/D;I\"# _:"
+  },
+  {
+    "name": "optics/magnification: Magnification",
+    "latex": "M = -\\frac{d_i}{d_o} = \\frac{h_i}{h_o}",
+    "mathml": "<mrow><mi>M</mi><mo>=</mo><mo>−</mo><mfrac><msub><mi>d</mi><mi>i</mi></msub><msub><mi>d</mi><mi>o</mi></msub></mfrac><mo>=</mo><mfrac><msub><mi>h</mi><mi>i</mi></msub><msub><mi>h</mi><mi>o</mi></msub></mfrac></mrow>",
+    "ueb": ";;;,M \"7 \"-(D5I./D5O) \"7 (H5I./H5O);'",
+    "nemeth": "_% ,M .K -?D;I\"/D;O\"# .K ?H;I\"/H;O\"# _:"
+  },
+  {
+    "name": "optics/snell: Snell's law",
+    "latex": "n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2",
+    "mathml": "<mrow><msub><mi>n</mi><mn>1</mn></msub><mo>sin</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mo>sin</mo><msub><mi>θ</mi><mn>2</mn></msub></mrow>",
+    "ueb": ";;;N5#ASIN.?5#A \"7 N5#BSIN.?5#B;'",
+    "nemeth": "_% N1SIN .?1 .K N2SIN .?2 _:"
+  },
+  {
+    "name": "optics/wave_eq: Wave equation",
+    "latex": "\\frac{\\partial^2 u}{\\partial t^2} = v^2 \\nabla^2 u",
+    "mathml": "<mrow><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>u</mi></mrow><mrow><mi>∂</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><msup><mi>v</mi><mn>2</mn></msup><msup><mi>∇</mi><mn>2</mn></msup><mi>u</mi></mrow>",
+    "ueb": ";;;(@D9#BU./@DT9#B) \"7 V9#B^D9#BU;'",
+    "nemeth": "_% ?@D^2\"U/@DT^2\"# .K V^2\".$^2\"U _:"
+  },
+  {
+    "name": "optics/wave_speed: Wave speed",
+    "latex": "v = f\\lambda",
+    "mathml": "<mrow><mi>v</mi><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mi>λ</mi></mrow>",
+    "ueb": ";V \"7 F.L",
+    "nemeth": "_% V .K F .L _:"
+  },
+  {
+    "name": "optics/young_double: Young's double slit",
+    "latex": "d\\sin\\theta = m\\lambda",
+    "mathml": "<mrow><mi>d</mi><mo>sin</mo><mi>θ</mi><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mi>λ</mi></mrow>",
+    "ueb": ";D S9.? \"7 M.L",
+    "nemeth": "_% DSIN .? .K M.L _:"
+  },
+  {
+    "name": "quantum/commutator: Canonical commutator",
+    "latex": "[\\hat x, \\hat p] = i\\hbar",
+    "mathml": "<mrow><mrow><mo>[</mo><mrow><mover accent=\"true\"><mi>x</mi><mo>&#x005e;</mo></mover><mo separator=\"true\">,</mo><mover accent=\"true\"><mi>p</mi><mo>&#x005e;</mo></mover></mrow><mo>]</mo></mrow><mo>=</mo><mi>i</mi><mo>&#8290;</mo><mi>ℏ</mi></mrow>",
+    "ueb": ";;;.<X\":1 P\":.> \"7 I@3H;'",
+    "nemeth": "_% @(\"X<_<], \"P<_<]@) .K I@H _:"
+  },
+  {
+    "name": "quantum/de_broglie: de Broglie wavelength",
+    "latex": "\\lambda = \\frac{h}{p}",
+    "mathml": "<mrow><mi>λ</mi><mo>=</mo><mfrac><mi>h</mi><mi>p</mi></mfrac></mrow>",
+    "ueb": ".L \"7 ;;(H./P)",
+    "nemeth": "_% .L .K ?H/P# _:"
+  },
+  {
+    "name": "quantum/expect: Expectation value",
+    "latex": "\\langle \\hat A\\rangle = \\int \\psi^* \\hat A \\psi\\,dx",
+    "mathml": "<mrow><mo>⟨</mo><mover accent=\"true\"><mi>A</mi><mo>&#x005e;</mo></mover><mo>⟩</mo><mo>=</mo><mo>∫</mo><msup><mi>ψ</mi><mo>∗</mo></msup><mover accent=\"true\"><mi>A</mi><mo>&#x005e;</mo></mover><mi>ψ</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";;;@<,A\":@> \"7 !.Y9\"9,A\":.YDX;'",
+    "nemeth": "_% ..(\",A<_<]..) .K !.Y^@#\"\",A<_<].YDX _:"
+  },
+  {
+    "name": "quantum/ham_kin: Hamiltonian (1D)",
+    "latex": "\\hat H = -\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\vec r)",
+    "mathml": "<mrow><mover accent=\"true\"><mi>H</mi><mo>&#x005e;</mo></mover><mo>=</mo><mo>−</mo><mfrac><msup><mi>ℏ</mi><mn>2</mn></msup><mrow><mn>2</mn><mo>&#8290;</mo><mi>m</mi></mrow></mfrac><msup><mi>∇</mi><mn>2</mn></msup><mo>+</mo><mi>V</mi><mo>&#8290;</mo><mrow><mo>(</mo><mover accent=\"true\"><mi>r</mi><mo>&#x20d7;</mo></mover><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;,H\": \"7 \"-(@3H9#B./#BM)^D9#B\"6,V\"<R^:\">;'",
+    "nemeth": "_% \",H<_<] .K -?@H^2\"/2M#.$^2\"+,V(\"R<$O]) _:"
+  },
+  {
+    "name": "quantum/ho_E: Harmonic oscillator energies",
+    "latex": "E_n = \\hbar\\omega\\!\\left(n + \\tfrac{1}{2}\\right)",
+    "mathml": "<mrow><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mi>ℏ</mi><mo>&#8290;</mo><mi>ω</mi><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ",E;5N \"7 @3H.W\"<N\"6#A/B\">",
+    "nemeth": "_% ,E;N .K @H.W(N+?1/2#) _:"
+  },
+  {
+    "name": "quantum/hydrogen_E: Hydrogen energy levels",
+    "latex": "E_n = -\\frac{13.6\\,\\text{eV}}{n^2}",
+    "mathml": "<mrow><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mn>13.6</mn><mspace width=\"0.16666666666666666em\"/><mtext >eV</mtext></mrow><msup><mi>n</mi><mn>2</mn></msup></mfrac></mrow>",
+    "ueb": ";;;,E5N \"7 \"-(#AC4F;E,V./N9#B);'",
+    "nemeth": "_% ,E;N .K -?13.6E,V/N^2\"# _:"
+  },
+  {
+    "name": "quantum/p_op: Momentum operator",
+    "latex": "\\hat p = -i\\hbar\\,\\nabla",
+    "mathml": "<mrow><mover accent=\"true\"><mi>p</mi><mo>&#x005e;</mo></mover><mo>=</mo><mo>−</mo><mi>i</mi><mo>&#8290;</mo><mi>ℏ</mi><mspace width=\"0.16666666666666666em\"/><mi>∇</mi></mrow>",
+    "ueb": "P;\": \"7 \"-I@3H^D",
+    "nemeth": "_% \"P<_<] .K -I@H.$ _:"
+  },
+  {
+    "name": "quantum/pib_E: Particle-in-a-box energies",
+    "latex": "E_n = \\frac{n^2 \\pi^2 \\hbar^2}{2 m L^2}",
+    "mathml": "<mrow><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>&#x03c0;</mi><mn>2</mn></msup><msup><mi>ℏ</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo>&#8290;</mo><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;,E5N \"7 (N9#B.P9#B@3H9#B./#BM,L9#B);'",
+    "nemeth": "_% ,E;N .K ?N^2\".P^2\"@H^2\"/2M,L^2\"# _:"
+  },
+  {
+    "name": "quantum/planck_einstein: Planck–Einstein relation",
+    "latex": "E = h\\nu = \\hbar\\omega",
+    "mathml": "<mrow><mi>E</mi><mo>=</mo><mi>h</mi><mo>&#8290;</mo><mi>ν</mi><mo>=</mo><mi>ℏ</mi><mo>&#8290;</mo><mi>ω</mi></mrow>",
+    "ueb": ";,E \"7 H.N \"7 @3H.W",
+    "nemeth": "_% ,E .K H.N .K @H.W _:"
+  },
+  {
+    "name": "quantum/psi_prob: Wave-function probability",
+    "latex": "P(a \\le x \\le b) = \\int_a^b |\\psi(x)|^2\\,dx",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>∣</mi><mo>&#8290;</mo><mi>ψ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><msup><mi>∣</mi><mn>2</mn></msup><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";;;,P\"<A _@< X _@< B\"> \"7 !5A9B_\\.Y\"<X\">_\\9#B;DX;'",
+    "nemeth": "_% ,P(A \"K: X \"K: B) .K !;A^B\"\\.Y(X)\\^2\"DX _:"
+  },
+  {
+    "name": "quantum/schrod_td: Time-dependent Schrödinger",
+    "latex": "i\\hbar\\,\\frac{\\partial \\psi}{\\partial t} = \\hat H \\psi",
+    "mathml": "<mrow><mi>i</mi><mo>&#8290;</mo><mi>ℏ</mi><mspace width=\"0.16666666666666666em\"/><mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>ψ</mi></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mover accent=\"true\"><mi>H</mi><mo>&#x005e;</mo></mover><mi>ψ</mi></mrow>",
+    "ueb": ";;;I@3H(@D.Y./@DT) \"7 ,H\":.Y;'",
+    "nemeth": "_% I@H?@D.Y/@DT# .K \",H<_<].Y _:"
+  },
+  {
+    "name": "quantum/schrod_ti: Time-independent Schrödinger",
+    "latex": "\\hat H \\psi = E \\psi",
+    "mathml": "<mrow><mover accent=\"true\"><mi>H</mi><mo>&#x005e;</mo></mover><mi>ψ</mi><mo>=</mo><mi>E</mi><mo>&#8290;</mo><mi>ψ</mi></mrow>",
+    "ueb": ",H;\":.Y \"7 ,E.Y",
+    "nemeth": "_% \",H<_<].Y .K ,E.Y _:"
+  },
+  {
+    "name": "quantum/spin_pauli_z: Pauli σz",
+    "latex": "\\sigma_z = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}",
+    "mathml": "<mrow><msub><mi>σ</mi><mi>z</mi></msub><mo>=</mo><mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo>)</mo></mrow></mrow>",
+    "ueb": ".S;5Z \"7 ,\"<#A #J,\">,\"<#J \"-#A,\">",
+    "nemeth": "_% .S;Z .K ,(#1 #0\n0 -#1,) _:"
+  },
+  {
+    "name": "quantum/uncertainty: Heisenberg uncertainty",
+    "latex": "\\Delta x\\,\\Delta p \\ge \\frac{\\hbar}{2}",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>Δ</mi><mo>&#8290;</mo><mi>p</mi><mo>≥</mo><mfrac><mi>ℏ</mi><mn>2</mn></mfrac></mrow>",
+    "ueb": ",.DX,.DP _@> ;;(@3H./#B)",
+    "nemeth": "_% .,DX.,DP .1: ?@H/2# _:"
+  },
+  {
+    "name": "quantum/x_op: Position operator",
+    "latex": "\\hat x \\psi(x) = x\\psi(x)",
+    "mathml": "<mrow><mover accent=\"true\"><mi>x</mi><mo>&#x005e;</mo></mover><mi>ψ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mi>x</mi><mo>&#8290;</mo><mi>ψ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "X;\":.Y\"<X\"> \"7 X.Y\"<X\">",
+    "nemeth": "_% \"X<_<].Y(X) .K X.Y(X) _:"
+  },
+  {
+    "name": "relativity/energy_momentum: Energy–momentum relation",
+    "latex": "E^2 = (pc)^2 + (mc^2)^2",
+    "mathml": "<mrow><msup><mi>E</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>(</mo><mrow><mi>p</mi><mo>&#8290;</mo><mi>c</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mrow><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow>",
+    "ueb": ";;;,E9#B \"7 \"<PC\">9#B\"6\"<MC9#B\">9#B;'",
+    "nemeth": "_% ,E^2 .K (PC)^2\"+(MC^2\")^2 _:"
+  },
+  {
+    "name": "relativity/gamma_factor: Lorentz factor γ",
+    "latex": "\\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}",
+    "mathml": "<mrow><mi>γ</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>v</mi><mn>2</mn></msup><mi>/</mi><msup><mi>c</mi><mn>2</mn></msup></mrow></msqrt></mfrac></mrow>",
+    "ueb": ".G \"7 ;(#A./%#A\"-V9#B_/C9#B+)",
+    "nemeth": "_% .G .K ?1/>1-V^2\"_/C^2\"]# _:"
+  },
+  {
+    "name": "relativity/len_contract: Length contraction",
+    "latex": "L = \\frac{L_0}{\\gamma}",
+    "mathml": "<mrow><mi>L</mi><mo>=</mo><mfrac><msub><mi>L</mi><mn>0</mn></msub><mi>γ</mi></mfrac></mrow>",
+    "ueb": ";;;,L \"7 (,L5#J./.G);'",
+    "nemeth": "_% ,L .K ?,L0/.G# _:"
+  },
+  {
+    "name": "relativity/lorentz_t: Lorentz transformation (time)",
+    "latex": "t' = \\gamma\\!\\left(t - \\tfrac{vx}{c^2}\\right)",
+    "mathml": "<mrow><msup><mi>t</mi><mo>′</mo></msup><mo>=</mo><mi>γ</mi><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mrow><mi>t</mi><mo>−</mo><mfrac><mrow><mi>v</mi><mo>&#8290;</mo><mi>x</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;T7 \"7 .G\"<T\"-(VX./C9#B)\">;'",
+    "nemeth": "_% T' .K .G(T-?VX/C^2\"#) _:"
+  },
+  {
+    "name": "relativity/lorentz_x: Lorentz transformation (position)",
+    "latex": "x' = \\gamma(x - vt)",
+    "mathml": "<mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mi>γ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><mi>v</mi><mo>&#8290;</mo><mi>t</mi></mrow><mo>)</mo></mrow></mrow>",
+    "ueb": "X;7 \"7 .G\"<X\"-VT\">",
+    "nemeth": "_% X' .K .G(X-VT) _:"
+  },
+  {
+    "name": "relativity/mc2: Mass-energy equivalence",
+    "latex": "E = mc^2",
+    "mathml": "<mrow><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";;;,E \"7 MC9#B;'",
+    "nemeth": "_% ,E .K MC^2 _:"
+  },
+  {
+    "name": "relativity/rel_E: Relativistic energy",
+    "latex": "E = \\gamma m c^2",
+    "mathml": "<mrow><mi>E</mi><mo>=</mo><mi>γ</mi><mo>&#8290;</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow>",
+    "ueb": ";;;,E \"7 .GMC9#B;'",
+    "nemeth": "_% ,E .K .GMC^2 _:"
+  },
+  {
+    "name": "relativity/rel_p: Relativistic momentum",
+    "latex": "\\vec p = \\gamma m \\vec v",
+    "mathml": "<mrow><mover accent=\"true\"><mi>p</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mi>γ</mi><mo>&#8290;</mo><mi>m</mi><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;P^: \"7 .GMV^:;'",
+    "nemeth": "_% \"P<$O] .K .GM\"V<$O] _:"
+  },
+  {
+    "name": "relativity/schwarz_r: Schwarzschild radius",
+    "latex": "r_s = \\frac{2GM}{c^2}",
+    "mathml": "<mrow><msub><mi>r</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>&#8290;</mo><mi>G</mi><mo>&#8290;</mo><mi>M</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac></mrow>",
+    "ueb": ";;;R5S \"7 (#B,,GM./C9#B);'",
+    "nemeth": "_% R;S .K ?2,G,M/C^2\"# _:"
+  },
+  {
+    "name": "relativity/time_dilate: Time dilation",
+    "latex": "\\Delta t = \\gamma\\,\\Delta t_0",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>t</mi><mo>=</mo><mi>γ</mi><mspace width=\"0.16666666666666666em\"/><mi>Δ</mi><msub><mi>t</mi><mn>0</mn></msub></mrow>",
+    "ueb": ",.DT \"7 .G,.DT;5#J",
+    "nemeth": "_% .,DT .K .G.,DT0 _:"
+  },
+  {
+    "name": "relativity/vel_add: Relativistic velocity addition",
+    "latex": "u' = \\frac{u - v}{1 - uv/c^2}",
+    "mathml": "<mrow><msup><mi>u</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>u</mi><mo>−</mo><mi>v</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>u</mi><mo>&#8290;</mo><mi>v</mi><mo>&#8290;</mo><mi>/</mi><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;U7 \"7 (U\"-V./#A\"-UV_/C9#B);'",
+    "nemeth": "_% U' .K ?U-V/1-UV_/C^2\"# _:"
+  },
+  {
+    "name": "stats/bayes: Bayes' theorem",
+    "latex": "P(A|B) = \\frac{P(B|A)\\,P(A)}{P(B)}",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>A</mi><mo>&#8290;</mo><mi>∣</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>B</mi><mo>&#8290;</mo><mi>∣</mi><mo>&#8290;</mo><mi>A</mi></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mrow><mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>B</mi><mo>)</mo></mrow></mrow></mfrac></mrow>",
+    "ueb": ",,,P\"<A_\\B\"> \"7 ;;(P\"<B_\\A\">P\"<A\">./P\"<B\">),'",
+    "nemeth": "_% ,P(,A\\,B) .K ?,P(,B\\,A),P(,A)/,P(,B)# _:"
+  },
+  {
+    "name": "stats/binomial_pmf: Binomial PMF",
+    "latex": "P(X=k) = \\binom{n}{k} p^k (1-p)^{n-k}",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>X</mi><mo>=</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mi>n</mi></mtr><mtr><mi>k</mi></mtr></mtable><mo>)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow>",
+    "ueb": ";;;,P\"<,X \"7 K\"> \"7 ,\"<N,\">,\"<K,\">P9K\"<#A\"-P\">9<N\"-K>;'",
+    "nemeth": "_% ,P(,X .K K) .K ,(N\nK,)P^K\"(1-P)^N-K _:"
+  },
+  {
+    "name": "stats/chisq: Chi-square statistic",
+    "latex": "\\chi^2 = \\sum_i \\frac{(O_i - E_i)^2}{E_i}",
+    "mathml": "<mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mfrac><msup><mrow><mo>(</mo><mrow><msub><mi>O</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup><msub><mi>E</mi><mi>i</mi></msub></mfrac></mrow>",
+    "ueb": ";;;.&9#B \"7 ,.S5I(\"<,O5I\"-,E5I\">9#B./,E5I);'",
+    "nemeth": "_% .&^2 .K .,S;I\"?(,O;I\"-,E;I\")^2\"/,E;I\"# _:"
+  },
+  {
+    "name": "stats/ci_mean: Confidence interval (mean, σ known)",
+    "latex": "\\bar x \\pm z_{\\alpha/2}\\,\\frac{\\sigma}{\\sqrt{n}}",
+    "mathml": "<mrow><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover><mo>&#177;</mo><msub><mi>z</mi><mrow><mi>&#x03b1;</mi><mo>&#8290;</mo><mi>/</mi><mn>2</mn></mrow></msub><mspace width=\"0.16666666666666666em\"/><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac></mrow>",
+    "ueb": ";;X:_6Z5<.A_/#B>(.S./%N+)",
+    "nemeth": "_% X:+-Z;.A_/2\"?.S/>N]# _:"
+  },
+  {
+    "name": "stats/comb: Combinations",
+    "latex": "C(n,k) = \\binom{n}{k} = \\frac{n!}{k!(n-k)!}",
+    "mathml": "<mrow><mi>C</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo separator=\"true\">,</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mi>n</mi></mtr><mtr><mi>k</mi></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mi>k</mi><mo>!</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;,C\"<N1 K\"> \"7 ,\"<N,\">,\"<K,\"> \"7 (N6./K6\"<N\"-K\">6);'",
+    "nemeth": "_% ,C(N, K) .K ,(N\nK,) .K ?N&/K&(N-K)&# _:"
+  },
+  {
+    "name": "stats/cond_prob: Conditional probability",
+    "latex": "P(A|B) = \\frac{P(A \\cap B)}{P(B)}",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>A</mi><mo>&#8290;</mo><mi>∣</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>A</mi><mo>∩</mo><mi>B</mi></mrow><mo>)</mo></mrow></mrow><mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>B</mi><mo>)</mo></mrow></mrow></mfrac></mrow>",
+    "ueb": ",,,P\"<A_\\B\"> \"7 ;;(P\"<A.8B\">./P\"<B\">),'",
+    "nemeth": "_% ,P(,A\\,B) .K ?,P(,A.%,B)/,P(,B)# _:"
+  },
+  {
+    "name": "stats/correlation: Correlation coefficient",
+    "latex": "\\rho_{XY} = \\frac{\\text{Cov}(X,Y)}{\\sigma_X \\sigma_Y}",
+    "mathml": "<mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>&#8290;</mo><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mrow><mtext >Cov</mtext><mrow><mo>(</mo><mrow><mi>X</mi><mo separator=\"true\">,</mo><mi>Y</mi></mrow><mo>)</mo></mrow></mrow><mrow><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mrow></mfrac></mrow>",
+    "ueb": ";;;.R5<,,XY> \"7 (,COV\"<,X1 ,Y\">./.S5,X.S5,Y);'",
+    "nemeth": "_% .R;,X,Y .K ?,COV(,X, ,Y)/.S;,X\".S;,Y\"# _:"
+  },
+  {
+    "name": "stats/covariance: Covariance",
+    "latex": "\\text{Cov}(X,Y) = E[(X - \\mu_X)(Y - \\mu_Y)]",
+    "mathml": "<mrow><mtext >Cov</mtext><mrow><mo>(</mo><mrow><mi>X</mi><mo separator=\"true\">,</mo><mi>Y</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>E</mi><mo>&#8290;</mo><mrow><mo>[</mo><mrow><mrow><mo>(</mo><mrow><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub></mrow><mo>)</mo></mrow></mrow><mo>]</mo></mrow></mrow>",
+    "ueb": ";;;,COV\"<,X1 ,Y\"> \"7 ,E.<\"<,X\"-.M5,X\">\"<,Y\"-.M5,Y\">.>;'",
+    "nemeth": "_% ,COV(,X, ,Y) .K ,E@((,X-.M;,X\")(,Y-.M;,Y\")@) _:"
+  },
+  {
+    "name": "stats/exp_pdf: Exponential PDF",
+    "latex": "f(x) = \\lambda e^{-\\lambda x}, \\quad x \\ge 0",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mi>λ</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi><mo>&#8290;</mo><mi>x</mi></mrow></msup><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>x</mi><mo>≥</mo><mn>0</mn></mrow>",
+    "ueb": ";;;F\"<X\"> \"7 .LE9<\"-.LX>1 X _@> #J;'",
+    "nemeth": "_% F(X) .K .LE^-.LX, X .1: #0 _:"
+  },
+  {
+    "name": "stats/exp_val: Expected value",
+    "latex": "E[X] = \\sum_x x\\,P(X=x) = \\int x\\,f(x)\\,dx",
+    "mathml": "<mrow><mi>E</mi><mo>&#8290;</mo><mrow><mo>[</mo><mi>X</mi><mo>]</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>x</mi></msub><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>X</mi><mo>=</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>∫</mo><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";;;,E.<,X.> \"7 ,.S5XX,P\"<,X \"7 X\"> \"7 !X F\"<X\">DX;'",
+    "nemeth": "_% ,E@(,X@) .K .,S;X\"X,P(,X .K X) .K !XF(X)DX _:"
+  },
+  {
+    "name": "stats/geom_pmf: Geometric PMF",
+    "latex": "P(X=k) = (1-p)^{k-1} p",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>X</mi><mo>=</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>=</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>p</mi></mrow>",
+    "ueb": ",P\"<,X \"7 ;K\"> \"7 \"<#A\"-P\">9<K\"-#A>P",
+    "nemeth": "_% ,P(,X .K K) .K (1-P)^K-1\"P _:"
+  },
+  {
+    "name": "stats/linreg: Linear regression",
+    "latex": "\\hat y = \\beta_0 + \\beta_1 x",
+    "mathml": "<mrow><mover accent=\"true\"><mi>y</mi><mo>&#x005e;</mo></mover><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>x</mi></mrow>",
+    "ueb": ";;;Y\": \"7 .B5#J\"6.B5#AX;'",
+    "nemeth": "_% \"Y<_<] .K .B0+.B1X _:"
+  },
+  {
+    "name": "stats/lse_slope: Least-squares slope",
+    "latex": "\\hat\\beta_1 = \\frac{\\sum_i (x_i - \\bar x)(y_i - \\bar y)}{\\sum_i (x_i - \\bar x)^2}",
+    "mathml": "<mrow><msub><mover accent=\"true\"><mi>β</mi><mo>&#x005e;</mo></mover><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover></mrow><mo>)</mo></mrow><mo>&#8290;</mo><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover accent=\"true\"><mi>y</mi><mo>&#x00af;</mo></mover></mrow><mo>)</mo></mrow></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow>",
+    "ueb": ";;;<.B\":>5#A \"7 (,.S5I\"<X5I\"-X:\">\"<Y5I\"-Y:\">./,.S5I\"<X5I\"-X:\">9#B);'",
+    "nemeth": "_% \".B<_<]1 .K ?.,S;I\"(X;I\"-X:)(Y;I\"-Y:)/.,S;I\"(X;I\"-X:)^2\"# _:"
+  },
+  {
+    "name": "stats/mean: Mean",
+    "latex": "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i",
+    "mathml": "<mrow><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>x</mi><mi>i</mi></msub></mrow>",
+    "ueb": ";;;X: \"7 (#A./N),.S5<I\"7#A>9NX5I;'",
+    "nemeth": "_% X: .K ?1/N#.,S;I ;.K #1^N\"X;I _:"
+  },
+  {
+    "name": "stats/normal_pdf: Normal PDF",
+    "latex": "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\,e^{-\\,(x-\\mu)^2 / (2\\sigma^2)}",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi></mrow></msqrt></mrow></mfrac><mspace width=\"0.16666666666666666em\"/><msup><mi>e</mi><mrow><mo>−</mo><mspace width=\"0.16666666666666666em\"/><msup><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup><mi>/</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow></msup></mrow>",
+    "ueb": "F\"<X\"> \"7 ;(#A./.S%#B.P+)E9<\"-\"<X\"-.M\">9#B_/\"<#B.S9#B\">>",
+    "nemeth": "_% F(X) .K ?1/.S>2.P]#E^-(X-.M)^^2^_/(2.S^^2^) _:"
+  },
+  {
+    "name": "stats/perm: Permutations",
+    "latex": "P(n,k) = \\frac{n!}{(n-k)!}",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo separator=\"true\">,</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mrow><mo>(</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;,P\"<N1 K\"> \"7 (N6./\"<N\"-K\">6);'",
+    "nemeth": "_% ,P(N, K) .K ?N&/(N-K)&# _:"
+  },
+  {
+    "name": "stats/poisson_pmf: Poisson PMF",
+    "latex": "P(X=k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>X</mi><mo>=</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>λ</mi><mi>k</mi></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ";;;,P\"<,X \"7 K\"> \"7 (.L9KE9<\"-.L>./K6);'",
+    "nemeth": "_% ,P(,X .K K) .K ?.L^K\"E^-.L\"/K&# _:"
+  },
+  {
+    "name": "stats/stddev: Standard deviation (sample)",
+    "latex": "s = \\sqrt{\\tfrac{1}{n-1}\\sum_{i=1}^{n} (x_i - \\bar x)^2}",
+    "mathml": "<mrow><mi>s</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow>",
+    "ueb": ";;;S \"7 %(#A./N\"-#A),.S5<I\"7#A>9N\"<X5I\"-X:\">9#B+;'",
+    "nemeth": "_% S .K >?1/N-1#.,S;I ;.K #1^N\"(X;I\"-X:)^2\"] _:"
+  },
+  {
+    "name": "stats/stderr: Standard error of mean",
+    "latex": "\\text{SE} = \\frac{\\sigma}{\\sqrt{n}}",
+    "mathml": "<mrow><mtext >SE</mtext><mo>=</mo><mfrac><mi>σ</mi><msqrt><mi>n</mi></msqrt></mfrac></mrow>",
+    "ueb": ",,SE \"7 ;;(.S./%N+)",
+    "nemeth": "_% ,,SE .K ?.S/>N]# _:"
+  },
+  {
+    "name": "stats/stdnormal: Standard normal PDF",
+    "latex": "\\phi(z) = \\frac{1}{\\sqrt{2\\pi}}\\,e^{-z^2/2}",
+    "mathml": "<mrow><mi>ϕ</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi></mrow></msqrt></mfrac><mspace width=\"0.16666666666666666em\"/><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup></mrow>",
+    "ueb": ".F\"<Z\"> \"7 ;(#A./%#B.P+)E9<\"-Z9#B_/#B>",
+    "nemeth": "_% .F(Z) .K ?1/>2.P]#E^-Z^^2^_/2 _:"
+  },
+  {
+    "name": "stats/tstat: t-statistic",
+    "latex": "t = \\frac{\\bar x - \\mu_0}{s/\\sqrt{n}}",
+    "mathml": "<mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover><mo>−</mo><msub><mi>μ</mi><mn>0</mn></msub></mrow><mrow><mi>s</mi><mo>&#8290;</mo><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow>",
+    "ueb": ";;;T \"7 (X:\"-.M5#J./S_/%N+);'",
+    "nemeth": "_% T .K ?X:-.M0/S_/>N]# _:"
+  },
+  {
+    "name": "stats/uniform_pdf: Uniform PDF",
+    "latex": "f(x) = \\frac{1}{b-a}, \\quad a \\le x \\le b",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>a</mi><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>b</mi></mrow>",
+    "ueb": ";;;F\"<X\"> \"7 (#A./B\"-A)1 A _@< X _@< B;'",
+    "nemeth": "_% F(X) .K ?1/B-A#, A \"K: X \"K: B _:"
+  },
+  {
+    "name": "stats/var_def: Variance (definition)",
+    "latex": "\\text{Var}(X) = E[(X - E[X])^2] = E[X^2] - E[X]^2",
+    "mathml": "<mrow><mtext >Var</mtext><mrow><mo>(</mo><mi>X</mi><mo>)</mo></mrow><mo>=</mo><mi>E</mi><mo>&#8290;</mo><mrow><mo>[</mo><msup><mrow><mo>(</mo><mrow><mi>X</mi><mo>−</mo><mi>E</mi><mo>&#8290;</mo><mrow><mo>[</mo><mi>X</mi><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow><mo>=</mo><mi>E</mi><mo>&#8290;</mo><mrow><mo>[</mo><msup><mi>X</mi><mn>2</mn></msup><mo>]</mo></mrow><mo>−</mo><mi>E</mi><mo>&#8290;</mo><msup><mrow><mo>[</mo><mi>X</mi><mo>]</mo></mrow><mn>2</mn></msup></mrow>",
+    "ueb": ";;;,VAR\"<,X\"> \"7 ,E.<\"<,X\"-,E.<,X.>\">9#B.> \"7 ,E.<,X9#B.>\"-,E.<,X.>9#B;'",
+    "nemeth": "_% ,VAR(,X) .K ,E@((,X-,E@(,X@))^2\"@) .K ,E@(,X^2\"@)-,E@(,X@)^2 _:"
+  },
+  {
+    "name": "stats/variance: Variance (sample)",
+    "latex": "s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n} (x_i - \\bar x)^2",
+    "mathml": "<mrow><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow>",
+    "ueb": ";;;S9#B \"7 (#A./N\"-#A),.S5<I\"7#A>9N\"<X5I\"-X:\">9#B;'",
+    "nemeth": "_% S^2 .K ?1/N-1#.,S;I ;.K #1^N\"(X;I\"-X:)^2 _:"
+  },
+  {
+    "name": "stats/zscore: Z-score",
+    "latex": "z = \\frac{x - \\mu}{\\sigma}",
+    "mathml": "<mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow>",
+    "ueb": ";;;Z \"7 (X\"-.M./.S);'",
+    "nemeth": "_% Z .K ?X-.M/.S# _:"
+  },
+  {
+    "name": "thermo/U_ideal: Internal energy of ideal gas",
+    "latex": "U = \\tfrac{f}{2} n R T",
+    "mathml": "<mrow><mi>U</mi><mo>=</mo><mfrac><mi>f</mi><mn>2</mn></mfrac><mi>n</mi><mo>&#8290;</mo><mi>R</mi><mo>&#8290;</mo><mi>T</mi></mrow>",
+    "ueb": ";;;,U \"7 (F./#B)N,,RT;'",
+    "nemeth": "_% ,U .K ?F/2#N,R,T _:"
+  },
+  {
+    "name": "thermo/boltz_dist: Boltzmann distribution",
+    "latex": "P(E) \\propto e^{-E/(k_B T)}",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mrow><mo>(</mo><mi>E</mi><mo>)</mo></mrow><mo>∝</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>E</mi><mo>&#8290;</mo><mi>/</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi></mrow><mo>)</mo></mrow></mrow></msup></mrow>",
+    "ueb": ",P\"<,E\"> _\"7 ;;E9<\"-,E_/\"<K5,B,T\">>",
+    "nemeth": "_% ,P(,E) _= E^-,E_/(K^;,B^,T) _:"
+  },
+  {
+    "name": "thermo/carnot_eta: Carnot efficiency",
+    "latex": "\\eta = 1 - \\frac{T_C}{T_H}",
+    "mathml": "<mrow><mi>η</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>T</mi><mi>C</mi></msub><msub><mi>T</mi><mi>H</mi></msub></mfrac></mrow>",
+    "ueb": ".: \"7 #A\"-(,T5,C./,T5,H)",
+    "nemeth": "_% .: .K #1-?,T;,C\"/,T;,H\"# _:"
+  },
+  {
+    "name": "thermo/delta_g_rxn: Δ G of reaction",
+    "latex": "\\Delta G = \\Delta H - T\\Delta S",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>G</mi><mo>=</mo><mi>Δ</mi><mo>&#8290;</mo><mi>H</mi><mo>−</mo><mi>T</mi><mo>&#8290;</mo><mi>Δ</mi><mo>&#8290;</mo><mi>S</mi></mrow>",
+    "ueb": ",,,.DG \"7 .DH\"-T.DS,'",
+    "nemeth": "_% .,D,G .K .,D,H-,T.,D,S _:"
+  },
+  {
+    "name": "thermo/enthalpy: Enthalpy",
+    "latex": "H = U + PV",
+    "mathml": "<mrow><mi>H</mi><mo>=</mo><mi>U</mi><mo>+</mo><mi>P</mi><mo>&#8290;</mo><mi>V</mi></mrow>",
+    "ueb": ";,H \"7 ,U\"6,,PV",
+    "nemeth": "_% ,H .K ,U+,P,V _:"
+  },
+  {
+    "name": "thermo/entropy_change: Entropy change",
+    "latex": "\\Delta S = \\int \\frac{dQ_{\\text{rev}}}{T}",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>S</mi><mo>=</mo><mo>∫</mo><mfrac><mrow><mi>d</mi><msub><mi>Q</mi><mtext >rev</mtext></msub></mrow><mi>T</mi></mfrac></mrow>",
+    "ueb": ",,.DS \"7 ;;!(D,Q5<REV>./,T)",
+    "nemeth": "_% .,D,S .K !?D,Q;REV\"/,T# _:"
+  },
+  {
+    "name": "thermo/first_law: First law of thermodynamics",
+    "latex": "\\Delta U = Q - W",
+    "mathml": "<mrow><mi>Δ</mi><mo>&#8290;</mo><mi>U</mi><mo>=</mo><mi>Q</mi><mo>−</mo><mi>W</mi></mrow>",
+    "ueb": ",,.DU \"7 ,Q\"-,W",
+    "nemeth": "_% .,D,U .K ,Q-,W _:"
+  },
+  {
+    "name": "thermo/fourier_heat: Fourier heat conduction",
+    "latex": "q = -k\\nabla T",
+    "mathml": "<mrow><mi>q</mi><mo>=</mo><mo>−</mo><mi>k</mi><mo>&#8290;</mo><mi>∇</mi><mo>&#8290;</mo><mi>T</mi></mrow>",
+    "ueb": ";Q \"7 \"-K^D,T",
+    "nemeth": "_% Q .K -K.$,T _:"
+  },
+  {
+    "name": "thermo/gibbs: Gibbs free energy",
+    "latex": "G = H - TS",
+    "mathml": "<mrow><mi>G</mi><mo>=</mo><mi>H</mi><mo>−</mo><mi>T</mi><mo>&#8290;</mo><mi>S</mi></mrow>",
+    "ueb": ";,G \"7 ,H\"-,,TS",
+    "nemeth": "_% ,G .K ,H-,T,S _:"
+  },
+  {
+    "name": "thermo/heat_q: Heat (specific heat)",
+    "latex": "Q = mc\\Delta T",
+    "mathml": "<mrow><mi>Q</mi><mo>=</mo><mi>m</mi><mo>&#8290;</mo><mi>c</mi><mo>&#8290;</mo><mi>Δ</mi><mo>&#8290;</mo><mi>T</mi></mrow>",
+    "ueb": ";,Q \"7 MC,,.DT",
+    "nemeth": "_% ,Q .K MC.,D,T _:"
+  },
+  {
+    "name": "thermo/ideal_gas: Ideal gas law",
+    "latex": "PV = nRT",
+    "mathml": "<mrow><mi>P</mi><mo>&#8290;</mo><mi>V</mi><mo>=</mo><mi>n</mi><mo>&#8290;</mo><mi>R</mi><mo>&#8290;</mo><mi>T</mi></mrow>",
+    "ueb": ",,PV \"7 N,,RT",
+    "nemeth": "_% ,P,V .K N,R,T _:"
+  },
+  {
+    "name": "thermo/max_boltz_v: Maxwell–Boltzmann speed",
+    "latex": "f(v) = 4\\pi n\\!\\left(\\tfrac{m}{2\\pi k_B T}\\right)^{\\!3/2}\\!v^2 e^{-mv^2/(2k_B T)}",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow><mo>=</mo><mn>4</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><mo>&#8290;</mo><mi>n</mi><mspace width=\"-0.16666666666666666em\"/><msup><mrow><mo>(</mo><mfrac><mi>m</mi><mrow><mn>2</mn><mo>&#8290;</mo><mi>&#x03c0;</mi><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi></mrow></mfrac><mo>)</mo></mrow><mrow><mspace width=\"-0.16666666666666666em\"/><mn>3</mn><mo>&#8290;</mo><mi>/</mi><mn>2</mn></mrow></msup><mspace width=\"-0.16666666666666666em\"/><msup><mi>v</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup><mi>/</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mn>2</mn><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi></mrow><mo>)</mo></mrow></mrow></msup></mrow>",
+    "ueb": "F\"<V\"> \"7 #D.PN\"<(M./#B.PK5,B,T)\">9<#C_/#B>V9#B;E9<\"-MV9#B_/\"<#BK5,B,T\">>",
+    "nemeth": "_% F(V) .K #4.PN(?M/2.PK;,B\",T#)^3_/2\"V^2\"E^-MV^^2^_/(2K^;,B^,T) _:"
+  },
+  {
+    "name": "thermo/second_law: Second law (entropy)",
+    "latex": "\\Delta S_{\\text{universe}} \\ge 0",
+    "mathml": "<mrow><mi>Δ</mi><msub><mi>S</mi><mtext >universe</mtext></msub><mo>≥</mo><mn>0</mn></mrow>",
+    "ueb": ";;,,.DS5<UNIVERSE> _@> #J",
+    "nemeth": "_% .,D,S;UNIVERSE .1: #0 _:"
+  },
+  {
+    "name": "thermo/stefan_boltz: Stefan–Boltzmann",
+    "latex": "j = \\sigma T^4",
+    "mathml": "<mrow><mi>j</mi><mo>=</mo><mi>σ</mi><msup><mi>T</mi><mn>4</mn></msup></mrow>",
+    "ueb": ";;;J \"7 .S,T9#D;'",
+    "nemeth": "_% J .K .S,T^4 _:"
+  },
+  {
+    "name": "thermo/wien: Wien's displacement law",
+    "latex": "\\lambda_{\\max} T = b",
+    "mathml": "<mrow><msub><mi>λ</mi><mo>max</mo></msub><mi>T</mi><mo>=</mo><mi>b</mi></mrow>",
+    "ueb": ".L;5MAX,T \"7 ;B",
+    "nemeth": "_% .L;MAX\",T .K B _:"
+  },
+  {
+    "name": "trig/arc_length: Arc length",
+    "latex": "s = r\\theta",
+    "mathml": "<mrow><mi>s</mi><mo>=</mo><mi>r</mi><mo>&#8290;</mo><mi>θ</mi></mrow>",
+    "ueb": ";S \"7 R.?",
+    "nemeth": "_% S .K R.? _:"
+  },
+  {
+    "name": "trig/cart_polar: Cartesian to polar",
+    "latex": "r = \\sqrt{x^2 + y^2},\\quad \\theta = \\arctan\\!\\left(\\tfrac{y}{x}\\right)",
+    "mathml": "<mrow><mi>r</mi><mo>=</mo><msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>θ</mi><mo>=</mo><mo>arctan</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mi>y</mi><mi>x</mi></mfrac><mo>)</mo></mrow></mrow>",
+    "ueb": ";;;R \"7 %X9#B\"6Y9#B+1 .? \"7 ARCTAN\"<(Y./X)\">;'",
+    "nemeth": "_% R .K >X^2\"+Y^2\"], .? .K ARCTAN (?Y/X#) _:"
+  },
+  {
+    "name": "trig/cossum: Cosine of sum",
+    "latex": "\\cos(\\alpha \\pm \\beta) = \\cos\\alpha\\cos\\beta \\mp \\sin\\alpha\\sin\\beta",
+    "mathml": "<mrow><mo>cos</mo><mrow><mo>(</mo><mrow><mi>&#x03b1;</mi><mo>&#177;</mo><mi>β</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>cos</mo><mi>&#x03b1;</mi><mo>cos</mo><mi>β</mi><mo>∓</mo><mo>sin</mo><mi>&#x03b1;</mi><mo>sin</mo><mi>β</mi></mrow>",
+    "ueb": "COS\"<.A_6.B\"> \"7 COS.ACOS.B_-S9.AS9.B",
+    "nemeth": "_% COS (.A+-.B) .K COS .ACOS .B-+SIN .ASIN .B _:"
+  },
+  {
+    "name": "trig/deg_rad: Degrees ↔ radians",
+    "latex": "\\theta_{\\text{rad}} = \\theta_{\\text{deg}} \\cdot \\frac{\\pi}{180}",
+    "mathml": "<mrow><msub><mi>θ</mi><mtext >rad</mtext></msub><mo>=</mo><msub><mi>θ</mi><mtext >deg</mtext></msub><mo>⋅</mo><mfrac><mi>&#x03c0;</mi><mn>180</mn></mfrac></mrow>",
+    "ueb": ";;;.?5<RAD> \"7 .?5DEG\"4(.P./#AHJ);'",
+    "nemeth": "_% .?;RAD .K .?;DEG\"*?.P/180# _:"
+  },
+  {
+    "name": "trig/doubcos: Double-angle cosine",
+    "latex": "\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta = 2\\cos^2\\theta - 1 = 1 - 2\\sin^2\\theta",
+    "mathml": "<mrow><mo>cos</mo><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>θ</mi></mrow><mo>)</mo></mrow><mo>=</mo><msup><mo>cos</mo><mn>2</mn></msup><mi>θ</mi><mo>−</mo><msup><mo>sin</mo><mn>2</mn></msup><mi>θ</mi><mo>=</mo><mn>2</mn><msup><mo>cos</mo><mn>2</mn></msup><mi>θ</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mo>sin</mo><mn>2</mn></msup><mi>θ</mi></mrow>",
+    "ueb": "COS\"<#B.?\"> \"7 COS;9#B.?\"-SIN9#B.? \"7 #B;COS9#B.?\"-#A \"7 #A\"-#BSIN9#B.?",
+    "nemeth": "_% COS (2.?) .K COS^2 .?-SIN^2 .? .K #2COS^2 .?-1 .K #1-2SIN^2 .? _:"
+  },
+  {
+    "name": "trig/doubsin: Double-angle sine",
+    "latex": "\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta",
+    "mathml": "<mrow><mo>sin</mo><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>θ</mi></mrow><mo>)</mo></mrow><mo>=</mo><mn>2</mn><mo>sin</mo><mi>θ</mi><mo>cos</mo><mi>θ</mi></mrow>",
+    "ueb": "S9\"<#B.?\"> \"7 #BSIN.?COS.?",
+    "nemeth": "_% SIN (2.?) .K #2SIN .?COS .? _:"
+  },
+  {
+    "name": "trig/doubtan: Double-angle tangent",
+    "latex": "\\tan(2\\theta) = \\frac{2\\tan\\theta}{1 - \\tan^2\\theta}",
+    "mathml": "<mrow><mo>tan</mo><mrow><mo>(</mo><mrow><mn>2</mn><mo>&#8290;</mo><mi>θ</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mo>tan</mo><mi>θ</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mo>tan</mo><mn>2</mn></msup><mi>θ</mi></mrow></mfrac></mrow>",
+    "ueb": "TAN\"<#B.?\"> \"7 ;(#BTAN.?./#A\"-TAN9#B.?)",
+    "nemeth": "_% TAN (2.?) .K ?2TAN .?/1-TAN^2 .?# _:"
+  },
+  {
+    "name": "trig/halfcos: Half-angle cosine",
+    "latex": "\\cos\\!\\left(\\tfrac{\\theta}{2}\\right) = \\pm\\sqrt{\\tfrac{1+\\cos\\theta}{2}}",
+    "mathml": "<mrow><mo>cos</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mi>θ</mi><mn>2</mn></mfrac><mo>)</mo></mrow><mo>=</mo><mo>&#177;</mo><msqrt><mfrac><mrow><mn>1</mn><mo>+</mo><mo>cos</mo><mi>θ</mi></mrow><mn>2</mn></mfrac></msqrt></mrow>",
+    "ueb": ";;;COS\"<(.?./#B)\"> \"7 _6%(#A\"6COS.?./#B)+;'",
+    "nemeth": "_% COS (?.?/2#) .K +->?1+COS .?/2#] _:"
+  },
+  {
+    "name": "trig/halfsin: Half-angle sine",
+    "latex": "\\sin\\!\\left(\\tfrac{\\theta}{2}\\right) = \\pm\\sqrt{\\tfrac{1-\\cos\\theta}{2}}",
+    "mathml": "<mrow><mo>sin</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mi>θ</mi><mn>2</mn></mfrac><mo>)</mo></mrow><mo>=</mo><mo>&#177;</mo><msqrt><mfrac><mrow><mn>1</mn><mo>−</mo><mo>cos</mo><mi>θ</mi></mrow><mn>2</mn></mfrac></msqrt></mrow>",
+    "ueb": ";;;SIN\"<(.?./#B)\"> \"7 _6%(#A\"-COS.?./#B)+;'",
+    "nemeth": "_% SIN (?.?/2#) .K +->?1-COS .?/2#] _:"
+  },
+  {
+    "name": "trig/law_cosines: Law of cosines",
+    "latex": "c^2 = a^2 + b^2 - 2ab\\cos C",
+    "mathml": "<mrow><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mo>&#8290;</mo><mi>a</mi><mo>&#8290;</mo><mi>b</mi><mo>cos</mo><mi>C</mi></mrow>",
+    "ueb": ";;;C9#B \"7 A9#B\"6B9#B\"-#B;AB COS,C;'",
+    "nemeth": "_% C^2 .K A^2\"+B^2\"-2ABCOS ,C _:"
+  },
+  {
+    "name": "trig/law_sines: Law of sines",
+    "latex": "\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}",
+    "mathml": "<mrow><mfrac><mi>a</mi><mrow><mo>sin</mo><mi>A</mi></mrow></mfrac><mo>=</mo><mfrac><mi>b</mi><mrow><mo>sin</mo><mi>B</mi></mrow></mfrac><mo>=</mo><mfrac><mi>c</mi><mrow><mo>sin</mo><mi>C</mi></mrow></mfrac></mrow>",
+    "ueb": ";;;(A./SIN,A) \"7 (B./SIN,B) \"7 (C./SIN,C);'",
+    "nemeth": "_% ?A/SIN ,A# .K ?B/SIN ,B# .K ?C/SIN ,C# _:"
+  },
+  {
+    "name": "trig/polar_xy: Polar to Cartesian",
+    "latex": "x = r\\cos\\theta,\\quad y = r\\sin\\theta",
+    "mathml": "<mrow><mi>x</mi><mo>=</mo><mi>r</mi><mo>cos</mo><mi>θ</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>y</mi><mo>=</mo><mi>r</mi><mo>sin</mo><mi>θ</mi></mrow>",
+    "ueb": ";;;X \"7 R COS.?1 Y \"7 R SIN.?;'",
+    "nemeth": "_% X .K RCOS .?, Y .K RSIN .? _:"
+  },
+  {
+    "name": "trig/prod_to_sum: Product to sum (sin·cos)",
+    "latex": "\\sin A \\cos B = \\tfrac{1}{2}\\bigl[\\sin(A+B) + \\sin(A-B)\\bigr]",
+    "mathml": "<mrow><mo>sin</mo><mi>A</mi><mo>cos</mo><mi>B</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>[</mo><mo>sin</mo><mrow><mo>(</mo><mrow><mi>A</mi><mo>+</mo><mi>B</mi></mrow><mo>)</mo></mrow><mo>+</mo><mo>sin</mo><mrow><mo>(</mo><mrow><mi>A</mi><mo>−</mo><mi>B</mi></mrow><mo>)</mo></mrow><mo>]</mo></mrow>",
+    "ueb": "S9,A COS,B \"7 #A/B.<SIN\"<,A\"6,B\">\"6SIN\"<,A\"-,B\">.>",
+    "nemeth": "_% SIN ,ACOS ,B .K ?1/2#@(SIN (,A+,B)+SIN (,A-,B)@) _:"
+  },
+  {
+    "name": "trig/pyth_id2: Pythagorean identity (tan)",
+    "latex": "1 + \\tan^2\\theta = \\sec^2\\theta",
+    "mathml": "<mrow><mn>1</mn><mo>+</mo><msup><mo>tan</mo><mn>2</mn></msup><mi>θ</mi><mo>=</mo><msup><mo>sec</mo><mn>2</mn></msup><mi>θ</mi></mrow>",
+    "ueb": "#A\"6TAN9#B.? \"7 SEC;9#B.?",
+    "nemeth": "_% #1+TAN^2 .? .K SEC^2 .? _:"
+  },
+  {
+    "name": "trig/pyth_id3: Pythagorean identity (cot)",
+    "latex": "1 + \\cot^2\\theta = \\csc^2\\theta",
+    "mathml": "<mrow><mn>1</mn><mo>+</mo><msup><mo>cot</mo><mn>2</mn></msup><mi>θ</mi><mo>=</mo><msup><mo>csc</mo><mn>2</mn></msup><mi>θ</mi></mrow>",
+    "ueb": "#A\"6COT9#B.? \"7 CSC;9#B.?",
+    "nemeth": "_% #1+COT^2 .? .K CSC^2 .? _:"
+  },
+  {
+    "name": "trig/pyth_id: Pythagorean identity",
+    "latex": "\\sin^2\\theta + \\cos^2\\theta = 1",
+    "mathml": "<mrow><msup><mo>sin</mo><mn>2</mn></msup><mi>θ</mi><mo>+</mo><msup><mo>cos</mo><mn>2</mn></msup><mi>θ</mi><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": "S9;9#B.?\"6COS9#B.? \"7 #A",
+    "nemeth": "_% SIN^2 .?+COS^2 .? .K #1 _:"
+  },
+  {
+    "name": "trig/sinsum: Sine of sum",
+    "latex": "\\sin(\\alpha \\pm \\beta) = \\sin\\alpha\\cos\\beta \\pm \\cos\\alpha\\sin\\beta",
+    "mathml": "<mrow><mo>sin</mo><mrow><mo>(</mo><mrow><mi>&#x03b1;</mi><mo>&#177;</mo><mi>β</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>sin</mo><mi>&#x03b1;</mi><mo>cos</mo><mi>β</mi><mo>&#177;</mo><mo>cos</mo><mi>&#x03b1;</mi><mo>sin</mo><mi>β</mi></mrow>",
+    "ueb": "S9\"<.A_6.B\"> \"7 S9.ACOS.B_6COS.AS9.B",
+    "nemeth": "_% SIN (.A+-.B) .K SIN .ACOS .B+-COS .ASIN .B _:"
+  },
+  {
+    "name": "trig/sum_to_prod: Sum to product (sin)",
+    "latex": "\\sin A + \\sin B = 2\\sin\\!\\left(\\tfrac{A+B}{2}\\right)\\cos\\!\\left(\\tfrac{A-B}{2}\\right)",
+    "mathml": "<mrow><mo>sin</mo><mi>A</mi><mo>+</mo><mo>sin</mo><mi>B</mi><mo>=</mo><mn>2</mn><mo>sin</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mrow><mi>A</mi><mo>+</mo><mi>B</mi></mrow><mn>2</mn></mfrac><mo>)</mo></mrow><mo>cos</mo><mspace width=\"-0.16666666666666666em\"/><mrow><mo>(</mo><mfrac><mrow><mi>A</mi><mo>−</mo><mi>B</mi></mrow><mn>2</mn></mfrac><mo>)</mo></mrow></mrow>",
+    "ueb": "S9,A\"6SIN,B \"7 #BSIN\"<(,A\"6,B./#B)\">COS\"<(,A\"-,B./#B)\">",
+    "nemeth": "_% SIN ,A+SIN ,B .K #2SIN (?,A+,B/2#)COS (?,A-,B/2#) _:"
+  },
+  {
+    "name": "trig/tansum: Tangent of sum",
+    "latex": "\\tan(\\alpha \\pm \\beta) = \\frac{\\tan\\alpha \\pm \\tan\\beta}{1 \\mp \\tan\\alpha\\tan\\beta}",
+    "mathml": "<mrow><mo>tan</mo><mrow><mo>(</mo><mrow><mi>&#x03b1;</mi><mo>&#177;</mo><mi>β</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mo>tan</mo><mi>&#x03b1;</mi><mo>&#177;</mo><mo>tan</mo><mi>β</mi></mrow><mrow><mn>1</mn><mo>∓</mo><mo>tan</mo><mi>&#x03b1;</mi><mo>tan</mo><mi>β</mi></mrow></mfrac></mrow>",
+    "ueb": "TAN\"<.A_6.B\"> \"7 ;;(TAN.A_6TAN.B./#A_-TAN.ATAN.B)",
+    "nemeth": "_% TAN (.A+-.B) .K ?TAN .A+-TAN .B/1-+TAN .ATAN .B# _:"
+  },
+  {
+    "name": "trig/tri_area: Triangle area (SAS)",
+    "latex": "\\text{Area} = \\tfrac{1}{2}ab\\sin C",
+    "mathml": "<mrow><mtext >Area</mtext><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><mo>&#8290;</mo><mi>b</mi><mo>sin</mo><mi>C</mi></mrow>",
+    "ueb": ",>EA \"7 #A/B;AB S9,C",
+    "nemeth": "_% ,AREA .K ?1/2#ABSIN ,C _:"
+  },
+  {
+    "name": "typed: 4 pi squared",
+    "latex": "4\\pi^2",
+    "mathml": "<mrow><mn>4</mn><mo>&#8290;</mo><msup><mi>&#x03c0;</mi><mn>2</mn></msup></mrow>",
+    "ueb": "#D.P9#B",
+    "nemeth": "_% #4.P^2 _:"
+  },
+  {
+    "name": "typed: absolute value",
+    "latex": "|x-3|<2",
+    "mathml": "<mrow><mi>∣</mi><mo>&#8290;</mo><mi>x</mi><mo>−</mo><mn>3</mn><mo>&#8290;</mo><mi>∣</mi><mo>&lt;</mo><mn>2</mn></mrow>",
+    "ueb": "_\\X\"-#C_\\@< #B",
+    "nemeth": "_% \\X-3\\ \"K #2 _:"
+  },
+  {
+    "name": "typed: absolute value left/right",
+    "latex": "\\left|x\\right|\\geq 0",
+    "mathml": "<mrow><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mo>≥</mo><mn>0</mn></mrow>",
+    "ueb": "_\\X_\\ _@> #J",
+    "nemeth": "_% \\X\\ .1: #0 _:"
+  },
+  {
+    "name": "typed: bar",
+    "latex": "\\bar{x}",
+    "mathml": "<mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover>",
+    "ueb": "X;:",
+    "nemeth": "_% X: _:"
+  },
+  {
+    "name": "typed: binomial",
+    "latex": "\\binom{n}{k}=\\frac{n!}{k!(n-k)!}",
+    "mathml": "<mrow><mrow><mo>(</mo><mtable><mtr><mi>n</mi></mtr><mtr><mi>k</mi></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mo>!</mo></mrow><mrow><mi>k</mi><mo>!</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>!</mo></mrow></mfrac></mrow>",
+    "ueb": ",\"<N,\">,\"<K,\"> \"7 ;;(N6./K6\"<N\"-K\">6)",
+    "nemeth": "_% ,(;N\nK,) .K ?N&/K&(N-K)&# _:"
+  },
+  {
+    "name": "typed: bmatrix",
+    "latex": "\\begin{bmatrix}1&0\\\\0&1\\end{bmatrix}",
+    "mathml": "<mrow><mo>[</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow>",
+    "ueb": ",.<#A #J,.>,.<#J #A,.>",
+    "nemeth": "_% ,@(#1 #0\n0 #1,@) _:"
+  },
+  {
+    "name": "typed: cases",
+    "latex": "f(x)=\\begin{cases}x&x\\ge0\\\\-x&x<0\\end{cases}",
+    "mathml": "<mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>{</mo><mtable columnalign=\"left left left left left left left left left left \"><mtr><mtd><mi>x</mi></mtd><mtd><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>x</mi></mrow></mtd><mtd><mrow><mi>x</mi><mo>&lt;</mo><mn>0</mn></mrow></mtd></mtr></mtable></mrow></mrow>",
+    "ueb": ";;;F\"<X\"> \"7 _<,X X _@> #J,,\"-X X @< #J,;'",
+    "nemeth": "_% F(X) .K .(X X .1: #0\n-X X \"K #0 _:"
+  },
+  {
+    "name": "typed: cdots",
+    "latex": "1\\cdot2\\cdots n",
+    "mathml": "<mrow><mn>1</mn><mo>⋅</mo><mn>2</mn><mo>&#8290;</mo><mi>⋯</mi><mo>&#8290;</mo><mi>n</mi></mrow>",
+    "ueb": "#A\"4#B'_*X#JJBB;EF'N",
+    "nemeth": "_% #1*2'''N _:"
+  },
+  {
+    "name": "typed: chemistry",
+    "latex": "H_2O",
+    "mathml": "<mrow><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi></mrow>",
+    "ueb": ",H;5#B,O",
+    "nemeth": "_% ,H2,O _:"
+  },
+  {
+    "name": "typed: chemistry ion",
+    "latex": "SO_4^{2-}",
+    "mathml": "<mrow><mi>S</mi><msubsup><mi>O</mi><mn>4</mn><mrow><mn>2</mn><mo>−</mo></mrow></msubsup></mrow>",
+    "ueb": ",S,O;5#D9<#B\"->",
+    "nemeth": "_% ,S,O4^2- _:"
+  },
+  {
+    "name": "typed: chemistry reaction",
+    "latex": "2H_2+O_2\\to 2H_2O",
+    "mathml": "<mrow><mn>2</mn><msub><mi>H</mi><mn>2</mn></msub><mo>+</mo><msub><mi>O</mi><mn>2</mn></msub><mo>→</mo><mn>2</mn><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi></mrow>",
+    "ueb": "#B,H5#B\"6,O5#B ;\\O #B,H5#B,O",
+    "nemeth": "_% #2,H2+,O2 $O #2,H2,O _:"
+  },
+  {
+    "name": "typed: chemistry sulfate",
+    "latex": "H_2SO_4",
+    "mathml": "<mrow><msub><mi>H</mi><mn>2</mn></msub><mi>S</mi><msub><mi>O</mi><mn>4</mn></msub></mrow>",
+    "ueb": ",H;5#B,S,O5#D",
+    "nemeth": "_% ,H2,S,O4 _:"
+  },
+  {
+    "name": "typed: contour integral",
+    "latex": "\\oint_C \\vec F\\cdot d\\vec r",
+    "mathml": "<mrow><msub><mo>∮</mo><mi>C</mi></msub><mover accent=\"true\"><mi>F</mi><mo>&#x20d7;</mo></mover><mo>⋅</mo><mi>d</mi><mover accent=\"true\"><mi>r</mi><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;@!5,C,F^:\"4DR^:",
+    "nemeth": "_% !@$C];,C\"\",F<$O]*D\"R<$O] _:"
+  },
+  {
+    "name": "typed: cube root",
+    "latex": "\\sqrt[3]{27}=3",
+    "mathml": "<mrow><mroot><mn>27</mn><mn>3</mn></mroot><mo>=</mo><mn>3</mn></mrow>",
+    "ueb": ";;%9#C#BG+ \"7 #C",
+    "nemeth": "_% <3>27] .K #3 _:"
+  },
+  {
+    "name": "typed: definite integral",
+    "latex": "\\int_0^1 x^2\\,dx",
+    "mathml": "<mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msup><mi>x</mi><mn>2</mn></msup><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";;!5#J9#AX9#B;DX",
+    "nemeth": "_% !;0^1\"X^2\"DX _:"
+  },
+  {
+    "name": "typed: degrees",
+    "latex": "90^\\circ",
+    "mathml": "<msup><mn>90</mn><mo>∘</mo></msup>",
+    "ueb": "#IJ^J",
+    "nemeth": "_% #90^.* _:"
+  },
+  {
+    "name": "typed: dot",
+    "latex": "\\dot{x}",
+    "mathml": "<mover accent=\"true\"><mi>x</mi><mo>&#x02d9;</mo></mover>",
+    "ueb": "X^4",
+    "nemeth": "_% \"X<*] _:"
+  },
+  {
+    "name": "typed: dots",
+    "latex": "a+\\dots+z",
+    "mathml": "<mrow><mi>a</mi><mo>+</mo><mi>…</mi><mo>+</mo><mi>z</mi></mrow>",
+    "ueb": "A\"6444\"6Z",
+    "nemeth": "_% A+ ''' +Z _:"
+  },
+  {
+    "name": "typed: dotsb",
+    "latex": "a_1+\\dotsb+a_n",
+    "mathml": "<mrow><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>a</mi><mi>n</mi></msub></mrow>",
+    "ueb": "A;5#A\"6'_*X#JJBB;EF'\"6A5N",
+    "nemeth": "_% A1+'''+A;N _:"
+  },
+  {
+    "name": "typed: dotsc",
+    "latex": "a_1,\\dotsc,a_n",
+    "mathml": "<mrow><msub><mi>a</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><mi>…</mi><mo separator=\"true\">,</mo><msub><mi>a</mi><mi>n</mi></msub></mrow>",
+    "ueb": ";;;A5#A1 4441 A5N;'",
+    "nemeth": "_% A1, ''', A;N _:"
+  },
+  {
+    "name": "typed: double integral",
+    "latex": "\\iint_D f(x,y)\\,dA",
+    "mathml": "<mrow><msub><mo>∬</mo><mi>D</mi></msub><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo separator=\"true\">,</mo><mi>y</mi></mrow><mo>)</mo></mrow><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>A</mi></mrow>",
+    "ueb": "'_*X#JJBBB;C'5,DF\"<X1 Y\">D,A",
+    "nemeth": "_% !!;,D\"F(X, Y)D,A _:"
+  },
+  {
+    "name": "typed: dy/dx",
+    "latex": "\\frac{dy}{dx}",
+    "mathml": "<mfrac><mrow><mi>d</mi><mo>&#8290;</mo><mi>y</mi></mrow><mrow><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac>",
+    "ueb": ";;(DY./DX)",
+    "nemeth": "_% ?DY/DX# _:"
+  },
+  {
+    "name": "typed: empty set",
+    "latex": "A\\cap B=\\emptyset",
+    "mathml": "<mrow><mi>A</mi><mo>∩</mo><mi>B</mi><mo>=</mo><mi>∅</mi></mrow>",
+    "ueb": ",A.8,B \"7 @J",
+    "nemeth": "_% ,A.%,B .K _0 _:"
+  },
+  {
+    "name": "typed: exponent",
+    "latex": "e^{i\\pi}+1=0",
+    "mathml": "<mrow><msup><mi>e</mi><mrow><mi>i</mi><mo>&#8290;</mo><mi>&#x03c0;</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow>",
+    "ueb": ";;E9<I.P>\"6#A \"7 #J",
+    "nemeth": "_% E^I.P\"+1 .K #0 _:"
+  },
+  {
+    "name": "typed: f^2(x)",
+    "latex": "f^2(x)",
+    "mathml": "<mrow><msup><mi>f</mi><mn>2</mn></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "F;9#B\"<X\">",
+    "nemeth": "_% F^2\"(X) _:"
+  },
+  {
+    "name": "typed: f^{(n)}(x)",
+    "latex": "f^{(n)}(x)",
+    "mathml": "<mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "F;9\"<N\">\"<X\">",
+    "nemeth": "_% F^(N)\"(X) _:"
+  },
+  {
+    "name": "typed: f^{-1}(x)",
+    "latex": "f^{-1}(x)",
+    "mathml": "<mrow><msup><mi>f</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": ";;F9<\"-#A>\"<X\">",
+    "nemeth": "_% F^-1\"(X) _:"
+  },
+  {
+    "name": "typed: f_1'(x)",
+    "latex": "f_1'(x)",
+    "mathml": "<mrow><msubsup><mi>f</mi><mn>1</mn><mo>′</mo></msubsup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "F;5#A97\"<X\">",
+    "nemeth": "_% F'1\"(X) _:"
+  },
+  {
+    "name": "typed: hat",
+    "latex": "\\hat{i}+\\hat{j}",
+    "mathml": "<mrow><mover accent=\"true\"><mi>i</mi><mo>&#x005e;</mo></mover><mo>+</mo><mover accent=\"true\"><mi>j</mi><mo>&#x005e;</mo></mover></mrow>",
+    "ueb": ";;I\":\"6J\":",
+    "nemeth": "_% \"I<_<]+\"J<_<] _:"
+  },
+  {
+    "name": "typed: indefinite integral",
+    "latex": "\\int x\\,dx",
+    "mathml": "<mrow><mo>∫</mo><mi>x</mi><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>x</mi></mrow>",
+    "ueb": ";!XDX",
+    "nemeth": "_% !XDX _:"
+  },
+  {
+    "name": "typed: inequality",
+    "latex": "-2\\le x<5",
+    "mathml": "<mrow><mo>−</mo><mn>2</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mn>5</mn></mrow>",
+    "ueb": "\"-#B _@< ;X @< #E",
+    "nemeth": "_% -#2 \"K: X \"K #5 _:"
+  },
+  {
+    "name": "typed: ldots",
+    "latex": "a,\\ldots,z",
+    "mathml": "<mrow><mi>a</mi><mo separator=\"true\">,</mo><mi>…</mi><mo separator=\"true\">,</mo><mi>z</mi></mrow>",
+    "ueb": "A1 4441 ;Z",
+    "nemeth": "_% ;A, ''', ;Z _:"
+  },
+  {
+    "name": "typed: limit",
+    "latex": "\\lim_{x\\to 0}\\frac{\\sin x}{x}=1",
+    "mathml": "<mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mo>sin</mo><mi>x</mi></mrow><mi>x</mi></mfrac><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": ";;;LIM.5<X\\O#J>(SIN X./X) \"7 #A;'",
+    "nemeth": "_% \"LIM%X $O #0] ?SIN X/X# .K #1 _:"
+  },
+  {
+    "name": "typed: limit to infinity",
+    "latex": "\\lim_{n\\to\\infty}\\left(1+\\frac1n\\right)^n=e",
+    "mathml": "<mrow><munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mi>&#x221e;</mi></mrow></munder><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mi>n</mi></mfrac></mrow><mo>)</mo></mrow><mi>n</mi></msup><mo>=</mo><mi>e</mi></mrow>",
+    "ueb": ";;;LIM.5<N\\O#=>\"<#A\"6(#A./N)\">9N \"7 E;'",
+    "nemeth": "_% \"LIM%N $O ,=] (1+?1/N#)^N .K E _:"
+  },
+  {
+    "name": "typed: ln",
+    "latex": "\\ln e=1",
+    "mathml": "<mrow><mo>ln</mo><mi>e</mi><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": "LN ;E \"7 #A",
+    "nemeth": "_% LN E .K #1 _:"
+  },
+  {
+    "name": "typed: log",
+    "latex": "\\log_{10}100=2",
+    "mathml": "<mrow><msub><mo>log</mo><mn>10</mn></msub><mn>100</mn><mo>=</mo><mn>2</mn></mrow>",
+    "ueb": ";;LOG5#AJ#AJJ \"7 #B",
+    "nemeth": "_% LOG10 #100 .K #2 _:"
+  },
+  {
+    "name": "typed: mixed",
+    "latex": "2\\frac{1}{2}",
+    "mathml": "<mrow><mn>2</mn><mo>&#x2064;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow>",
+    "ueb": "#B#A/B",
+    "nemeth": "_% #2_?1/2_# _:"
+  },
+  {
+    "name": "typed: not equal",
+    "latex": "a\\ne b",
+    "mathml": "<mrow><mi>a</mi><mo>≠</mo><mi>b</mi></mrow>",
+    "ueb": "A \"7@: ;B",
+    "nemeth": "_% A /.K B _:"
+  },
+  {
+    "name": "typed: overleftarrow",
+    "latex": "\\overleftarrow{AB}",
+    "mathml": "<mover ><mrow><mi>A</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>←</mo></mover>",
+    "ueb": ";;<,,AB>.9\\[",
+    "nemeth": "_% \",A,B<$[33] _:"
+  },
+  {
+    "name": "typed: overline",
+    "latex": "\\overline{x}",
+    "mathml": "<mover accent=\"true\"><mi>x</mi><mo>&#x00af;</mo></mover>",
+    "ueb": "X;:",
+    "nemeth": "_% X: _:"
+  },
+  {
+    "name": "typed: overline group",
+    "latex": "\\overline{AB}",
+    "mathml": "<mover accent=\"true\"><mrow><mi>A</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>&#x00af;</mo></mover>",
+    "ueb": ";;<,,AB>:",
+    "nemeth": "_% \",A,B<:] _:"
+  },
+  {
+    "name": "typed: partial derivative",
+    "latex": "\\frac{\\partial f}{\\partial x}",
+    "mathml": "<mfrac><mrow><mi>∂</mi><mo>&#8290;</mo><mi>f</mi><mo>&#x2061;</mo></mrow><mrow><mi>∂</mi><mo>&#8290;</mo><mi>x</mi></mrow></mfrac>",
+    "ueb": ";;(@DF./@DX)",
+    "nemeth": "_% ?@DF /@DX# _:"
+  },
+  {
+    "name": "typed: percent",
+    "latex": "15\\%\\text{ of }80",
+    "mathml": "<mrow><mn>15</mn><mo>&#8290;</mo><mi>%</mi><mtext > of </mtext><mn>80</mn></mrow>",
+    "ueb": "#AE.0OF#HJ",
+    "nemeth": "_% #15@0OF\"80 _:"
+  },
+  {
+    "name": "typed: pmatrix",
+    "latex": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",
+    "mathml": "<mrow><mo>(</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow>",
+    "ueb": ",\"<A B,\">,\"<C D,\">",
+    "nemeth": "_% ,(;A ;B\nC ;D,) _:"
+  },
+  {
+    "name": "typed: prime f'''(x)",
+    "latex": "f'''(x)",
+    "mathml": "<mrow><msup><mi>f</mi><mo>′′′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "F;777\"<X\">",
+    "nemeth": "_% F''.(X) _:"
+  },
+  {
+    "name": "typed: prime f''(x)",
+    "latex": "f''(x)",
+    "mathml": "<mrow><msup><mi>f</mi><mo>′′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "F;77\"<X\">",
+    "nemeth": "_% F''(X) _:"
+  },
+  {
+    "name": "typed: prime f'(x)",
+    "latex": "f'(x)",
+    "mathml": "<mrow><msup><mi>f</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "F;7\"<X\">",
+    "nemeth": "_% F'(X) _:"
+  },
+  {
+    "name": "typed: prime g'(x)",
+    "latex": "g'(x)",
+    "mathml": "<mrow><msup><mi>g</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    "ueb": "G;7\"<X\">",
+    "nemeth": "_% G'(X) _:"
+  },
+  {
+    "name": "typed: prime y'",
+    "latex": "y'",
+    "mathml": "<msup><mi>y</mi><mo>′</mo></msup>",
+    "ueb": "Y;7",
+    "nemeth": "_% Y' _:"
+  },
+  {
+    "name": "typed: product",
+    "latex": "\\prod_{k=1}^{n} k = n!",
+    "mathml": "<mrow><msubsup><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>k</mi><mo>=</mo><mi>n</mi><mo>!</mo></mrow>",
+    "ueb": ";;;,.P5<K\"7#A>9NK \"7 N6;'",
+    "nemeth": "_% .,P;K ;.K #1^N\"K .K N& _:"
+  },
+  {
+    "name": "typed: second derivative",
+    "latex": "\\frac{d^2y}{dx^2}",
+    "mathml": "<mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mi>y</mi></mrow><mrow><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac>",
+    "ueb": ";;(D9#BY./DX9#B)",
+    "nemeth": "_% ?D^2\"Y/DX^2\"# _:"
+  },
+  {
+    "name": "typed: set notation",
+    "latex": "\\{x\\in\\mathbb{R}: x>0\\}",
+    "mathml": "<mrow><mo>{</mo><mi>x</mi><mo>∈</mo><mi>ℝ</mi><mo>:</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo></mrow>",
+    "ueb": ";;;_<X ^E @2,R3 X @> #J_>;'",
+    "nemeth": "_% .(X @E ,_;,R_3 X .1 #0.) _:"
+  },
+  {
+    "name": "typed: set union",
+    "latex": "A\\cup B\\subseteq C",
+    "mathml": "<mrow><mi>A</mi><mo>∪</mo><mi>B</mi><mo>⊆</mo><mi>C</mi></mrow>",
+    "ueb": ",A.6,B _^< ;,C",
+    "nemeth": "_% ,A.+,B _\"K: ,C _:"
+  },
+  {
+    "name": "typed: sin^2 x",
+    "latex": "\\sin^2 x",
+    "mathml": "<mrow><msup><mo>sin</mo><mn>2</mn></msup><mi>x</mi></mrow>",
+    "ueb": "S9;9#BX",
+    "nemeth": "_% SIN^2 X _:"
+  },
+  {
+    "name": "typed: sin^{-1} x",
+    "latex": "\\sin^{-1}x",
+    "mathml": "<mrow><msup><mo>sin</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>x</mi></mrow>",
+    "ueb": ";;SIN9<\"-#A>X",
+    "nemeth": "_% SIN^-1 X _:"
+  },
+  {
+    "name": "typed: square root",
+    "latex": "\\sqrt{x^2+y^2}",
+    "mathml": "<msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt>",
+    "ueb": ";;%X9#B\"6Y9#B+",
+    "nemeth": "_% >X^2\"+Y^2\"] _:"
+  },
+  {
+    "name": "typed: sum",
+    "latex": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}",
+    "mathml": "<mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>i</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo>&#8290;</mo><mrow><mo>(</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></mrow>",
+    "ueb": ";;;,.S5<I\"7#A>9NI \"7 (N\"<N\"6#A\">./#B);'",
+    "nemeth": "_% .,S;I ;.K #1^N\"I .K ?N(N+1)/2# _:"
+  },
+  {
+    "name": "typed: trig identity",
+    "latex": "\\sin^2\\theta+\\cos^2\\theta=1",
+    "mathml": "<mrow><msup><mo>sin</mo><mn>2</mn></msup><mi>θ</mi><mo>+</mo><msup><mo>cos</mo><mn>2</mn></msup><mi>θ</mi><mo>=</mo><mn>1</mn></mrow>",
+    "ueb": "S9;9#B.?\"6COS9#B.? \"7 #A",
+    "nemeth": "_% SIN^2 .?+COS^2 .? .K #1 _:"
+  },
+  {
+    "name": "typed: triple integral",
+    "latex": "\\iiint_V f\\,dV",
+    "mathml": "<mrow><msub><mo>∭</mo><mi>V</mi></msub><mi>f</mi><mo>&#x2061;</mo><mspace width=\"0.16666666666666666em\"/><mi>d</mi><mo>&#8290;</mo><mi>V</mi></mrow>",
+    "ueb": "'_*X#JJBBB;D'5,VF D,V",
+    "nemeth": "_% !!!;,V\"F D,V _:"
+  },
+  {
+    "name": "typed: underline",
+    "latex": "\\underline{x}",
+    "mathml": "<munder ><mi>x</mi><mi>_</mi></munder>",
+    "ueb": "X;,:",
+    "nemeth": "_% \"X%] _:"
+  },
+  {
+    "name": "typed: underline group",
+    "latex": "\\underline{AB}",
+    "mathml": "<munder ><mrow><mi>A</mi><mo>&#8290;</mo><mi>B</mi></mrow><mi>_</mi></munder>",
+    "ueb": ";;<,,AB>,:",
+    "nemeth": "_% \",A,B%] _:"
+  },
+  {
+    "name": "typed: units",
+    "latex": "9.8\\,\\text{m/s}^2",
+    "mathml": "<mrow><mn>9.8</mn><mspace width=\"0.16666666666666666em\"/><msup><mtext >m/s</mtext><mn>2</mn></msup></mrow>",
+    "ueb": "#I4HM_/S9#B",
+    "nemeth": "_% #9.8M_/S^2 _:"
+  },
+  {
+    "name": "typed: units kg",
+    "latex": "5\\,\\text{kg}",
+    "mathml": "<mrow><mn>5</mn><mspace width=\"0.16666666666666666em\"/><mtext >kg</mtext></mrow>",
+    "ueb": "#EKG",
+    "nemeth": "_% #5KG _:"
+  },
+  {
+    "name": "typed: vector arrow",
+    "latex": "\\vec{v}=\\overrightarrow{AB}",
+    "mathml": "<mrow><mover accent=\"true\"><mi>v</mi><mo>&#x20d7;</mo></mover><mo>=</mo><mover accent=\"true\"><mrow><mi>A</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>&#x20d7;</mo></mover></mrow>",
+    "ueb": ";;;V^: \"7 <,,AB>^:;'",
+    "nemeth": "_% \"V<$O] .K \",A,B<$O] _:"
+  },
+  {
+    "name": "typed: vmatrix",
+    "latex": "\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc",
+    "mathml": "<mrow><mrow><mo>|</mo><mtable columnalign=\"center center center center center center center center center center \"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>|</mo></mrow><mo>=</mo><mi>a</mi><mo>&#8290;</mo><mi>d</mi><mo>−</mo><mi>b</mi><mo>&#8290;</mo><mi>c</mi></mrow>",
+    "ueb": ",_\\A B,_\\,_\\C D,_\\ \"7 AD\"-BC",
+    "nemeth": "_% ,\\A ;B\nC D,\\ .K AD-BC _:"
+  },
+  {
+    "name": "typed: widehat",
+    "latex": "\\widehat{AB}",
+    "mathml": "<mover accent=\"true\"><mrow><mi>A</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>&#x005e;</mo></mover>",
+    "ueb": ";;<,,AB>\":",
+    "nemeth": "_% \",A,B<_<] _:"
+  },
+  {
+    "name": "typed: widetilde",
+    "latex": "\\widetilde{AB}",
+    "mathml": "<mover accent=\"true\"><mrow><mi>A</mi><mo>&#8290;</mo><mi>B</mi></mrow><mo>&#x007e;</mo></mover>",
+    "ueb": ";;<,,AB>_:",
+    "nemeth": "_% \",A,B<@:] _:"
+  }
+]

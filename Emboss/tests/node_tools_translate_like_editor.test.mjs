@@ -73,7 +73,8 @@ test('translatePos is the editor’s: same house clean-up, cells point at the or
 test('the helper copies the app wiring: editor.mjs and app.mjs still build translate the way the helper does', () => {
   // If someone changes how the app wires translate (another quote default, another grade-1 rule), this fails until the helper
   // (and so every Node tool) follows - the whole point of #55.
-  const editor = read('web/editor/editor.mjs'), app = read('web/app.mjs');
+  // R33 step 15 (D-R7): currentFormatOpts() moved from editor.mjs to web/editor/render.mjs, so the editor's wiring is looked for in both files (the same strings).
+  const editor = read('web/editor/editor.mjs') + '\n' + read('web/editor/render.mjs'), app = read('web/app.mjs');
   assert.ok(editor.includes("const translateG1 = /en-ueb/.test(table) ? (s, tf) => makeTranslators(louis, UEB_TABLES.g1).translate(s, tf) : undefined;"), 'editor translateG1');
   assert.ok(editor.includes("styledTranslate((s, tf) => tr.translate(s, tf), settings.quoteStyle, /en-ueb-g2/.test(table) ? translateG1 : null)"), 'editor translate');
   // 1 Oct 2026 (feedback item 7): translatePos takes the grade-1 translator too, as translate does (the helper follows).

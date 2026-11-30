@@ -382,8 +382,16 @@ async function runRoundTrip(env, a, res) {
   const base = `http://localhost:${env.port}`;
   const read = (k2) => page.evaluate((kk) => {
     if (kk === 'editor') { try { return { xml: window.exportCurrentDocumentXml(), brf: typeof window.lastBrf === 'string' ? window.lastBrf.replace(/[\s\f]/g, '').length : 0 }; } catch (e) { return { thrown: String((e && e.stack) || e).slice(0, 300) }; } }
+    // Quick Mode's preview draws only the rows near its scroll position (web/braille-render.mjs, .brl-virtual-window), so its text depends on where it is
+    // scrolled: read it from the top, always. (13 Nov 2026: a preview scrolled 300 px before the round trip, and back at the top after it, was reported as
+    // "roundtrip-differs" in Chrome and WebKit; the braille was the same.)
     const p = document.getElementById('preview');
-    return { preview: ((p && p.textContent) || '').replace(/\s/g, ''), shown: !!(document.getElementById('result') && !document.getElementById('result').hidden) };
+    return (async () => {
+      if (p && p.scrollTop !== 0) { p.scrollTop = 0; p.dispatchEvent(new Event('scroll')); }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 250));
+      return { preview: ((p && p.textContent) || '').replace(/\s/g, ''), shown: !!(document.getElementById('result') && !document.getElementById('result').hidden) };
+    })();
   }, k2);
   env.navOk = true;
   try {
@@ -438,7 +446,9 @@ async function runRoundTrip(env, a, res) {
       const after = await read('quick');
       if (before.preview.length && after.preview !== before.preview) {
         const d = firstDiffs(before.preview, after.preview, (t) => String(t).match(/.{1,60}/g) || [''], 2);
-        res.viol.push({ inv: 'roundtrip-differs', msg: `the braille preview after Advanced editor and back is not the one before (${before.preview.length} / ${after.preview.length} characters); first differences: ` + d.diffs.map((z) => `part ${z.n}: before ${JSON.stringify(z.a)} / after ${JSON.stringify(z.b)}`).join(' | ') });
+        // the settings in force go in the message (14 Nov 2026): the random 'settings' actions do not say what they chose, and without it the difference could not be made by hand
+        const st = await page.evaluate(() => { try { return localStorage.getItem('emboss-settings') || ''; } catch { return ''; } });
+        res.viol.push({ inv: 'roundtrip-differs', msg: `the braille preview after Advanced editor and back is not the one before (${before.preview.length} / ${after.preview.length} characters); first differences: ` + d.diffs.map((z) => `part ${z.n}: before ${JSON.stringify(z.a)} / after ${JSON.stringify(z.b)}`).join(' | ') + ` | settings: ${st.slice(0, 1500)}` });
       }
     }
   } finally {

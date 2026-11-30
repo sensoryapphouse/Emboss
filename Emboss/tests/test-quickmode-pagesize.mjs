@@ -40,7 +40,7 @@ await page.click('#settingsBtn');
 await page.waitForSelector('#settingsDialog[open]', { timeout: 10000 }).catch(() => {});
 // Paul, 1 Nov 2026, X1 decision 1 (braille settings behind the template): the page size moved from the Page Geometry tab into Template > Template settings (a closed disclosure).
 await page.click('.tab-btn[data-tab="tab-rules"]');
-await page.click('#tplSettings > summary');
+// (R3, Paul, 11 Nov 2026, D-R2/R3: Paper is the third everyday question, on the first screen - no disclosure to open)
 await page.waitForSelector('#set-pageSize', { state: 'visible', timeout: 10000 });
 
 const before = await page.evaluate(() => ({ cells: document.getElementById('set-cells').value, lines: document.getElementById('set-lines').value }));

@@ -238,7 +238,7 @@ const server = http.createServer(async (req, res) => {
     try {
       data = await fs.readFile(abs);
     } catch {
-      // Fallback: check ROOT/web/ (e.g. /tactile-assets/..., /fonts/..., /vendor/...)
+      // Fallback: check ROOT/web/ (e.g. /tactile-library/..., /fonts/..., /vendor/...)
       const webAbs = await resolveInside('/web' + (rel.startsWith('/') ? rel : '/' + rel));
       try {
         if (!webAbs) throw new Error('outside');

@@ -646,6 +646,179 @@ export function spacingAccentsInMathML(mathml) {
     return [...ch].length === 1 && Object.prototype.hasOwnProperty.call(COMBINING_TO_SPACING, ch) ? `${open}${escapeXml(COMBINING_TO_SPACING[ch])}${close}` : m;
   });
 }
+// MathLive (the editor's maths field, 0.111.1) and scripted function letters (11 Nov 2026, a teacher's report of f'(x)): MathLive treats f
+// and g as function names and writes their function-application mark inside the script, <msup><mi>f</mi><mo>&#x2061;</mo><mi>′</mi></msup>,
+// three children where MathML allows two; MathCAT rejects it, so f'(x), f''(x), f^2(x), f^{-1}(x), f^{(n)}(x) and f_1'(x) became "Equation
+// could not be read". The mark straight after the base of a msub/msup/msubsup is dropped (the braille is the same with it moved after the
+// script instead). And a script of primes only - MathLive's <mi>′′</mi> for f'', or <mrow><mi>′′</mi><mo>&#x2062;</mo><mi>′</mi></mrow> for
+// f''' - becomes one <mo> of plain primes (″ and ‴ spelled out), which MathCAT brailles as primes in UEB and Nemeth (as an <mi> Nemeth
+// brailled a superscript, F^''"). Applied to every equation before MathCAT (prepareMathMLForCode), and to the editor's TeX conversion so a
+// saved file holds valid MathML (tests/mathlive_script_repair.test.mjs).
+//
+// R12 (11 Nov 2026): MathLive writes an invisible operator (U+2061 function application, U+2062 invisible times, U+2063 invisible
+// separator, U+2064 invisible plus) in the wrong place in more than scripts: as an extra child of a fraction, root, accent or limit
+// (<mfrac><mi>L</mi><mi>g</mi><mo>&#x2061;</mo></mfrac>, <mover accent="true"><mi>f</mi><mo>&#x2061;</mo><mo>^</mo></mover>), or as the BASE
+// of a script (4\pi^2 -> <msup><mo>&#8290;</mo><mi>π</mi><mn>2</mn></msup>). So the repair is now a walk over the MathML tree
+// (repairInvisibleOperators below), for msub, msup, msubsup, mfrac, mroot, munder, mover and munderover: a child that is only an invisible
+// operator is removed when the element then has its right number of children; an invisible-times base is moved out in front of the script
+// (<mo>&#8290;</mo><msup><mi>π</mi><mn>2</mn></msup>), so the meaning stays. Anything that would still have the wrong number of children,
+// or MathML that is not well-formed, is returned as given, and MathCAT rejects it with its own reason (shown in the warning).
+const INVISIBLE_HINT_RE = /[⁡-⁤]|&#x0*206[1-4];|&#0*829[0-2];|&(?:ApplyFunction|InvisibleTimes|InvisibleComma|af|it|ic);/i;
+const NAMED_INVISIBLE = { applyfunction: '⁡', af: '⁡', invisibletimes: '⁢', it: '⁢', invisiblecomma: '⁣', ic: '⁣' };
+const SCRIPT_ARITY = { msub: 2, msup: 2, msubsup: 3, mfrac: 2, mroot: 2, munder: 2, mover: 2, munderover: 3 };
+const MROW_INFERRING = new Set(['mrow', 'math', 'mstyle', 'msqrt', 'mtd', 'mpadded', 'menclose', null]);   // parents that may take two nodes where one stood
+const MATHML_TOKEN_RE = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<[^>]*>|[^<]+/g;
+const localTagName = (tag) => { const m = /^<\/?\s*([^\s/>]+)/.exec(tag); return m ? m[1].replace(/^[\w.-]+:/, '').toLowerCase() : ''; };
+// Lossless parse: each node keeps its own tag text, so serialising an untouched tree gives the input back exactly. null when the text is
+// not well-formed (unbalanced tags, or anything the tokenizer could not take).
+function parseMathMLTree(src) {
+  const root = { name: null, kids: [] };
+  const stack = [root];
+  for (const m of src.matchAll(MATHML_TOKEN_RE)) {
+    const t = m[0], top = stack[stack.length - 1];
+    if (t[0] !== '<' || /^<(?:!--|\?|!\[CDATA\[)/.test(t)) { top.kids.push({ text: t }); continue; }
+    if (t[1] === '/') {
+      const node = stack.pop();
+      if (stack.length === 0 || node.name !== localTagName(t)) return null;
+      node.close = t;
+      continue;
+    }
+    const node = { name: localTagName(t), open: t, kids: [], selfClose: /\/\s*>$/.test(t) };
+    top.kids.push(node);
+    if (!node.selfClose) stack.push(node);
+  }
+  return stack.length === 1 && serializeMathMLTree(root) === src ? root : null;
+}
+function serializeMathMLTree(node) {
+  if (node.text !== undefined) return node.text;
+  const inner = node.kids.map(serializeMathMLTree).join('');
+  return node.name === null ? inner : node.selfClose ? node.open : node.open + inner + node.close;
+}
+const isTextNode = (n) => n.text !== undefined;
+const isBlankText = (n) => isTextNode(n) && n.text.trim() === '' ;
+const textOf = (n) => (isTextNode(n) ? n.text : n.kids.map(textOf).join(''));
+// An <mo> that holds only an invisible operator (a character, or a numeric / named reference to one).
+function isInvisibleOperator(n) {
+  if (isTextNode(n) || n.name !== 'mo' || n.selfClose) return false;
+  const s = textOf(n).trim()
+    .replace(/^&#x([0-9a-f]+);$/i, (x, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/^&#(\d+);$/, (x, d) => String.fromCodePoint(Number(d)))
+    .replace(/^&(\w+);$/, (x, name) => NAMED_INVISIBLE[name.toLowerCase()] || x);
+  return s.length === 1 && s >= '⁡' && s <= '⁤';
+}
+// Repairs one element whose own children are already repaired. Returns the nodes that take its place (one, or two when an invisible base
+// has been moved out in front of the script).
+function repairInvisibleInElement(el) {
+  const arity = SCRIPT_ARITY[el.name];
+  if (!arity || el.selfClose) return [el];
+  if (el.kids.some((k) => isTextNode(k) && !isBlankText(k) && !/^<(?:!--|\?)/.test(k.text))) return [el];   // loose text: not a shape we know
+  const elements = el.kids.filter((k) => !isTextNode(k));
+  if (elements.length <= arity) return [el];
+  // take the invisible operators out of the places after the first child
+  let kept = elements.filter((k, i) => i === 0 || !isInvisibleOperator(k));
+  let moved = null;
+  if (kept.length === arity + 1 && isInvisibleOperator(kept[0])) { moved = kept[0]; kept = kept.slice(1); }
+  if (kept.length !== arity) return [el];
+  const keep = new Set(kept);
+  const kids = [];
+  for (const k of el.kids) {
+    if (isTextNode(k)) { kids.push(k); continue; }
+    if (keep.has(k)) kids.push(k);
+    else if (kids.length && isBlankText(kids[kids.length - 1])) kids.pop();    // the removed child's own leading space goes with it
+  }
+  const fixed = { ...el, kids };
+  return moved ? [moved, fixed] : [fixed];
+}
+function repairInvisibleInChildren(parent) {
+  const kids = [];
+  for (const k of parent.kids) {
+    if (isTextNode(k) || k.selfClose) { kids.push(k); continue; }
+    repairInvisibleInChildren(k);
+    const out = repairInvisibleInElement(k);
+    if (out.length === 2 && !MROW_INFERRING.has(parent.name)) {     // a parent that counts its children (a fraction, a script): keep one child
+      kids.push({ name: 'mrow', open: '<mrow>', close: '</mrow>', kids: out });
+    } else kids.push(...out);
+  }
+  parent.kids = kids;
+}
+function repairInvisibleOperators(mathml) {
+  if (!INVISIBLE_HINT_RE.test(mathml)) return mathml;
+  const tree = parseMathMLTree(mathml);
+  if (!tree) return mathml;
+  repairInvisibleInChildren(tree);
+  return serializeMathMLTree(tree);
+}
+const PRIME_CHARS = '(?:′|″|‴|&#x0*2032;|&#x0*2033;|&#x0*2034;|&#8242;|&#8243;|&#8244;|&prime;|&Prime;)';
+const PRIME_TOKEN = `<(?:\\w+:)?m[io]\\b[^>]*>\\s*${PRIME_CHARS}+\\s*<\\/(?:\\w+:)?m[io]>`;
+const INVISIBLE_TIMES = '<(?:\\w+:)?mo\\b[^>]*>\\s*(?:⁢|&#x0*2062;|&#8290;|&InvisibleTimes;|&it;)\\s*<\\/(?:\\w+:)?mo>';
+const PRIME_RUN_RE = new RegExp(`<(?:\\w+:)?mrow\\b[^>]*>\\s*${PRIME_TOKEN}(?:\\s*(?:${INVISIBLE_TIMES}\\s*)?${PRIME_TOKEN})+\\s*<\\/(?:\\w+:)?mrow>|${PRIME_TOKEN}`, 'g');
+function countPrimes(s) {
+  let n = 0;
+  for (const m of s.matchAll(new RegExp(PRIME_CHARS, 'g'))) {
+    const t = m[0];
+    n += /2034|8244|‴/.test(t) ? 3 : (/2033|8243|Prime|″/.test(t) ? 2 : 1);
+  }
+  return n;
+}
+export function repairMathLiveScripts(mathml) {
+  if (typeof mathml !== 'string' || mathml.indexOf('<') < 0) return mathml;
+  return repairInvisibleOperators(mathml)
+    .replace(PRIME_RUN_RE, (run) => `<mo>${'′'.repeat(countPrimes(run))}</mo>`);
+}
+
+// LaTeX that MathLive 0.111.1 converts to wrong MathML, rewritten to the nearest form it converts well (R12, 11 Nov 2026). Only what is
+// given to MathLive's convertLatexToMathMl changes (the editor's maths field keeps the transcriber's own LaTeX):
+//  - \dots, \dotsc, \hdots -> \ldots and \dotsb, \dotsm, \dotsi -> \cdots: MathLive gives an empty <merror> for these (MathCAT then panics in
+//    Nemeth; in UEB the braille was the words "UNKNOWN MATH ML ELEMENT"); \ldots and \cdots give an ellipsis character.
+//  - \overrightarrow{AB} -> \vec{AB}: MathLive gives <mover>→</mover> and has lost AB; \vec keeps it (the arrow over the letters, which
+//    MathCAT brailles as a vector arrow). \overleftarrow{AB} -> \overset{\leftarrow}{AB}, which MathLive converts with its base.
+export function prepareLatexForMathLive(latex) {
+  if (typeof latex !== 'string' || latex.indexOf('\\') < 0) return latex;
+  let s = latex
+    .replace(/(?<!\\)\\(dots|dotsc|hdots)(?![A-Za-z])/g, '\\ldots')
+    .replace(/(?<!\\)\\(dotsb|dotsm|dotsi)(?![A-Za-z])/g, '\\cdots')
+    .replace(/(?<!\\)\\overrightarrow(?![A-Za-z])/g, '\\vec')
+    // R12a: \widehat and \widetilde give <mo>undefined</mo> (the accent over a group is kept by \hat, \tilde); \overline gives no MathML
+    // (\bar is a macron accent over the whole argument, brailled as the overline)
+    .replace(/(?<!\\)\\widehat(?![A-Za-z])/g, '\\hat')
+    .replace(/(?<!\\)\\widetilde(?![A-Za-z])/g, '\\tilde')
+    .replace(/(?<!\\)\\overline(?![A-Za-z])/g, '\\bar');
+  // R12a: \underline{X} gives no MathML; a low line under X does
+  const UNDER = '\\underline';
+  for (let at = s.indexOf(UNDER); at >= 0; at = s.indexOf(UNDER, at + 1)) {
+    if (/[A-Za-z]/.test(s[at + UNDER.length] || '') || s[at - 1] === '\\') continue;
+    let i = at + UNDER.length;
+    while (/\s/.test(s[i] || '')) i++;
+    let end;
+    if (s[i] === '{') {
+      let depth = 0;
+      for (end = i; end < s.length; end++) { if (s[end] === '{') depth++; else if (s[end] === '}' && --depth === 0) break; }
+      if (end >= s.length) continue;
+      end++;
+    } else if (i < s.length && s[i] !== '\\') end = i + 1;
+    else continue;
+    const arg = s.slice(i, end);
+    s = s.slice(0, at) + '\\underset{\\_}' + (arg[0] === '{' ? arg : `{${arg}}`) + s.slice(end);
+  }
+  const LEFT = '\\overleftarrow';
+  for (let at = s.indexOf(LEFT); at >= 0; at = s.indexOf(LEFT, at + 1)) {
+    if (/[A-Za-z]/.test(s[at + LEFT.length] || '') || s[at - 1] === '\\') continue;
+    let i = at + LEFT.length;
+    while (/\s/.test(s[i] || '')) i++;
+    let end;                                   // the argument: a {group} or one character
+    if (s[i] === '{') {
+      let depth = 0;
+      for (end = i; end < s.length; end++) { if (s[end] === '{') depth++; else if (s[end] === '}' && --depth === 0) break; }
+      if (end >= s.length) continue;           // unbalanced: leave it
+      end++;
+    } else if (i < s.length && s[i] !== '\\') end = i + 1;
+    else continue;
+    const arg = s.slice(i, end);
+    s = s.slice(0, at) + '\\overset{\\leftarrow}' + (arg[0] === '{' ? arg : `{${arg}}`) + s.slice(end);
+  }
+  return s;
+}
+
 function convertAccent(el) {
   const accPr = firstChildByName(el, 'accPr');
   const val = accPr ? valOf(firstChildByName(accPr, 'chr')) : null;

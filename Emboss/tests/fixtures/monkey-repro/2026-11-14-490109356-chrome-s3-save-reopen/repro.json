@@ -1,0 +1,54 @@
+{
+ "version": 2,
+ "runSeed": "490109356",
+ "session": 3,
+ "engine": "chrome",
+ "kind": "editor",
+ "doc": "html-tables",
+ "docSource": "curated",
+ "docFeatures": null,
+ "docs": {
+  "html-tables": "docs/00-h04-tables.html"
+ },
+ "settings": {
+  "simpleMode": false,
+  "mode": "ukaaf",
+  "standard": "ukaaf",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": false
+ },
+ "viewport": {
+  "width": 1000,
+  "height": 700
+ },
+ "invariant": "save-reopen",
+ "key": "save-reopen: table",
+ "message": "the saved file reopens to different braille [first differing block: table] (block #8 not counting empty ones, table / table): first tab has 84 lines, reopened tab has 86; first differences: line 71: first tab \"ALPHALAY\\\\T P>AGRAPH \\\"O ALPHALAY\\\\T\\r\" / reopened tab \"        ALPHALAY\\\\T P>AGRAPH \\\"O\\r\" | line 72: first tab \"  P>AGRAPH TWO                      \\\"\\\"\\r\" / reopened tab \"       ALPHALAY\\\\T P>AGRAPH TWO\\r\" | line 73: first tab \"             \\\"31111111111\\r\" / reopened tab \"\\r\"",
+ "reproducedWhenShrinking": true,
+ "shrinkTests": 19,
+ "originalActions": 40,
+ "actions": [
+  {
+   "t": "paste",
+   "how": "insertText",
+   "text": "\u0000\u0007 control chars \u001b"
+  },
+  {
+   "t": "clickCard",
+   "f": 0.9045,
+   "n": 1
+  },
+  {
+   "t": "dragText",
+   "fx": 0.556,
+   "fy": 0.4991,
+   "ext": "shiftDown",
+   "n": 2,
+   "tx": 0.5759,
+   "ty": 0.789,
+   "alt": false
+  }
+ ]
+}

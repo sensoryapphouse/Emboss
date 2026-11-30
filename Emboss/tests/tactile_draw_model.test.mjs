@@ -268,7 +268,10 @@ test('limits and palettes: five of each per graphic (BANA 3.2.2), distinct names
     assert.equal(new Set(set.map((x) => x.id)).size, set.length);
     assert.equal(new Set(set.map((x) => x.name)).size, set.length);
   }
-  assert.ok(TEXTURES.every((t) => /<pattern id="tx-/.test(t.pattern)));
+  // Changed (Paul, 14 Nov 2026: library graphics may be opened as editable copies; their black areas are solid): Solid is the one texture with no
+  // pattern - it is written as a plain black fill. Every other texture is a pattern.
+  assert.ok(TEXTURES.filter((t) => t.id !== 'solid').every((t) => /<pattern id="tx-/.test(t.pattern)));
+  assert.equal(TEXTURES.find((t) => t.id === 'solid').pattern, null);
 });
 test('check: more than five textures, line styles or symbols is warned (3.2.2)', () => {
   const d = new TactileDoc({ cells: 38, lines: 25 });

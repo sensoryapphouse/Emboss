@@ -46,7 +46,8 @@ try {
   // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P) - Plus's "Transcriber tools on at a first visit" is dropped
   ok('editor: Transcriber tools are OFF at a first visit, saved as off; no Title field, no transcriber settings', !s.tt && s.savedTT === false && !s.title && !s.para, s);
   await pressHardware(page); await page.waitForTimeout(300);
-  ok('editor: Ctrl/Cmd+Shift+\\ does nothing (writing to devices is put aside; Paul, 4 Nov 2026)', !(await state(page)).expert);
+  // Changed (Paul, 11 Nov 2026, D-R1/R20): Ctrl/Cmd+Shift+\ is the graphics switch now, so it does something; what still holds (writing to devices is put aside; Paul, 4 Nov 2026) is that it never reveals the hardware.
+  ok('editor: Ctrl/Cmd+Shift+\\ never reveals the hardware controls (it is the graphics switch now)', !(await state(page)).expert);
   ok('editor: no page errors', errors.length === 0, errors);
   await ctx.close();
 

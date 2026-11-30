@@ -29,6 +29,14 @@ export const CSS = `
 .td-svg { display: block; background: #fff; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .td-dots { display: block; margin: 0 auto; background: var(--td-paper, #fff); max-width: none; }
 .td-dots-wrap { --td-paper: #fff; --td-ink: #000; }
+.td-pins-wrap { overflow: auto; padding: 8px; }
+.td-pins { display: flex; flex-direction: column; gap: 8px; }
+.td-pins-grid { background: #fff; color: #444444; border: 1px solid var(--line); border-radius: 6px; padding: 6px; cursor: crosshair; }
+.td-pins-grid:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.td-pins-grid .pins-preview { display: block; width: 100%; height: auto; }
+.td-pins-grid .td-pin-cursor { color: var(--accent, #1a5fb4); }
+.td-pins-info { margin: 0; font-size: .85rem; }
+.td-pins-stale { margin: 0; font-size: .85rem; border-left: 4px solid var(--accent); padding: 4px 8px; background: var(--chip-bg); }
 .td-paper { fill: #fff; }
 .td-gridpt { fill: #c3c8cd; }
 .td-page { fill: none; stroke: #6b7280; stroke-width: 1px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }

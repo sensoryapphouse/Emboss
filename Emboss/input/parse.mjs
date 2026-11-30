@@ -12425,9 +12425,9 @@ export function parseDtbook(xmlStr) {
       if (PAGENUM_TAGS.has(liTag)) { emitPagenum(pagenumBlock(li)); continue; }
       if (liTag === 'prodnote' || liTag === 'annotation') {   // a list's production note (A2)
         const out = [];
-        // A22: an *imported* <prodnote render="required"> keeps that value (D6: only a note
-        // block Emboss itself creates, with no block.render at all, gets the exporter's own
-        // default of "optional" — see nimas-export.mjs's `case 'note':`).
+        // A22: an *imported* <prodnote render="required"> or render="optional" keeps that value; a note
+        // block Emboss itself creates, with no block.render at all, gets the exporter's own default of
+        // "required" (D6, Paul 16 Sep - see nimas-export.mjs's `case 'note':`). Comment corrected 28 Nov 2026.
         const renderAttr = (li.getAttribute && li.getAttribute('render')) || null;
         pushProdnote(out, li, (t) => (t ? (renderAttr === 'required' || renderAttr === 'optional' ? { type: 'note', text: t, render: renderAttr } : { type: 'note', text: t }) : null));
         out.forEach(emitPagenum);
@@ -12610,6 +12610,7 @@ export function parseDtbook(xmlStr) {
         if (pageVal) item.page = pageVal;
         if (pageVal && pageHrefVal) item.pageHref = pageHrefVal;   // A36
         if (hasClassWord(liClass, 'bana-division-break')) item.divisionBreak = true;   // BANA 21.2.3g
+        if (!itemText && !pageVal && !hasEmphOrMath && hasEmptyMark(li)) item.keptEmpty = true;   // M5: an emptied Contents / Index entry saved on purpose
         if (effLevel > 0) item.level = effLevel;
         if (segs.length && hasEmphOrMath) item.segments = segs;
         if (guessed) guessedPages.set(item, guessed);
@@ -12697,6 +12698,7 @@ export function parseDtbook(xmlStr) {
         if (hasClassWord(liClass, 'bana-division-break')) item.divisionBreak = true;   // BANA 21.2.3g
         if (segs.length && segs.some(s => s.tf || s.uncontracted || s.type === 'math' || s.type === 'noteref' || s.type === 'linenum' || s.href || s.cite || s.sixkey || s.ignoreFont || s.transcriberTypeform || (s.text && s.text.includes('\n')))) item.segments = segs;
         if (ixRest.length) { const ib = liItemBlocks(ixRest, []); if (ib.length) item.blocks = ib; }
+        if (!t && !item.segments && !item.blocks && hasEmptyMark(li)) item.keptEmpty = true;   // M5: an emptied Index entry saved on purpose
         items.push(item);
         lastTopItem = item;
 

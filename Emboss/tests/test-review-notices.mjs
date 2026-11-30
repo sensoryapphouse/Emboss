@@ -35,6 +35,8 @@ const state = () => page.evaluate(() => {
     symbol: vis('symbolNoticeBanner') ? document.getElementById('symbolNoticeText').textContent : null,
     proof: vis('proofBadge') ? document.getElementById('proofBadge').textContent : null,
     proofTitle: document.getElementById('proofBadge')?.title || '',
+    // what a screen reader calls the badge: its aria-label if it has one, else its words
+    proofName: ((b) => (b ? (b.getAttribute('aria-label') || b.textContent || '').trim() : ''))(document.getElementById('proofBadge')),
     warn: vis('warnBadge') ? document.getElementById('warnBadge').textContent : null,
     kinds: (window.lastWarnings || []).map((w) => w.kind),
     blocks: (window.lastModel?.blocks || []).length,
@@ -69,6 +71,8 @@ try {
   s = await state();
   ok('the proofreading badge says "words to check" (was "to review")', !!s.proof && /\d+ words? to check/.test(s.proof), s.proof);
   ok('its tooltip says what the check is', /reading it back into print/.test(s.proofTitle) && /often still right/.test(s.proofTitle), s.proofTitle);
+  // 14 Nov 2026: the badge kept a fixed aria-label, "no word discrepancies found", so a screen reader heard that for a badge showing words to check
+  ok('a screen reader hears the same words as the badge shows, not "no word discrepancies found"', /\d+ words? to check/.test(s.proofName) && !/no word discrepancies/i.test(s.proofName), s.proofName);
   await page.evaluate(() => document.getElementById('proofBadge').click());
   await page.waitForTimeout(500);
   const bar = await page.evaluate(() => document.getElementById('statusBar').innerText);

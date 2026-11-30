@@ -94,7 +94,8 @@ test('real samples load with nothing lost', () => {
 });
 
 test('editor shows the load notices', () => {
-  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8');
+  // R33 step 16 (D-R7): importFile moved to web/editor/import-file.mjs; the check reads both files.
+  const ed = fs.readFileSync(path.join(here, '..', 'web', 'editor', 'editor.mjs'), 'utf8') + '\n' + fs.readFileSync(path.join(here, '..', 'web', 'editor', 'import-file.mjs'), 'utf8');
   assert.match(ed, /if \(model\.warnings && model\.warnings\.length\) \{\s*showParseWarning\(/);
 });
 

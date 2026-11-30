@@ -3,73 +3,36 @@
 // 1. Preserves black/dark outlines as crisp, solid tactile structural borders.
 // 2. Maps distinct visual fill colors to mathematically distinct tactile textures (SVG patterns).
 // 3. Extracts text labels, transcribes them into Braille (UEB/Nemeth), and injects protective halos.
-// 4. Performs a fingertip clutter audit to detect lines closer than 2.5mm.
+// All physical sizes come from ./tactile-rules.mjs (R25): millimetres, with the BANA 2022-edition section of each rule.
 
 import { styledTranslate } from './text-style.mjs';
-import { rasterizeSvgToDotPadCells } from './tactile-display.mjs';
+import { rasterizeSvgToDotPadCells, rasterizeSvgToMonarchCells } from './tactile-display.mjs';
+import { graphicsGrid, targetFlags, getDevice } from './devices.mjs';
+import { MM, PX_PER_MM, unitsPerMm } from './tactile-rules.mjs';
 
 /**
  * Standard tactile pattern definitions.
  * Each pattern creates a distinct physical feel under fingertips.
  */
+// R25: patterns are drawn in millimetres on the braille dot grid (2.5 mm); `patternSvg(pattern, upm)` scales one to a picture that has `upm`
+// user units per millimetre (rules.unitsPerMm). `svg` is the millimetre version. The spacings are Emboss's own designs, not BANA figures.
+const mmPattern = (id, w, h, inner, rotate = 0) => (upm = 1) => {
+  const tf = [upm !== 1 ? `scale(${+upm.toFixed(4)})` : '', rotate ? `rotate(${rotate} 0 0)` : ''].filter(Boolean).join(' ');
+  return `<pattern id="${id}" width="${w}" height="${h}"${tf ? ` patternTransform="${tf}"` : ''} patternUnits="userSpaceOnUse">${inner}</pattern>`;
+};
+const PS = 'stroke="#333333" stroke-width="0.9"';
+const def = (id, name, density, build) => ({ id, name, density, build, svg: build(1) });
 export const TACTILE_PATTERNS = [
-  {
-    id: 'tactile-pat-hatch45',
-    name: 'Diagonal Hatch (45°)',
-    svg: `<pattern id="tactile-pat-hatch45" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#333333" stroke-width="1.8" />
-    </pattern>`,
-    density: 0.5,
-  },
-  {
-    id: 'tactile-pat-stipple',
-    name: 'Dense Stipple (Dot Sandpaper)',
-    svg: `<pattern id="tactile-pat-stipple" width="6" height="6" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="1.2" fill="#333333" />
-    </pattern>`,
-    density: 0.6,
-  },
-  {
-    id: 'tactile-pat-crosshatch',
-    name: 'Crosshatch Grid',
-    svg: `<pattern id="tactile-pat-crosshatch" width="8" height="8" patternUnits="userSpaceOnUse">
-      <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#333333" stroke-width="1.6" />
-    </pattern>`,
-    density: 0.7,
-  },
-  {
-    id: 'tactile-pat-horizontal',
-    name: 'Horizontal Ribs',
-    svg: `<pattern id="tactile-pat-horizontal" width="8" height="6" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="3" x2="8" y2="3" stroke="#333333" stroke-width="1.8" />
-    </pattern>`,
-    density: 0.4,
-  },
-  {
-    id: 'tactile-pat-polkadot',
-    name: 'Polka Dots (Spaced Grid)',
-    svg: `<pattern id="tactile-pat-polkadot" width="10" height="10" patternUnits="userSpaceOnUse">
-      <circle cx="5" cy="5" r="2.0" fill="#333333" />
-    </pattern>`,
-    density: 0.35,
-  },
-  {
-    id: 'tactile-pat-vertical',
-    name: 'Vertical Ribs',
-    svg: `<pattern id="tactile-pat-vertical" width="6" height="8" patternUnits="userSpaceOnUse">
-      <line x1="3" y1="0" x2="3" y2="8" stroke="#333333" stroke-width="1.8" />
-    </pattern>`,
-    density: 0.45,
-  },
-  {
-    id: 'tactile-pat-wave',
-    name: 'Wavy Lines',
-    svg: `<pattern id="tactile-pat-wave" width="12" height="6" patternUnits="userSpaceOnUse">
-      <path d="M 0 3 Q 3 0, 6 3 T 12 3" fill="none" stroke="#333333" stroke-width="1.6" />
-    </pattern>`,
-    density: 0.55,
-  }
+  def('tactile-pat-hatch45', 'Diagonal Hatch (45°)', 0.5, mmPattern('tactile-pat-hatch45', 5, 5, `<line x1="0" y1="0" x2="0" y2="5" ${PS} />`, 45)),
+  def('tactile-pat-stipple', 'Dense Stipple (Dot Sandpaper)', 0.6, mmPattern('tactile-pat-stipple', 2.5, 2.5, '<circle cx="1.25" cy="1.25" r="0.6" fill="#333333" />')),
+  def('tactile-pat-crosshatch', 'Crosshatch Grid', 0.7, mmPattern('tactile-pat-crosshatch', 5, 5, `<path d="M 5 0 L 0 0 0 5" fill="none" ${PS} />`)),
+  def('tactile-pat-horizontal', 'Horizontal Ribs', 0.4, mmPattern('tactile-pat-horizontal', 5, 2.5, `<line x1="0" y1="1.25" x2="5" y2="1.25" ${PS} />`)),
+  def('tactile-pat-polkadot', 'Polka Dots (Spaced Grid)', 0.35, mmPattern('tactile-pat-polkadot', 5, 5, '<circle cx="2.5" cy="2.5" r="0.9" fill="#333333" />')),
+  def('tactile-pat-vertical', 'Vertical Ribs', 0.45, mmPattern('tactile-pat-vertical', 2.5, 5, `<line x1="1.25" y1="0" x2="1.25" y2="5" ${PS} />`)),
+  def('tactile-pat-wave', 'Wavy Lines', 0.55, mmPattern('tactile-pat-wave', 7.5, 2.5, `<path d="M 0 1.25 Q 1.9 0, 3.75 1.25 T 7.5 1.25" fill="none" ${PS} />`)),
 ];
+/** One pattern's SVG for a picture with `upm` user units per millimetre. */
+export const patternSvg = (pattern, upm = 1) => pattern.build(upm);
 
 /**
  * Normalizes hex, rgb, or named colors to lowercase hex string.
@@ -166,7 +129,8 @@ export function defaultBrailleTranslator(txt) {
  * @param {boolean} [options.applyTextures=true] - Map colors to tactile patterns.
  * @param {boolean} [options.translateLabels=true] - Convert text labels to Braille.
  * @param {Function} [options.translator] - Custom Braille translation callback.
- * @param {number} [options.strokeWidth=2.0] - Target stroke width for structural borders in mm.
+ * @param {number} [options.strokeWidth] - Target stroke width for structural borders in mm (default MM.outlineStroke).
+ * @param {number} [options.unitsPerMm] - The picture's user units per millimetre (default: read from the SVG, unitsPerMm()).
  * @returns {{ svg: string, legend: Array<{ color: string, textureName: string, braille: string }>, warnings: string[] }}
  */
 export function transpileTactileSvg(svgContent, options = {}) {
@@ -176,7 +140,8 @@ export function transpileTactileSvg(svgContent, options = {}) {
 
   const applyTextures = options.applyTextures !== false;
   const translateLabels = options.translateLabels !== false;
-  const targetStroke = options.strokeWidth || 2.0;
+  const upm = options.unitsPerMm || unitsPerMm(svgContent);
+  const targetStroke = (options.strokeWidth || MM.outlineStroke) * upm;
   const rawTranslator = typeof options.translator === 'function' ? options.translator : null;
   const translator = (txt) => {
     if (rawTranslator) {
@@ -233,7 +198,7 @@ export function transpileTactileSvg(svgContent, options = {}) {
       if (applyTextures) {
         colorMap.forEach((pat, color) => {
           const tempDiv = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
-          tempDiv.innerHTML = pat.svg;
+          tempDiv.innerHTML = patternSvg(pat, upm);
           if (tempDiv.firstElementChild) {
             defs.appendChild(tempDiv.firstElementChild);
           }
@@ -280,18 +245,22 @@ export function transpileTactileSvg(svgContent, options = {}) {
           const rawText = tEl.textContent || '';
           if (!rawText.trim()) return;
 
-          const brlText = translator(rawText.trim());
+          // R26: a label the maker has already put into braille (data-braille="1": the graph plotter lays its labels out in cells) is not translated again;
+          // data-label (its role) and data-print (what it says in print) are kept on the group.
+          const isBrl = tEl.getAttribute('data-braille') === '1';
+          const brlText = isBrl ? rawText.trim() : translator(rawText.trim());
           const x = parseFloat(tEl.getAttribute('x')) || 0;
           const y = parseFloat(tEl.getAttribute('y')) || 0;
           const anchor = tEl.getAttribute('text-anchor') || 'start';
 
           // Standard tactile Braille cell geometry (in SVG user units)
-          const dotR = 1.6;
-          const dx = 4.8; // col 0 to col 1
-          const dy = 4.8; // row 0 to row 1 to row 2
+          const dotR = MM.dotR * upm;
+          const dx = MM.dot * upm; // col 0 to col 1
+          const dy = MM.dot * upm; // row 0 to row 1 to row 2
           const cellW = dx + 2 * dotR;
           const cellH = 2 * dy + 2 * dotR;
-          const cellSpacing = cellW + 4.0;
+          const cellSpacing = MM.cell * upm;
+          const plate = MM.haloGap * upm / 2;   // blank space round the label (3.4.3.13 asks 3 mm all round; half each side of a cell, the neighbour supplies the rest)
 
           const chars = Array.from(brlText);
           const totalW = Math.max(cellW, (chars.length - 1) * cellSpacing + cellW);
@@ -306,19 +275,21 @@ export function transpileTactileSvg(svgContent, options = {}) {
           gGroup.setAttribute('class', 'tactile-braille-label');
           gGroup.setAttribute('role', 'img');
           gGroup.setAttribute('aria-label', brlText);
+          for (const a of ['data-label', 'data-print']) if (tEl.hasAttribute(a)) gGroup.setAttribute(a, tEl.getAttribute(a));
 
+          const dotEls = [];   // R25: every plate is drawn before any dot, so a neighbour's plate can never cover a dot
           chars.forEach((ch, idx) => {
             const code = ch.charCodeAt(0);
             const curCellX = startX + idx * cellSpacing;
 
             // Protective white backdrop plate
             const rect = doc.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            rect.setAttribute('x', String((curCellX - 1.5).toFixed(1)));
-            rect.setAttribute('y', String((startY - 1.5).toFixed(1)));
-            rect.setAttribute('width', String((cellW + 3.0).toFixed(1)));
-            rect.setAttribute('height', String((cellH + 3.0).toFixed(1)));
+            rect.setAttribute('x', String((curCellX - plate).toFixed(1)));
+            rect.setAttribute('y', String((startY - plate).toFixed(1)));
+            rect.setAttribute('width', String((cellW + 2 * plate).toFixed(1)));
+            rect.setAttribute('height', String((cellH + 2 * plate).toFixed(1)));
             rect.setAttribute('fill', '#ffffff');
-            rect.setAttribute('rx', '1.5');
+            rect.setAttribute('rx', String(plate.toFixed(2)));
             gGroup.appendChild(rect);
 
             if (code >= 0x2800 && code <= 0x28ff) {
@@ -341,11 +312,12 @@ export function transpileTactileSvg(svgContent, options = {}) {
                   circle.setAttribute('cy', dp.cy.toFixed(1));
                   circle.setAttribute('r', String(dotR));
                   circle.setAttribute('fill', '#000000');
-                  gGroup.appendChild(circle);
+                  dotEls.push(circle);
                 }
               });
             }
           });
+          dotEls.forEach((c) => gGroup.appendChild(c));
 
           tEl.parentNode.replaceChild(gGroup, tEl);
         });
@@ -370,7 +342,7 @@ export function transpileTactileSvg(svgContent, options = {}) {
   // Fallback regex pattern injection for non-DOM / Node environments
   let result = cleanSvg;
   let defsBlock = '<defs>';
-  TACTILE_PATTERNS.slice(0, 4).forEach((p) => { defsBlock += p.svg; });
+  TACTILE_PATTERNS.slice(0, 4).forEach((p) => { defsBlock += patternSvg(p, unitsPerMm(cleanSvg)); });
   defsBlock += '</defs>';
 
   if (result.includes('<defs>')) {
@@ -389,7 +361,7 @@ export function transpileTactileSvg(svgContent, options = {}) {
  * @param {number} labelX - Braille label X coordinate
  * @param {number} labelY - Braille label Y coordinate
  * @param {string} text - Print or Braille label text
- * @param {Object} [opts={}] - Options (translator, dotRadius, pointerRadius)
+ * @param {Object} [opts={}] - Options (translator, unitsPerMm: user units per millimetre of the picture, default CSS pixels)
  * @returns {string} SVG snippet for the lead line and Braille label
  */
 export function createLeadLineSvg(targetX, targetY, labelX, labelY, text, opts = {}) {
@@ -397,12 +369,14 @@ export function createLeadLineSvg(targetX, targetY, labelX, labelY, text, opts =
   const translator = typeof opts.translator === 'function' ? opts.translator : defaultBrailleTranslator;
   const brlText = translator(text.trim());
 
-  const dotR = 2.4;
-  const dx = 7.2;
-  const dy = 7.2;
+  const upm = opts.unitsPerMm || PX_PER_MM;
+  const dotR = MM.dotR * upm;
+  const dx = MM.dot * upm;
+  const dy = MM.dot * upm;
   const cellW = dx + 2 * dotR;
   const cellH = 2 * dy + 2 * dotR;
-  const cellSpacing = cellW + 8.0;
+  const cellSpacing = MM.cell * upm;
+  const clear = MM.leadGap * upm;   // 3.4.3.6: the lead line ends at least 3 mm from the label
 
   const chars = Array.from(brlText);
   const totalW = Math.max(cellW, (chars.length - 1) * cellSpacing + cellW);
@@ -411,31 +385,32 @@ export function createLeadLineSvg(targetX, targetY, labelX, labelY, text, opts =
   const startX = labelX;
   const startY = labelY - cellH / 2;
 
-  // Compute lead line connection point (closest point on Braille label bounding box with 4px clearance)
+  // Compute lead line connection point (closest point on Braille label bounding box, 3 mm clear: 3.4.3.6)
   let connX = startX;
   let connY = labelY;
   if (targetX > startX + totalW) {
-    connX = startX + totalW + 4;
+    connX = startX + totalW + clear;
   } else if (targetX < startX) {
-    connX = startX - 4;
+    connX = startX - clear;
   } else {
     connX = startX + totalW / 2;
-    connY = targetY > labelY ? startY + cellH + 4 : startY - 4;
+    connY = targetY > labelY ? startY + cellH + clear : startY - clear;
   }
 
   // Pointer target dot (solid tactile dot touching target point)
-  const pointerSvg = `<circle cx="${targetX.toFixed(1)}" cy="${targetY.toFixed(1)}" r="3.2" fill="#000000" />`;
-  // Thin solid BANA lead line (stroke-width 1.2mm)
-  const lineSvg = `<line x1="${targetX.toFixed(1)}" y1="${targetY.toFixed(1)}" x2="${connX.toFixed(1)}" y2="${connY.toFixed(1)}" stroke="#000000" stroke-width="1.3" stroke-linecap="round" />`;
+  const pointerSvg = `<circle cx="${targetX.toFixed(1)}" cy="${targetY.toFixed(1)}" r="${(MM.poiR * upm).toFixed(1)}" fill="#000000" />`;
+  // Thin solid lead line, the least significant line in the graphic (3.4.3.5)
+  const lineSvg = `<line x1="${targetX.toFixed(1)}" y1="${targetY.toFixed(1)}" x2="${connX.toFixed(1)}" y2="${connY.toFixed(1)}" stroke="#000000" stroke-width="${(MM.leadStroke * upm).toFixed(2)}" stroke-linecap="round" />`;
 
   // Braille cells
-  let cellsSvg = '';
+  let cellsSvg = '';   // the plates
+  let dotsSvg = '';    // R25: all plates first, then all dots
   chars.forEach((ch, idx) => {
     const code = ch.charCodeAt(0);
     const curCellX = startX + idx * cellSpacing;
 
     // Protective backdrop plate
-    cellsSvg += `<rect x="${(curCellX - 2.5).toFixed(1)}" y="${(startY - 2.5).toFixed(1)}" width="${(cellW + 5.0).toFixed(1)}" height="${(cellH + 5.0).toFixed(1)}" fill="#ffffff" rx="2" />`;
+    cellsSvg += `<rect x="${(curCellX - clear / 2).toFixed(1)}" y="${(startY - clear / 2).toFixed(1)}" width="${(cellW + clear).toFixed(1)}" height="${(cellH + clear).toFixed(1)}" fill="#ffffff" rx="${(clear / 2).toFixed(1)}" />`;
 
     if (code >= 0x2800 && code <= 0x28ff) {
       const mask = code - 0x2800;
@@ -450,7 +425,7 @@ export function createLeadLineSvg(targetX, targetY, labelX, labelY, text, opts =
 
       dotPositions.forEach((dp) => {
         if (mask & dp.bit) {
-          cellsSvg += `<circle cx="${dp.cx.toFixed(1)}" cy="${dp.cy.toFixed(1)}" r="${dotR}" fill="#000000" />`;
+          dotsSvg += `<circle cx="${dp.cx.toFixed(1)}" cy="${dp.cy.toFixed(1)}" r="${dotR}" fill="#000000" />`;
         }
       });
     }
@@ -459,7 +434,7 @@ export function createLeadLineSvg(targetX, targetY, labelX, labelY, text, opts =
   return `<g class="tactile-lead-line-group" role="img" aria-label="${text}">
     ${pointerSvg}
     ${lineSvg}
-    ${cellsSvg}
+    ${cellsSvg}${dotsSvg}
   </g>`;
 }
 
@@ -539,15 +514,40 @@ function getSvgIntrinsicDimensions(svgStr, img) {
   return { natW, natH };
 }
 
+/**
+ * The pin grid (rows of 0/1) a picture carries ready-made for a pin display: the graph plotter puts the discrete pin plot into the SVG as
+ * `data-monarch-matrix` (96 x 40 pins, packed 2 x 4 to a byte: 48 x 10 bytes) and `data-dotpad-matrix` (60 x 40: 30 x 10 bytes). R26: the braille
+ * pane's Monarch preview draws from this, the same pins the Monarch emulator shows, instead of squeezing the paper drawing onto 96 x 40.
+ * @param {string} svgString
+ * @param {'monarch'|'dotpad'} target
+ * @returns {Uint8Array[]|null} `rows` arrays of `across` pins, or null if the picture carries no matrix for that device
+ */
+export function precomputedPinGrid(svgString, target) {
+  const g = graphicsGrid(target);
+  if (!g || typeof svgString !== 'string') return null;
+  const m = svgString.match(new RegExp(`data-${target}-matrix=["']([0-9a-fA-F]+)["']`));
+  const cols = g.across / 2, lines = g.down / 4;
+  if (!m || m[1].length < cols * lines * 2) return null;
+  const grid = Array.from({ length: g.down }, () => new Uint8Array(g.across));
+  for (let cr = 0; cr < lines; cr++) {
+    for (let cc = 0; cc < cols; cc++) {
+      const mask = parseInt(m[1].slice((cr * cols + cc) * 2, (cr * cols + cc) * 2 + 2), 16) || 0;
+      const px = cc * 2, py = cr * 4;
+      for (const [bit, dx, dy] of [[0x01, 0, 0], [0x02, 0, 1], [0x04, 0, 2], [0x08, 1, 0], [0x10, 1, 1], [0x20, 1, 2], [0x40, 0, 3], [0x80, 1, 3]]) {
+        if (mask & bit) grid[py + dy][px + dx] = 1;
+      }
+    }
+  }
+  return grid;
+}
+
 export async function renderTactileDotCanvas(canvas, svgString, opts = {}) {
   if (!canvas || !svgString || typeof document === 'undefined') return;
 
   const target = opts.targetDevice || opts.embosser || 'index';
-  const isSwell = target === 'swell' || target === 'piaf';
-  const isTiger = target === 'viewplus' || target === 'tiger' || target === 'aph';
-  const isMonarch = target === 'monarch';
-  const isDotpad = target === 'dotpad';
-  const isIndex = target === 'index' || (!isSwell && !isTiger && !isMonarch && !isDotpad);
+  // R1: what each target id means comes from format/devices.mjs (targetFlags); a target with no look of its own (a text embosser, Romeo) is drawn like an Index
+  const { isSwell, isTiger, isMonarch, isDotpad, isIndex: isIndexTarget } = targetFlags(target);
+  const isIndex = isIndexTarget || (!isSwell && !isTiger && !isMonarch && !isDotpad);
 
   const widthCells = opts.widthCells || 38;
   const heightLines = opts.heightLines || 15;
@@ -591,26 +591,26 @@ export async function renderTactileDotCanvas(canvas, svgString, opts = {}) {
   }
 
   // Grid dimensions
-  let cols = 80;
-  let rows = 40;
+  let cols;
+  let rows;
 
+  // Grid sizes come from devices.mjs (R24): displays have their real pin grid; paper embossers a real dot density over the page.
   if (isDotpad) {
-    // DotPad 320 Physical Geometry: strictly 60 pins wide x 40 pins tall (30x10 cells)
-    // + 4 pin rows for the dedicated 20-cell Braille text reading row
-    cols = 60;
-    rows = precomputedBrailleLine ? 46 : 40;
+    // DotPad: 60 pins wide x 40 tall (30x10 cells) + 4 pin rows for the dedicated 20-cell Braille text reading row
+    const g = graphicsGrid('dotpad');
+    cols = g.across;
+    rows = precomputedBrailleLine ? g.down + 6 : g.down;
   } else if (isMonarch) {
-    // APH Monarch Physical Geometry: strictly 64 pins wide x 40 pins tall (32x10 cells)
-    cols = 64;
-    rows = 40;
-  } else if (isTiger) {
-    // ViewPlus Tiger / PixBlaster: 3D Topography Relief Matrix
-    cols = Math.round(widthCells * 3.6);
-    rows = Math.round(heightLines * 3.6);
+    // APH Monarch: 96 x 40 equidistant pins (3,840), every pin used for graphics
+    const g = graphicsGrid('monarch');
+    cols = g.across;
+    rows = g.down;
   } else {
-    // Index Braille: 1-Bit Mechanical Dot Matrix
-    cols = Math.round(widthCells * 3.2);
-    rows = Math.round(heightLines * 3.2);
+    // Paper embossers (ViewPlus Tiger / APH, Index): dots per inch over a page of widthCells x heightLines (6.2 mm x 10 mm each)
+    const g = graphicsGrid(getDevice(target)?.graphics?.type === 'dpi' ? target : 'index', { cells: widthCells, lines: heightLines })
+      || graphicsGrid('index', { cells: widthCells, lines: heightLines });
+    cols = g.across;
+    rows = g.down;
   }
 
   const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 2) : 2;
@@ -630,18 +630,22 @@ export async function renderTactileDotCanvas(canvas, svgString, opts = {}) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, displayWidth, displayHeight);
 
-    // Left margin binding clearance (Round Table ANZ standard: 25mm)
-    const leftMargin = Math.round(displayWidth * 0.08);
+    // Left margin binding clearance (25 mm, MM.bindingMargin: not a BANA or UKAAF figure), on a canvas that shows the page widthCells wide
+    const leftMargin = Math.round(MM.bindingMargin * displayWidth / (widthCells * MM.cell));
 
     await new Promise((resolve) => {
       // Enforce BANA outline standard (strip solid black fills, bold black strokes)
-      const cleanSwellSvg = normalizedSvg
+      // Braille label groups are left as they are: their dots are black on white plates, and turning every fill white would blank the dots.
+      const inMm = /data-units=["']mm["']/.test(normalizedSvg);
+      const cleanSwellSvg = normalizedSvg.split(/(<g class="tactile-braille-label"[\s\S]*?<\/g>)/).map((part, i) => (i % 2 === 1 ? part : part
         .replace(/fill="([^"]+)"/g, (match, val) => {
           if (val.toLowerCase() === 'none' || val.toLowerCase() === 'transparent') return match;
           return 'fill="#ffffff"';
         })
         .replace(/stroke="[^"]+"/g, 'stroke="#000000"')
-        .replace(/stroke-width="[^"]+"/g, 'stroke-width="3.5"');
+        // a bold outline for swell paper. R26: in a picture drawn in millimetres (the graph plotter's, the drawing tool's) the lines keep their order of strength - grid lines the
+        // least distinct, axes stronger, plotted lines the strongest (BANA 6.6.2.2) - each made half as heavy again, with a floor of 0.6 mm; any other picture gets one outline weight, as before.
+        .replace(/stroke-width="([^"]+)"/g, (m, v) => (inMm ? `stroke-width="${Math.max(parseFloat(v) * 1.5, 0.6).toFixed(2)}"` : `stroke-width="${(MM.outlineStroke * 1.5 * unitsPerMm(normalizedSvg)).toFixed(2)}"`)))).join('');
 
       const blob = new Blob([cleanSwellSvg], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -728,7 +732,7 @@ export async function renderTactileDotCanvas(canvas, svgString, opts = {}) {
   const sampleStepY = renderH / graphicRows;
 
   // Pre-unpack discrete pin grid for DotPad if precomputed matrix is present
-  let directPinGrid = null;
+  let directPinGrid = isMonarch ? precomputedPinGrid(normalizedSvg, 'monarch') : null;   // R26: the Monarch preview is the plotter's own 96 x 40 pins, as in the emulator
   if (isDotpad && precomputedDotpadMatrix) {
     directPinGrid = Array.from({ length: rows }, () => new Uint8Array(cols));
     for (let cellRow = 0; cellRow < 10; cellRow++) {
@@ -959,7 +963,7 @@ export async function renderTactileDotCanvas(canvas, svgString, opts = {}) {
 /**
  * Transpiles an SVG vector graphic tailored to a specific target device:
  * - 'viewplus' / 'tiger' / 'aph': 8-Height 3D topography relief (Heights 7, 5, 3, 1).
- * - 'swell' / 'piaf': Solid black outlines (>= 2.0mm), white interiors, 25mm margins.
+ * - 'swell' / 'piaf': Solid black outlines, white interiors, 25mm binding margin (MM.bindingMargin).
  * - 'dotpad': Discrete 60x40 pin matrix and 20-cell UEB title embedded in data attributes.
  * - 'monarch': Discrete 64x40 pin matrix embedded in data attributes.
  * - 'index': BANA 1-bit mechanical dot matrix with line patterns.
@@ -973,9 +977,9 @@ export async function transpileTactileSvgForDevice(svgString, options = {}) {
 
   if (target === 'dotpad' || target === 'monarch') {
     const isMonarch = target === 'monarch';
-    const wPins = isMonarch ? 64 : 60;
-    const hPins = 40;
-    const matrix = await rasterizeSvgToDotPadCells(base.svg, wPins, hPins);
+    // R26: the Monarch is 96 x 40 pins (devices.mjs; it was 64), packed 48 x 10 bytes and carried as data-monarch-matrix; the DotPad is 60 x 40 (30 x 10 bytes), data-dotpad-matrix.
+    const matrix = isMonarch ? await rasterizeSvgToMonarchCells(base.svg) : await rasterizeSvgToDotPadCells(base.svg);
+    const attr = isMonarch ? 'data-monarch-matrix' : 'data-dotpad-matrix';
     const hex = Array.from(matrix, (b) => b.toString(16).padStart(2, '0')).join('');
 
     let title = options.title || options.alt || '';
@@ -987,7 +991,9 @@ export async function transpileTactileSvgForDevice(svgString, options = {}) {
 
     let adaptedSvg = base.svg;
     if (adaptedSvg.includes('<svg')) {
-      adaptedSvg = adaptedSvg.replace('<svg', `<svg data-dotpad-matrix="${hex}" data-braille-line="${brailleLine}"`);
+      adaptedSvg = adaptedSvg.replace(new RegExp(`\\s${attr}="[0-9a-fA-F]*"`), '');   // never a second copy of an attribute the picture already has
+      const hasLine = /\sdata-braille-line=/.test(adaptedSvg);   // the plotter's own reading line is kept
+      adaptedSvg = adaptedSvg.replace('<svg', `<svg ${attr}="${hex}"${hasLine ? '' : ` data-braille-line="${brailleLine}"`}`);
     }
     return { ...base, svg: adaptedSvg, matrix, brailleLine };
   }
@@ -995,3 +1001,82 @@ export async function transpileTactileSvgForDevice(svgString, options = {}) {
   return base;
 }
 
+
+// ===== R30/R21a: the tactile graphic card's Textures and Braille labels boxes (kept in this file: every page's precache list and the build already hold it) =====
+// The tactile graphic card's two tick boxes (R30/R21a, fable-review-11nov.md; Paul's decisions of 11-13 Nov 2026): "Textures" and "Braille labels".
+// They used to be stored and saved and read by nothing. applyGraphicOptions turns a graphic's stored SVG into the SVG to show or export:
+//   textures off       every area drawn with a pattern fill (fill="url(#...)") becomes a plain outline: no fill, and a solid outline if it had none;
+//   braille labels off the braille label groups are replaced by their print text (the drawing tool's labels: data-t-kind="label"; the transpiler's:
+//                      class="tactile-braille-label", which keeps its print text in data-print). A braille label with no print text of its own is kept,
+//                      so no label is ever lost.
+// It is a transform at render/export time only: the stored SVG is never edited, so turning a box back on gives back exactly what was there. Pure string
+// work (no DOM), so the page, the headless tests and the exporters all use the one function. The root element and its data-* attributes (data-key ...) are left alone.
+
+const SHAPE_TAG = /<(rect|circle|ellipse|polygon|path)\b[^>]*>/g;
+
+function plainOutlines(svg) {
+  const w = +(MM.outlineStroke * unitsPerMm(svg)).toFixed(3);
+  return svg.replace(SHAPE_TAG, (tag) => {
+    if (!/fill\s*[=:]\s*["']?url\(/.test(tag)) return tag;
+    let t = tag.replace(/fill="url\([^)]*\)"/g, 'fill="none"').replace(/fill='url\([^)]*\)'/g, "fill='none'").replace(/(style="[^"]*?)fill\s*:\s*url\([^)]*\)/g, '$1fill:none');
+    const stroke = t.match(/\sstroke="([^"]*)"/);
+    if (stroke && stroke[1] !== 'none') return t;
+    const outline = `stroke="#000" stroke-width="${w}"`;
+    if (stroke) return t.replace(/\sstroke="none"/, ` ${outline}`);
+    return t.replace(/\s*\/?>$/, (end) => ` ${outline}${end.trim() === '/>' ? '/>' : '>'}`);
+  });
+}
+
+function printLabels(svg) {
+  // the drawing tool's labels: the braille <text> becomes the print text, drawn at its natural width
+  svg = svg.replace(/(<g\b[^>]*\sdata-t-kind="label"[^>]*\sdata-print="([^"]*)"[^>]*>)([\s\S]*?)(<\/g>)/g, (all, open, print, inner, close) => {
+    if (!/<text\b/.test(inner)) return all;
+    const text = inner.replace(/<text\b([^>]*)>[\s\S]*?<\/text>/, (_, attrs) => {
+      const fs = attrs.match(/font-size="([\d.]+)"/);
+      let a = attrs.replace(/\s(textLength|lengthAdjust)="[^"]*"/g, '');
+      if (fs) a = a.replace(fs[0], `font-size="${+(parseFloat(fs[1]) * 0.55).toFixed(2)}"`);
+      return `<text${a}>${print}</text>`;
+    });
+    return open + text + close;
+  });
+  // the transpiler's labels: a group of plates and dots, with its print text in data-print
+  return svg.replace(/<g\b[^>]*\sclass="tactile-braille-label"[^>]*>[\s\S]*?<\/g>/g, (g) => {
+    const print = g.match(/\sdata-print="([^"]*)"/);
+    const r = g.match(/<rect\b[^>]*\sx="(-?[\d.]+)"[^>]*\sy="(-?[\d.]+)"[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/)
+      || g.match(/<rect\b[^>]*\sx="(-?[\d.]+)"\s+y="(-?[\d.]+)"\s+width="([\d.]+)"\s+height="([\d.]+)"/);
+    if (!print || !print[1] || !r) return g;
+    const [, x, y, , h] = r;
+    return `<text class="tactile-print-label" x="${x}" y="${(+y + +h / 2).toFixed(2)}" font-size="${(+h * 0.55).toFixed(2)}" dominant-baseline="central" fill="#000">${print[1]}</text>`;
+  });
+}
+
+/**
+ * @param {string} svg the stored SVG
+ * @param {{ textures?: boolean, brailleLabels?: boolean }} [opts] false switches that part off (anything else leaves it on)
+ * @returns {string} the SVG to show or export
+ */
+export function applyGraphicOptions(svg, opts = {}) {
+  if (typeof svg !== 'string' || !svg) return svg;
+  let out = svg;
+  if (opts.textures === false) out = plainOutlines(out);
+  if (opts.brailleLabels === false) out = printLabels(out);
+  return out;
+}
+
+/**
+ * The two boxes as the saved file carries them. A tactile graphic is saved as its SVG (an <img> holding a data URI), and nothing else of the card survives a save
+ * and reopen, so a box that is OFF is written on the SVG's root as data-textures="off" / data-braille-labels="off" - at save time only, on the copy that goes into
+ * the file; the SVG in the editor stays as it is. markGraphicOptions replaces any marker already there; readGraphicOptions is what a reopen reads (both default on).
+ */
+export function markGraphicOptions(svg, opts = {}) {
+  if (typeof svg !== 'string') return svg;
+  return svg.replace(/<svg\b[^>]*>/i, (root) => {
+    const r = root.replace(/\sdata-(textures|braille-labels)="[^"]*"/g, '');
+    const add = `${opts.textures === false ? ' data-textures="off"' : ''}${opts.brailleLabels === false ? ' data-braille-labels="off"' : ''}`;
+    return add ? r.replace(/\s*(\/?)>$/, `${add}$1>`) : r;
+  });
+}
+export function readGraphicOptions(svg) {
+  const root = (String(svg || '').match(/<svg\b[^>]*>/i) || [''])[0];
+  return { textures: !/\sdata-textures="off"/.test(root), brailleLabels: !/\sdata-braille-labels="off"/.test(root) };
+}

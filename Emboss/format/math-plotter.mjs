@@ -8,6 +8,89 @@
 
 import { transpileTactileSvg, defaultBrailleTranslator } from './tactile-svg.mjs';
 import { charToDotMask } from './tactile-display.mjs';
+import { graphicsGrid, targetFlags } from './devices.mjs';
+import { MM, PIN, LINE_DASHES } from './tactile-rules.mjs';   // R25: the one set of tactile rules, in millimetres
+
+// The viewBox is in millimetres; the width and height attributes (unitless, so screen pixels, as the drawing tool's own SVGs do) only set the size on screen:
+// 2 pixels to the millimetre makes the graph the size it was before R25, so it fits the editor's graphic card.
+const SCREEN_PX_PER_MM = 2;
+const DOTPAD_GRID = graphicsGrid('dotpad');     // 60 x 40 pins
+
+// ---- R26: the geometry the paper graph is laid out with (millimetres) ----
+const CELL_W = MM.dot + 2 * MM.dotR;              // one braille cell, dot edge to dot edge
+const CELL_H = 2 * MM.dot + 2 * MM.dotR;          // three dot rows
+const PLATE = MM.haloGap / 2;                     // the white plate round a label cell (tactile-svg.mjs; the neighbour supplies the other half of 3.4.3.13's 3 mm)
+const DIGIT_CELL = /[⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚]/;   // braille a-j: the cells of the digits 1-9, 0
+// Samples for the line styles in the key, as braille cells for the BRF (5.8.4.3): solid, dashed, dotted, dash-dot.
+const KEY_SAMPLES = ['⠤⠤⠤⠤', '⠤⠤⠀⠤', '⠐⠀⠐⠀', '⠤⠀⠐⠀'];
+const brlWidth = (brl) => { const n = Array.from(String(brl)).length; return n ? (n - 1) * MM.cell + CELL_W : 0; };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmtNum = (v) => { const r = +Number(v).toFixed(6); return String(Object.is(r, -0) ? 0 : r); };
+/** Round tick/grid steps (1, 2, 5 times a power of ten) from `lo` up to `hi`. */
+function niceSteps(lo, hi) {
+  const out = [];
+  for (let e = Math.floor(Math.log10(Math.max(lo, 1e-9))) - 1; e <= Math.ceil(Math.log10(Math.max(hi, 1e-9))) + 1; e++) {
+    for (const m of [1, 2, 5]) out.push(+(m * 10 ** e).toFixed(9));
+  }
+  const ok = out.filter((s) => s >= lo * 0.999 && s <= hi * 1.001).sort((a, b) => a - b);
+  return ok.length ? ok : [hi || 1];
+}
+/** Multiples of `step` inside [min, max], not 0 (the axes cross there). */
+function tickValues(min, max, step) {
+  const out = [];
+  for (let k = Math.ceil(min / step - 1e-9); k <= Math.floor(max / step + 1e-9); k++) if (k !== 0) out.push(+(k * step).toFixed(9));
+  return out;
+}
+/** Liang-Barsky: the part of segment p0-p1 inside box {l,t,r,b}, or null. */
+function clipSegment(p0, p1, box) {
+  let t0 = 0, t1 = 1;
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+  for (const [p, q] of [[-dx, p0[0] - box.l], [dx, box.r - p0[0]], [-dy, p0[1] - box.t], [dy, box.b - p0[1]]]) {
+    if (p === 0) { if (q < 0) return null; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return [[p0[0] + t0 * dx, p0[1] + t0 * dy], [p0[0] + t1 * dx, p0[1] + t1 * dy]];
+}
+function densify(a, b, step) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+  const out = [];
+  for (let i = 0; i <= n; i++) out.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);
+  return out;
+}
+const ptBoxDist = (p, bx) => Math.hypot(Math.max(bx.x - p[0], 0, p[0] - bx.r), Math.max(bx.y - p[1], 0, p[1] - bx.b));
+const MONARCH_GRID = graphicsGrid('monarch');   // 96 x 40 pins (R24)
+
+/**
+ * R30/R21a (fable-review-11nov.md): the typed form of a function ("x^2 - 4", "sin(x)", "sqrt(x)/2") as LaTeX, so the key of a graph can carry it as maths
+ * and the BRF can braille it in the document's maths code instead of the typed caret. Input that is already LaTeX (it has a backslash) only loses its spaces.
+ * @param {string} s the right-hand side of the equation, as typed
+ * @returns {string} LaTeX
+ */
+export function plainToLatex(s) {
+  let t = String(s || '').trim();
+  if (!t) return '';
+  if (t.includes('\\')) return t.replace(/\s+/g, ' ');
+  t = t.replace(/\s+/g, '');
+  // sqrt(...) and abs(...) with balanced brackets
+  const wrap = (name, open, close) => {
+    for (;;) {
+      const i = t.search(new RegExp(`\\b${name}\\(`));
+      if (i < 0) return;
+      let depth = 0, j = i + name.length;
+      for (; j < t.length; j++) { if (t[j] === '(') depth++; else if (t[j] === ')' && --depth === 0) break; }
+      if (j >= t.length) return;
+      t = t.slice(0, i) + open + t.slice(i + name.length + 1, j) + close + t.slice(j + 1);
+    }
+  };
+  wrap('sqrt', '\\sqrt{', '}');
+  wrap('abs', '\\left|', '\\right|');
+  t = t.replace(/\b(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|cot|sec|csc|ln|log|exp)\b/g, '\\$1')
+    .replace(/\bpi\b/g, '\\pi')
+    .replace(/\*/g, '\\cdot ')
+    .replace(/\^(-?[A-Za-z0-9.]+|\([^()]*\))/g, (_, e) => `^{${e.replace(/^\((.*)\)$/, '$1')}}`);
+  return t;
+}
 
 /**
  * Normalizes LaTeX math strings into standard evaluatable JavaScript math expressions.
@@ -148,7 +231,8 @@ export function isPlottableEquation(latex) {
   }
 
   // Must contain an independent variable (x, t, or theta)
-  if (!/\b[xX]\b|[tT]|\\theta/.test(s)) {
+  // R26: "2x + 1" has an x too (\b[xX]\b missed it: no word boundary between a digit and x), so the Graph dialog refused the most ordinary line there is.
+  if (!/(?<![A-Za-z\\])[xX](?![A-Za-z])|[tT]|\\theta/.test(s)) {
     return false;
   }
 
@@ -236,7 +320,7 @@ export function calculateOptimalPlotBounds(eqList, opts = {}) {
   const heightPins = opts.heightPins || (opts.height ? Math.round(opts.height / 7) : 40);
   const availW = Math.max(16, widthPins - 8);
   const availH = Math.max(16, heightPins - 8);
-  const aspect = availW / availH; // ~1.625 for DotPad (60x40), 1.75 for Monarch (64x40)
+  const aspect = availW / availH; // 1.5 for DotPad (60x40), 2.4 for Monarch (96x40)
 
   const evalStep = 0.05;
   const features = [];
@@ -311,7 +395,7 @@ export function calculateOptimalPlotBounds(eqList, opts = {}) {
 }
 
 /**
- * Direct Discrete Pin-Grid Math Plotter for DotPad (60x40 pins, 30x10 cells) and Monarch (64x40 pins).
+ * Direct Discrete Pin-Grid Math Plotter for DotPad (60x40 pins, 30x10 cells) and Monarch (96x40 pins).
  * Plots functions directly onto a 2D pin array with 100% mathematical precision:
  * - 1:1 isotropic aspect ratio (no horizontal stretching or flattening)
  * - Single-pin wide axes ($x=x_0$, $y=y_0$) with clean 1-pin arrowheads
@@ -438,6 +522,7 @@ export function plotFunctionToPinGrid(latexOrExpr, opts = {}) {
     if (x >= 0 && x < widthPins && y >= 0 && y < heightPins) return pins[y * widthPins + x];
     return 0;
   };
+  const labelBoxes = [];   // the clear box (PIN.labelClear pins all round) of each braille label drawn; ticks keep out of them
 
   // 3. Helper to draw Single-Pin X and Y Axes with 1-Pin Arrowheads and Ticks
   const minAxisX = Math.max(2, toPinX(xMin));
@@ -468,14 +553,16 @@ export function plotFunctionToPinGrid(latexOrExpr, opts = {}) {
       setPin(originPinX + 1, minAxisY + 1);
     }
 
-    // 4. Draw 1-Pin Tick Marks
-    const tickStep = scale >= 4 ? 1 : (scale >= 2 ? 2 : 5);
+    // 4. Draw tick marks on the tactile rules (tactile-rules.mjs PIN): PIN.tickReach pins each side of the axis (3.4.3.4), at least PIN.tickSpacing pins
+    // apart (3.4.3.9: the first of 1, 2, 5, 10 ... units that is far enough apart), and never into a label's clear box (3.4.3.12).
+    const steps = []; for (let f = 1; f <= 1000; f *= 10) steps.push(f, 2 * f, 5 * f);
+    const tickStep = steps.find((s) => s * scale >= PIN.tickSpacing) ?? 1000;
+    const tickPin = (px, py) => { if (!labelBoxes.some((b) => px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1)) setPin(px, py); };
     for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += tickStep) {
       if (x === 0) continue;
       const px = toPinX(x);
       if (px >= minAxisX + 1 && px <= maxAxisX - 2 && originPinY >= 0 && originPinY < heightPins) {
-        setPin(px, originPinY - 1);
-        setPin(px, originPinY + 1);
+        for (let d = 1; d <= PIN.tickReach; d++) { tickPin(px, originPinY - d); tickPin(px, originPinY + d); }
       }
     }
 
@@ -483,8 +570,7 @@ export function plotFunctionToPinGrid(latexOrExpr, opts = {}) {
       if (y === 0) continue;
       const py = toPinY(y);
       if (py >= minAxisY + 2 && py <= maxAxisY - 1 && originPinX >= 0 && originPinX < widthPins) {
-        setPin(originPinX - 1, py);
-        setPin(originPinX + 1, py);
+        for (let d = 1; d <= PIN.tickReach; d++) { tickPin(originPinX - d, py); tickPin(originPinX + d, py); }
       }
     }
   };
@@ -584,9 +670,11 @@ export function plotFunctionToPinGrid(latexOrExpr, opts = {}) {
 
       if (px < 0 || px >= widthPins - 1 || py < 0 || py >= heightPins - 3) return;
 
-      // Clear a 1-pin protective gutter around the cell
-      for (let dy = -1; dy <= 4; dy++) {
-        for (let dx = -1; dx <= 2; dx++) {
+      // Clear a protective gutter of PIN.labelClear pins round the cell (3.4.3.12) and keep ticks out of it
+      const gc = PIN.labelClear;
+      labelBoxes.push({ x0: px - gc, x1: px + 1 + gc, y0: py - gc, y1: py + 3 + gc });
+      for (let dy = -gc; dy <= 3 + gc; dy++) {
+        for (let dx = -gc; dx <= 1 + gc; dx++) {
           clearPin(px + dx, py + dy);
         }
       }
@@ -665,7 +753,7 @@ export function plotFunctionToPinGrid(latexOrExpr, opts = {}) {
  * - ViewPlus Tiger / APH PixBlaster: 8-Height 3D elevation palette (Heights 7, 5, 3, 6, 4) with 3D tactile relief.
  * - Index Braille: 1-bit mechanical dot matrix with BANA line styles (Solid, Dashed, Dotted, Dash-Dot) and BANA Key.
  * - Swell Paper: Carbon-black vector outlines with 25mm binding clearance and protective halos.
- * - DotPad 320 & Monarch: Direct discrete 60x40 / 64x40 pin matrix generation + 20-cell UEB Math reading row.
+ * - DotPad 320 & Monarch: Direct discrete 60x40 / 96x40 pin matrix generation + 20-cell UEB Math reading row.
  * - Text Embossers: Formatted mathematical summary with root/vertex table for transcriber note mode.
  * 
  * @param {string} latexOrExpr - Formula string e.g. "x^2 - 4" or "x^2 - 4, 2x + 1"
@@ -681,17 +769,13 @@ export function plotTactileFunction(latexOrExpr, opts = {}) {
   if (!eqList.length) eqList.push('x');
 
   const targetDevice = opts.targetDevice || opts.embosser || 'dotpad';
-  const isDotpad = targetDevice === 'dotpad';
-  const isMonarch = targetDevice === 'monarch';
-  const isTiger = targetDevice === 'viewplus' || targetDevice === 'tiger' || targetDevice === 'aph';
-  const isSwell = targetDevice === 'swell' || targetDevice === 'piaf';
-  const isIndex = targetDevice === 'index';
+  const { isDotpad, isMonarch, isTiger, isSwell, isIndex } = targetFlags(targetDevice);   // R1: devices.mjs says what each target is
   const isDisplay = isDotpad || isMonarch;
 
   // Generate the discrete pin matrix first for true mathematical ground truth
   const pinPlot = plotFunctionToPinGrid(latexOrExpr, {
-    widthPins: isMonarch ? 64 : 60,
-    heightPins: 40,
+    widthPins: isMonarch ? MONARCH_GRID.across : DOTPAD_GRID.across,
+    heightPins: isMonarch ? MONARCH_GRID.down : DOTPAD_GRID.down,
     xMin: opts.xMin,
     xMax: opts.xMax,
     yMin: opts.yMin,
@@ -710,198 +794,277 @@ export function plotTactileFunction(latexOrExpr, opts = {}) {
   const showGrid = typeof opts.showGrid === 'boolean' ? opts.showGrid : !isDisplay;
   const showNumbers = typeof opts.showNumbers === 'boolean' ? opts.showNumbers : !isDisplay;
 
+  // R26 (BANA Tactile Graphics 2022, 6.6): every label is translated here, in the document's code (opts.translator), so the layout knows how many cells it is and the
+  // transpiler does not translate it again (data-braille).
+  const rawTr = typeof opts.translator === 'function' ? opts.translator : null;
+  const tr = (txt) => {
+    let out = '';
+    if (rawTr) { const r = rawTr(txt); if (r && r !== txt) out = r; }
+    return String(out || defaultBrailleTranslator(txt)).trim();
+  };
+  // Numeric indicators on the axis numbers (the one switch that TG-AXIS-NUM-1 in the questions register decides): the 2022 text keeps them on a single-quadrant
+  // graph (6.6.2.1: "shown ... for all single-quadrant Cartesian graphs") and takes them off a multiple-quadrant one (6.6.2 and 6.6.3.1: "Numeric indicators are not
+  // inserted before numbers on the vertical and horizontal axes"). `axisNumericIndicators`: 'auto' (default, that rule), true (always) or false (never).
+  const indOpt = opts.axisNumericIndicators === undefined ? 'auto' : opts.axisNumericIndicators;
+  const singleQuadrant = xMin >= 0 && yMin >= 0;
+  const withIndicator = indOpt === 'auto' ? singleQuadrant : !!indOpt;
+  const numBraille = (v) => { const b = tr(fmtNum(v)); return withIndicator ? b : b.replace('⠼', ''); };
+
   // Dimensions tailored to device physical page/cell geometry
   let width = opts.width;
   let baseHeight = opts.height;
   let margin = opts.margin;
 
   if (!width) {
-    if (isMonarch) width = 440;
-    else if (isDotpad) width = 420;
-    else if (isTiger) width = 460;
-    else if (isIndex) width = 450;
-    else width = 420;
+    // R25: the SVG is drawn in millimetres on the page (viewBox in mm); every size here is at most 40 cells (248 mm) wide, 3.4.2.1
+    if (isMonarch) width = 220;
+    else if (isDotpad) width = 210;
+    else if (isTiger) width = 230;
+    else if (isIndex) width = 225;
+    else width = 210;
   }
   if (!baseHeight) {
-    if (isDisplay) baseHeight = 280;
-    else if (isTiger) baseHeight = 320;
-    else baseHeight = 300;
+    if (isDisplay) baseHeight = 140;
+    else if (isTiger) baseHeight = 160;
+    else baseHeight = 150;
   }
   if (typeof margin !== 'number') {
-    if (isSwell) margin = 40; // 25mm binding clearance
-    else if (isDisplay) margin = 28;
-    else margin = 36;
+    if (isSwell) margin = MM.bindingMargin; // binding clearance (not a BANA or UKAAF figure)
+    else if (isDisplay) margin = 14;
+    else margin = 18;
   }
 
-  const keyHeight = showKey ? (eqList.length * 28 + 20) : 0;
+  // 6.6.4.3: the key to the line textures goes BEFORE the graph: a block above the plot, not inside it.
+  const KEY_PAD = 3, KEY_ROW = 11;
+  const keyHeight = showKey ? (KEY_PAD + CELL_H + 4 + eqList.length * KEY_ROW + KEY_PAD) : 0;
   const height = baseHeight + keyHeight;
 
-  const plotBoxW = width - 2 * margin;
-  const plotBoxH = baseHeight - 2 * margin;
-
-  // STRICT 1:1 ISOTROPIC ASPECT RATIO
   const xRange = xMax - xMin;
   const yRange = yMax - yMin;
-  const maxScaleX = plotBoxW / xRange;
-  const maxScaleY = plotBoxH / yRange;
-  const unitScale = Math.min(maxScaleX, maxScaleY);
+  const xLabelB = tr('x'), yLabelB = tr('y');
+  const xLabelW = brlWidth(xLabelB), yLabelW = brlWidth(yLabelB);
 
+  // The step between ticks and grid lines (the same on both axes): the smallest round number that keeps grid lines no closer than 1 cm (6.6.1.1, 3.4.3.9) and the number
+  // labels clear of each other (3.4.3.12); the margins for the labels beside the grid are worked out for that step, so the two are settled together.
+  const rangeMax = Math.max(xRange, yRange);
+  let lay = null;
+  for (const step of niceSteps(rangeMax / 40, rangeMax)) {
+    const xs = tickValues(xMin, xMax, step), ys = tickValues(yMin, yMax, step);
+    const allX = showNumbers ? xs.map((v) => ({ v, b: numBraille(v) })) : [];
+    const yLabs = showNumbers ? ys.map((v) => ({ v, b: numBraille(v) })) : [];
+    const wX = Math.max(0, ...allX.map((l) => brlWidth(l.b)));
+    const wY = Math.max(0, ...yLabs.map((l) => brlWidth(l.b)));
+    const mL = Math.max(margin, showNumbers && xMin >= 0 ? wY + MM.tick + MM.labelGap + PLATE + 1 : 0);   // y numbers beside a y-axis on the left edge
+    const mR = Math.max(margin, MM.arrowLen + MM.labelGap + xLabelW + PLATE + 1);                          // arrowhead, then the x label (6.6.2.3)
+    const mT = Math.max(margin, MM.arrowLen + MM.labelGap + CELL_H + PLATE + 1);                            // arrowhead, then the y label (6.6.2.3)
+    const mB = Math.max(margin, showNumbers && yMin >= 0 ? MM.tick + MM.labelGap + CELL_H + PLATE + 1 : 0);   // x numbers below an x-axis on the bottom edge
+    const boxW = width - mL - mR, boxH = baseHeight - mT - mB;
+    const scale = Math.min(boxW / xRange, boxH / yRange);   // STRICT 1:1 ISOTROPIC ASPECT RATIO
+    const minGap = Math.max(MM.gridMin, showNumbers ? CELL_H + 2 * MM.labelGap : 0);
+    // numbers too wide for their ticks: every second (third ...) one is shown (6.6.1.3, 6.6.2.3: "only the even numbers or only the odd numbers")
+    const every = Math.max(1, Math.ceil((wX + MM.labelGap) / (step * scale)));
+    const xLabs = allX.filter((l) => Math.round(l.v / step) % every === 0);
+    lay = { step, xs, ys, xLabs, yLabs, mL, mR, mT, mB, boxW, boxH, scale };
+    if (step * scale >= minGap - 1e-6) break;
+  }
+  let { xs, ys, xLabs, yLabs } = lay;
+  const { mL, mT, boxW, boxH } = lay;
+  const unitScale = lay.scale;
   const actualPlotW = xRange * unitScale;
   const actualPlotH = yRange * unitScale;
-  const offsetX = margin + (plotBoxW - actualPlotW) / 2;
-  const offsetY = margin + (plotBoxH - actualPlotH) / 2;
+  const offsetX = mL + (boxW - actualPlotW) / 2;
+  const offsetY = keyHeight + mT + (boxH - actualPlotH) / 2;
+  const gridR = offsetX + actualPlotW, gridB = offsetY + actualPlotH;
 
   const toScreenX = (x) => offsetX + (x - xMin) * unitScale;
   const toScreenY = (y) => offsetY + (yMax - y) * unitScale;
 
-  const originX = Math.max(offsetX, Math.min(offsetX + actualPlotW, toScreenX(0)));
-  const originY = Math.max(offsetY, Math.min(offsetY + actualPlotH, toScreenY(0)));
+  const originX = Math.max(offsetX, Math.min(gridR, toScreenX(0)));
+  const originY = Math.max(offsetY, Math.min(gridB, toScreenY(0)));
+  // R26a, 6.6.1.1 / 3.4.3.9 ("squares of a grid no smaller than 1 cm", "some grid lines may be omitted"): when the axes lie on the edge of the grid (the range has no
+  // negative side) the axis is not at a round value, so the first tick could stand a few millimetres from it. A grid line, tick and number that would be within 1 cm of
+  // an axis are left out; with the axes inside the grid every tick is a whole step from them and nothing changes.
+  const farFromAxis = (pos, axis) => Math.abs(pos - axis) >= MM.gridMin - 1e-6;
+  const keepX = (v) => farFromAxis(toScreenX(v), originX), keepY = (v) => farFromAxis(toScreenY(v), originY);
+  xs = xs.filter(keepX); xLabs = xLabs.filter((l) => keepX(l.v));
+  ys = ys.filter(keepY); yLabs = yLabs.filter((l) => keepY(l.v));
 
   // Device-specific curve styles
   let CURVE_STYLES = [];
   if (isTiger) {
     // ViewPlus Tiger 8-Height 3D Topography Palette (distinct tactile heights)
     CURVE_STYLES = [
-      { stroke: '#000000', strokeWidth: '3.6', dash: '', linecap: 'round', name: 'Height 7 (Solid Black)' },
-      { stroke: '#2563eb', strokeWidth: '3.4', dash: '', linecap: 'round', name: 'Height 5 (Royal Blue)' },
-      { stroke: '#16a34a', strokeWidth: '3.2', dash: '', linecap: 'round', name: 'Height 3 (Green)' },
-      { stroke: '#dc2626', strokeWidth: '3.4', dash: '', linecap: 'round', name: 'Height 6 (Crimson)' },
-      { stroke: '#0d9488', strokeWidth: '3.2', dash: '', linecap: 'round', name: 'Height 4 (Teal)' },
+      { stroke: '#000000', strokeWidth: '1.8', dash: '', linecap: 'round', name: 'Height 7 (Solid Black)' },
+      { stroke: '#2563eb', strokeWidth: '1.7', dash: '', linecap: 'round', name: 'Height 5 (Royal Blue)' },
+      { stroke: '#16a34a', strokeWidth: '1.6', dash: '', linecap: 'round', name: 'Height 3 (Green)' },
+      { stroke: '#dc2626', strokeWidth: '1.7', dash: '', linecap: 'round', name: 'Height 6 (Crimson)' },
+      { stroke: '#0d9488', strokeWidth: '1.6', dash: '', linecap: 'round', name: 'Height 4 (Teal)' },
     ];
   } else {
     // Standard BANA tactile line styles for 1-bit embossers & displays
     CURVE_STYLES = [
-      { stroke: '#000000', strokeWidth: isDisplay ? '3.0' : '2.8', dash: '', linecap: 'round', name: 'Solid' },
-      { stroke: '#000000', strokeWidth: isDisplay ? '2.8' : '2.6', dash: '8,5', linecap: 'butt', name: 'Dashed' },
-      { stroke: '#000000', strokeWidth: isDisplay ? '2.8' : '2.6', dash: '2,6', linecap: 'round', name: 'Dotted' },
-      { stroke: '#000000', strokeWidth: isDisplay ? '2.8' : '2.6', dash: '9,4,2,4', linecap: 'butt', name: 'Dash-Dot' },
+      { stroke: '#000000', strokeWidth: String(MM.plotStroke), dash: '', linecap: 'round', name: 'Solid' },
+      { stroke: '#000000', strokeWidth: String(MM.plotStroke), dash: LINE_DASHES.dashed, linecap: 'butt', name: 'Dashed' },
+      { stroke: '#000000', strokeWidth: String(MM.plotStroke), dash: LINE_DASHES.dotted, linecap: 'round', name: 'Dotted' },
+      { stroke: '#000000', strokeWidth: String(MM.plotStroke), dash: LINE_DASHES['dash-dot'], linecap: 'butt', name: 'Dash-Dot' },
     ];
   }
 
-  // 1. Build Grid, Ticks, and Axis Labels
-  let gridSvg = '';
-  let ticksSvg = '';
-  let labelsSvg = '';
-
-  const gridStroke = isTiger ? '#e2e8f0' : '#cccccc';
-  const gridDash = isIndex ? '2,6' : '3,3';
-
-  const xTickStep = Math.max(1, Math.round(xRange / 6));
-  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += xTickStep) {
-    if (x === 0) continue;
-    const sx = toScreenX(x);
-    if (showGrid) {
-      gridSvg += `<line x1="${sx.toFixed(1)}" y1="${offsetY.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${(offsetY + actualPlotH).toFixed(1)}" stroke="${gridStroke}" stroke-width="0.8" stroke-dasharray="${gridDash}" />`;
-    }
-    ticksSvg += `<line x1="${sx.toFixed(1)}" y1="${(originY - 4).toFixed(1)}" x2="${sx.toFixed(1)}" y2="${(originY + 4).toFixed(1)}" stroke="#000000" stroke-width="1.6" />`;
-    if (showNumbers) {
-      labelsSvg += `<text x="${sx.toFixed(1)}" y="${(originY + 18).toFixed(1)}" text-anchor="middle" font-size="11px" fill="#000000">${x}</text>`;
-    }
-  }
-
-  const yTickStep = Math.max(1, Math.round(yRange / 6));
-  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y += yTickStep) {
-    if (y === 0) continue;
-    const sy = toScreenY(y);
-    if (showGrid) {
-      gridSvg += `<line x1="${offsetX.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(offsetX + actualPlotW).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${gridStroke}" stroke-width="0.8" stroke-dasharray="${gridDash}" />`;
-    }
-    ticksSvg += `<line x1="${(originX - 4).toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(originX + 4).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#000000" stroke-width="1.6" />`;
-    if (showNumbers) {
-      labelsSvg += `<text x="${(originX - 12).toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="end" font-size="11px" fill="#000000">${y}</text>`;
-    }
-  }
-
-  // BANA 6.5.1: Origin labeled in Quadrant III (bottom-left of axis intersection)
-  if (showNumbers && xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
-    labelsSvg += `<text x="${(originX - 8).toFixed(1)}" y="${(originY + 16).toFixed(1)}" text-anchor="end" font-size="11px" fill="#000000">0</text>`;
-  }
-
-  // 2. Build Axes with Clean Proportional Arrowheads
-  const axesSvg = `
-    <!-- X-Axis -->
-    <line x1="${(offsetX - 6).toFixed(1)}" y1="${originY.toFixed(1)}" x2="${(offsetX + actualPlotW + 8).toFixed(1)}" y2="${originY.toFixed(1)}" stroke="#000000" stroke-width="2.0" stroke-linecap="round" />
-    <polygon points="${(offsetX + actualPlotW + 12).toFixed(1)},${originY.toFixed(1)} ${(offsetX + actualPlotW + 6).toFixed(1)},${(originY - 3).toFixed(1)} ${(offsetX + actualPlotW + 6).toFixed(1)},${(originY + 3).toFixed(1)}" fill="#000000" />
-    <text x="${(offsetX + actualPlotW + 16).toFixed(1)}" y="${(originY + 4).toFixed(1)}" font-size="12px" font-weight="bold" fill="#000000">x</text>
-
-    <!-- Y-Axis -->
-    <line x1="${originX.toFixed(1)}" y1="${(offsetY + actualPlotH + 6).toFixed(1)}" x2="${originX.toFixed(1)}" y2="${(offsetY - 8).toFixed(1)}" stroke="#000000" stroke-width="2.0" stroke-linecap="round" />
-    <polygon points="${originX.toFixed(1)},${(offsetY - 12).toFixed(1)} ${(originX - 3).toFixed(1)},${(offsetY - 6).toFixed(1)} ${(originX + 3).toFixed(1)},${(offsetY - 6).toFixed(1)}" fill="#000000" />
-    <text x="${originX.toFixed(1)}" y="${(offsetY - 16).toFixed(1)}" text-anchor="middle" font-size="12px" font-weight="bold" fill="#000000">y</text>
-  `;
-
-  // 3. Build Curves and Points of Interest
+  // 1. The plotted curves, clipped to the grid (the arrowheads and labels lie outside it), and the points to keep labels away from.
+  const clipBox = { l: offsetX, t: offsetY, r: gridR, b: gridB };
   let curvesSvg = '';
-  let poiSvg = '';
-  const numSamples = 240;
+  const numSamples = 480;
   const sampleStep = xRange / numSamples;
   const curvesMeta = [];
-
+  const solid = [];   // every point of every plotted line, 0.5 mm apart or closer: what the labels must keep clear of
   eqList.forEach((eqStr, curveIdx) => {
     const expr = latexToMathJs(eqStr);
     const style = CURVE_STYLES[curveIdx % CURVE_STYLES.length];
     curvesMeta.push({ raw: eqStr, style: style.name });
-
-    let curvePathD = '';
-    let inSegment = false;
-
+    const polys = [];
+    let cur = null, prev = null;
     for (let i = 0; i <= numSamples; i++) {
       const x = xMin + i * sampleStep;
       const y = evaluateFunction(expr, x);
-      if (y !== null && isFinite(y) && y >= yMin - 10 && y <= yMax + 10) {
-        const sx = toScreenX(x).toFixed(1);
-        const sy = toScreenY(y).toFixed(1);
-        if (!inSegment) {
-          curvePathD += `M ${sx} ${sy} `;
-          inSegment = true;
-        } else {
-          curvePathD += `L ${sx} ${sy} `;
+      if (y === null || !isFinite(y)) { prev = null; cur = null; continue; }
+      const p = [toScreenX(x), toScreenY(y)];
+      // a jump from far above the grid to far below it (an asymptote) is not joined
+      const jump = prev && ((prev.y > yMax && y < yMin) || (prev.y < yMin && y > yMax));
+      if (prev && !jump) {
+        const seg = clipSegment(prev.p, p, clipBox);
+        if (seg) {
+          if (cur && Math.hypot(cur[cur.length - 1][0] - seg[0][0], cur[cur.length - 1][1] - seg[0][1]) < 1e-6) cur.push(seg[1]);
+          else { cur = [seg[0], seg[1]]; polys.push(cur); }
         }
-      } else {
-        inSegment = false;
       }
+      prev = { p, y };
     }
-
+    let d = '';
+    for (const poly of polys) {
+      d += poly.map((q, k) => `${k ? 'L' : 'M'} ${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join(' ') + ' ';
+      for (let k = 1; k < poly.length; k++) solid.push(...densify(poly[k - 1], poly[k], 0.5));
+    }
     const dashAttr = style.dash ? `stroke-dasharray="${style.dash}"` : '';
-    curvesSvg += `<path d="${curvePathD.trim()}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth}" stroke-linecap="${style.linecap}" stroke-linejoin="round" ${dashAttr} />`;
+    curvesSvg += `<path d="${d.trim()}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth}" stroke-linecap="${style.linecap}" stroke-linejoin="round" ${dashAttr} />`;
   });
 
+  let poiSvg = '';
+  const poiPts = [];
   if (showPoints) {
     pinPlot.pointsOfInterest.forEach((poi) => {
       if (poi.x >= xMin && poi.x <= xMax && poi.y >= yMin && poi.y <= yMax) {
-        const px = toScreenX(poi.x).toFixed(1);
-        const py = toScreenY(poi.y).toFixed(1);
+        const sx = toScreenX(poi.x), sy = toScreenY(poi.y);
+        const px = sx.toFixed(2), py = sy.toFixed(2);
+        poiPts.push([sx, sy]);
         if (poi.type === 'root') {
-          poiSvg += `<circle cx="${px}" cy="${py}" r="3.6" fill="#000000" />`;
+          poiSvg += `<circle cx="${px}" cy="${py}" r="${MM.poiR}" fill="#000000" stroke="#000000" stroke-width="${MM.poiStroke}" />`;   // outlined too: a swell-paper preview turns every fill white, and the point must stay
         } else {
-          poiSvg += `<circle cx="${px}" cy="${py}" r="3.6" fill="#ffffff" stroke="#000000" stroke-width="2.0" />`;
+          poiSvg += `<circle cx="${px}" cy="${py}" r="${MM.poiR}" fill="#ffffff" stroke="#000000" stroke-width="${MM.poiStroke}" />`;
         }
       }
     });
   }
 
-  // 4. Build BANA Key (if multi-curve)
+  // 2. Labels. A label's cells sit at least 3 mm from the plotted line and its points (3.4.3.12, 3.4.3.13), so no white plate ever cuts the curve. A number that
+  // would break that is tried on the other side of its axis, and if it still does, left out (6.6.1.3 and 6.6.2.3 allow some numbers to be omitted).
+  const textEl = (role, print, brl, left, cy) =>
+    `<text data-braille="1" data-label="${role}" data-print="${esc(print)}" x="${left.toFixed(2)}" y="${cy.toFixed(2)}" font-size="5.5" fill="#000000">${esc(brl)}</text>`;
+  const boxOf = (left, cy, brl) => ({ x: left, y: cy - CELL_H / 2, r: left + brlWidth(brl), b: cy + CELL_H / 2 });
+  const inside = (bx) => bx.x - PLATE >= 0 && bx.y - PLATE >= 0 && bx.r + PLATE <= width && bx.b + PLATE <= height;
+  const clear = (bx) => inside(bx)
+    && !solid.some((p) => ptBoxDist(p, bx) < MM.labelGap)
+    && !poiPts.some((p) => ptBoxDist(p, bx) - MM.poiR < MM.labelGap);
+  const omitted = [];
+  let labelsSvg = '';
+  const place = (role, print, brl, cands) => {
+    for (const [left, cy] of cands) {
+      if (clear(boxOf(left, cy, brl))) { labelsSvg += textEl(role, print, brl, left, cy); return true; }
+    }
+    omitted.push(print);
+    return false;
+  };
+
+  let gridSvg = '';
+  let ticksSvg = '';
+  const gridStroke = isTiger ? '#e2e8f0' : '#cccccc';
+  const gridDash = isIndex ? LINE_DASHES.dotted : '1.5 1.5';
+  const xBelow = originY + MM.tick + MM.labelGap + CELL_H / 2, xAbove = originY - MM.tick - MM.labelGap - CELL_H / 2;
+  const firstDigit = (brl) => Math.max(0, Array.from(brl).findIndex((c) => DIGIT_CELL.test(c)));
+  xs.forEach((x) => {
+    const sx = toScreenX(x);
+    if (showGrid) gridSvg += `<line class="grid-x" x1="${sx.toFixed(2)}" y1="${offsetY.toFixed(2)}" x2="${sx.toFixed(2)}" y2="${gridB.toFixed(2)}" stroke="${gridStroke}" stroke-width="${MM.gridStroke}" stroke-dasharray="${gridDash}" />`;
+    ticksSvg += `<line class="tick-x" x1="${sx.toFixed(2)}" y1="${(originY - MM.tick).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(originY + MM.tick).toFixed(2)}" stroke="#000000" stroke-width="${MM.tickStroke}" />`;
+  });
+  ys.forEach((y) => {
+    const sy = toScreenY(y);
+    if (showGrid) gridSvg += `<line class="grid-y" x1="${offsetX.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${gridR.toFixed(2)}" y2="${sy.toFixed(2)}" stroke="${gridStroke}" stroke-width="${MM.gridStroke}" stroke-dasharray="${gridDash}" />`;
+    ticksSvg += `<line class="tick-y" x1="${(originX - MM.tick).toFixed(2)}" y1="${sy.toFixed(2)}" x2="${(originX + MM.tick).toFixed(2)}" y2="${sy.toFixed(2)}" stroke="#000000" stroke-width="${MM.tickStroke}" />`;
+  });
+  // 6.6.2.3: on the x-axis, dots 1-2-3 of the first digit are on the tick (a minus sign and a numeric indicator stand to its left); on the y-axis dots 2-5 are on the tick
+  xLabs.forEach(({ v, b }) => {
+    const left = toScreenX(v) - MM.dotR - firstDigit(b) * MM.cell;
+    place('num-x', fmtNum(v), b, [[left, xBelow], [left, xAbove], [left, gridB + MM.labelGap + CELL_H / 2]]);   // below the axis, above it, else below the grid (the grid line leads to it)
+  });
+  yLabs.forEach(({ v, b }) => {
+    const sy = toScreenY(v), w = brlWidth(b);
+    place('num-y', fmtNum(v), b, [[originX - MM.tick - MM.labelGap - w, sy], [originX + MM.tick + MM.labelGap, sy], [offsetX - MM.labelGap - w, sy]]);   // left of the axis, right of it, else left of the grid
+  });
+  // 6.6.2.3: the origin ("0" when the axes carry numbers) below the x-axis and left of the y-axis
+  if (showNumbers && xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
+    const o = numBraille(0), ow = brlWidth(o);
+    place('origin', '0', o, [[originX - MM.labelGap - ow, originY + MM.labelGap + CELL_H / 2]]);
+  }
+  // 6.6.2.3: the x label at the right end of the x-axis (beyond the arrowhead, 3 mm clear), the y label at the top of the y-axis
+  labelsSvg += textEl('axis-x', 'x', xLabelB, gridR + MM.arrowLen + MM.labelGap, originY);
+  labelsSvg += textEl('axis-y', 'y', yLabelB, originX - yLabelW / 2, offsetY - MM.arrowLen - MM.labelGap - CELL_H / 2);
+
+  // 3. Axes with arrowheads that lie outside the grid (6.6.2.2); the axis is stronger than the grid, the plotted line stronger than the axis.
+  const aw = MM.arrowHalf;
+  const axesSvg = `
+    <!-- X-Axis -->
+    <line class="axis-x" x1="${offsetX.toFixed(2)}" y1="${originY.toFixed(2)}" x2="${(gridR + MM.arrowLen * 0.8).toFixed(2)}" y2="${originY.toFixed(2)}" stroke="#000000" stroke-width="${MM.axisStroke}" stroke-linecap="butt" />
+    <polygon class="arrow-x" points="${(gridR + MM.arrowLen).toFixed(2)},${originY.toFixed(2)} ${gridR.toFixed(2)},${(originY - aw).toFixed(2)} ${gridR.toFixed(2)},${(originY + aw).toFixed(2)}" fill="#000000" stroke="#000000" stroke-width="${MM.tickStroke / 2}" stroke-linejoin="miter" />
+    <!-- Y-Axis -->
+    <line class="axis-y" x1="${originX.toFixed(2)}" y1="${gridB.toFixed(2)}" x2="${originX.toFixed(2)}" y2="${(offsetY - MM.arrowLen * 0.8).toFixed(2)}" stroke="#000000" stroke-width="${MM.axisStroke}" stroke-linecap="butt" />
+    <polygon class="arrow-y" points="${originX.toFixed(2)},${(offsetY - MM.arrowLen).toFixed(2)} ${(originX - aw).toFixed(2)},${offsetY.toFixed(2)} ${(originX + aw).toFixed(2)},${offsetY.toFixed(2)}" fill="#000000" stroke="#000000" stroke-width="${MM.tickStroke / 2}" stroke-linejoin="miter" />
+  `;
+
+  // 4. The key (6.6.4.3): above the graph, one line sample (1 inch, 5.9.2) and its text for each plotted line, in the order of the curves; its data goes on the SVG for the BRF.
   let keySvg = '';
+  const keyData = [];
   if (showKey) {
-    let keyItemsSvg = '';
-    let startY = baseHeight + 10;
-    keyItemsSvg += `<text x="${margin}" y="${startY}" font-size="12px" font-weight="bold" fill="#000000">Key:</text>`;
+    let items = textEl('key-title', 'Key:', tr('Key:'), margin, KEY_PAD + CELL_H / 2);
     curvesMeta.forEach((curve, ki) => {
-      const itemY = startY + (ki + 1) * 22;
+      const itemY = KEY_PAD + CELL_H + 4 + ki * KEY_ROW + CELL_H / 2;
       const style = CURVE_STYLES[ki % CURVE_STYLES.length];
       const dashAttr = style.dash ? `stroke-dasharray="${style.dash}"` : '';
-      const sampleLine = `<line x1="${margin}" y1="${itemY - 4}" x2="${margin + 32}" y2="${itemY - 4}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}" stroke-linecap="${style.linecap}" ${dashAttr} />`;
       const cleanEq = curve.raw.replace(/^(y\s*=|f\(x\)\s*=)\s*/i, '');
-      const labelText = `<text x="${margin + 40}" y="${itemY}" font-size="11px" fill="#000000">y = ${cleanEq} (${style.name})</text>`;
-      keyItemsSvg += `${sampleLine}${labelText}`;
+      const text = `y = ${cleanEq}`;
+      items += `<line class="key-sample" x1="${margin}" y1="${itemY.toFixed(2)}" x2="${(margin + MM.keyLine).toFixed(2)}" y2="${itemY.toFixed(2)}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}" stroke-linecap="${style.linecap}" ${dashAttr} />`;
+      items += textEl('key-text', text, tr(text), margin + MM.keyLine + 4, itemY);
+      // R30/R21a: the equation goes into the key as maths (`math`, LaTeX) after the words `text`, so the BRF brailles it in the document's maths code, not as the typed caret.
+      const mathPart = plainToLatex(cleanEq);
+      keyData.push(mathPart ? { kind: 'line', sample: KEY_SAMPLES[ki % KEY_SAMPLES.length], text: 'y = ', math: mathPart } : { kind: 'line', sample: KEY_SAMPLES[ki % KEY_SAMPLES.length], text });
     });
-    keySvg = `<g class="tactile-key" role="region" aria-label="Tactile Key">${keyItemsSvg}</g>`;
+    keySvg = `<g class="tactile-key" role="region" aria-label="Tactile Key">${items}</g>`;
   }
 
-  // Pack precomputed DotPad (60x40 pins / 300 bytes) and Monarch (64x40 pins / 320 bytes) matrices
+  // Transcriber's notes the graph calls for (the BRF's own note comes from the description; these are for the transcriber's notes page)
+  const notes = [];
+  if (showNumbers && !withIndicator && (xLabs.length || yLabs.length)) {
+    notes.push(indOpt === 'auto'
+      ? 'The numeric indicator is omitted from the numbers on the axes of this multiple-quadrant graph (BANA Tactile Graphics 6.6.2, 6.6.3.1).'
+      : 'The numeric indicator is omitted from the numbers on the axes of this graph (BANA Tactile Graphics 6.6.2.1 asks for a transcriber\'s note).');
+  }
+  // The same note as the BRF's own words (cleanup batch item 1, 6.6.2.1): the reader's note, no section numbers. It goes on the SVG as `data-note` (like `data-key`)
+  // and the formatter puts it into the graphic's transcriber's note.
+  const brfNotes = notes.length ? ['Numeric indicators are omitted from the numbers on the axes of this graph.'] : [];
+
+
+  // Pack precomputed DotPad (60x40 pins / 300 bytes) and Monarch (96x40 pins / 480 bytes) matrices
   const dotpadPinPlot = isDotpad ? pinPlot : plotFunctionToPinGrid(latexOrExpr, {
-    widthPins: 60,
-    heightPins: 40,
+    widthPins: DOTPAD_GRID.across,
+    heightPins: DOTPAD_GRID.down,
     xMin: opts.xMin,
     xMax: opts.xMax,
     yMin: opts.yMin,
@@ -911,8 +1074,8 @@ export function plotTactileFunction(latexOrExpr, opts = {}) {
     showBrailleLabels: true,
   });
   const monarchPinPlot = isMonarch ? pinPlot : plotFunctionToPinGrid(latexOrExpr, {
-    widthPins: 64,
-    heightPins: 40,
+    widthPins: MONARCH_GRID.across,
+    heightPins: MONARCH_GRID.down,
     xMin: opts.xMin,
     xMax: opts.xMax,
     yMin: opts.yMin,
@@ -925,21 +1088,22 @@ export function plotTactileFunction(latexOrExpr, opts = {}) {
   const dotpadMatrixHex = Array.from(dotpadPinPlot.matrix, (b) => b.toString(16).padStart(2, '0')).join('');
   const monarchMatrixHex = Array.from(monarchPinPlot.matrix, (b) => b.toString(16).padStart(2, '0')).join('');
 
-  // 5. Assemble Full Raw SVG
+  // 5. Assemble Full Raw SVG. Order: grid, labels, axes and ticks, plotted lines, points; the key is a group of its own above the plot (6.6.4.3).
+  // The labels stand 3 mm clear of the plotted line, and the line is drawn after them as well, so a plate can never cut it.
   const rawSvg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-dotpad-matrix="${dotpadMatrixHex}" data-monarch-matrix="${monarchMatrixHex}" data-braille-line="${pinPlot.brailleLine}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${Math.round(width * SCREEN_PX_PER_MM)}" height="${Math.round(height * SCREEN_PX_PER_MM)}" data-units="mm" data-plot-box="${[offsetX, offsetY, gridR, gridB].map((n) => n.toFixed(2)).join(' ')}" data-origin="${originX.toFixed(2)} ${originY.toFixed(2)}"${keyData.length ? ` data-key="${esc(JSON.stringify(keyData))}"` : ''}${brfNotes.length ? ` data-note="${esc(JSON.stringify(brfNotes))}"` : ''} data-dotpad-matrix="${dotpadMatrixHex}" data-monarch-matrix="${monarchMatrixHex}" data-braille-line="${pinPlot.brailleLine}">
+      <!-- Key (before the graph) -->
+      ${keySvg}
       <!-- Grid -->
       <g class="tactile-grid">${gridSvg}</g>
+      <!-- Labels -->
+      <g class="tactile-labels">${labelsSvg}</g>
       <!-- Axes & Ticks -->
       <g class="tactile-axes">${axesSvg}${ticksSvg}</g>
       <!-- Function Curves -->
       <g class="tactile-curves">${curvesSvg}</g>
       <!-- Points of Interest -->
       <g class="tactile-poi">${poiSvg}</g>
-      <!-- Labels -->
-      <g class="tactile-labels">${labelsSvg}</g>
-      <!-- BANA Key -->
-      ${keySvg}
     </svg>
   `.trim();
 
@@ -960,6 +1124,10 @@ export function plotTactileFunction(latexOrExpr, opts = {}) {
   return {
     svg: transpiled.svg,
     title: displayTitle,
+    brfNotes,                 // the same, as the words the BRF holds (also carried on the SVG as data-note)
+    notes,                    // transcriber's notes this graph calls for (e.g. numeric indicators left off the axis numbers)
+    omittedNumbers: omitted,  // axis numbers left out to keep them clear of the plotted line (6.6.2.3 allows it)
+    keyData,                  // the key's entries for the BRF (also carried on the SVG as data-key)
     xDomain: [xMin, xMax],
     yDomain: [yMin, yMax],
     curves: curvesMeta,

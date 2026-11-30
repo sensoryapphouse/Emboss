@@ -29,7 +29,9 @@ await louis.init(path.join(EMBOSS, 'liblouis', 'tables'));
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const quiet = (fn) => { const w = console.warn; console.warn = () => {}; try { return fn(); } finally { console.warn = w; } };
-const pick = (s) => Object.fromEntries(T.TEMPLATE_SETTING_KEYS.map((k) => [k, s[k]]));
+// ... plus the madeForV2 mark every cleaned template carries (Paul, 28 Nov 2026: the embosser model is always shown, so text-only braille may name a graphics
+// model; the mark tells this build's templates from an older build's, which are migrated - web/templates.mjs pickSettings)
+const pick = (s) => ({ ...Object.fromEntries(T.TEMPLATE_SETTING_KEYS.map((k) => [k, s[k]])), madeForV2: true });
 
 // ---- the braille made from a set of template settings, the way the pages make it (app.mjs buildOpts, editor.mjs currentFormatOpts) ----
 function opts(s) {
@@ -63,7 +65,7 @@ test('the built-ins are BANA and UKAAF: exactly the defaults of each standard, p
 test('the keys a template carries: braille-shaping settings only, none of the personal ones', () => {
   // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P) — P-J "Made for", P-K the embosser model (names kept) and P-L interpoint / single-sided are template keys now (they were personal).
   assert.deepEqual([...T.TEMPLATE_SETTING_KEYS].sort(), ['brailleCode', 'cells', 'embosser', 'embosserDuplex', 'lines', 'listStyle', 'madeFor', 'mathCode', 'mode', 'paragraphStyle', 'quoteStyle', 'tableFormat', 'toc', 'volumePages']);
-  for (const personal of ['uiLanguage', 'asciiBraille', 'simpleMode', 'connectionType', 'baudRate', 'networkHost', 'ttsRate', 'transcriberTools', 'expertHardware', 'showTitleField', 'showExplanationBar', 'brailleCellW', 'statusScale', 'sixKeyOn', 'recentCodes', 'tactileGraphics']) {
+  for (const personal of ['uiLanguage', 'asciiBraille', 'simpleMode', 'connectionType', 'baudRate', 'networkHost', 'ttsRate', 'transcriberTools', 'expertHardware', 'showTitleField', 'showExplanationBar', 'brailleCellW', 'statusScale', 'sixKeyOn', 'recentCodes', 'graphics']) {
     assert.ok(!T.TEMPLATE_SETTING_KEYS.includes(personal), `${personal} is personal, not part of a template`);
   }
   // the document part is the Settings dialog's "Braille formatting options" group, and nothing from Book details (the tp* fields)
@@ -203,8 +205,9 @@ test('modified: a changed setting shows as "BANA (modified)" and says what chang
   const cur = { settings: { ...pick(sanitizeSettings({ mode: 'bana' })), cells: 40, toc: true }, doc: undefined };
   assert.equal(T.isModified(st, cur), true);
   assert.deepEqual(T.differences(st, cur), ['cells', 'toc']);
-  assert.equal(T.templateLabel(st, cur), 'BANA (modified)');
-  assert.equal(T.templateLabel(st, { settings: pick(sanitizeSettings({ mode: 'bana' })) }), 'BANA');
+  // R3 (Paul, 11 Nov 2026, D-R2): the built-ins are SHOWN as "BANA (USA and Canada)" / "UKAAF (UK and international)"; their name stays "BANA" / "UKAAF"
+  assert.equal(T.templateLabel(st, cur), 'BANA (USA and Canada) (modified)');
+  assert.equal(T.templateLabel(st, { settings: pick(sanitizeSettings({ mode: 'bana' })) }), 'BANA (USA and Canada)');
   // numbers typed as text in a field are the same number
   assert.equal(T.isModified(st, { settings: { ...pick(sanitizeSettings({ mode: 'bana' })), cells: '38' } }), false);
 });
@@ -391,7 +394,7 @@ test('import: known keys only, cleaned; becomes active; a clash of names is rena
   assert.equal(r.template.name, 'Agency');
   assert.equal(st.active, r.template.id);
   const s = r.template.settings;
-  assert.deepEqual(Object.keys(s).sort(), [...T.TEMPLATE_SETTING_KEYS].sort(), 'every key is there, none else');
+  assert.deepEqual(Object.keys(s).sort(), [...T.TEMPLATE_SETTING_KEYS, 'madeForV2'].sort(), 'every key is there, and the madeForV2 mark (Paul, 28 Nov 2026), none else');
   assert.equal(s.cells, 60, 'cleaned like any setting');
   assert.equal(s.paragraphStyle, 'block');
   assert.equal(s.embosser, 'braillo', 'the embosser model is carried (P-K)');
@@ -588,7 +591,7 @@ test('ticks: a change makes the template "(modified)" when relaxed braille is on
   const st = fresh();
   assert.equal(T.isModified(st, ticksCur(null)), false);
   assert.deepEqual(T.differences(st, ticksCur(STRONG)), ['contractions']);
-  assert.equal(T.templateLabel(st, ticksCur(STRONG)), 'UKAAF (modified)');
+  assert.equal(T.templateLabel(st, ticksCur(STRONG)), 'UKAAF (UK and international) (modified)');   // R3 (Paul, 11 Nov 2026, D-R2): the built-in's shown name
   assert.equal(T.isModified(st, ticksCur([])), true, 'none ticked differs from All');
   assert.equal(T.isModified(st, ticksCur(ALL_KEYS)), false, 'all ticked is All');
   // order of the keys does not matter
@@ -815,4 +818,22 @@ test('the active template\'s name for the status bar and the label comes from th
   assert.equal(T.activeTemplateName(current().settings, ls), 'UKAAF');
   const a = T.saveAs(st, 'Sam – Year 2', ticksCur(STRONG)); T.writeStore(a.store, ls);
   assert.equal(T.activeTemplateName(current().settings, ls), 'Sam – Year 2');
+});
+
+// ---- R3 (Paul, 11 Nov 2026, D-R2): the built-ins' shown names ----
+test('R3: the built-ins are shown as "UKAAF (UK and international)" and "BANA (USA and Canada)", and still named "UKAAF" and "BANA" (what a document records)', () => {
+  assert.deepEqual(T.BUILTIN_TEMPLATES.map((b) => [b.id, b.name, b.label]), [['bana', 'BANA', 'BANA (USA and Canada)'], ['ukaaf', 'UKAAF', 'UKAAF (UK and international)']]);
+  assert.equal(T.displayName(T.BUILTIN_TEMPLATES[0]), 'BANA (USA and Canada)');
+  assert.equal(T.displayName(T.BUILTIN_TEMPLATES[1], { ukaaf: 'UKAAF (translated)' }), 'UKAAF (translated)', 'the page may translate it');
+  assert.equal(T.displayName({ id: 'u-x', name: 'Sam' }), 'Sam', 'an own template shows its own name');
+  const st = fresh();
+  assert.equal(T.documentTemplate(st, current()).name, 'UKAAF', 'a saved document records the name it always did, so old and new documents agree');
+  assert.equal(T.templateForSave(current().settings, memStorage()).name, 'UKAAF');
+});
+test('R3: nobody can name their own template as a built-in is shown, and a document that records the shown name finds the built-in', () => {
+  const st = fresh();
+  for (const n of ['UKAAF (UK and international)', 'bana (usa and canada)']) assert.equal(T.nameProblem(st, n), 'builtin', n);
+  const r = T.openedDocument(st, { name: 'BANA (USA and Canada)', settings: current({ mode: 'bana', lines: 25 }).settings }, undefined);
+  assert.equal(r.status, 'known');
+  assert.equal(r.store.active, 'bana');
 });

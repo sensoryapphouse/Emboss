@@ -10,7 +10,14 @@ import { createMathsEngine } from '../engine/maths-core.mjs';
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const mathcat = require(path.join(__dirname, '..', 'engine', 'mathcat', 'pkg-nodejs', 'emboss_mathcat.js'));
+const MATHCAT_FILE = path.join(__dirname, '..', 'engine', 'mathcat', 'pkg-nodejs', 'emboss_mathcat.js');
+let mathcat = require(MATHCAT_FILE);
+// R12: after a MathCAT panic (a WebAssembly trap) the instance is dead - every later call traps - so the next call needs a new one. This build
+// creates its instance when the file is first required, so dropping it from the require cache and requiring it again makes a fresh one.
+function restartMathCat() {
+  delete require.cache[MATHCAT_FILE];
+  mathcat = require(MATHCAT_FILE);
+}
 
 let temmlLib;   // Temml for a LaTeX-only segment, as the browser's globalThis.temml; looked up once, null if not installed
 function nodeTemml() {
@@ -21,6 +28,7 @@ function nodeTemml() {
 const engine = createMathsEngine({
   callMathCat: (mathml, code) => mathcat.mathml_to_braille(mathml, code),
   isReady: () => true,                       // the Node build is loaded synchronously above
+  resetEngine: restartMathCat,
   getTemml: nodeTemml,
 });
 

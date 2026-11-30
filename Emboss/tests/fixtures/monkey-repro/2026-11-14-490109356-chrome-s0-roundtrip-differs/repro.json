@@ -1,0 +1,110 @@
+{
+ "version": 2,
+ "runSeed": "490109356",
+ "session": 0,
+ "engine": "chrome",
+ "kind": "quick",
+ "doc": "tests/fixtures/import-audit/doc/lo-w08-lists.doc",
+ "docSource": "import-audit",
+ "docFeatures": null,
+ "docs": {
+  "tests/fixtures/import-audit/doc/lo-w08-lists.doc": "docs/00-lo-w08-lists.doc",
+  "tests/real_samples/md/ch10-01-syntax.md": "docs/01-ch10-01-syntax.md"
+ },
+ "settings": {
+  "simpleMode": true,
+  "mode": "ukaaf",
+  "standard": "ukaaf",
+  "grade": "g2",
+  "brailleCode": "en-ueb-g2",
+  "uiLanguage": "en",
+  "transcriberTools": false
+ },
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "invariant": "roundtrip-differs",
+ "key": "roundtrip-differs",
+ "message": "the braille preview after Advanced editor and back is not the one before (1567 / 1581 characters); first differences: part 23: before \"MB9E^!9TOAS+LEFUNC;NTpage2⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠼⠃#B⠥⠎\" / after \"MB9E^!9TOAS+LEFUNC;NTpage2⠀⠀⠀⠀⠀⠀⠀⠛⠢⠻⠊⠉⠀⠙⠁⠞⠁⠀⠞⠽⠏⠑⠎⠀⠀⠀⠀⠀⠼⠃G5]I\" | part 24: before \"⠑⠎⠀⠛⠢⠻⠊⠉⠎⠲USESG5]ICS4⠰⠰⠰;;;⠸⠣⠸⠣⠸⠹⠗⠥⠎⠞⠙⠕⠉⠨⠤⠊⠝⠉⠇⠥⠙⠑_<_<_?RUSTD\" / after \"CDATATYPES#B⠥⠎⠑⠎⠀⠛⠢⠻⠊⠉⠎⠲USESG5]ICS4⠰⠰⠰;;;⠸⠣⠸⠣⠸⠹⠗⠥⠎⠞⠙⠕⠉⠨⠤⠊⠝⠉⠇\"",
+ "reproducedWhenShrinking": true,
+ "shrinkTests": 22,
+ "originalActions": 65,
+ "actions": [
+  {
+   "t": "menu",
+   "which": "download",
+   "f": 0.8705,
+   "close": "escape"
+  },
+  {
+   "t": "setting",
+   "what": "ui",
+   "close": "escape",
+   "lang": "hi"
+  },
+  {
+   "t": "download",
+   "f": 0.799
+  },
+  {
+   "t": "settings",
+   "tab": 0.682,
+   "f": 0.819,
+   "v": 0.2047,
+   "close": "button"
+  },
+  {
+   "t": "resize",
+   "w": 560,
+   "h": 800
+  },
+  {
+   "t": "clickPreview",
+   "fx": 0.3487,
+   "fy": 0.8457,
+   "n": 1
+  },
+  {
+   "t": "clickPreview",
+   "fx": 0.0829,
+   "fy": 0.7963,
+   "n": 1
+  },
+  {
+   "t": "settings",
+   "tab": 0.3424,
+   "f": 0.682,
+   "v": 0.4463,
+   "close": "button"
+  },
+  {
+   "t": "settings",
+   "tab": 0.8927,
+   "f": 0.0587,
+   "v": 0.2564,
+   "close": "button"
+  },
+  {
+   "t": "load",
+   "doc": "tests/real_samples/md/ch10-01-syntax.md"
+  },
+  {
+   "t": "settings",
+   "tab": 0.521,
+   "f": 0.4063,
+   "v": 0.8732,
+   "close": "button"
+  },
+  {
+   "t": "settings",
+   "tab": 0.5976,
+   "f": 0.1112,
+   "v": 0.5784,
+   "close": "escape"
+  },
+  {
+   "t": "roundTrip"
+  }
+ ]
+}

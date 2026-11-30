@@ -1100,6 +1100,13 @@ function isEmptyListItem(item) {
   if (item.term || item.def || item.page) return false;
   return isEmptyParagraph(item);
 }
+// M4 (14 Nov 2026): the class a verse line of a play is saved with. D5's verse drama (block.playVerse) is <p class="bai-verse">, which
+// the reader reads back with playVerse (BANA 14.6.1a margins). The editor marks a verse line that has NO playVerse (a paragraph given the
+// Poem style there, ordinary poetry margins) with block.plainVerse; that one is saved as <p class="verse">, which the reader reads back
+// as a verse line without playVerse, so the braille is the same after a save and reopen. Every other verse block (hand-built, from the
+// reader) is saved as bai-verse exactly as before.
+function verseClass(block) { return block.plainVerse && !block.playVerse ? 'verse' : 'bai-verse'; }
+
 export function serializeBlock(block, indentLevel = 4, idAlloc = null) {
   const xml = serializeBlockCore(block, indentLevel, idAlloc);
   return xml ? withBanaAttrs(xml, block) : xml;
@@ -1147,7 +1154,7 @@ function serializeBlockCore(block, indentLevel = 4, idAlloc = null) {
       }
       if (block.style === 'verse' || block.style === 'poem' || block.style === 'play-verse') {
         const content = serializeInlineSegments(block.segments, block.text, idAlloc);
-        return `${indent}<p class="bai-verse${lvlClass}">${content}</p>`;
+        return `${indent}<p class="${verseClass(block)}${lvlClass}">${content}</p>`;
       }
       if (block.style === 'stage' || block.style === 'play-stage') {
         const content = serializeInlineSegments(block.segments, block.text, idAlloc);
@@ -1309,7 +1316,9 @@ function serializeBlockCore(block, indentLevel = 4, idAlloc = null) {
             const pageContent = item.pageHref ? `<a href="${escapeXml(item.pageHref)}">${escapeXml(item.page)}</a>` : escapeXml(item.page);
             itemsXml.push(`${itemIndent}<li class="bai-toc-entry${itemLvlClass}"><lic class="bai-toc-text">${textContent}</lic><lic class="bai-toc-page">${pageContent}</lic></li>`);
           } else {
-            itemsXml.push(`${itemIndent}<li class="bai-toc-entry${itemLvlClass}">${textContent}</li>`);
+            // M5: an emptied entry is kept like any empty item (A89): without the mark the reader drops it, and a Contents list whose only entry it was
+            const tocEmpty = isEmptyListItem(item) && !textContent && !itemBlocksXml(item, indentLevel + 4, idAlloc);
+            itemsXml.push(`${itemIndent}<li class="bai-toc-entry${itemLvlClass}${tocEmpty ? ` ${EMPTY_CLASS}` : ''}">${textContent}</li>`);
           }
         } else if (kind === 'exercise') {
           const textContent = serializeInlineSegments(item.segments, item.text, idAlloc);
@@ -1329,7 +1338,8 @@ function serializeBlockCore(block, indentLevel = 4, idAlloc = null) {
           itemsXml.push(`${itemIndent}<li${cls ? ` class="${cls}"` : ''}><lic class="bai-index-text">${textContent}</lic><lic class="bai-index-page">${pageContent}</lic></li>`);
         } else if (kind === 'index') {
           const textContent = serializeInlineSegments(item.segments, item.text, idAlloc);
-          itemsXml.push(`${itemIndent}<li class="bai-index${itemLvlClass}${item.divisionBreak ? ' bana-division-break' : ''}">${textContent}${itemBlocksTail(item)}</li>`);
+          const ixEmpty = isEmptyListItem(item) && !textContent && !itemBlocksTail(item);   // M5: an emptied entry is kept like any empty item (A89)
+          itemsXml.push(`${itemIndent}<li class="bai-index${itemLvlClass}${item.divisionBreak ? ' bana-division-break' : ''}${ixEmpty ? ` ${EMPTY_CLASS}` : ''}">${textContent}${itemBlocksTail(item)}</li>`);
         } else {
           const named2 = namedMarkerOf(item, keepMarkers, listTagOpen);
           const marker = (keepMarkers || named2) && item.marker && item.marker !== '\u0000' ? `${escapeXml(item.marker)} ` : (!keepMarkers && isNonDotBulletMarker(item.marker) ? `${item.marker} ` : '');
@@ -1644,13 +1654,9 @@ function serializeBlockCore(block, indentLevel = 4, idAlloc = null) {
       // "optional" fallback was D6's own decision falling through unimplemented. A22's own
       // import behaviour is kept and made explicit both ways: block.render === 'required' or
       // 'optional' (whichever an imported source actually said) always wins over the default.
-      // Today parse.mjs only ever captures an imported render="required" (never an explicit
-      // "optional" — see its `renderAttr === 'required'` checks); an imported note whose
-      // source said render="optional", or omitted the attribute altogether, is therefore
-      // presently indistinguishable from one Emboss created itself and — until parse.mjs also
-      // captures that explicit "optional" — necessarily gets this same required default too
-      // (see save_fidelity.test.mjs's A43 "KNOWN LIMITATION" test). The explicit 'optional'
-      // branch below is forward-compatible with that future parse.mjs change, at no cost now.
+      // parse.mjs now captures an imported render="required" or "optional" (corrected 28 Nov 2026:
+      // this said it captured only "required"); an imported note that omitted the attribute is
+      // indistinguishable from one Emboss created itself and gets the same required default.
       const renderVal = block.render === 'required' ? 'required' : (block.render === 'optional' ? 'optional' : 'required');
       const renderAttr = ` render="${renderVal}"`;
       if (block.kind === 'tabletn') {
@@ -1706,7 +1712,7 @@ function serializeBlockCore(block, indentLevel = 4, idAlloc = null) {
           .replace(/<span class="linenum">([^<]*)<\/span>/g, '<linenum>$1</linenum>');
         return `${indent}<line${clsAttr}>${content}</line>`;
       }
-      const cls = (block.subtype === 'verse' || block.style === 'verse' || block.style === 'poem' || block.style === 'play-verse' || block.type === 'verse' || block.type === 'poem') ? 'bai-verse' : 'bai-play';
+      const cls = (block.subtype === 'verse' || block.style === 'verse' || block.style === 'poem' || block.style === 'play-verse' || block.type === 'verse' || block.type === 'poem') ? verseClass(block) : 'bai-play';
       const content = serializeInlineSegments(block.segments, block.text, idAlloc);
       return `${indent}<p class="${cls}${lvlClass}">${content}</p>`;
     }

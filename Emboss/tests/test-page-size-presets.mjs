@@ -54,31 +54,31 @@ try {
   let { ctx, page, errors } = await open('/web/index.html', { locale: 'en-US', timezoneId: 'America/New_York' });
   let q = await quick(page);
   ok('first run in US English: BANA, 38×25, and saved', q.saved && q.saved.mode === 'bana' && q.cells === '38' && q.lines === '25', q);
-  ok('the header shows the size in use (BANA · Grade 2 · 38×25)', /BANA/.test(q.summary) && /38×25/.test(q.summary), q.summary);
+  ok('the header shows the size in use (US braille rules · contracted · 38 × 25)', /US braille rules/.test(q.summary) && /38 × 25/.test(q.summary), q.summary); // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): the header line is plain words now ("US braille rules · contracted · 38 × 25"); was BANA · Grade 2 · 38×25
   ok('the preset list shows "US braille paper 11 × 11½ in (38 × 25)", US sizes first', q.preset === 'us-38x25' && q.first === 'us-38x25', q);
   ok('the first entry is "Custom size"', q.customLabel === 'Custom size', q.customLabel);
   await setVal(page, 'set-pageSize', 'us-40x25');
   await page.waitForTimeout(300);
   q = await quick(page);
-  ok('picking US 40 × 25 sets Cells 40, Lines 25, the header follows, and the list keeps showing it', q.cells === '40' && q.lines === '25' && /40×25/.test(q.summary) && q.preset === 'us-40x25', q);
+  ok('picking US 40 × 25 sets Cells 40, Lines 25, the header follows, and the list keeps showing it', q.cells === '40' && q.lines === '25' && /40 × 25/.test(q.summary) && q.preset === 'us-40x25', q);
   await setVal(page, 'set-cells', '33');
   await page.waitForTimeout(300);
   q = await quick(page);
-  ok('a size that is no preset shows "Custom size"', q.preset === '' && /33×25/.test(q.summary), q);
+  ok('a size that is no preset shows "Custom size"', q.preset === '' && /33 × 25/.test(q.summary), q);
   ok('no page errors (Quick Mode, US)', errors.length === 0, errors);
   await ctx.close();
 
   console.log('--- Quick Mode, first run, British English ---');
   ({ ctx, page, errors } = await open('/web/index.html', { locale: 'en-GB', timezoneId: 'Europe/London' }));
   q = await quick(page);
-  ok('first run in British English: UKAAF, 38×27, UK sizes first', q.saved && q.saved.mode === 'ukaaf' && /UKAAF/.test(q.summary) && /38×27/.test(q.summary) && q.preset === 'uk-38x27' && q.first === 'uk-38x27', q);
+  ok('first run in British English: UKAAF, 38×27, UK sizes first', q.saved && q.saved.mode === 'ukaaf' && /UK braille rules/.test(q.summary) && /38 × 27/.test(q.summary) && q.preset === 'uk-38x27' && q.first === 'uk-38x27', q);
   ok('no page errors (Quick Mode, UK)', errors.length === 0, errors);
   await ctx.close();
 
   console.log('--- Quick Mode, saved BANA without a page size ---');
   ({ ctx, page, errors } = await open('/web/index.html', { locale: 'en-GB', timezoneId: 'Europe/London', seed: { mode: 'bana', grade: 'g2', uiLanguage: 'en' } }));
   q = await quick(page);
-  ok('a saved BANA setup with no size of its own is laid out at 38×25 (not the UK 38×27)', q.cells === '38' && q.lines === '25' && /BANA/.test(q.summary) && /38×25/.test(q.summary), q);
+  ok('a saved BANA setup with no size of its own is laid out at 38×25 (not the UK 38×27)', q.cells === '38' && q.lines === '25' && /US braille rules/.test(q.summary) && /38 × 25/.test(q.summary), q);
   await ctx.close();
 
   console.log('--- Editor ---');

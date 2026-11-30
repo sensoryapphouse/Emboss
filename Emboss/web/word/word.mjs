@@ -9,8 +9,9 @@ import { parseHtml, parseText } from '/input/parse.mjs';
 import { ommlElementToMathML, MATH_NS } from '/input/omml.mjs';
 import { exportToPef } from '/format/pef.mjs';
 import { exportToEbraille } from '/format/ebraille.mjs';
-import { spoolToEmbosser } from '/format/spooler.mjs';
-import { loadSettings, effectiveMathCode } from '/web/settings.mjs';
+// R34 (cleanup batch item 7): writing to embossers is put aside, so the spooler (/format/spooler.mjs) is not part of start-up; it is imported - when the Emboss
+// button is used - only where a test switches the hardware on (hardwareEnabled), and the button is hidden otherwise.
+import { loadSettings, effectiveMathCode, hardwareEnabled } from '/web/settings.mjs';
 
 let lastFormattedDoc = null;
 let lastBlockModel = null;
@@ -767,10 +768,12 @@ $('btnDownloadEbraille')?.addEventListener('click', async () => {
   }
 });
 
+if ($('btnEmboss')) $('btnEmboss').hidden = !hardwareEnabled();
 $('btnEmboss')?.addEventListener('click', async () => {
-  if (!lastFormattedDoc?.brf) return;
+  if (!lastFormattedDoc?.brf || !hardwareEnabled()) return;
   try {
     updateStatus('Connecting to Embosser...', 'syncing');
+    const { spoolToEmbosser } = await import('/format/spooler.mjs');
     const s = getAddinSettings();
     const opts = lastFormattedDoc.opts || {};
     await spoolToEmbosser(lastFormattedDoc.brf, {

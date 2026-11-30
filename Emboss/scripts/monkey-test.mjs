@@ -131,8 +131,12 @@ function makeSpec(opts, runSeed, index, engine, pool, outDir) {
   const large = isLargeDoc(doc);
   const mode = rng.pick(['bana', 'ukaaf']);
   const grade = rng.chance(0.2) ? 'g1' : 'g2';
-  const settings = { simpleMode: kind === 'quick', mode, standard: mode, grade, brailleCode: grade === 'g1' ? 'en-ueb-g1' : 'en-ueb-g2', uiLanguage: 'en', transcriberTools: rng.chance(0.35) };
-  const [w, h] = rng.pick([[1300, 900], [1300, 900], [1300, 900], [1000, 700], [1600, 1000], [800, 800], [1300, 900], [390, 844]]);
+  const settings = { simpleMode: kind === 'quick', mode, standard: mode, grade, brailleCode: grade === 'g1' ? 'en-ueb-g1' : 'en-ueb-g2', uiLanguage: 'en', transcriberTools: rng.chance(0.35), ...(process.env.EMBOSS_MONKEY_MATHPICS === '1' ? { mathsAsPictures: true } : process.env.EMBOSS_MONKEY_MATHPICS === '0' ? { mathsAsPictures: 'off' } : {}) };   // R16b/R16c: EMBOSS_MONKEY_MATHPICS=1 pictures in every session, =0 never (live fields); unset = the default, automatic (a document opened with more than 30 equations is pictures)
+  let [w, h] = rng.pick([[1300, 900], [1300, 900], [1300, 900], [1000, 700], [1600, 1000], [800, 800], [1300, 900], [390, 844]]);
+  // A phone is Quick Mode only (Paul, 18 Oct 2026): the editor's address goes to Quick Mode there, so an EDITOR session cannot start at phone size (13 Nov 2026:
+  // every such session ended "HARNESS ERROR: waitForFunction timeout", one session in eight wasted). It starts at the narrowest window that keeps the editor;
+  // the 'phone' action still takes a session to phone width and back. Quick Mode sessions keep the phone size.
+  if (kind === 'editor' && w < 600) [w, h] = [800, 800];
   const sweep = kind === 'editor' && !large && rng.chance(0.2);
   const base = large ? rng.range(15, 30) : kind === 'quick' ? rng.range(30, 70) : sweep ? rng.range(80, 130) : rng.range(70, 150);
   const n = Math.max(5, Math.round(base * (opts.scale || 1)));

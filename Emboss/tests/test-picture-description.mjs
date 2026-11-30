@@ -69,8 +69,14 @@ try {
   // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P item 8): the tactile-graphic hardware preview is a Transcriber tool now (it was behind Ctrl/Cmd+Shift+\)
   await settle();
   await wait(600);
-  const expert = await page.evaluate(() => ({ on: document.body.classList.contains('transcriber-tools'), preview: !!document.querySelector('#braille .brl-tactile-graphic-view') }));
-  ok('with Transcriber tools on, the tactile-graphic preview is shown', expert.on && expert.preview, expert);
+  // Changed (Paul, 11 Nov 2026, D-R1/R20): the preview is behind the graphics switch (Settings > Tactile graphics), not Transcriber tools: with tools on and graphics off there is none.
+  const noPrev = await page.evaluate(() => ({ on: document.body.classList.contains('transcriber-tools'), preview: !!document.querySelector('#braille .brl-tactile-graphic-view') }));
+  ok('with Transcriber tools on but graphics off, the tactile-graphic preview is not shown', noPrev.on && !noPrev.preview, noPrev);
+  await page.evaluate(() => document.getElementById('set-graphics').click());
+  await settle();
+  await wait(600);
+  const expert = await page.evaluate(() => ({ on: document.body.classList.contains('graphics-on'), preview: !!document.querySelector('#braille .brl-tactile-graphic-view') }));
+  ok('with the graphics switch on, the tactile-graphic preview is shown', expert.on && expert.preview, expert);
   // 4 Nov 2026 (dark-mode check of one Emboss): the preview's "[Transcriber's Note: …]" box took the braille row's white-space:pre, so a long
   // description ran off the right of the pane. It wraps.
   await page.evaluate(() => { const t = document.querySelector('#editor .doc-image-block textarea.doc-image-alt'); t.focus(); });
@@ -79,7 +85,8 @@ try {
   await page.evaluate(() => document.activeElement.blur());
   await settle();
   await wait(800);
-  const note = await page.evaluate(() => { const n = [...document.querySelectorAll('#braille div')].find((d) => d.children.length === 0 && /Transcriber's Note: Tactile/.test(d.textContent)); return n ? { found: true, text: n.textContent.slice(0, 200), overflows: n.scrollWidth > n.clientWidth + 1 } : { found: false }; });
+  // // R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): the preview's note box shows what the BRF holds, "[Tactile graphic: ...]" (was "[Transcriber's Note: Tactile diagram ...]")
+  const note = await page.evaluate(() => { const n = [...document.querySelectorAll('#braille div')].find((d) => d.children.length === 0 && /— Tactile graphic \(a note in the BRF file\)$/.test(d.textContent)   /* R22 */); return n ? { found: true, text: n.textContent.slice(0, 200), overflows: n.scrollWidth > n.clientWidth + 1 } : { found: false }; });
   ok('the preview\'s transcriber\'s note box wraps a long description inside the pane', note.found && !note.overflows && /British Isles/.test(note.text), note);
   ok('no page errors', errors.length === 0, errors);
 } finally {

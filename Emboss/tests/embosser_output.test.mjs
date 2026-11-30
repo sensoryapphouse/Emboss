@@ -37,7 +37,7 @@ import {
   spoolViaWebHid,
   spoolViaWebBluetooth,
 } from '../format/spooler.mjs';
-import { tactileDisplay } from '../format/tactile-display.mjs';
+import { tactileDisplay } from '../format/tactile-display-connect.mjs';   // R34: the connection half of the display driver (also exports the singleton)
 
 // ---------------------------------------------------------------------------
 // Helpers
