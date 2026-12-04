@@ -331,7 +331,20 @@
     "theme_label": "Ulkoasu",
     "theme_system": "Seuraa järjestelmää",
     "theme_light": "Vaalea",
-    "theme_dark": "Tumma"
+    "theme_dark": "Tumma",
+    "everyday_intro_short": "Muutama kysymys ratkaisee, miten pistekirjoituksesi tehdään. Emboss muistaa vastauksesi.",
+    "language_en_ukaaf": "Englanti (Britannia ja kansainvälinen)",
+    "language_en_bana": "Englanti (Yhdysvallat ja Kanada)",
+    "braille_language_help_en": "Molemmat englannin vaihtoehdot ovat Unified English Braille. Britannia tai Yhdysvallat ratkaisee sivun, luettelot, taulukot ja matematiikan pistekirjoituksen.",
+    "use_contractions": "Käytä lyhenteitä",
+    "device_label": "Pistekirjoituslaite",
+    "device_help": "Kohotuslaite tai pistenäyttö, jolle tämä pistekirjoitus on tarkoitettu. Se ratkaisee, mitä kuvia voidaan tehdä; se ei koskaan muuta tekstiä.",
+    "device_no_graphics": "Tämä laite ei voi tehdä kuvia, joten kuva muuttuu pistekirjoituksessa huomautukseksi. Valitse kuvia varten kuvat kohottava laite, paisuva paperi, Monarch tai DotPad.",
+    "device_group_text": "Kohotuslaitteet, vain teksti",
+    "device_group_graphics": "Kohotuslaitteet, teksti ja kuvat",
+    "device_group_other": "Paisuva paperi ja pistenäytöt",
+    "device_swell": "Mikä tahansa kohotuslaite, kuvat paisuvalle paperille",
+    "page_fixed_device": "{device} määrää sivun: {cells} merkkiä {lines} rivillä."
   },
   "templates": {
     "intro": "Mallipohja on nimetty joukko pistekirjoituksen asetuksia. Valitse yksi, niin olet valmis. BANA ja UKAAF ovat sisäänrakennettuja eikä niitä voi muuttaa; tallenna oma säilyttääksesi talotyylin tai työn asetukset.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Huomautukset tästä kuviosta",
       "limits_none": "Tästä kuviosta ei ole tallennettu huomautuksia.",
       "limits_common": "Kaikille kirjaston kuvioille",
-      "limits_failed": "Huomautuksia ei voitu ladata. Tarkista internetyhteys ja avaa tämä uudelleen."
+      "limits_failed": "Huomautuksia ei voitu ladata. Tarkista internetyhteys ja avaa tämä uudelleen.",
+      "device_line": "Pistekirjoituslaite: {device}"
     },
     "symbol_notice": {
       "text": "Tämä asiakirja käyttää merkkejä, joita pistekirjoituksen lukija ei ehkä tunne: {symbols}. Pistekirjoituksessa ei ole niille vakiomerkkiä, joten lukijalle on kerrottava, mikä kukin on.",

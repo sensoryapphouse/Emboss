@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { normalizeNfc } from './unicode-nfc.mjs';   // S3a #16: one NFC implementation for Node and the browser
+import { withUebExceptions, installUebExceptions } from './ueb-exceptions.mjs';   // Emboss's UEB exceptions table, after en-ueb-g2.ctb wherever UEB contracted braille is used (Paul, 4 Dec 2026)
 
 const require = createRequire(import.meta.url);
 const createLiblouis = require('./liblouis-wasm.js');   // emscripten CJS glue
@@ -22,6 +23,7 @@ export async function init(tablesDir) {
   M = await createLiblouis();
   M.FS.mkdir('/tables');
   M.FS.mount(M.FS.filesystems.NODEFS, { root: tablesDir }, '/tables');
+  installUebExceptions(M.FS);
   const cs = M.ccall('lou_charSize', 'number', [], []);
   if (cs !== 2) throw new Error(`liblouis charSize ${cs}, expected 2`);
 }
@@ -209,7 +211,7 @@ function rawTranslate(text, tableList = TABLES.uebG2, typeform = null) {
     }
     const rc = M.ccall('lou_translateString', 'number',
       ['string', 'number', 'number', 'number', 'number', 'number', 'number', 'number'],
-      [tableList, bufInPtr, bufInLenPtr, bufOutPtr, bufOutLenPtr, typePtr, 0, 0]);
+      [withUebExceptions(tableList), bufInPtr, bufInLenPtr, bufOutPtr, bufOutLenPtr, typePtr, 0, 0]);
     if (!rc) throw new Error('lou_translateString failed');
     const outLen = M.getValue(bufOutLenPtr, 'i32');
     if (outLen >= outCap && mul < 400) continue;
@@ -243,7 +245,7 @@ function rawTranslatePos(text, tableList = TABLES.uebG2, typeform = null) {
     }
     const rc = M.ccall('lou_translate', 'number',
       ['string', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number'],
-      [tableList, bufInPtr, bufInLenPtr, bufOutPtr, bufOutLenPtr, typePtr, 0, bufOutPosPtr, bufInPosPtr, 0, 0]);
+      [withUebExceptions(tableList), bufInPtr, bufInLenPtr, bufOutPtr, bufOutLenPtr, typePtr, 0, bufOutPosPtr, bufInPosPtr, 0, 0]);
     if (!rc) throw new Error('lou_translate failed');
     const outLen = M.getValue(bufOutLenPtr, 'i32');
     if (outLen >= outCap && mul < 400) continue;
@@ -422,7 +424,7 @@ export function backTranslateRuns(braille, tableList = TABLES.uebG2) {
     for (let i = 0; i < outCap; i++) M.setValue(bufTypePtr + i * 2, 0, 'i16');
     const rc = M.ccall('lou_backTranslate', 'number',
       ['string', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number', 'number'],
-      [tableList, bufInPtr, bufInLenPtr, bufOutPtr, bufOutLenPtr, bufTypePtr, 0, 0, 0, 0, 0]);
+      [withUebExceptions(tableList), bufInPtr, bufInLenPtr, bufOutPtr, bufOutLenPtr, bufTypePtr, 0, 0, 0, 0, 0]);
     if (!rc) throw new Error('lou_backTranslate failed');
     const outLen = M.getValue(bufOutLenPtr, 'i32');
     if (outLen >= outCap && mul < 400) continue;

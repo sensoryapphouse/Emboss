@@ -331,7 +331,20 @@
     "theme_label": "Izskats",
     "theme_system": "Sekot sistēmai",
     "theme_light": "Gaišs",
-    "theme_dark": "Tumšs"
+    "theme_dark": "Tumšs",
+    "everyday_intro_short": "Daži jautājumi nosaka, kā tiek veidots jūsu braila raksts. Emboss atceras jūsu atbildes.",
+    "language_en_ukaaf": "Angļu (Lielbritānija un starptautiskā)",
+    "language_en_bana": "Angļu (ASV un Kanāda)",
+    "braille_language_help_en": "Abas angļu valodas izvēles ir Unified English Braille. Lielbritānija vai ASV nosaka lapu, sarakstus, tabulas un matemātikas braila rakstu.",
+    "use_contractions": "Izmantot saīsinājumus",
+    "device_label": "Braila ierīce",
+    "device_help": "Braila printeris vai braila displejs, kam paredzēts šis braila raksts. Tā nosaka, kādas grafikas var izveidot; teksts nekad nemainās.",
+    "device_no_graphics": "Šī ierīce nevar izveidot grafikas, tāpēc grafika kļūst par piezīmi braila rakstā. Grafikām izvēlieties printeri, kas spiež grafikas, uzpūšamo papīru, Monarch vai DotPad.",
+    "device_group_text": "Braila printeri, tikai teksts",
+    "device_group_graphics": "Braila printeri, teksts un grafikas",
+    "device_group_other": "Uzpūšamais papīrs un braila displeji",
+    "device_swell": "Jebkurš braila printeris, grafikas uz uzpūšamā papīra",
+    "page_fixed_device": "{device} nosaka lapu: šūnas — {cells}, rindas — {lines}."
   },
   "templates": {
     "intro": "Veidne ir nosaukts braila iestatījumu kopums. Izvēlieties vienu, un esat gatavi darbam. BANA un UKAAF ir iebūvētas un nav maināmas; saglabājiet savu, lai paturētu iestādes stilu vai kāda darba iestatījumus.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Piezīmes par šo grafiku",
       "limits_none": "Šai grafikai nav ierakstītu piezīmju.",
       "limits_common": "Katrai bibliotēkas grafikai",
-      "limits_failed": "Piezīmes nevarēja ielādēt. Pārbaudiet interneta savienojumu un atveriet to vēlreiz."
+      "limits_failed": "Piezīmes nevarēja ielādēt. Pārbaudiet interneta savienojumu un atveriet to vēlreiz.",
+      "device_line": "Braila ierīce: {device}"
     },
     "symbol_notice": {
       "text": "Šajā dokumentā ir simboli, ko braila lasītājs var nepazīt: {symbols}. Braila rakstā tiem nav standarta zīmes, tāpēc lasītājam jāpasaka, kas katrs ir.",

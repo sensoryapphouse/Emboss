@@ -85,7 +85,6 @@ export function createSettingsUi({ tOr, uiText, onHardware, getSpooler, activate
     if ($id('set-includeCovers')) $id('set-includeCovers').checked = !!settings.includeCovers;
     if ($id('set-transcriberTools')) $id('set-transcriberTools').checked = transcriberTools;
     if ($id('set-asciiBraille')) $id('set-asciiBraille').checked = !!settings.asciiBraille;
-    if ($id('set-simpleMode')) $id('set-simpleMode').checked = settings.simpleMode !== false;
     if ($id('set-showExplanationBar')) $id('set-showExplanationBar').checked = settings.showExplanationBar !== false;
     applyExplanationBarVisibility();
     applyTitleFieldVisibility();

@@ -331,7 +331,20 @@
     "theme_label": "Coltas",
     "theme_system": "Lean an siostam",
     "theme_light": "Soilleir",
-    "theme_dark": "Dorcha"
+    "theme_dark": "Dorcha",
+    "everyday_intro_short": "Cuiridh beagan cheistean romhad mar a thèid am Braille agad a dhèanamh. Cuimhnichidh Emboss na freagairtean agad.",
+    "language_en_ukaaf": "Beurla (An RA agus an cruinne-cè)",
+    "language_en_bana": "Beurla (Na Stàitean Aonaichte agus Canada)",
+    "braille_language_help_en": "’S e Unified English Braille an dà roghainn Bheurla. Cuiridh an RA no na Stàitean Aonaichte romhpa an duilleag, na liostaichean, na clàran agus am Braille matamataig.",
+    "use_contractions": "Cleachd giorrachaidhean",
+    "device_label": "Uidheam Braille",
+    "device_help": "An clò-bhualadair no an taisbeanadh Braille a tha am Braille seo airson. Cuiridh e romhpa dè na grafaigean a ghabhas dèanamh; chan atharraich e an teacsa gu bràth.",
+    "device_no_graphics": "Chan urrainn don uidheam seo grafaigean a dhèanamh, agus mar sin thig grafaig gu bhith na nòta sa Braille. Airson grafaigean, tagh clò-bhualadair Braille a bhuaileas grafaigean, pàipear-at, Monarch no DotPad.",
+    "device_group_text": "Clò-bhualadairean Braille, teacsa a-mhàin",
+    "device_group_graphics": "Clò-bhualadairean Braille, teacsa is grafaigean",
+    "device_group_other": "Pàipear-at agus taisbeanaidhean Braille",
+    "device_swell": "Clò-bhualadair Braille sam bith, leis na grafaigean air pàipear-at",
+    "page_fixed_device": "Suidhichidh {device} an duilleag: {cells} cealla air {lines} loidhne."
   },
   "templates": {
     "intro": "Is e teamplaid seata ainmichte de roghainnean Braille. Tagh fear agus tha thu deiseil. Tha BANA agus UKAAF togte a-steach agus chan fhaodar an atharrachadh; sàbhail fear dhut fhèin airson stoidhle taighe no roghainnean obrach a chumail.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Nòtaichean air a’ ghrafaig seo",
       "limits_none": "Chan eil nòtaichean clàraichte airson a’ ghrafaig seo.",
       "limits_common": "Airson gach grafaig san leabharlann",
-      "limits_failed": "Cha b’ urrainn dhuinn na nòtaichean a luchdadh. Thoir sùil air a’ cheangal ris an eadar-lìon is fosgail seo a-rithist."
+      "limits_failed": "Cha b’ urrainn dhuinn na nòtaichean a luchdadh. Thoir sùil air a’ cheangal ris an eadar-lìon is fosgail seo a-rithist.",
+      "device_line": "Uidheam Braille: {device}"
     },
     "symbol_notice": {
       "text": "Tha an sgrìobhainn seo a’ cleachdadh shamhlaidhean nach eil fios aig leughadair Braille orra, theagamh: {symbols}. Chan eil comharra àbhaisteach aig Braille air an son, agus mar sin feumaidh an leughadair innse dè a th’ anns gach fear.",

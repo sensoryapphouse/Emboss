@@ -331,7 +331,20 @@
     "theme_label": "Útlit",
     "theme_system": "Fylgja kerfinu",
     "theme_light": "Ljóst",
-    "theme_dark": "Dökkt"
+    "theme_dark": "Dökkt",
+    "everyday_intro_short": "Nokkrar spurningar ráða hvernig blindraletrið þitt er gert. Emboss man svörin þín.",
+    "language_en_ukaaf": "Enska (Bretland og alþjóðlegt)",
+    "language_en_bana": "Enska (Bandaríkin og Kanada)",
+    "braille_language_help_en": "Báðir enskukostirnir eru Unified English Braille. Bretland eða Bandaríkin ráða síðunni, listunum, töflunum og stærðfræðiblindraletrinu.",
+    "use_contractions": "Nota styttingar",
+    "device_label": "Blindraletursbúnaður",
+    "device_help": "Braillepressan eða blindraleturslínan sem þetta blindraletur er ætlað fyrir. Hún ræður hvaða myndir er hægt að gera; hún breytir aldrei textanum.",
+    "device_no_graphics": "Þessi búnaður getur ekki gert myndir, svo mynd verður að athugasemd í blindraletrinu. Fyrir myndir skaltu velja braillepressu sem pressar myndir, upphleypipappír, Monarch eða DotPad.",
+    "device_group_text": "Braillepressur, aðeins texti",
+    "device_group_graphics": "Braillepressur, texti og myndir",
+    "device_group_other": "Upphleypipappír og blindraleturslínur",
+    "device_swell": "Hvaða braillepressa sem er, með myndunum á upphleypipappír",
+    "page_fixed_device": "{device} ákveður síðuna: {cells} reitir á {lines} línum."
   },
   "templates": {
     "intro": "Sniðmát er nefnt safn blindraletursstillinga. Veldu eitt og þú ert tilbúin(n). BANA og UKAAF eru innbyggð og ekki er hægt að breyta þeim; vistaðu þitt eigið til að halda húsreglum eða stillingum verks.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Athugasemdir um þessa mynd",
       "limits_none": "Engar athugasemdir eru skráðar um þessa mynd.",
       "limits_common": "Fyrir allar myndir í safninu",
-      "limits_failed": "Ekki tókst að hlaða athugasemdunum. Athugaðu nettenginguna og opnaðu þetta aftur."
+      "limits_failed": "Ekki tókst að hlaða athugasemdunum. Athugaðu nettenginguna og opnaðu þetta aftur.",
+      "device_line": "Blindraletursbúnaður: {device}"
     },
     "symbol_notice": {
       "text": "Þetta skjal notar tákn sem blindraletursnotandi þekkir kannski ekki: {symbols}. Blindraletur hefur ekkert staðlað merki fyrir þau, svo lesandinn þarf að fá að vita hvað hvert þeirra er.",

@@ -35,7 +35,7 @@ const { page, ok, finish, ENGINE_LABEL } = await openSuite('Quick Mode Settings'
 try {
   for (const tools of [false, true]) {
     await page.evaluate((t) => { localStorage.setItem('emboss-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('emboss-settings') || '{}'), simpleMode: true, mode: 'bana', transcriberTools: t })); }, tools).catch(() => {});
-    await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' });
+    await page.evaluate(() => { try { const x = JSON.parse(localStorage.getItem('emboss-settings') || '{}'); x.simpleMode = true; localStorage.setItem('emboss-settings', JSON.stringify(x)); } catch { /* not on the site yet */ } });   /* Emboss opens where last used (Paul, 4 Dec 2026): this test wants Quick Mode */ await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' });
     await page.evaluate((t) => { localStorage.setItem('emboss-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('emboss-settings') || '{}'), simpleMode: true, mode: 'bana', transcriberTools: t })); }, tools);
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1200);
     await page.click('#settingsBtn');
@@ -62,7 +62,7 @@ try {
     else ok('with Transcriber tools on both pages offer Paragraph Style and Quotation Marks', [quick, edit].every((snap) => ['paragraphStyle', 'quoteStyle'].every((id) => snap.some((t) => t.items.some((it) => it[1] === id)))));
     if (tools) {
       // switch it off again in the page itself: the controls go at once
-      await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+      await page.evaluate(() => { try { const x = JSON.parse(localStorage.getItem('emboss-settings') || '{}'); x.simpleMode = true; localStorage.setItem('emboss-settings', JSON.stringify(x)); } catch { /* not on the site yet */ } });   /* Emboss opens where last used (Paul, 4 Dec 2026): this test wants Quick Mode */ await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(1200);
       // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P item 2): the switch is in User Interface now
       await page.click('#settingsBtn'); await page.click('.tab-btn[data-tab="tab-display"]');
       await page.uncheck('#set-transcriberTools'); await page.click('.tab-btn[data-tab="tab-rules"]');
@@ -72,11 +72,11 @@ try {
   }
 
   // the dialog in Quick Mode has no Interline, and keeps the editor's help text
-  await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+  await page.evaluate(() => { try { const x = JSON.parse(localStorage.getItem('emboss-settings') || '{}'); x.simpleMode = true; localStorage.setItem('emboss-settings', JSON.stringify(x)); } catch { /* not on the site yet */ } });   /* Emboss opens where last used (Paul, 4 Dec 2026): this test wants Quick Mode */ await page.goto(`${URL_BASE}/web/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(1200);
   await page.click('#settingsBtn');
   ok('"Interline Print View" is gone from Quick Mode\'s Settings', await page.evaluate(() => !/interline/i.test(document.getElementById('settingsDialog').textContent) && !document.getElementById('interline')));
   await page.click('.tab-btn[data-tab="tab-display"]');
-  ok('User Interface: language, BRF letters, and "Start in Quick Mode" (the Title field, the explanation bar and the reading voice are the editor\'s)', await page.evaluate(() => ['set-uiLanguage', 'set-asciiBraille', 'set-simpleMode'].every((id) => !!document.getElementById(id)) && !document.getElementById('set-voice') && !document.getElementById('set-showTitleField') && !document.getElementById('set-showExplanationBar')));
+  ok('User Interface: language and BRF letters; no "Start in Quick Mode" (Paul, 4 Dec 2026: Emboss opens where last used); the Title field, the explanation bar and the reading voice are the editor\'s', await page.evaluate(() => ['set-uiLanguage', 'set-asciiBraille'].every((id) => !!document.getElementById(id)) && !document.getElementById('set-simpleMode') && !document.getElementById('set-voice') && !document.getElementById('set-showTitleField') && !document.getElementById('set-showExplanationBar')));
   await page.keyboard.press('Escape');
 
   // the controls work in Quick Mode: change the page size and standard, watch the braille and the summary line, and see the editor agree
@@ -92,7 +92,7 @@ try {
   const after = await page.evaluate(() => ({ brf: window.lastBrf, summary: document.getElementById('settingsSummary').textContent, cells: document.getElementById('set-cells').value, lines: document.getElementById('set-lines').value, saved: JSON.parse(localStorage.getItem('emboss-settings')) }));
   ok('picking "UK A4 (28 × 27)" fills Cells and Lines, re-brailles the document at that size, and the line under the name says so', after.cells === '28' && after.lines === '27' && widthOf(after.brf) <= 28 && /28 × 27/.test(after.summary) && after.saved.cells === 28 && after.saved.lines === 27, { after: { ...after, brf: undefined }, w: widthOf(after.brf) });
   await page.click('.tab-btn[data-tab="tab-rules"]');
-  await page.selectOption('#set-rules', 'ukaaf');   // R3 (Paul, 11 Nov 2026, D-R2): the standard is the everyday question "Braille rules" (UK and international)
+  await page.selectOption('#set-brailleLanguage', 'en-ukaaf');   // R3 (Paul, 11 Nov 2026, D-R2): the standard is an everyday question; Paul, 4 Dec 2026: Braille device / language / Use contractions - it is chosen as Braille language "English (UK and international)"
   await page.waitForTimeout(800);
   const std = await page.evaluate(() => ({ summary: document.getElementById('settingsSummary').textContent, cells: document.getElementById('set-cells').value, lines: document.getElementById('set-lines').value }));
   ok('changing the standard to UKAAF takes its page size (38 × 27), as in the editor', /UK braille rules/.test(std.summary)  /* R5/R21, fable-review-11nov.md (Paul, 11 Nov 2026: stage 1): the header line is plain words, was /UKAAF/ */ && std.cells === '38' && std.lines === '27', std);

@@ -11,7 +11,7 @@
 //   - only state read by several features goes here; a variable one feature uses stays with that feature.
 //
 // Step 5a: settings, transcriberTools.   Step 5b: the last render's output.   Step 5c: the open document's facts and saved-or-not.
-import { loadSettings } from '/web/settings.mjs';
+import { loadSettings, saveSettings, isPhoneScreen } from '/web/settings.mjs';
 import { adoptReaderProfiles } from '/web/templates.mjs';
 
 // The reader profiles of the earlier relaxed-braille preview become templates, once, BEFORE the settings are first read (Paul, 2 Nov
@@ -20,7 +20,9 @@ adoptReaderProfiles();
 
 /** The settings in force: standard / grade / geometry / quotes / lists / toc ... (shared with the converter). Replaced, never mutated in
  *  place by the editor: every change goes through saveSettings (which stores it and returns the new object) and then setSettings. */
-export let settings = loadSettings();
+// Emboss opens where it was last used (Paul, 4 Dec 2026; replaces the "Start in Quick Mode" setting): opening the editor records it, so the site's
+// address comes back here next time. Not on a phone, which is Quick Mode only.
+export let settings = isPhoneScreen() ? loadSettings() : saveSettings({ simpleMode: false });
 export function setSettings(next) { settings = next; return settings; }
 
 /** "Transcriber tools" (settings.transcriberTools, off by default; One Emboss, Paul, 4 Nov 2026): everyone starts with them off and

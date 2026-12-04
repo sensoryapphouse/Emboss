@@ -1,5 +1,5 @@
 // Offline app shell + engine + tables. Cache-first for known assets.
-const CACHE = 'emboss-v174';
+const CACHE = 'emboss-v179';
 const SHELL_WAIT_MS = 3500;   // a page or script the network has not answered in this long comes from the store (when it is stored)
 const ASSETS = [
   '/web/index.html', '/web/style.css', '/web/app.mjs', '/web/manifest.webmanifest', '/web/logo.svg',
@@ -30,7 +30,7 @@ const ASSETS = [
   // editor mode
   '/web/editor/index.html', '/web/editor/editor.mjs', '/web/editor/editor-state.mjs', '/web/editor/graph-dialog.mjs', '/web/editor/print-pages.mjs', '/web/editor/tn-suggest.mjs', '/web/editor/reading-voice.mjs', '/web/editor/toolbar-fit.mjs', '/web/editor/toc-preview.mjs', '/web/editor/notices.mjs', '/web/editor/box-remove.mjs', '/web/editor/braille-tabs.mjs', '/web/editor/read-aloud.mjs', '/web/editor/sixkey-input.mjs', '/web/editor/dirty-tracking.mjs', '/web/editor/proof-warnings.mjs', '/web/editor/block-linking.mjs', '/web/editor/slash-menu.mjs', '/web/editor/settings-ui.mjs', '/web/editor/book-details.mjs', '/web/editor/word-linking.mjs', '/web/editor/build-model.mjs', '/web/editor/render.mjs','/web/editor/import-file.mjs','/web/editor/ask-text.mjs','/web/editor/transcriber-tools.mjs','/web/editor/braille-fmt-dialog.mjs','/web/editor/insert-layout-menus.mjs', '/web/editor/emphasis-toolbar.mjs', '/web/editor/list-item-commands.mjs', '/web/editor/style-menu.mjs', '/web/editor/block-style-toolbar.mjs', '/web/editor/graphic-card.mjs', '/web/editor/picture-card.mjs', '/web/editor/table-widget.mjs', '/web/editor/editor-node-patches.mjs', '/web/editor/editor-nodes.mjs', '/web/editor/math-fields.mjs', '/web/editor/print-page-card.mjs', '/web/editor/labels.mjs', '/web/editor/autosave.mjs', '/web/editor/sixkey-box.mjs','/web/editor/vendor-lexical.mjs', '/web/vendor/mathlive.min.js',
   '/web/vendor/temml.min.js', '/web/vendor/speech-script.js',
-  '/engine/liblouis-wasm.js', '/engine/liblouis-wasm.wasm', '/engine/louis-browser.mjs', '/engine/unicode-nfc.mjs',
+  '/engine/liblouis-wasm.js', '/engine/liblouis-wasm.wasm', '/engine/louis-browser.mjs', '/engine/unicode-nfc.mjs', '/engine/ueb-exceptions.mjs',
   '/engine/maths.mjs', '/engine/maths-core.mjs', '/engine/brf-ascii.mjs',
   '/engine/mathcat/pkg-web/emboss_mathcat.js', '/engine/mathcat/pkg-web/emboss_mathcat_bg.wasm',
   '/format/layout.mjs', '/format/page.mjs', '/format/document.mjs', '/format/text-style.mjs',

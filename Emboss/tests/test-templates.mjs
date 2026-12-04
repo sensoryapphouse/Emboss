@@ -381,9 +381,10 @@ try {
     const b = await p3.evaluate(() => {
       const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0 && !e.closest('.fmt-transcriber');
       const tabs = [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.innerText.trim());
-      return { tabs, picker: vis(document.getElementById('tplSelect')), rules: vis(document.getElementById('set-rules')), size: vis(document.getElementById('set-cells')), listStyle: vis(document.getElementById('set-listStyle')), tableFormat: vis(document.getElementById('set-tableFormat')) };
+      return { tabs, picker: vis(document.getElementById('tplSelect')), rules: vis(document.getElementById('set-brailleLanguage')) && vis(document.getElementById('set-useContractions')) && vis(document.getElementById('set-device')), size: vis(document.getElementById('set-pageSize')), listStyle: vis(document.getElementById('set-listStyle')), tableFormat: vis(document.getElementById('set-tableFormat')) };
     });
     ok(`everyday start (${label}): the tabs are Braille and Emboss on this computer only (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed), with no template picker`, b.tabs.join('|') === 'Braille|Emboss on this computer' && !b.picker, b);
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions) the questions are Braille language, Use contractions, Braille device and Paper (Cells/Lines only for Custom size)
     ok(`everyday start (${label}): the four questions are there; List Format and Table Layout are not asked`, b.rules && b.size && !b.listStyle && !b.tableFormat, b);
     await p3.click('#settingsDialog .dialog-foot button');
     p3.off('pageerror', onErr);   // fetches still running when the page is closed fail by design

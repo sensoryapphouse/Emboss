@@ -164,8 +164,9 @@ async function story(kind) {
     ok(`${label}: ?relaxed=1 with UEB contracted - the line says "Contractions: All" and has a Choose… button`, b && !b.hidden && b.line === 'Contractions: All' && b.button === 'Choose…', b);
     const place = await page.evaluate((s) => {
       const f = document.getElementById('contractionsField'), code = document.querySelector(s).closest('.field');
-      return { under: f.previousElementSibling && f.previousElementSibling.querySelector('#set-contractions') !== null, inDetails: !!f.closest('details#tplSettings'), checkboxes: f.querySelectorAll('input').length, line: f.querySelectorAll('#contractionsLine').length, buttons: f.querySelectorAll('button').length };
+      return { under: f.previousElementSibling && f.previousElementSibling.querySelector('#set-useContractions') !== null, inDetails: !!f.closest('details#tplSettings'), checkboxes: f.querySelectorAll('input').length, line: f.querySelectorAll('#contractionsLine').length, buttons: f.querySelectorAll('button').length };
     }, sel);
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions: the Contractions question is the Use contractions tick box, #set-useContractions)
     // Changed (Paul, 11 Nov 2026, D-R2/R3): the line belongs to the Contractions question on the first screen of Settings, directly under it, outside Template settings
     ok(`${label}: it sits directly under the Contractions question, on the first screen, as ONE line and ONE button - no checkbox in Settings itself`, place.under && !place.inDetails && place.checkboxes === 0 && place.line === 1 && place.buttons === 1, place);
     ok(`${label}: Settings holds no contraction checkbox anywhere`, await page.evaluate(() => document.querySelectorAll('#settingsDialog input[data-key], #settingsDialog input[data-group]').length === 0));

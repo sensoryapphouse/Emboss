@@ -331,7 +331,20 @@
     "theme_label": "Megjelenés",
     "theme_system": "A rendszer beállítását követi",
     "theme_light": "Világos",
-    "theme_dark": "Sötét"
+    "theme_dark": "Sötét",
+    "everyday_intro_short": "Néhány kérdés dönti el, hogyan készül a braille. Az Emboss megjegyzi a válaszait.",
+    "language_en_ukaaf": "Angol (Egyesült Királyság és nemzetközi)",
+    "language_en_bana": "Angol (USA és Kanada)",
+    "braille_language_help_en": "A két angol választás is Unified English Braille. Az Egyesült Királyság vagy az USA döntése határozza meg az oldalt, a listákat, a táblázatokat és a matematikai braille-t.",
+    "use_contractions": "Rövidítések használata",
+    "device_label": "Braille-eszköz",
+    "device_help": "A nyomtató vagy braille-sor, amelyhez ez a braille készül. Ez dönti el, milyen grafikák készíthetők; a szöveget soha nem változtatja meg.",
+    "device_no_graphics": "Ez az eszköz nem tud grafikát készíteni, ezért a grafika jegyzetté válik a braille-ben. Grafikához válasszon grafikát nyomtatni tudó braille-nyomtatót, duzzadópapírt, Monarch eszközt vagy DotPadet.",
+    "device_group_text": "Nyomtatók, csak szöveg",
+    "device_group_graphics": "Nyomtatók, szöveg és grafika",
+    "device_group_other": "Duzzadópapír és braille-sorok",
+    "device_swell": "Bármely nyomtató, a grafikák duzzadópapíron",
+    "page_fixed_device": "A(z) {device} határozza meg az oldalt: {cells} cella, {lines} sor."
   },
   "templates": {
     "intro": "A sablon a braille beállítások elnevezett csoportja. Válasszon egyet, és indulhat. A BANA és az UKAAF beépített, nem módosítható; mentse el a sajátját egy házi stílus vagy egy munka beállításainak megőrzéséhez.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Megjegyzések erről a grafikáról",
       "limits_none": "Ehhez a grafikához nincs rögzített megjegyzés.",
       "limits_common": "A könyvtár minden grafikájára",
-      "limits_failed": "A megjegyzések nem tölthetők be. Ellenőrizze az internetkapcsolatot, és nyissa meg újra."
+      "limits_failed": "A megjegyzések nem tölthetők be. Ellenőrizze az internetkapcsolatot, és nyissa meg újra.",
+      "device_line": "Braille-eszköz: {device}"
     },
     "symbol_notice": {
       "text": "Ez a dokumentum olyan jeleket használ, amelyeket a braille-olvasó nem biztos, hogy ismer: {symbols}. A braille-ban nincs szabványos jel hozzájuk, ezért az olvasónak el kell mondani, mi mi.",

@@ -331,7 +331,20 @@
     "theme_label": "Videz",
     "theme_system": "Po sistemu",
     "theme_light": "Svetel",
-    "theme_dark": "Temen"
+    "theme_dark": "Temen",
+    "everyday_intro_short": "Nekaj vprašanj določa, kako nastane vaša brajica. Emboss si zapomni vaše odgovore.",
+    "language_en_ukaaf": "Angleščina (Združeno kraljestvo in mednarodno)",
+    "language_en_bana": "Angleščina (ZDA in Kanada)",
+    "braille_language_help_en": "Obe izbiri angleščine sta Unified English Braille. Združeno kraljestvo ali ZDA določi stran, sezname, tabele in matematično brajico.",
+    "use_contractions": "Uporabi krajšave",
+    "device_label": "Brajična naprava",
+    "device_help": "Reliefni tiskalnik ali brajična vrstica, za katero je ta brajica namenjena. Določa, katera grafika se lahko ustvari; besedila nikoli ne spremeni.",
+    "device_no_graphics": "Ta naprava ne zna ustvariti grafike, zato grafika postane opomba v brajici. Za grafiko izberite reliefni tiskalnik, ki grafiko odtisne, peneči papir, Monarch ali DotPad.",
+    "device_group_text": "Reliefni tiskalniki, samo besedilo",
+    "device_group_graphics": "Reliefni tiskalniki, besedilo in grafika",
+    "device_group_other": "Peneči papir in brajične vrstice",
+    "device_swell": "Kateri koli reliefni tiskalnik, z grafiko na penečem papirju",
+    "page_fixed_device": "{device} določa stran: {cells} celic v {lines} vrsticah."
   },
   "templates": {
     "intro": "Predloga je poimenovan nabor brajevih nastavitev. Izberite eno in ste pripravljeni. BANA in UKAAF sta vgrajeni in ju ni mogoče spreminjati; shranite svojo, da ohranite slog hiše ali nastavitve naloge.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Opombe o tej grafiki",
       "limits_none": "Za to grafiko ni zabeleženih opomb.",
       "limits_common": "Za vsako grafiko v knjižnici",
-      "limits_failed": "Opomb ni bilo mogoče naložiti. Preverite internetno povezavo in to znova odprite."
+      "limits_failed": "Opomb ni bilo mogoče naložiti. Preverite internetno povezavo in to znova odprite.",
+      "device_line": "Brajična naprava: {device}"
     },
     "symbol_notice": {
       "text": "Ta dokument uporablja simbole, ki jih bralec brajice morda ne pozna: {symbols}. Brajica zanje nima standardnega znaka, zato je bralcu treba povedati, kaj je kateri.",

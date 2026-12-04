@@ -331,7 +331,20 @@
     "theme_label": "Aparença",
     "theme_system": "Segueix el sistema",
     "theme_light": "Clar",
-    "theme_dark": "Fosc"
+    "theme_dark": "Fosc",
+    "everyday_intro_short": "Unes quantes preguntes decideixen com es fa el teu braille. Emboss recorda les teves respostes.",
+    "language_en_ukaaf": "Anglès (Regne Unit i internacional)",
+    "language_en_bana": "Anglès (EUA i Canadà)",
+    "braille_language_help_en": "Les dues opcions d'anglès són Unified English Braille. Regne Unit o EUA decideix la pàgina, les llistes, les taules i el braille matemàtic.",
+    "use_contractions": "Utilitza contraccions",
+    "device_label": "Dispositiu braille",
+    "device_help": "L'embosadora o la pantalla a què va destinat aquest braille. Decideix quins gràfics es poden fer; mai no canvia el text.",
+    "device_no_graphics": "Aquest dispositiu no pot fer gràfics, així que un gràfic es converteix en una nota al braille. Per als gràfics, tria una embosadora que gravi gràfics, paper termoinflable, un Monarch o un DotPad.",
+    "device_group_text": "Embosadores, només text",
+    "device_group_graphics": "Embosadores, text i gràfics",
+    "device_group_other": "Paper termoinflable i línies braille",
+    "device_swell": "Qualsevol embosadora, amb els gràfics en paper termoinflable",
+    "page_fixed_device": "{device} fixa la pàgina: {cells} cel·les per {lines} línies."
   },
   "templates": {
     "intro": "Una plantilla és un conjunt amb nom de paràmetres braille. Tria'n una i ja pots començar. BANA i UKAAF són integrades i no es poden canviar; desa'n una de pròpia per conservar un estil de la casa o els paràmetres d'una feina.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Notes sobre aquest gràfic",
       "limits_none": "No hi ha cap nota registrada per a aquest gràfic.",
       "limits_common": "Per a tots els gràfics de la biblioteca",
-      "limits_failed": "No s'han pogut carregar les notes. Comprova la connexió a internet i torna a obrir això."
+      "limits_failed": "No s'han pogut carregar les notes. Comprova la connexió a internet i torna a obrir això.",
+      "device_line": "Dispositiu braille: {device}"
     },
     "symbol_notice": {
       "text": "Aquest document fa servir símbols que un lector de braille potser no coneix: {symbols}. El braille no té cap signe estàndard per a ells, així que cal dir al lector què és cadascun.",

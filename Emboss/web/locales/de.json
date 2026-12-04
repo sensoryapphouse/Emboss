@@ -331,7 +331,20 @@
     "theme_label": "Darstellung",
     "theme_system": "Dem System folgen",
     "theme_light": "Hell",
-    "theme_dark": "Dunkel"
+    "theme_dark": "Dunkel",
+    "everyday_intro_short": "Einige Fragen bestimmen, wie Ihr Braille erzeugt wird. Emboss merkt sich Ihre Antworten.",
+    "language_en_ukaaf": "Englisch (Großbritannien und international)",
+    "language_en_bana": "Englisch (USA und Kanada)",
+    "braille_language_help_en": "Beide englischen Optionen sind Unified English Braille. Großbritannien oder USA bestimmt Seite, Listen, Tabellen und Mathematikbraille.",
+    "use_contractions": "Kurzschrift verwenden",
+    "device_label": "Braille-Gerät",
+    "device_help": "Der Braille-Drucker oder die Braillezeile, für die dieses Braille gedacht ist. Das Gerät bestimmt, welche Grafiken erstellt werden können; den Text ändert es nie.",
+    "device_no_graphics": "Dieses Gerät kann keine Grafiken erzeugen, daher wird eine Grafik im Braille zu einer Notiz. Wählen Sie für Grafiken einen Braille-Drucker, der Grafiken prägt, Schwellpapier, einen Monarch oder einen DotPad.",
+    "device_group_text": "Braille-Drucker, nur Text",
+    "device_group_graphics": "Braille-Drucker, Text und Grafiken",
+    "device_group_other": "Schwellpapier und Braillezeilen",
+    "device_swell": "Beliebiger Braille-Drucker, mit den Grafiken auf Schwellpapier",
+    "page_fixed_device": "{device} legt die Seite fest: {cells} Zeichen mal {lines} Zeilen."
   },
   "templates": {
     "intro": "Eine Vorlage ist ein benannter Satz von Braille-Einstellungen. Wählen Sie eine aus, und es kann losgehen. BANA und UKAAF sind integriert und können nicht geändert werden; speichern Sie Ihre eigene Vorlage, um einen Hausstil oder die Einstellungen eines Auftrags zu behalten.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Hinweise zu dieser Grafik",
       "limits_none": "Zu dieser Grafik sind keine Hinweise verzeichnet.",
       "limits_common": "Für jede Grafik in der Bibliothek",
-      "limits_failed": "Die Hinweise konnten nicht geladen werden. Prüfen Sie die Internetverbindung und öffnen Sie dies erneut."
+      "limits_failed": "Die Hinweise konnten nicht geladen werden. Prüfen Sie die Internetverbindung und öffnen Sie dies erneut.",
+      "device_line": "Braille-Gerät: {device}"
     },
     "symbol_notice": {
       "text": "Dieses Dokument verwendet Zeichen, die ein Braille-Leser möglicherweise nicht kennt: {symbols}. Braille hat dafür kein Standardzeichen, daher muss dem Leser gesagt werden, was jedes bedeutet.",

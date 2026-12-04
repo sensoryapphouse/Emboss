@@ -331,7 +331,20 @@
     "theme_label": "Aspect",
     "theme_system": "Urmează sistemul",
     "theme_light": "Luminos",
-    "theme_dark": "Întunecat"
+    "theme_dark": "Întunecat",
+    "everyday_intro_short": "Câteva întrebări stabilesc cum se face textul Braille. Emboss ține minte răspunsurile dumneavoastră.",
+    "language_en_ukaaf": "Engleză (Regatul Unit și internațional)",
+    "language_en_bana": "Engleză (SUA și Canada)",
+    "braille_language_help_en": "Ambele opțiuni de engleză sunt Unified English Braille. Regatul Unit sau SUA stabilește pagina, listele, tabelele și Braille-ul matematic.",
+    "use_contractions": "Folosește contracții",
+    "device_label": "Dispozitiv Braille",
+    "device_help": "Embosatorul sau afișajul Braille pentru care este făcut acest text Braille. Stabilește ce grafice se pot crea; nu modifică niciodată textul.",
+    "device_no_graphics": "Acest dispozitiv nu poate crea grafice, așa că un grafic devine o notă în Braille. Pentru grafice, alegeți un embosator care imprimă grafice, hârtie swell, un Monarch sau un DotPad.",
+    "device_group_text": "Embosatoare, doar text",
+    "device_group_graphics": "Embosatoare, text și grafice",
+    "device_group_other": "Hârtie swell și afișaje Braille",
+    "device_swell": "Orice embosator, cu graficele pe hârtie swell",
+    "page_fixed_device": "{device} stabilește pagina: {cells} celule pe {lines} rânduri."
   },
   "templates": {
     "intro": "Un șablon este un set denumit de setări Braille. Alegeți unul și sunteți gata. BANA și UKAAF sunt încorporate și nu pot fi modificate; salvați propriul șablon pentru a păstra un stil al instituției sau setările unei lucrări.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Note despre acest grafic",
       "limits_none": "Nu este înregistrată nicio notă pentru acest grafic.",
       "limits_common": "Pentru fiecare grafic din bibliotecă",
-      "limits_failed": "Notele nu au putut fi încărcate. Verificați conexiunea la internet și deschideți din nou."
+      "limits_failed": "Notele nu au putut fi încărcate. Verificați conexiunea la internet și deschideți din nou.",
+      "device_line": "Dispozitiv Braille: {device}"
     },
     "symbol_notice": {
       "text": "Acest document folosește simboluri pe care un cititor de Braille poate să nu le cunoască: {symbols}. Braille nu are un semn standard pentru ele, deci cititorului trebuie să i se spună ce este fiecare.",

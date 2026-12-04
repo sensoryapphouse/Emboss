@@ -331,7 +331,20 @@
     "theme_label": "Utseende",
     "theme_system": "Følg systemet",
     "theme_light": "Lyst",
-    "theme_dark": "Mørkt"
+    "theme_dark": "Mørkt",
+    "everyday_intro_short": "Noen få spørsmål avgjør hvordan punktskriften din lages. Emboss husker svarene dine.",
+    "language_en_ukaaf": "Engelsk (Storbritannia og internasjonalt)",
+    "language_en_bana": "Engelsk (USA og Canada)",
+    "braille_language_help_en": "Begge de engelske valgene er Unified English Braille. Storbritannia eller USA avgjør siden, listene, tabellene og matematikkpunktskriften.",
+    "use_contractions": "Bruk kortskrift",
+    "device_label": "Punktskriftenhet",
+    "device_help": "Pregemaskinen eller punktdisplayet denne punktskriften er laget for. Den avgjør hvilke grafikker som kan lages; den endrer aldri teksten.",
+    "device_no_graphics": "Denne enheten kan ikke lage grafikk, så en grafikk blir et notat i punktskriften. For grafikk velger du en pregemaskin som preger grafikk, svellepapir, en Monarch eller en DotPad.",
+    "device_group_text": "Pregemaskiner, bare tekst",
+    "device_group_graphics": "Pregemaskiner, tekst og grafikk",
+    "device_group_other": "Svellepapir og punktdisplay",
+    "device_swell": "Hvilken som helst pregemaskin, med grafikken på svellepapir",
+    "page_fixed_device": "{device} bestemmer siden: {cells} celler gange {lines} linjer."
   },
   "templates": {
     "intro": "En mal er et navngitt sett med punktskriftinnstillinger. Velg en, så er du klar. BANA og UKAAF er innebygde og kan ikke endres; lagre din egen for å beholde en husstil eller innstillingene til en jobb.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Merknader om denne grafikken",
       "limits_none": "Ingen merknader er registrert for denne grafikken.",
       "limits_common": "For hver grafikk i biblioteket",
-      "limits_failed": "Merknadene kunne ikke lastes. Sjekk internettforbindelsen og åpne dette igjen."
+      "limits_failed": "Merknadene kunne ikke lastes. Sjekk internettforbindelsen og åpne dette igjen.",
+      "device_line": "Punktskriftenhet: {device}"
     },
     "symbol_notice": {
       "text": "Dette dokumentet bruker symboler som en punktskriftleser kanskje ikke kjenner: {symbols}. Punktskrift har ikke noe standardtegn for dem, så leseren må få vite hva hvert av dem er.",

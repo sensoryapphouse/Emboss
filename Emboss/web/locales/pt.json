@@ -331,7 +331,20 @@
     "theme_label": "Aparência",
     "theme_system": "Seguir o sistema",
     "theme_light": "Claro",
-    "theme_dark": "Escuro"
+    "theme_dark": "Escuro",
+    "everyday_intro_short": "Algumas perguntas decidem como o seu braille é feito. O Emboss lembra suas respostas.",
+    "language_en_ukaaf": "Inglês (Reino Unido e internacional)",
+    "language_en_bana": "Inglês (EUA e Canadá)",
+    "braille_language_help_en": "As duas opções de inglês são Unified English Braille. Reino Unido ou EUA decide a página, as listas, as tabelas e o braille matemático.",
+    "use_contractions": "Usar abreviaturas",
+    "device_label": "Dispositivo braille",
+    "device_help": "A impressora braille ou a linha braille a que este braille se destina. Decide quais gráficos podem ser criados; nunca altera o texto.",
+    "device_no_graphics": "Este dispositivo não consegue criar gráficos, por isso um gráfico passa a ser uma nota no braille. Para gráficos, escolha uma impressora que imprima gráficos, papel microcapsulado, um Monarch ou um DotPad.",
+    "device_group_text": "Impressoras braille, só texto",
+    "device_group_graphics": "Impressoras braille, texto e gráficos",
+    "device_group_other": "Papel microcapsulado e linhas braille",
+    "device_swell": "Qualquer impressora braille, com os gráficos em papel microcapsulado",
+    "page_fixed_device": "{device} define a página: {cells} células por {lines} linhas."
   },
   "templates": {
     "intro": "Um modelo é um conjunto nomeado de configurações braille. Escolha um e você está pronto. BANA e UKAAF são integrados e não podem ser alterados; salve o seu para manter um estilo da casa ou as configurações de um trabalho.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Notas sobre este gráfico",
       "limits_none": "Nenhuma nota registrada para este gráfico.",
       "limits_common": "Para todos os gráficos da biblioteca",
-      "limits_failed": "Não foi possível carregar as notas. Verifique a conexão com a internet e abra isto de novo."
+      "limits_failed": "Não foi possível carregar as notas. Verifique a conexão com a internet e abra isto de novo.",
+      "device_line": "Dispositivo braille: {device}"
     },
     "symbol_notice": {
       "text": "Este documento usa símbolos que um leitor de braille pode não conhecer: {symbols}. O braille não tem sinal padrão para eles, portanto é preciso dizer ao leitor o que cada um é.",

@@ -331,7 +331,20 @@
     "theme_label": "Välimus",
     "theme_system": "Järgi süsteemi",
     "theme_light": "Hele",
-    "theme_dark": "Tume"
+    "theme_dark": "Tume",
+    "everyday_intro_short": "Mõni küsimus otsustab, kuidas sinu punktkiri tehakse. Emboss jätab sinu vastused meelde.",
+    "language_en_ukaaf": "Inglise (Suurbritannia ja rahvusvaheline)",
+    "language_en_bana": "Inglise (USA ja Kanada)",
+    "braille_language_help_en": "Mõlemad inglise keele valikud on Unified English Braille. Suurbritannia või USA valik otsustab lehekülje, loendid, tabelid ja matemaatika punktkirja.",
+    "use_contractions": "Kasuta lühendeid",
+    "device_label": "Punktkirjaseade",
+    "device_help": "Reljeeftrükkur või punktkirjakuvar, mille jaoks see punktkiri on mõeldud. See otsustab, milliseid jooniseid saab teha; teksti see kunagi ei muuda.",
+    "device_no_graphics": "See seade ei saa jooniseid teha, mistõttu joonis muutub punktkirjas märkuseks. Jooniste jaoks vali reljeeftrükkur, mis jooniseid reljeefselt trükib, paisupaber, Monarch või DotPad.",
+    "device_group_text": "Reljeeftrükkurid, ainult tekst",
+    "device_group_graphics": "Reljeeftrükkurid, tekst ja joonised",
+    "device_group_other": "Paisupaber ja punktkirjakuvarid",
+    "device_swell": "Mis tahes reljeeftrükkur, joonised paisupaberil",
+    "page_fixed_device": "{device} määrab lehekülje: {cells} märki {lines} real."
   },
   "templates": {
     "intro": "Mall on nimega punktkirja seadete komplekt. Vali üks ja oled valmis alustama. BANA ja UKAAF on sisseehitatud ja neid ei saa muuta; salvesta enda oma, et säilitada asutuse stiil või töö seaded.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Märkused selle graafika kohta",
       "limits_none": "Selle graafika kohta pole märkusi salvestatud.",
       "limits_common": "Iga teegi graafika kohta",
-      "limits_failed": "Märkusi ei saanud laadida. Kontrolli internetiühendust ja ava see uuesti."
+      "limits_failed": "Märkusi ei saanud laadida. Kontrolli internetiühendust ja ava see uuesti.",
+      "device_line": "Punktkirjaseade: {device}"
     },
     "symbol_notice": {
       "text": "See dokument kasutab sümboleid, mida punktkirja lugeja ei pruugi tunda: {symbols}. Punktkirjas pole nende jaoks standardset märki, seega tuleb lugejale öelda, mis igaüks on.",

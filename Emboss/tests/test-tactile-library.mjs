@@ -37,6 +37,8 @@ const ok = (name, cond, detail = '') => {
   else { failures.push({ name, detail }); console.error(`  ✖ FAIL  ${name}${detail ? ': ' + JSON.stringify(detail).slice(0, 700) : ''}`); }
 };
 const browser = await launchBrowser();
+// (Paul, 4 Dec 2026: Braille device / language / Use contractions) Settings has one Braille device list now; this is the list's value for a stored made-for answer and model.
+const deviceFor = (madeFor, embosser) => madeFor === 'paper-swell' ? 'swell' : (madeFor === 'monarch' || madeFor === 'dotpad') ? madeFor : (embosser || 'generic');
 const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true, madeFor: 'paper' };
 
 const open = async (settings, scheme = 'light') => {
@@ -121,7 +123,7 @@ console.log(`--- The tactile graphics library [${ENGINE_LABEL}] ---`);
   const nums = d.topics.map((t) => Number((t.match(/\((\d+)\)/) || [])[1]));
   ok('it opens on school topics: All, Maths, Science, Living things, Earth and space, Geography, History, culture and sport, Everyday things - and the topics add up to 898',
     d.topics.map((t) => t.replace(/ \(\d+\)$/, '')).join('|') === 'All|Maths|Science|Living things|Earth and space|Geography|History, culture and sport|Everyday things' && nums[0] === 898 && nums.slice(1).reduce((a, b) => a + b, 0) === 898, d.topics);
-  ok('a dialog with a name; the keyboard starts in the search box; every graphic is a button; no device list; "Made for" with Change…', d.role === 'dialog' && d.modal === 'true' && d.focus === 'tsb-search-input' && d.allButtons && !d.select && d.madeFor === 'Made for: Paper, text only', d);
+  ok('a dialog with a name; the keyboard starts in the search box; every graphic is a button; no device list; "Braille device" with Change… (Paul, 4 Dec 2026: Braille device / language / Use contractions)', d.role === 'dialog' && d.modal === 'true' && d.focus === 'tsb-search-input' && d.allButtons && !d.select && d.madeFor === 'Braille device: Any braille embosser (text only)', d);
   const first = await cards(page);
   ok('the first page is Maths, not the start of the alphabet of everyday things', first.length === 18 && first.every((c) => c.id.startsWith('edu.')) && !first.some((c) => /Ant insect|Apple fruit/.test(c.text)), first.slice(0, 4));
   ok('axe (WCAG 2 A/AA): nothing on the open list', (await axeScan(page, '#tactile-symbol-modal')).length === 0, await axeScan(page, '#tactile-symbol-modal'));
@@ -297,7 +299,7 @@ console.log(`--- The tactile graphics library [${ENGINE_LABEL}] ---`);
     await page.click('#settingsBtn');
     await page.waitForFunction(() => document.getElementById('settingsDialog').open, null, { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#settingsDialog .tab-btn[data-tab="tab-rules"]')?.click());
-    await page.selectOption('#set-madeFor', madeFor);
+    await page.selectOption('#set-device', deviceFor(madeFor));
     await page.waitForTimeout(300);
     await page.click('#settingsDialog .dialog-foot button');
     await page.waitForFunction(() => !document.getElementById('settingsDialog').open, null, { timeout: 10000 });
@@ -353,7 +355,7 @@ for (const [embosser, profile, mark] of [['index', 'index', 'index-embossed-v1']
   const madeFor = await page.textContent('#tsb-made-for-text');
   await search(page, 'ant insect'); await choose(page, 'aac.ant-insect');
   const img = await page.getAttribute('#tsb-picture img', 'src');
-  ok(`${embosser}: the dialog shows the drawing made for that embosser`, new RegExp(`paper/${profile}/aac\\.ant-insect\\.svg$`).test(img) && /^Made for: /.test(madeFor), { img, madeFor });
+  ok(`${embosser}: the dialog shows the drawing made for that embosser`, new RegExp(`paper/${profile}/aac\\.ant-insect\\.svg$`).test(img) && /^Braille device: /.test(madeFor), { img, madeFor });
   await insert(page);
   const g = await graphicBlock(page);
   ok(`${embosser}: the document keeps the swell drawing (the picture on the card and in eBraille)`, /data-profile="swell-paper-v1"/.test(g.svg));
@@ -411,7 +413,7 @@ const cardPicture = (page) => page.evaluate(() => {
 for (const [label, set, profile, grid, printed] of DEVICES) {
   const { ctx, page, errors } = await open(set);
   await openLibrary(page);
-  ok(`${label}: the dialog says what the braille is made for`, /^Made for: /.test(await page.textContent('#tsb-made-for-text')));
+  ok(`${label}: the dialog says what the braille is made for`, /^Braille device: /.test(await page.textContent('#tsb-made-for-text')));
   await search(page, 'ant insect'); await choose(page, ANT);
   const rec = record(ANT);
   const dlg = await page.evaluate(() => { const p = document.getElementById('tsb-picture'); const pv = p.querySelector('.pins-preview'); return { img: p.querySelector('img')?.getAttribute('src') || null, pins: pv ? pv.getAttribute('viewBox') : null, raised: pv ? pv.querySelector('path[stroke-width="0.78"]').getAttribute('d').split('M').length - 1 : null }; });
@@ -443,8 +445,7 @@ for (const [label, set, profile, grid, printed] of DEVICES) {
     await page.click('#settingsBtn');
     await page.waitForFunction(() => document.getElementById('settingsDialog').open, null, { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#settingsDialog .tab-btn[data-tab="tab-rules"]')?.click());
-    await page.selectOption('#set-madeFor', madeFor);
-    if (embosser) { await page.waitForSelector('#set-embosser', { state: 'visible', timeout: 5000 }); await page.selectOption('#set-embosser', embosser); }
+    await page.selectOption('#set-device', deviceFor(madeFor, embosser));
     await page.waitForTimeout(300);
     await page.click('#settingsDialog .dialog-foot button');
     await page.waitForFunction(() => !document.getElementById('settingsDialog').open, null, { timeout: 10000 });

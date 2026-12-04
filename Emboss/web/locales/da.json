@@ -331,7 +331,20 @@
     "theme_label": "Udseende",
     "theme_system": "Følg systemet",
     "theme_light": "Lyst",
-    "theme_dark": "Mørkt"
+    "theme_dark": "Mørkt",
+    "everyday_intro_short": "Nogle få spørgsmål afgør, hvordan din braille laves. Emboss husker dine svar.",
+    "language_en_ukaaf": "Engelsk (Storbritannien og internationalt)",
+    "language_en_bana": "Engelsk (USA og Canada)",
+    "braille_language_help_en": "Begge engelske valg er Unified English Braille. Storbritannien eller USA afgør siden, listerne, tabellerne og matematikbrailleskriften.",
+    "use_contractions": "Brug forkortelser",
+    "device_label": "Braille-enhed",
+    "device_help": "Den braille-skriver eller det display, denne braille er til. Den afgør, hvilke grafikker der kan laves; den ændrer aldrig teksten.",
+    "device_no_graphics": "Denne enhed kan ikke lave grafik, så en grafik bliver til en note i brailleskriften. Til grafik skal du vælge en braille-skriver, der kan præge grafik, svulmepapir, en Monarch eller en DotPad.",
+    "device_group_text": "Braille-skrivere, kun tekst",
+    "device_group_graphics": "Braille-skrivere, tekst og grafik",
+    "device_group_other": "Svulmepapir og braille-displays",
+    "device_swell": "Enhver braille-skriver, med grafikken på svulmepapir",
+    "page_fixed_device": "{device} fastlægger siden: {cells} celler gange {lines} linjer."
   },
   "templates": {
     "intro": "En skabelon er et navngivet sæt braille-indstillinger. Vælg en, og du er klar. BANA og UKAAF er indbygget og kan ikke ændres; gem din egen for at bevare en husstil eller en opgaves indstillinger.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Noter om denne grafik",
       "limits_none": "Der er ikke registreret nogen noter for denne grafik.",
       "limits_common": "For hver grafik i biblioteket",
-      "limits_failed": "Noterne kunne ikke indlæses. Tjek internetforbindelsen, og åbn dette igen."
+      "limits_failed": "Noterne kunne ikke indlæses. Tjek internetforbindelsen, og åbn dette igen.",
+      "device_line": "Braille-enhed: {device}"
     },
     "symbol_notice": {
       "text": "Dette dokument bruger symboler, som en braille-læser måske ikke kender: {symbols}. Braille har intet standardtegn for dem, så læseren skal have at vide, hvad hvert enkelt er.",

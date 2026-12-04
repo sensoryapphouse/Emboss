@@ -91,15 +91,16 @@ try {
       auto: document.querySelector('#set-mathCode option[value="auto"]')?.textContent.trim(),
       ueb: document.querySelector('#set-mathCode option[value="ueb"]')?.textContent.trim(),
       nemeth: document.querySelector('#set-mathCode option[value="nemeth"]')?.textContent.trim(),
-      textOnly: document.querySelector('#set-madeFor option[value="paper"]')?.textContent.trim(),
-      genericModel: document.querySelector('#set-embosser option[value="generic"]')?.textContent.trim() || '',
+      deviceLabel: document.querySelector('label[for="set-device"]')?.textContent.trim(),
+      genericModel: document.querySelector('#set-device option[value="generic"]')?.textContent.trim() || '',
     }));
     ok('Settings: "Braille code for equations", with its Auto option in plain words', sw.label === 'Braille code for equations' && sw.auto === 'Follow the braille rules (Nemeth for BANA, UEB for UKAAF)', sw);
     ok('Settings: the codes keep their own names (UEB Technical, Nemeth Code)', /UEB Technical/.test(sw.ueb) && /^Nemeth Code/.test(sw.nemeth), sw);
     // Changed (Paul, 11 Nov 2026, D-R3/R2): "Any braille embosser (text only)" is no longer a model in the embosser list - it is the answer "Paper, text only" to the one Made for question
     // (the stored id `generic` is unchanged; the model list holds only the models that emboss graphics)
     // Paul, 28 Nov 2026 (replacing D-R3): the model list is always shown and holds every paper model, the text-only ones too, so the generic one says what it is
-    ok('Settings: the text-only answer is "Paper, text only" (Made for), and the generic model reads "Any braille embosser (text only)"', sw.textOnly === 'Paper, text only' && sw.genericModel === 'Any braille embosser (text only)', sw);
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions) Made for and Embosser model are the one question "Braille device"; "Paper, text only" is now the device "Any braille embosser (text only)"
+    ok('Settings: the one question is "Braille device", and its text-only default reads "Any braille embosser (text only)"', sw.deviceLabel === 'Braille device' && sw.genericModel === 'Any braille embosser (text only)', sw);
 
     // the style menu in everyday mode
     await load(page, [{ type: 'para', text: 'An ordinary paragraph.' }]);
@@ -176,7 +177,8 @@ try {
     // Changed (Paul, 14 Nov 2026, R27): the library is Sensory App House's own tactile graphics library now; it says how many graphics it has and that none has been checked by touch.
     ok('tactile graphics library: the subtitle says what it is, with no claim it cannot keep', /\d+ graphics for teaching, each made for swell paper, embossers and pin displays\. None has yet been checked by touch\./.test(sub) && !/Tiger 3D|Verified|BANA Set|1,400/.test(sub), sub.slice(0, 300));
     // Changed (Paul, 11 Nov 2026, D-R3/R2): the library has no device list; it names the document's Made for answer and offers "Change…"
-    ok('symbol library: no device list; it says "Made for: Paper, text only" with a Change… link', await page.evaluate(() => { const m = document.getElementById('tactile-symbol-modal'); return !!m && !m.querySelector('select') && /Made for: Paper, text only/.test(m.textContent) && m.querySelector('#tsb-change-made-for')?.textContent.trim() === 'Change…'; }));
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions) the line now reads "Braille device: <device words>"
+    ok('symbol library: no device list; it says "Braille device: Any braille embosser (text only)" with a Change… link', await page.evaluate(() => { const m = document.getElementById('tactile-symbol-modal'); return !!m && !m.querySelector('select') && /Braille device: Any braille embosser \(text only\)/.test(m.textContent) && m.querySelector('#tsb-change-made-for')?.textContent.trim() === 'Change…'; }));
     await page.evaluate(() => document.getElementById('tactile-symbol-modal')?.remove());
     ok('editor: no page error', errors.length === 0, errors);
     await ctx.close();
@@ -266,7 +268,7 @@ try {
       return o;
     })());
     ok('Quick Mode: the old header words ("document →", "Grade", "UKAAF") are gone', await page.evaluate(() => { const p = document.querySelector('main > .sub'); return !/document\s*→|Grade|UKAAF|BRF braille/.test(p.textContent); }), await text(page, 'main > .sub'));   // the line moved from the header to the top of the page: Paige handover, Paul 18 Nov 2026 ("Happy to change ... quick mode")
-    ok('Quick Mode: Settings has the same plain words', await page.evaluate(() => document.querySelector('label[for="set-mathCode"]')?.textContent.trim() === 'Braille code for equations' && document.querySelector('#set-madeFor option[value="paper"]')?.textContent.trim() === 'Paper, text only'));   // changed, Paul 11 Nov 2026, D-R3/R2
+    ok('Quick Mode: Settings has the same plain words', await page.evaluate(() => document.querySelector('label[for="set-mathCode"]')?.textContent.trim() === 'Braille code for equations' && document.querySelector('#set-device option[value="generic"]')?.textContent.trim() === 'Any braille embosser (text only)'));   // changed, Paul 11 Nov 2026, D-R3/R2; Paul, 4 Dec 2026: Braille device
     ok('Quick Mode: no page error', errors.length === 0, errors);
     await ctx.close();
   }

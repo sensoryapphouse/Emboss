@@ -331,7 +331,20 @@
     "theme_label": "Apparence",
     "theme_system": "Suivre le système",
     "theme_light": "Clair",
-    "theme_dark": "Sombre"
+    "theme_dark": "Sombre",
+    "everyday_intro_short": "Quelques questions déterminent la façon dont votre braille est produit. Emboss mémorise vos réponses.",
+    "language_en_ukaaf": "Anglais (Royaume-Uni et international)",
+    "language_en_bana": "Anglais (États-Unis et Canada)",
+    "braille_language_help_en": "Les deux choix d'anglais sont du Unified English Braille. Royaume-Uni ou États-Unis détermine la page, les listes, les tableaux et le braille mathématique.",
+    "use_contractions": "Utiliser l'abrégé",
+    "device_label": "Appareil braille",
+    "device_help": "L'embosseuse ou la plage braille à laquelle ce braille est destiné. Il détermine les graphiques qui peuvent être créés ; il ne modifie jamais le texte.",
+    "device_no_graphics": "Cet appareil ne peut pas créer de graphiques ; un graphique devient donc une note dans le braille. Pour les graphiques, choisissez une embosseuse qui grave les graphiques, du papier gonflant, un Monarch ou un DotPad.",
+    "device_group_text": "Embosseuses, texte seulement",
+    "device_group_graphics": "Embosseuses, texte et graphiques",
+    "device_group_other": "Papier gonflant et plages braille",
+    "device_swell": "N'importe quelle embosseuse, avec les graphiques sur papier gonflant",
+    "page_fixed_device": "{device} fixe la page : {cells} cellules sur {lines} lignes."
   },
   "templates": {
     "intro": "Un modèle est un ensemble nommé de paramètres braille. Choisissez-en un et vous êtes prêt. BANA et UKAAF sont intégrés et ne peuvent pas être modifiés ; enregistrez le vôtre pour conserver un style maison ou les paramètres d'un travail.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Notes sur ce graphique",
       "limits_none": "Aucune note n'est enregistrée pour ce graphique.",
       "limits_common": "Pour chaque graphique de la bibliothèque",
-      "limits_failed": "Les notes n'ont pas pu être chargées. Vérifiez la connexion Internet et rouvrez ceci."
+      "limits_failed": "Les notes n'ont pas pu être chargées. Vérifiez la connexion Internet et rouvrez ceci.",
+      "device_line": "Appareil braille : {device}"
     },
     "symbol_notice": {
       "text": "Ce document utilise des symboles qu'un lecteur braille ne connaît peut-être pas : {symbols}. Le braille n'a pas de signe standard pour eux, le lecteur doit donc être informé de ce que chacun représente.",

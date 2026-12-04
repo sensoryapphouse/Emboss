@@ -331,7 +331,20 @@
     "theme_label": "Apariencia",
     "theme_system": "Seguir el sistema",
     "theme_light": "Claro",
-    "theme_dark": "Oscuro"
+    "theme_dark": "Oscuro",
+    "everyday_intro_short": "Unas pocas preguntas deciden cómo se genera su braille. Emboss recuerda sus respuestas.",
+    "language_en_ukaaf": "Inglés (Reino Unido e internacional)",
+    "language_en_bana": "Inglés (EE. UU. y Canadá)",
+    "braille_language_help_en": "Las dos opciones de inglés son Unified English Braille. Reino Unido o EE. UU. decide la página, las listas, las tablas y el braille matemático.",
+    "use_contractions": "Usar contracciones",
+    "device_label": "Dispositivo braille",
+    "device_help": "La embosadora o la línea braille a la que va destinado este braille. Decide qué gráficos se pueden crear; nunca cambia el texto.",
+    "device_no_graphics": "Este dispositivo no puede crear gráficos, así que un gráfico pasa a ser una nota en el braille. Para gráficos, elija una embosadora que grabe gráficos, papel termoinflable, un Monarch o un DotPad.",
+    "device_group_text": "Embosadoras, solo texto",
+    "device_group_graphics": "Embosadoras, texto y gráficos",
+    "device_group_other": "Papel termoinflable y líneas braille",
+    "device_swell": "Cualquier embosadora, con los gráficos en papel termoinflable",
+    "page_fixed_device": "{device} fija la página: {cells} celdas por {lines} líneas."
   },
   "templates": {
     "intro": "Una plantilla es un conjunto de ajustes braille con nombre. Elija una y estará listo. BANA y UKAAF vienen incorporadas y no se pueden cambiar; guarde la suya para conservar un estilo propio o los ajustes de un trabajo.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Notas sobre este gráfico",
       "limits_none": "No hay notas registradas para este gráfico.",
       "limits_common": "Para todos los gráficos de la biblioteca",
-      "limits_failed": "No se pudieron cargar las notas. Compruebe la conexión a internet y ábralas de nuevo."
+      "limits_failed": "No se pudieron cargar las notas. Compruebe la conexión a internet y ábralas de nuevo.",
+      "device_line": "Dispositivo braille: {device}"
     },
     "symbol_notice": {
       "text": "Este documento usa símbolos que un lector braille puede no conocer: {symbols}. El braille no tiene un signo estándar para ellos, así que hay que decirle al lector qué es cada uno.",

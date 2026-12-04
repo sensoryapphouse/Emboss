@@ -47,7 +47,8 @@ try {
     ok(`${label}: the editor's address goes to Quick Mode, keeping the hand-over hash`, !onEditor(page) && /\/(web\/)?(index\.html)?#ha=test123$/.test(page.url()), page.url());
     await ctx.close();
     ({ ctx, page, errors } = await open(dev, '/web/index.html', false));
-    ok(`${label}: with "Start in Quick Mode" off, the address still stays in Quick Mode`, !onEditor(page), page.url());
+    ok(`${label}: with the editor the page last used (simpleMode false), the address still stays in Quick Mode`, !onEditor(page), page.url());
+    ok(`${label}: ... and a phone records nothing (the computer's last-used page is not changed by it; Paul, 4 Dec 2026)`, (await page.evaluate(() => JSON.parse(localStorage.getItem('emboss-settings') || '{}').simpleMode)) === false);
     await ctx.close();
   }
   for (const [label, dev] of [['a tablet', TABLET], ['a narrow window on a computer', NARROW_DESKTOP]]) {

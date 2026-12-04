@@ -32,11 +32,12 @@ import { watchOfflineReady } from '/web/offline-ready.mjs';
 // The reader profiles of the earlier relaxed-braille preview become templates, once, before any page reads the settings (Paul, 2 Nov 2026; web/templates.mjs).
 adoptReaderProfiles();
 
-// "Start in Quick Mode" (Settings) decides only where Emboss OPENS: the site address goes to the editor when the user has turned it off.
-// It is not "where am I now": a click on "Quick Mode" in the editor, or a reload of this page after it, stays here (stayInQuickMode, settings.mjs:
-// the editor's switch leaves a mark for this tab), and switching between the pages no longer changes the setting (feedback 17 Oct 2026, item 12).
+// Emboss opens where it was last used (Paul, 4 Dec 2026; replaces the "Start in Quick Mode" setting): the editor records itself when it opens
+// (simpleMode false, web/editor/editor-state.mjs) and the site's address then goes to the editor; staying here records Quick Mode. A click on
+// "Quick Mode" in the editor, or a reload of this page after it, stays here (stayInQuickMode, settings.mjs: the editor's switch leaves a mark for this tab).
 // (the address's #handoff=<id> goes with it: a document sent to this page belongs to its transfer id, not to a mode - S2a #4)
 if (!isPhoneScreen() && !loadSettings().simpleMode && !stayInQuickMode()) location.replace('/web/editor/index.html' + location.hash);   // never on a phone: Quick Mode only (Paul, 18 Oct 2026)
+else if (!isPhoneScreen() && !loadSettings().simpleMode) saveSettings({ simpleMode: true });   // this page is open (not on a phone, which records nothing)
 
 // The Settings dialog is made from the one source the editor's uses too (web/settings-panes.mjs; item 9a), before anything looks for its controls.
 mountSettingsDialog(document.getElementById('settingsDialog'), { page: 'quick' });

@@ -38,9 +38,9 @@ test('Interline Print View is gone from Quick Mode (it was removed from the edit
   assert.ok(!/el\.interline|\$\('interline'\)/.test(APP_JS));
 });
 
-test('the markup keeps the editor\'s sections, in the editor\'s order, and adds "Start in Quick Mode" and "Show the explanation bar"', () => {
+test('the markup keeps the editor\'s sections, in the editor\'s order, and adds "Show the explanation bar" (no "Start in Quick Mode": Paul, 4 Dec 2026, Emboss opens where last used)', () => {
   assert.deepEqual([...html.matchAll(/id="(tab-[\w]+)" class="settings-panel/g)].map((m) => m[1]), ['tab-rules', 'tab-hardware', 'tab-display', 'tab-document']);
-  assert.ok(controls.includes('set-simpleMode') && controls.includes('set-showExplanationBar'));
+  assert.ok(!controls.includes('set-simpleMode') && controls.includes('set-showExplanationBar'));
   const order = ['set-language', 'set-mathCode', 'set-mode', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat'];
   const at = order.map((id) => ids.indexOf(id));
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'Rules & Translation Standards in the editor\'s order');
@@ -49,13 +49,15 @@ test('the markup keeps the editor\'s sections, in the editor\'s order, and adds 
 test('every control is wired by the editor, and by Quick Mode\'s binder unless it is an editor-only control', async () => {
   // R3 (Paul, 11 Nov 2026, D-R2): "Braille rules" and "Contractions" exist only as everyday questions; settings-panes.mjs (bindTemplateUi, shared by both pages) wires them, through the template and the Braille code controls.
   // R3b (Paul, 13 Nov 2026): "Braille language" is the same kind of everyday question (wired in bindTemplateUi through the Braille code control); set-contractionsNote is a line of text beside Contractions, like a Help line.
-  const sharedOnly = new Set(['set-rules', 'set-brailleLanguage', 'set-contractions']);
+  // Paul, 4 Dec 2026: Braille device / language / Use contractions: #set-rules and #set-contractions are gone (the rules are chosen in Braille language; Use contractions is #set-useContractions).
+  const sharedOnly = new Set(['set-brailleLanguage', 'set-useContractions']);
   assert.ok([...sharedOnly].every((id) => new RegExp(`\\$\\('${id}'\\)`).test(PANES)), 'bindTemplateUi wires the everyday questions');
   const unwiredEditor = controls.filter((id) => !sharedOnly.has(id) && !new RegExp(`['"]${id}['"]`).test(EDITOR_JS));
+  // (Paul, 4 Dec 2026: Braille device / language / Use contractions: set-deviceNoGraphics is a help line under the device list, like set-...Help)
   // (set-...Help are the small help lines under a control, not controls)
-  assert.deepEqual(unwiredEditor.filter((id) => !/^set-\w+(Help|Note)$/.test(id)), [], 'the editor wires them all');
+  assert.deepEqual(unwiredEditor.filter((id) => !/^set-\w+(Help|Note|NoGraphics)$/.test(id)), [], 'the editor wires them all');
   const unwiredQuick = controls.filter((id) => !editorOnly.has(id) && !new RegExp(`['"]${id}['"]`).test(PANES) );
-  assert.deepEqual(unwiredQuick.filter((id) => !/^set-\w+(Help|Note)$/.test(id)), [], 'bindSettingsDialog wires every shared control');
+  assert.deepEqual(unwiredQuick.filter((id) => !/^set-\w+(Help|Note|NoGraphics)$/.test(id)), [], 'bindSettingsDialog wires every shared control');
   // the editor-only ones are exactly those inside an element marked data-scope="editor" in the markup (its controls, buttons and fieldset)
   const { JSDOM } = await import('jsdom');
   const doc = new JSDOM(`<body>${html}</body>`).window.document;
@@ -105,10 +107,11 @@ test('the first tab is the Template tab: the picker, its buttons, a name form in
   // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document's own options moved out of Template settings to the "This document" tab (the template still carries their values)
   assert.ok(!details.querySelector('#docOptionsGroup'), 'the document options are not in Template settings any more');
   assert.ok(doc.getElementById('tab-document').querySelector('#docOptionsGroup, #docFilter, #docFilterCount, #docFilterNone'), 'they are in This document, with the filter box');
-  for (const id of ['set-rules', 'set-contractions', 'set-pageSize', 'set-cells', 'set-lines', 'set-madeFor']) {
+  // Paul, 4 Dec 2026: Braille device / language / Use contractions: the everyday questions are language, contractions, device, paper (Cells/Lines show with Custom size); set-madeFor and set-embosser are hidden data controls.
+  for (const id of ['set-brailleLanguage', 'set-useContractions', 'set-device', 'set-pageSize', 'set-cells', 'set-lines']) {
     assert.ok(doc.getElementById(id) && !details.querySelector('#' + id) && !doc.getElementById(id).closest('.fmt-transcriber'), `${id} is an everyday question: on the first screen, outside Template settings`);
   }
-  for (const id of ['set-rules', 'set-contractions']) assert.ok(doc.getElementById(id).closest('.fmt-everyday'), `${id} is hidden when Transcriber tools are on (the Template pane shows instead)`);
+  for (const id of ['set-brailleLanguage', 'set-useContractions']) assert.ok(doc.getElementById(id).closest('.fmt-everyday'), `${id} is hidden when Transcriber tools are on (the Template pane shows instead)`);
   assert.equal(doc.getElementById('set-mode').disabled, true, 'the standard is shown once with tools on: read-only in Template settings, set by the template');
   for (const id of ['tplSelect', 'tplSaveAs', 'tplExport', 'tplImport', 'tplSettings', 'tplIntro']) assert.ok(doc.getElementById(id).closest('.fmt-transcriber'), `${id} is a transcriber-tools control (no "Template" for everyday use)`);
   for (const id of ['set-uiLanguage', 'set-asciiBraille', 'set-simpleMode', 'set-voice', 'set-connectionType', 'set-transcriberTools']) assert.ok(!details.querySelector('#' + id), `${id} is personal: not in the template`);
@@ -120,20 +123,23 @@ test('the first tab is the Template tab: the picker, its buttons, a name form in
   assert.ok(!doc.getElementById('tab-document').querySelector('#set-transcriberTools'));
   assert.equal(doc.querySelector('.beta-hide'), null, 'no beta-hidden settings are left');
   assert.ok(!doc.getElementById('set-listStyle').closest('.field').classList.contains('fmt-transcriber') && !doc.getElementById('set-tableFormat').closest('.field').classList.contains('fmt-transcriber'));
-  // Paul, 4 Nov 2026 (coordinator's change to the brief): the embosser model shows to EVERYONE under Made for: Paper - teachers need it too
-  assert.ok(!doc.getElementById('embosserField').classList.contains('fmt-transcriber'), 'the embosser model is for everyone');
-  // Paul, 4 Nov 2026 (interface question 3, answer B): "Made for" sits beside the template picker, not inside Template settings - it is still a template
-  // setting (saved with the template), but a Monarch or DotPad user should see it without opening the disclosure
+  // Paul, 4 Dec 2026: Braille device / language / Use contractions: the embosser model and "Made for" are the one Braille device list (#set-device, for everyone, straight after Use contractions);
+  // the old selects are kept hidden as data. (Replaces the 4 Nov and 11 Nov checks that the model list followed the Made for question, and Made for followed Paper.)
   const madeFor = doc.getElementById('set-madeFor');
-  assert.ok(!details.contains(madeFor), 'Made for is not inside the Template settings disclosure');
-  // R3 (Paul, 11 Nov 2026, D-R2): Made for is the fourth of the four everyday questions - it comes straight after Paper (the page size list and the Cells / Lines row)
-  assert.equal(doc.getElementById('set-cells').closest('.field-row').nextElementSibling, madeFor.closest('.field'), 'Made for comes straight after Paper');
-  assert.ok(!doc.getElementById('set-madeFor').closest('.field').classList.contains('fmt-transcriber') && !doc.getElementById('duplexField').classList.contains('fmt-transcriber'), 'Made for and interpoint are for everyone');
-  // Paul, 11 Nov 2026, D-R3/R2: the embosser model folded into "Made for": its list sits straight after the Made for question (outside Template settings), shows only for
-  // "Paper, with embossed graphics" and holds only the graphics models - so it is no longer in the Template settings disclosure (the check above no longer lists set-embosser)
-  assert.ok(!details.contains(doc.getElementById('set-embosser')), 'the model list is part of the Made for question, not of Template settings');
-  assert.equal(madeFor.closest('.field').nextElementSibling, doc.getElementById('embosserField'), 'the model list follows the Made for question');
+  assert.ok(!details.contains(madeFor) && !details.contains(doc.getElementById('set-embosser')), 'the hidden data controls are not in Template settings');
+  assert.equal(doc.getElementById('embosserField'), null, 'no separate embosser model question');
+  assert.ok(!doc.getElementById('duplexField').classList.contains('fmt-transcriber'), 'interpoint is for everyone');
+  assert.equal(doc.getElementById('useContractionsField').nextElementSibling.id, 'contractionsField', 'the contractions field is followed by the (hidden) contractions chooser');
   assert.equal(doc.getElementById('tab-hardware').querySelector('#set-embosser, #set-embosserDuplex, #set-tactileRip'), null, 'the hardware tab no longer holds them (and the RIP setting is gone)');
+  // Paul, 4 Dec 2026: Braille device / language / Use contractions: one Braille device list replaces the Made for and Embosser model questions; the two old selects stay as hidden data controls.
+  assert.equal(doc.getElementById('set-rules'), null, 'no Braille rules list: the rules are chosen in Braille language');
+  assert.equal(doc.getElementById('set-contractions'), null, 'no Contractions list: Use contractions is a tick box');
+  assert.equal(doc.getElementById('set-contractionsNote'), null, 'the one-code note is appended to the language help line');
+  const dev = doc.getElementById('set-device');
+  assert.ok(dev && !details.contains(dev) && dev.closest('.field') && !dev.closest('.field').classList.contains('fmt-transcriber'), 'the Braille device list is for everyone, outside Template settings');
+  assert.deepEqual([...dev.querySelectorAll('optgroup')].map((g) => g.getAttribute('label')), ['Embossers, text only', 'Embossers, text and graphics', 'Swell paper and braille displays']);
+  assert.equal(doc.querySelector('label[for="set-device"]').textContent.trim(), 'Braille device');
+  for (const id of ['set-madeFor', 'set-embosser']) assert.ok(doc.getElementById(id).closest('[hidden]'), `${id} is a hidden data control now`);
   assert.ok(!doc.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages'));   // R4: #docOptionsGroup is here now, see above
 });
 

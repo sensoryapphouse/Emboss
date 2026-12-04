@@ -331,7 +331,20 @@
     "theme_label": "Wygląd",
     "theme_system": "Zgodnie z systemem",
     "theme_light": "Jasny",
-    "theme_dark": "Ciemny"
+    "theme_dark": "Ciemny",
+    "everyday_intro_short": "Kilka pytań decyduje o tym, jak powstaje brajl. Emboss zapamiętuje Twoje odpowiedzi.",
+    "language_en_ukaaf": "Angielski (Wielka Brytania i międzynarodowy)",
+    "language_en_bana": "Angielski (USA i Kanada)",
+    "braille_language_help_en": "Oba warianty angielskiego to Unified English Braille. Wybór Wielkiej Brytanii lub USA określa stronę, listy, tabele i brajl matematyczny.",
+    "use_contractions": "Używaj skrótów",
+    "device_label": "Urządzenie brajlowskie",
+    "device_help": "Drukarka brajlowska lub monitor brajlowski, dla którego przeznaczony jest ten brajl. Decyduje o tym, jakie grafiki można utworzyć; nigdy nie zmienia tekstu.",
+    "device_no_graphics": "To urządzenie nie wykonuje grafik, więc grafika staje się w brajlu przypisem. Do grafik wybierz drukarkę, która tłoczy grafiki, papier pęczniejący, Monarch lub DotPad.",
+    "device_group_text": "Drukarki brajlowskie, tylko tekst",
+    "device_group_graphics": "Drukarki brajlowskie, tekst i grafika",
+    "device_group_other": "Papier pęczniejący i monitory brajlowskie",
+    "device_swell": "Dowolna drukarka brajlowska, z grafikami na papierze pęczniejącym",
+    "page_fixed_device": "{device} ustala stronę: komórek — {cells}, wierszy — {lines}."
   },
   "templates": {
     "intro": "Szablon to nazwany zestaw ustawień brajla. Wybierz jeden i możesz zaczynać. BANA i UKAAF są wbudowane i nie można ich zmieniać; zapisz własny, aby zachować styl wydawnictwa lub ustawienia zadania.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Uwagi o tej grafice",
       "limits_none": "Dla tej grafiki nie zapisano żadnych uwag.",
       "limits_common": "Dla każdej grafiki w bibliotece",
-      "limits_failed": "Nie udało się wczytać uwag. Sprawdź połączenie z internetem i otwórz to ponownie."
+      "limits_failed": "Nie udało się wczytać uwag. Sprawdź połączenie z internetem i otwórz to ponownie.",
+      "device_line": "Urządzenie brajlowskie: {device}"
     },
     "symbol_notice": {
       "text": "Ten dokument używa symboli, których czytelnik brajla może nie znać: {symbols}. Brajl nie ma dla nich standardowego znaku, więc czytelnikowi trzeba powiedzieć, czym każdy z nich jest.",

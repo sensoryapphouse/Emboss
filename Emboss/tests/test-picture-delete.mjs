@@ -118,6 +118,12 @@ try {
       if (k > 100 && top === (await page.evaluate(() => document.getElementById('editor').scrollTop))) break;
     }
     await wait(800);
+    // Firefox applies a wheel turn a little later than the others, so the loop above can stop on a position the view then moves on from,
+    // with the card half off the screen; Playwright then scrolls the card's button into view before it clicks, and that move was counted
+    // as the delete's (every Firefox run, 30 Nov 2026). Wait until the view is still, then put the card a third of the way down.
+    for (let k = 0, prev = -1; k < 20; k++) { const top = await page.evaluate(() => document.getElementById('editor').scrollTop); if (top === prev) break; prev = top; await wait(150); }
+    await page.evaluate((s) => { const ed = document.getElementById('editor'), e = document.querySelector(s); ed.scrollTop += e.getBoundingClientRect().top - ed.getBoundingClientRect().top - Math.round(ed.clientHeight / 3); }, sel);
+    await wait(400);
   };
   const viewState = () => page.evaluate(() => {
     const s = getSelection(); const ed = document.getElementById('editor');
@@ -140,12 +146,13 @@ try {
     await scrollTo(sel);
     const before = await viewState();
     ok(`${label} by ${how}: before deleting, the caret is not near the card (none placed, or still at the start of the document, out of view)`, before.caretIn === null || !before.caretInView, before);
+    let moved = before.scrollTop;   // clickAt centres the card before it clicks: that move is the test's own, not the delete's
     if (how === 'button') await page.click(`${sel} ${btnSel}`);
-    else { await clickAt(clickSel, 12, 8); await page.keyboard.press('Delete'); await wait(300); await page.keyboard.press('Delete'); }
+    else { await clickAt(clickSel, 12, 8); moved = (await viewState()).scrollTop; await page.keyboard.press('Delete'); await wait(300); await page.keyboard.press('Delete'); }
     await wait(1200);
     const after = await viewState();
     ok(`${label} by ${how}: it is deleted`, (await count(sel)) === 0, await types());
-    ok(`${label} by ${how}: the view stays put`, Math.abs(after.scrollTop - before.scrollTop) <= 150, { before: before.scrollTop, after: after.scrollTop });
+    ok(`${label} by ${how}: the view stays put`, Math.abs(after.scrollTop - moved) <= 150, { before: moved, after: after.scrollTop });
     ok(`${label} by ${how}: the caret is where the card was (in the paragraph beside it, in view)`, near.test(after.caretIn || '') && after.caretInView, after);
     ok(`${label} by ${how}: the keyboard is in the text`, after.focusInText, after);
   }
@@ -156,7 +163,23 @@ try {
   await page.click('#editor .table-context-bar button.danger'); await wait(1200);
   const ta = await viewState();
   ok('a table deleted by its button: view stays, caret beside it, keys in the text', (await count('#editor .table-context-bar')) === 0 && Math.abs(ta.scrollTop - tb.scrollTop) <= 150 && /Paragraph number (99|100)\b/.test(ta.caretIn || '') && ta.focusInText, { tb, ta });
+  // Paul, 1 Dec 2026: with the card at the very top of the view the paragraph before it is just off the screen. Lexical brings the
+  // caret (now at that paragraph's end) into view with a small move; the word highlight then found the word within 15 px of the edge
+  // and centred it: a jump of half a screen, in every browser. A word at the caret that can be seen is left where it is.
+  for (const [label, sel, btn, near] of [['a table', '#editor .table-context-bar', 'button.danger', /Paragraph number 99\b/], ['a picture', '#editor .doc-image-block', 'button.doc-image-delete', /Paragraph number 199\b/]]) {
+    await load(LONG);
+    await scrollTo(sel);
+    await page.evaluate((s) => { const ed = document.getElementById('editor'), e = document.querySelector(s); ed.scrollTop += e.getBoundingClientRect().top - ed.getBoundingClientRect().top - 30; }, sel);
+    await wait(500);
+    const b4 = await viewState();
+    await page.click(`${sel} ${btn}`); await wait(1200);
+    const af = await viewState();
+    ok(`${label} at the top edge of the view, deleted by its button: the view moves only enough to show the caret`, (await count(sel)) === 0 && Math.abs(af.scrollTop - b4.scrollTop) <= 150 && near.test(af.caretIn || '') && af.caretInView, { before: b4.scrollTop, after: af.scrollTop, caretIn: af.caretIn, caretInView: af.caretInView });
+  }
   // typing goes where the card was
+  await load(LONG);
+  await scrollTo('#editor .table-context-bar');
+  await page.click('#editor .table-context-bar button.danger'); await wait(1200);
   await page.keyboard.type('X'); await settle();
   ok('typing after the delete goes into the paragraph beside it', await page.evaluate(() => window.lastModel.blocks.some((b) => /Paragraph number (99|100) with some words in it\.X|^XParagraph number (99|100) /.test(b.text || ''))));
 

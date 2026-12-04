@@ -119,7 +119,8 @@ export function fillPageSizeSelect(sel, mode, cells, lines, tr = null) {
   const label = (key, fallback) => { const v = tr ? tr(key) : null; return v && v !== key ? v : fallback; };
   const opt = (value, key, fallback) => { const o = doc.createElement('option'); o.value = value; o.setAttribute('data-i18n', key); o.textContent = label(key, fallback); return o; };
   sel.replaceChildren(opt('', 'settings.page_size_custom', 'Custom size'), ...presetsFor(mode).map((p) => opt(p.id, presetLabelKey(p.id), p.label)));
-  sel.value = presetIdFor(cells, lines);
+  // "Custom size" chosen on purpose stays chosen while the size still matches a preset: it is how Cells and Lines are shown without Transcriber tools (Paul, 4 Dec 2026)
+  sel.value = sel.dataset.custom === '1' ? '' : presetIdFor(cells, lines);
 }
 
 // Feedback 30 Sep, item 6 (Paul, 1 Oct): on the very first run the standard follows the browser and machine. The first of the

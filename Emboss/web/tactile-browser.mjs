@@ -229,7 +229,7 @@ function renderList() {
   const modal = document.getElementById('tactile-symbol-modal');
   if (!modal) return;
   const grid = modal.querySelector('#tsb-grid');
-  modal.querySelector('#tsb-made-for-text').textContent = T('made_for_line', 'Made for: {device}', { device: currentLabel });
+  modal.querySelector('#tsb-made-for-text').textContent = T('device_line', 'Braille device: {device}', { device: currentLabel });
   modal.querySelector('#tsb-made-for-note').textContent = madeForNote();
 
   if (!libraryIndex) {   // the library's files are not there (or the first visit is offline): say so, and what still works

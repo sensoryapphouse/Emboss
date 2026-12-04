@@ -331,7 +331,20 @@
     "theme_label": "Išvaizda",
     "theme_system": "Kaip sistemoje",
     "theme_light": "Šviesi",
-    "theme_dark": "Tamsi"
+    "theme_dark": "Tamsi",
+    "everyday_intro_short": "Keli klausimai nulemia, kaip sukuriamas jūsų brailis. Emboss prisimena jūsų atsakymus.",
+    "language_en_ukaaf": "Anglų (Jungtinė Karalystė ir tarptautinė)",
+    "language_en_bana": "Anglų (JAV ir Kanada)",
+    "braille_language_help_en": "Abu anglų kalbos pasirinkimai yra Unified English Braille. Jungtinė Karalystė ar JAV nulemia puslapį, sąrašus, lenteles ir matematikos brailį.",
+    "use_contractions": "Naudoti santrumpas",
+    "device_label": "Brailio įrenginys",
+    "device_help": "Brailio spausdintuvas arba brailio eilutė, kuriai skirtas šis brailis. Jis nulemia, kokios grafikos gali būti kuriamos; teksto niekada nekeičia.",
+    "device_no_graphics": "Šis įrenginys negali kurti grafikos, todėl grafika tampa pastaba brailyje. Grafikai pasirinkite spausdintuvą, kuris spausdina grafiką, pūstantį popierių, Monarch arba DotPad.",
+    "device_group_text": "Brailio spausdintuvai, tik tekstas",
+    "device_group_graphics": "Brailio spausdintuvai, tekstas ir grafika",
+    "device_group_other": "Pūstantis popierius ir brailio eilutės",
+    "device_swell": "Bet kuris brailio spausdintuvas, grafika ant pūstančio popieriaus",
+    "page_fixed_device": "{device} nustato puslapį: langelių — {cells}, eilučių — {lines}."
   },
   "templates": {
     "intro": "Šablonas yra pavadintas brailio nustatymų rinkinys. Pasirinkite vieną ir galite pradėti. BANA ir UKAAF yra įtaisyti ir jų keisti negalima; įrašykite savo šabloną, kad išsaugotumėte leidyklos stilių ar darbo nustatymus.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Pastabos apie šią grafiką",
       "limits_none": "Šiai grafikai pastabų neužregistruota.",
       "limits_common": "Kiekvienai bibliotekos grafikai",
-      "limits_failed": "Nepavyko įkelti pastabų. Patikrinkite interneto ryšį ir atidarykite tai dar kartą."
+      "limits_failed": "Nepavyko įkelti pastabų. Patikrinkite interneto ryšį ir atidarykite tai dar kartą.",
+      "device_line": "Brailio įrenginys: {device}"
     },
     "symbol_notice": {
       "text": "Šiame dokumente naudojami simboliai, kurių brailio skaitytojas gali nežinoti: {symbols}. Brailis neturi jiems standartinio ženklo, todėl skaitytojui reikia pasakyti, kas yra kiekvienas.",

@@ -118,7 +118,7 @@ try {
       await page.click('#settingsBtn');
       await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
       // (R3, Paul, 11 Nov 2026, D-R2/R3: Made for is an everyday question on the first screen; no disclosure to open)
-      await page.selectOption('#set-madeFor', 'monarch');
+      await page.selectOption('#set-device', 'monarch');   // (Paul, 4 Dec 2026: Braille device / language / Use contractions) one Braille device list replaces Made for
       await page.click('#settingsDialog .dialog-foot button');
       await page.waitForFunction(() => !!document.getElementById('tabViewMonarch')?.getClientRects().length, null, { timeout: 30000 });
       await page.click('#tabViewMonarch'); await page.waitForTimeout(1200);

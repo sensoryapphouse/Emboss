@@ -177,7 +177,8 @@ for (const [s, d] of [
   ['web/word/index.html', 'word/index.html'],
   ['web/word/word.mjs', 'word/word.mjs'],
   ['engine/louis-browser.mjs', 'engine/louis-browser.mjs'],
-  ['engine/unicode-nfc.mjs', 'engine/unicode-nfc.mjs'],   // S3a #16: the one NFC implementation louis-browser.mjs imports (louis.mjs, in Node, imports it too)
+  ['engine/unicode-nfc.mjs', 'engine/unicode-nfc.mjs'],
+  ['engine/ueb-exceptions.mjs', 'engine/ueb-exceptions.mjs'],   // Emboss's UEB exceptions table, imported by louis-browser.mjs (Paul, 4 Dec 2026)   // S3a #16: the one NFC implementation louis-browser.mjs imports (louis.mjs, in Node, imports it too)
   ['engine/maths.mjs', 'engine/maths.mjs'],
   ['engine/maths-core.mjs', 'engine/maths-core.mjs'],   // S5b: the pure maths steps engine/maths.mjs imports (the Node test wrapper shares them)
   ['engine/brf-ascii.mjs', 'engine/brf-ascii.mjs'],

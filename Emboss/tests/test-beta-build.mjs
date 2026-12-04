@@ -157,9 +157,10 @@ try {
     // Changed (Paul, 11 Nov 2026, D-R2/R3): List Format and Table Layout are no longer asked in everyday mode - they follow the braille rules (the old "show for everyone" decision of 4 Nov is replaced)
     ok(`${label}: List Format, Table Layout, paragraph style and volume size are not asked (they follow the braille rules)`, !(await shown(page, '#set-listStyle')) && !(await shown(page, '#set-tableFormat')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#set-volumePages')));
     // Changed (Paul, 11 Nov 2026, D-R3/R2), then (Paul, 28 Nov 2026, replacing D-R3): the embosser model is shown for everyone, for every answer
-    ok(`${label}: Made for and the embosser model show for everyone (Transcriber tools off); Interpoint is not asked (D-R2; Paul, 28 Nov 2026)`, (await shown(page, '#set-madeFor')) && (await shown(page, '#set-embosser')) && !(await shown(page, '#set-embosserDuplex')));
-    const labels = await page.evaluate(() => ({ made: document.querySelector('label[for="set-madeFor"]').textContent.trim(), duplex: document.querySelector('label[for="set-embosserDuplex"]').textContent.trim(), simple: document.querySelector('[data-i18n="settings.simple_mode_label"]').textContent.trim(), code: document.querySelector('label[for="set-language"]').textContent.trim() }));
-    ok(`${label}: plain labels ("What is this braille made for?" (D-R3), "Interpoint or single-sided", "Braille code", "Start in Quick Mode")`, labels.made === 'What is this braille made for?' && labels.duplex === 'Interpoint or single-sided' && labels.code === 'Braille code' && labels.simple === 'Start in Quick Mode', labels);
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions) Made for and Embosser model are one list, "Braille device"; the two old selects are hidden data controls
+    ok(`${label}: the Braille device list shows for everyone (Transcriber tools off), with no Made for or Embosser model list; Interpoint is not asked (D-R2; Paul, 4 Dec 2026)`, (await shown(page, '#set-device')) && !(await shown(page, '#set-madeFor')) && !(await shown(page, '#set-embosser')) && !(await shown(page, '#set-embosserDuplex')));
+    const labels = await page.evaluate(() => ({ made: document.querySelector('label[for="set-device"]').textContent.trim(), duplex: document.querySelector('label[for="set-embosserDuplex"]').textContent.trim(), simple: !!document.querySelector('[data-i18n="settings.simple_mode_label"]'), code: document.querySelector('label[for="set-language"]').textContent.trim() }));
+    ok(`${label}: plain labels ("Braille device" (Paul, 4 Dec 2026: Braille device / language / Use contractions; was "What is this braille made for?"), "Interpoint or single-sided", "Braille code"; no "Start in Quick Mode": Paul, 4 Dec 2026, Emboss opens where last used)`, labels.made === 'Braille device' && labels.duplex === 'Interpoint or single-sided' && labels.code === 'Braille code' && labels.simple === false, labels);
     ok(`${label}: no page errors`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -173,8 +174,9 @@ try {
     ok('on Paper there is no Monarch or DotPad tab, and the braille pane has a plain label', !(await shown(page, '#tabViewMonarch')) && !(await shown(page, '#tabViewDotPad')) && (await page.evaluate(() => !document.getElementById('brailleSoloLabel').hidden)));
     await openTpl(page);
     // Changed (Paul, 11 Nov 2026, D-R3/R2): five answers - paper text only, paper with embossed graphics, paper with swell graphics, Monarch, DotPad
-    ok('Made for offers the five answers', await page.evaluate(() => [...document.querySelectorAll('#set-madeFor option')].map((o) => o.value).join('|') === 'paper|paper-graphics|paper-swell|monarch|dotpad'));
-    await page.selectOption('#set-madeFor', 'monarch');
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions) the five answers and the model are now one Braille device list of ten devices
+    ok('the Braille device list offers every device (the five answers x the paper models)', await page.evaluate(() => [...document.querySelectorAll('#set-device option')].map((o) => o.value).join('|') === 'generic|braillo|custom|aph|viewplus|index|romeo|swell|monarch|dotpad'));
+    await page.selectOption('#set-device', 'monarch');
     await page.waitForTimeout(700);
     let st = await saved(page);
     ok('Made for Monarch sets the page to 32 x 10', st.madeFor === 'monarch' && st.cells === 32 && st.lines === 10 && (await page.inputValue('#set-cells')) === '32' && (await page.inputValue('#set-lines')) === '10', st);
@@ -186,11 +188,11 @@ try {
     ok('the Monarch tab can be opened (its emulator shows)', await page.evaluate(() => getComputedStyle(document.getElementById('monarchPanel')).display !== 'none' && document.getElementById('tabViewMonarch').getAttribute('aria-selected') === 'true'));
     await page.click('#tabViewBraille');
     await openTpl(page);
-    await page.selectOption('#set-madeFor', 'dotpad');
+    await page.selectOption('#set-device', 'dotpad');
     await page.waitForTimeout(700);
     st = await saved(page);
     ok('Made for DotPad sets 20 x 10, and its tab (not the Monarch\'s) shows', st.cells === 20 && st.lines === 10 && (await shown(page, '#tabViewDotPad')) && !(await shown(page, '#tabViewMonarch')), st);
-    await page.selectOption('#set-madeFor', 'paper');
+    await page.selectOption('#set-device', 'generic');
     await page.waitForTimeout(700);
     st = await saved(page);
     ok('back on Paper: the standard\'s usual page (BANA 38 x 25) returns, the fields are free, the tabs go', st.madeFor === 'paper' && st.cells === 38 && st.lines === 25 && !(await page.evaluate(() => document.getElementById('set-cells').disabled)) && !(await shown(page, '#tabViewDotPad')) && !(await shown(page, '#tabViewMonarch')), st);
@@ -204,7 +206,7 @@ try {
     const q = await open('', { simpleMode: true, mode: 'bana', grade: 'g2', uiLanguage: 'en' });
     await goQuick(q.page);
     await openTpl(q.page);
-    await q.page.selectOption('#set-madeFor', 'monarch');
+    await q.page.selectOption('#set-device', 'monarch');
     await q.page.waitForTimeout(600);
     st = await saved(q.page);
     ok('Quick Mode: Made for Monarch sets 32 x 10 there too, and the fields are fixed', st.madeFor === 'monarch' && st.cells === 32 && st.lines === 10 && (await q.page.evaluate(() => document.getElementById('set-cells').disabled)), st);
@@ -221,18 +223,18 @@ try {
     // Paul, 4 Nov 2026 (changed brief): the embosser model is for everyone, not only transcribers
     // Changed (Paul, 11 Nov 2026, D-R3/R2), then (Paul, 28 Nov 2026, replacing D-R3): the model list is always shown, with every paper model; under
     // "Paper, with embossed graphics" only the models that emboss graphics can be chosen
-    ok('Transcriber tools off: the embosser model is shown under Paper, text only', await shown(page, '#set-embosser'));
-    await page.selectOption('#set-madeFor', 'paper-graphics');
+    // (Paul, 4 Dec 2026: Braille device / language / Use contractions) the embosser model is chosen in the Braille device list, grouped as text only / text and graphics
+    ok('Transcriber tools off: the paper models are in the Braille device list, in two groups (text only; text and graphics)', await page.evaluate(() => [...document.querySelectorAll('#set-device optgroup')].slice(0, 2).map((g) => [...g.children].map((o) => o.value).join(',')).join('|') === 'generic,braillo,custom|aph,viewplus,index,romeo'));
+    await page.selectOption('#set-device', 'viewplus');
     await page.waitForTimeout(400);
-    ok('... and under Paper, with embossed graphics, where only the graphics models can be chosen', (await shown(page, '#set-embosser')) && await page.evaluate(() => [...document.querySelectorAll('#set-embosser option')].filter((o) => !o.disabled).map((o) => o.value).join('|') === 'aph|viewplus|index|romeo'));
-    await page.selectOption('#set-embosser', 'viewplus');
+    ok('... a ViewPlus is "paper with embossed graphics" in the stored settings', await page.evaluate(async () => (await import('/web/settings.mjs')).loadSettings().madeFor) === 'paper-graphics');
     await page.waitForTimeout(600);
     let st = await saved(page);
     ok('choosing a ViewPlus keeps the page size (it no longer sets it)', st.embosser === 'viewplus' && st.cells === 38 && st.lines === 25, st);
     ok('... and the template says the embosser model changed', await page.evaluate(() => /embosser model/.test(document.getElementById('tplState').textContent)), await page.textContent('#tplState'));
-    await page.selectOption('#set-madeFor', 'monarch');
+    await page.selectOption('#set-device', 'monarch');
     await page.waitForTimeout(500);
-    ok('Made for a Monarch: the embosser model stays shown (Paul, 28 Nov 2026)', await shown(page, '#set-embosser'));
+    ok('a Monarch: the Braille device list stays shown and the model already chosen is kept (Paul, 4 Dec 2026)', (await shown(page, '#set-device')) && (await saved(page)).embosser === 'viewplus');
     ok('no page errors (embosser model)', errors.length === 0, errors);
     await ctx.close();
   }
@@ -244,9 +246,8 @@ try {
     await goEditor(page);
     await openTpl(page);
     await page.selectOption('#set-embosserDuplex', 'single');
-    await page.selectOption('#set-madeFor', 'paper-graphics');   // D-R3/R2: the model can be chosen only under this answer; the model is kept when the answer becomes DotPad
-    await page.selectOption('#set-embosser', 'index');
-    await page.selectOption('#set-madeFor', 'dotpad');
+    await page.selectOption('#set-device', 'index');   // (Paul, 4 Dec 2026: Braille device) the model is chosen in the one list; it is kept when the device becomes DotPad
+    await page.selectOption('#set-device', 'dotpad');
     await page.waitForTimeout(600);
     await page.click('#tplSaveAs');
     await page.fill('#tplAskName', 'Dot job');
@@ -286,7 +287,7 @@ try {
     await goEditor(page);
     ok('"embosser: Monarch" from the old Settings becomes Made for Monarch: its tab shows; an old hardware switch does nothing', (await shown(page, '#tabViewMonarch')) && !(await state(page)).expert && !(await shown(page, '#embossBtn')));
     await openTpl(page);
-    ok('... Settings shows Made for Monarch, the stored paper model back at generic (D-R3: the model list holds graphics models only, so the stored value is read from the settings), page 32 x 10', (await page.inputValue('#set-madeFor')) === 'monarch' && (await page.evaluate(async () => (await import('/web/settings.mjs')).loadSettings().embosser)) === 'generic' && (await page.inputValue('#set-cells')) === '32' && (await page.inputValue('#set-lines')) === '10');
+    ok('... Settings shows the Braille device APH Monarch, the stored paper model back at generic (D-R3: the model list holds graphics models only, so the stored value is read from the settings), page 32 x 10', (await page.inputValue('#set-device')) === 'monarch' && (await page.inputValue('#set-madeFor')) === 'monarch' && (await page.evaluate(async () => (await import('/web/settings.mjs')).loadSettings().embosser)) === 'generic' && (await page.inputValue('#set-cells')) === '32' && (await page.inputValue('#set-lines')) === '10');
     ok('no page errors (older setup)', errors.length === 0, errors);
     await ctx.close();
   }

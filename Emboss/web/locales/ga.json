@@ -331,7 +331,20 @@
     "theme_label": "Cuma",
     "theme_system": "Lean an córas",
     "theme_light": "Éadrom",
-    "theme_dark": "Dorcha"
+    "theme_dark": "Dorcha",
+    "everyday_intro_short": "Cinneann cúpla ceist conas a dhéantar do chuid Braille. Cuimhníonn Emboss ar do fhreagraí.",
+    "language_en_ukaaf": "Béarla (An Ríocht Aontaithe agus idirnáisiúnta)",
+    "language_en_bana": "Béarla (SAM agus Ceanada)",
+    "braille_language_help_en": "Is Unified English Braille an dá rogha Béarla. Socraíonn an Ríocht Aontaithe nó SAM an leathanach, na liostaí, na táblaí agus an Braille matamaitice.",
+    "use_contractions": "Úsáid giorrúcháin",
+    "device_label": "Gléas Braille",
+    "device_help": "An printéir nó an taispeántas Braille a bhfuil an Braille seo dó. Socraíonn sé na grafaicí is féidir a dhéanamh; ní athraíonn sé an téacs riamh.",
+    "device_no_graphics": "Ní féidir leis an ngléas seo grafaicí a dhéanamh, mar sin éiríonn grafaic ina nóta sa Braille. Le haghaidh grafaicí, roghnaigh printéir Braille a bhuaileann grafaicí amach, páipéar at, Monarch nó DotPad.",
+    "device_group_text": "Printéirí Braille, téacs amháin",
+    "device_group_graphics": "Printéirí Braille, téacs agus grafaicí",
+    "device_group_other": "Páipéar at agus taispeántais Braille",
+    "device_swell": "Aon phrintéir Braille, agus na grafaicí ar pháipéar at",
+    "page_fixed_device": "Socraíonn {device} an leathanach: {cells} cill faoi {lines} líne."
   },
   "templates": {
     "intro": "Is éard is teimpléad ann ná sraith ainmnithe de shocruithe Braille. Roghnaigh ceann agus tá tú réidh. Tá BANA agus UKAAF ionsuite agus ní féidir iad a athrú; sábháil do cheann féin chun stíl tí nó socruithe tascanna a choinneáil.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Nótaí ar an ghrafaic seo",
       "limits_none": "Níl aon nótaí taifeadta don ghrafaic seo.",
       "limits_common": "Do gach grafaic sa leabharlann",
-      "limits_failed": "Níorbh fhéidir na nótaí a lódáil. Seiceáil an nasc idirlín agus oscail seo arís."
+      "limits_failed": "Níorbh fhéidir na nótaí a lódáil. Seiceáil an nasc idirlín agus oscail seo arís.",
+      "device_line": "Gléas Braille: {device}"
     },
     "symbol_notice": {
       "text": "Úsáideann an doiciméad seo siombailí nach mbeadh aithne ag léitheoir Braille orthu b’fhéidir: {symbols}. Níl aon chomhartha caighdeánach Braille ann dóibh, mar sin ní mór a rá leis an léitheoir cad is gach ceann ann.",

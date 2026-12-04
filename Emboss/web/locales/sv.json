@@ -331,7 +331,20 @@
     "theme_label": "Utseende",
     "theme_system": "Följ systemet",
     "theme_light": "Ljust",
-    "theme_dark": "Mörkt"
+    "theme_dark": "Mörkt",
+    "everyday_intro_short": "Några få frågor avgör hur din punktskrift görs. Emboss kommer ihåg dina svar.",
+    "language_en_ukaaf": "Engelska (Storbritannien och internationellt)",
+    "language_en_bana": "Engelska (USA och Kanada)",
+    "braille_language_help_en": "Båda engelska valen är Unified English Braille. Storbritannien eller USA avgör sidan, listorna, tabellerna och matematikpunktskriften.",
+    "use_contractions": "Använd förkortningar",
+    "device_label": "Punktskriftsenhet",
+    "device_help": "Den präglare eller punktskriftsdisplay som den här punktskriften är till för. Den avgör vilken grafik som kan skapas; den ändrar aldrig texten.",
+    "device_no_graphics": "Den här enheten kan inte skapa grafik, så en grafik blir en notering i punktskriften. För grafik väljer du en präglare som präglar grafik, svällpapper, en Monarch eller en DotPad.",
+    "device_group_text": "Präglare, bara text",
+    "device_group_graphics": "Präglare, text och grafik",
+    "device_group_other": "Svällpapper och punktskriftsdisplayer",
+    "device_swell": "Valfri präglare, med grafiken på svällpapper",
+    "page_fixed_device": "{device} bestämmer sidan: {cells} celler gånger {lines} rader."
   },
   "templates": {
     "intro": "En mall är en namngiven uppsättning punktskriftsinställningar. Välj en så är du redo att börja. BANA och UKAAF är inbyggda och kan inte ändras; spara din egen om du vill behålla en husstil eller inställningarna för ett uppdrag.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Anmärkningar om den här grafiken",
       "limits_none": "Inga anmärkningar är registrerade för den här grafiken.",
       "limits_common": "För varje grafik i biblioteket",
-      "limits_failed": "Anmärkningarna kunde inte laddas. Kontrollera internetanslutningen och öppna det här igen."
+      "limits_failed": "Anmärkningarna kunde inte laddas. Kontrollera internetanslutningen och öppna det här igen.",
+      "device_line": "Punktskriftsenhet: {device}"
     },
     "symbol_notice": {
       "text": "Det här dokumentet använder symboler som en punktskriftsläsare kanske inte känner till: {symbols}. Punktskrift har inget standardtecken för dem, så läsaren behöver få veta vad var och en är.",

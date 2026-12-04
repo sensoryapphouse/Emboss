@@ -331,7 +331,20 @@
     "theme_label": "Vzhľad",
     "theme_system": "Podľa systému",
     "theme_light": "Svetlý",
-    "theme_dark": "Tmavý"
+    "theme_dark": "Tmavý",
+    "everyday_intro_short": "Niekoľko otázok rozhoduje o tom, ako sa vytvorí váš braille. Emboss si vaše odpovede pamätá.",
+    "language_en_ukaaf": "Angličtina (Veľká Británia a medzinárodné)",
+    "language_en_bana": "Angličtina (USA a Kanada)",
+    "braille_language_help_en": "Obe možnosti angličtiny sú Unified English Braille. Voľba Veľkej Británie alebo USA určuje stranu, zoznamy, tabuľky a matematický braille.",
+    "use_contractions": "Používať skratky",
+    "device_label": "Braillské zariadenie",
+    "device_help": "Reliéfna tlačiareň alebo braillský displej, pre ktorý je tento braille určený. Rozhoduje o tom, aká grafika sa dá vytvoriť; text nikdy nemení.",
+    "device_no_graphics": "Toto zariadenie nevie vytvárať grafiku, takže sa grafika zmení na poznámku v braille. Pre grafiku vyberte tlačiareň, ktorá grafiku vytlačí, napučiavací papier, Monarch alebo DotPad.",
+    "device_group_text": "Reliéfne tlačiarne, len text",
+    "device_group_graphics": "Reliéfne tlačiarne, text aj grafika",
+    "device_group_other": "Napučiavací papier a braillské displeje",
+    "device_swell": "Ľubovoľná reliéfna tlačiareň, s grafikou na napučiavacom papieri",
+    "page_fixed_device": "{device} určuje stranu: {cells} znakov na {lines} riadkov."
   },
   "templates": {
     "intro": "Šablóna je pomenovaná sada braillových nastavení. Vyberte jednu a môžete začať. BANA a UKAAF sú vstavané a nedajú sa meniť; uložte si vlastnú, ak chcete zachovať štýl pracoviska alebo nastavenia úlohy.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Poznámky k tejto grafike",
       "limits_none": "K tejto grafike nie sú zaznamenané žiadne poznámky.",
       "limits_common": "Pre každú grafiku v knižnici",
-      "limits_failed": "Poznámky sa nepodarilo načítať. Skontrolujte pripojenie na internet a otvorte ich znova."
+      "limits_failed": "Poznámky sa nepodarilo načítať. Skontrolujte pripojenie na internet a otvorte ich znova.",
+      "device_line": "Braillské zariadenie: {device}"
     },
     "symbol_notice": {
       "text": "Tento dokument používa symboly, ktoré čitateľ braillu nemusí poznať: {symbols}. Braille pre ne nemá štandardný znak, preto sa čitateľovi musí povedať, čo každý z nich je.",

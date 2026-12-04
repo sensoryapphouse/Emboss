@@ -331,7 +331,20 @@
     "theme_label": "Golwg",
     "theme_system": "Dilyn y system",
     "theme_light": "Golau",
-    "theme_dark": "Tywyll"
+    "theme_dark": "Tywyll",
+    "everyday_intro_short": "Mae ychydig o gwestiynau'n penderfynu sut y caiff eich braille ei wneud. Mae Emboss yn cofio'ch atebion.",
+    "language_en_ukaaf": "Saesneg (Y DU a rhyngwladol)",
+    "language_en_bana": "Saesneg (UDA a Chanada)",
+    "braille_language_help_en": "Unified English Braille yw'r ddau ddewis Saesneg. Mae'r DU neu'r UDA yn penderfynu'r dudalen, y rhestrau, y tablau a'r braille mathemateg.",
+    "use_contractions": "Defnyddio cyfangiadau",
+    "device_label": "Dyfais braille",
+    "device_help": "Y peiriant braille neu'r arddangosfa y mae'r braille hwn ar ei gyfer. Mae'n penderfynu pa graffeg y gellir ei gwneud; nid yw byth yn newid y testun.",
+    "device_no_graphics": "Ni all y ddyfais hon wneud graffeg, felly mae graffig yn dod yn nodyn yn y braille. Ar gyfer graffeg, dewiswch beiriant sy'n boglynnu graffeg, papur chwyddo, Monarch neu DotPad.",
+    "device_group_text": "Peiriannau braille, testun yn unig",
+    "device_group_graphics": "Peiriannau braille, testun a graffeg",
+    "device_group_other": "Papur chwyddo ac arddangosfeydd braille",
+    "device_swell": "Unrhyw beiriant braille, gyda'r graffeg ar bapur chwyddo",
+    "page_fixed_device": "Mae {device} yn gosod y dudalen: {cells} cell wrth {lines} llinell."
   },
   "templates": {
     "intro": "Set a enwir o osodiadau braille yw templed. Dewiswch un ac rydych yn barod. Mae BANA ac UKAAF wedi'u hadeiladu i mewn ac ni ellir eu newid; cadwch eich un eich hun i gadw arddull tŷ neu osodiadau gwaith.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Nodiadau ar y graffeg hon",
       "limits_none": "Ni chofnodwyd nodiadau ar gyfer y graffeg hon.",
       "limits_common": "Ar gyfer pob graffeg yn y llyfrgell",
-      "limits_failed": "Ni ellid llwytho'r nodiadau. Gwiriwch y cysylltiad rhyngrwyd ac agorwch hyn eto."
+      "limits_failed": "Ni ellid llwytho'r nodiadau. Gwiriwch y cysylltiad rhyngrwyd ac agorwch hyn eto.",
+      "device_line": "Dyfais braille: {device}"
     },
     "symbol_notice": {
       "text": "Mae'r ddogfen hon yn defnyddio symbolau efallai nad yw darllenydd braille yn eu hadnabod: {symbols}. Nid oes arwydd safonol ar eu cyfer mewn braille, felly mae angen dweud wrth y darllenydd beth yw pob un.",

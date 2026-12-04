@@ -1,13 +1,13 @@
-// R1 (one list of output devices) and R2 ("Made for" is the one output question); Emboss/docs/fable-review-11nov.md; Paul, 11 Nov 2026, D-R3.
-// "What is this braille made for?" has five answers: Paper, text only | Paper, with embossed graphics | Paper, with the
-// graphics on swell paper | APH Monarch | Dot Pad. The picture in the braille pane, the plot, the library and Quick Mode all follow the one graphics target.
+// R1 (one list of output devices) and R2 (one output question); Emboss/docs/fable-review-11nov.md; Paul, 11 Nov 2026, D-R3; Paul, 4 Dec 2026: the question is
+// "Braille device", one list for what were "What is this braille made for?" and "Embosser model" - the text-only embossers, the graphics embossers, swell paper,
+// the APH Monarch and the Dot Pad. The stored settings are unchanged (madeFor and embosser). The picture in the braille pane, the plot, the library and Quick Mode all follow the one graphics target.
 // This suite proves, on the live pages in Chrome (and WebKit with EMBOSS_ENGINE=webkit):
-//   - Settings (editor and Quick Mode): the five answers; the Embosser model list is shown for every answer and holds every paper model (Paul, 28 Nov 2026, replacing
-//     D-R3's "only for with embossed graphics"); with embossed graphics only the graphics models can be chosen; the model chosen is kept for every answer, and text only
-//     on a graphics model stays text only after a reload; Monarch / Dot Pad fix the page, the paper answers keep it;
+//   - Settings (editor and Quick Mode): the device list in its three groups; each device saves the pair it stands for; swell paper and the displays keep the
+//     embosser model stored; Monarch / Dot Pad fix the page (the Paper list goes, a line names the device's page), the embossers keep it; a text-only device
+//     says it cannot make graphics while the graphics switch is on;
 //   - the braille pane, graphics switch on: Monarch shows the Monarch preview, Dot Pad the Dot Pad, swell the swell preview, a model its own, text only the BRF note (no drawing);
 //   - the Plot button is gated by the graphics switch alone: with the switch on it shows even for text-only paper;
-//   - the symbol library has no device list: it shows "Made for: <answer>" and "Change…", which opens Settings at the question;
+//   - the symbol library has no device list: it shows "Braille device: <device>" and "Change…", which opens Settings at the question;
 //   - settings and a template saved by the OLD build (madeFor 'paper' with a graphics model) open as the right new answer; a document saved with the old values keeps its braille;
 //     "(modified)" behaves as before.
 //
@@ -47,7 +47,7 @@ const goEditor = async (page) => {
 const goQuick = async (page) => { await page.goto(BASE + QUICK, { waitUntil: 'load' }); await page.waitForFunction(() => !!document.getElementById('tplSelect'), null, { timeout: 30000 }); await page.waitForTimeout(1200); };
 const saved = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emboss-settings') || 'null'); } catch { return null; } });
 const store = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emboss-templates') || 'null'); } catch { return null; } });
-const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && (!e.closest('.field') || getComputedStyle(e.closest('.field')).display !== 'none'); }, sel);
+const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }, sel);   // drawn on the page
 const openSettings = async (page) => { if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) await page.click('#settingsBtn'); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); await page.waitForTimeout(200); };
 const closeSettings = async (page) => { if (await page.evaluate(() => document.getElementById('settingsDialog').open)) await page.click('#settingsDialog .dialog-foot button'); await page.waitForTimeout(200); };
 const enabledValues = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s + ' option')].filter((o) => !o.disabled).map((o) => o.value), sel);
@@ -64,79 +64,59 @@ const plotShown = async (page) => {
 };
 
 try {
-  // ---------- Settings in the editor: the five answers and the model list ----------
-  {
-    const { ctx, page, errors } = await open({ ...BASE_SET });
-    await goEditor(page);
+  // ---------- Settings in the editor: the Braille device list (Paul, 4 Dec 2026: one list for the old "Made for" and "Embosser model") ----------
+  const DEVICES = ['generic', 'braillo', 'custom', 'aph', 'viewplus', 'index', 'romeo', 'swell', 'monarch', 'dotpad'];
+  const groups = (page) => page.evaluate(() => [...document.querySelectorAll('#set-device optgroup')].map((g) => `${g.label}: ${[...g.children].map((o) => o.value).join(',')}`));
+  for (const where of ['editor', 'Quick Mode']) {
+    const { ctx, page, errors } = await open({ ...BASE_SET, simpleMode: where !== 'editor' });
+    if (where === 'editor') await goEditor(page); else await goQuick(page);
     await openSettings(page);
-    ok('editor: the question reads "What is this braille made for?"', (await page.textContent('label[for="set-madeFor"]')).trim() === 'What is this braille made for?');
-    ok('editor: the five answers, in order', JSON.stringify(await optionValues(page, '#set-madeFor')) === JSON.stringify(['paper', 'paper-graphics', 'paper-swell', 'monarch', 'dotpad']), await optionValues(page, '#set-madeFor'));
-    ok('editor: the answers read in plain words', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#set-madeFor option')].map((o) => o.textContent.trim()))) === JSON.stringify(['Paper, text only', 'Paper, with embossed graphics', 'Paper, with the graphics on swell paper', 'APH Monarch (32 × 10)', 'DotPad (20 × 10)']));
-    // Paul, 28 Nov 2026 (replaces D-R3, 11 Nov): the model list is always shown, with every paper model
-    ok('editor: Paper, text only is the default and the model list is shown, with every model, all choosable', (await page.inputValue('#set-madeFor')) === 'paper' && (await shown(page, '#set-embosser')) && JSON.stringify(await enabledValues(page, '#set-embosser')) === JSON.stringify(['generic', 'aph', 'viewplus', 'braillo', 'index', 'romeo', 'custom']), await enabledValues(page, '#set-embosser'));
-    await page.selectOption('#set-embosser', 'index');
+    ok(`${where}: the question reads "Braille device", and there is no Made for or Embosser model question`, (await page.textContent('label[for="set-device"]')).trim() === 'Braille device' && !(await shown(page, '#set-madeFor')) && !(await shown(page, '#set-embosser')));
+    ok(`${where}: every device, in three groups: text-only embossers, graphics embossers, then swell paper and the displays`, JSON.stringify(await optionValues(page, '#set-device')) === JSON.stringify(DEVICES)
+      && JSON.stringify(await groups(page)) === JSON.stringify(['Embossers, text only: generic,braillo,custom', 'Embossers, text and graphics: aph,viewplus,index,romeo', 'Swell paper and braille displays: swell,monarch,dotpad']), await groups(page));
+    ok(`${where}: "Any braille embosser (text only)" is the default`, (await page.inputValue('#set-device')) === 'generic');
+    // each device is the stored pair it stands for (the stored settings are unchanged: madeFor and embosser)
+    for (const [dev, madeFor, embosser] of [['braillo', 'paper', 'braillo'], ['index', 'paper-graphics', 'index'], ['romeo', 'paper-graphics', 'romeo'], ['swell', 'paper-swell', 'romeo'], ['generic', 'paper', 'generic'], ['viewplus', 'paper-graphics', 'viewplus']]) {
+      await page.selectOption('#set-device', dev);
+      await page.waitForTimeout(400);
+      const st = await saved(page);
+      ok(`${where}: ${dev} saves ${madeFor} on ${embosser} and keeps the page (38 x 25)`, st.madeFor === madeFor && st.embosser === embosser && st.cells === 38 && st.lines === 25, st);
+    }
+    await page.selectOption('#set-device', 'monarch');
     await page.waitForTimeout(400);
     let st = await saved(page);
-    ok('editor: text only on an Index is kept as text only on an Index', st.madeFor === 'paper' && st.embosser === 'index', st);
-    await page.selectOption('#set-madeFor', 'paper-graphics');
-    await page.waitForTimeout(400);
-    ok('editor: Paper, with embossed graphics: the list stays, only the graphics models can be chosen', (await shown(page, '#set-embosser')) && JSON.stringify(await enabledValues(page, '#set-embosser')) === JSON.stringify(['aph', 'viewplus', 'index', 'romeo']) && JSON.stringify(await optionValues(page, '#set-embosser')) === JSON.stringify(['generic', 'aph', 'viewplus', 'braillo', 'index', 'romeo', 'custom']), await enabledValues(page, '#set-embosser'));
-    await page.selectOption('#set-embosser', 'romeo');
+    ok(`${where}: the Monarch fixes the page at 32 x 10 and keeps the embosser model stored`, st.madeFor === 'monarch' && st.cells === 32 && st.lines === 10 && st.embosser === 'viewplus', st);
+    ok(`${where}: ... the Paper list goes and the line under it names the Monarch's page`, !(await shown(page, '#set-pageSize')) && /APH Monarch sets the page: 32 cells by 10 lines/.test(await page.textContent('#pageSizeFixed')));
+    await page.selectOption('#set-device', 'index');
     await page.waitForTimeout(400);
     st = await saved(page);
-    ok('editor: choosing Romeo saves Paper with embossed graphics and the model', st.madeFor === 'paper-graphics' && st.embosser === 'romeo', st);
-    await page.selectOption('#set-madeFor', 'paper-swell');
+    ok(`${where}: from the Monarch to an embosser the standard page returns (38 x 25)`, st.madeFor === 'paper-graphics' && st.embosser === 'index' && st.cells === 38 && st.lines === 25 && (await shown(page, '#set-pageSize')), st);
+    await page.selectOption('#set-device', 'dotpad');
     await page.waitForTimeout(400);
     st = await saved(page);
-    ok('editor: swell paper keeps the model list, the page and the model', (await shown(page, '#set-embosser')) && st.madeFor === 'paper-swell' && st.cells === 38 && st.lines === 25 && st.embosser === 'romeo', st);
-    await page.selectOption('#set-madeFor', 'paper');
+    ok(`${where}: the DotPad fixes the page at 20 x 10`, st.madeFor === 'dotpad' && st.cells === 20 && st.lines === 10, st);
+    // the no-graphics line: under a text-only device, with the graphics switch on (BASE_SET has it on)
+    await page.selectOption('#set-device', 'braillo');
     await page.waitForTimeout(400);
-    st = await saved(page);
-    ok('editor: back to text only the model is kept (nothing reads it)', st.madeFor === 'paper' && st.embosser === 'romeo' && st.cells === 38, st);
-    await page.evaluate(() => window.markDocumentClean?.());
-    await page.reload();
-    await page.waitForFunction(() => typeof window.importFile === 'function', null, { timeout: 60000 });
-    st = await saved(page);
-    ok('editor: ... and after a reload it is still text only on the Romeo (not read as an older build\'s "with graphics")', st.madeFor === 'paper' && st.embosser === 'romeo', st);
-    await openSettings(page);
-    await page.selectOption('#set-madeFor', 'monarch');
+    ok(`${where}: a text-only device says it cannot make graphics (graphics switch on)`, await shown(page, '#set-deviceNoGraphics'));
+    await page.selectOption('#set-device', 'swell');
     await page.waitForTimeout(400);
-    st = await saved(page);
-    ok('editor: Monarch fixes the page at 32 x 10, and the model list is still shown', st.madeFor === 'monarch' && st.cells === 32 && st.lines === 10 && (await shown(page, '#set-embosser')), st);
-    await page.selectOption('#set-madeFor', 'paper-graphics');
-    await page.waitForTimeout(400);
-    st = await saved(page);
-    ok('editor: from the Monarch to a paper answer the standard page returns (38 x 25)', st.madeFor === 'paper-graphics' && st.cells === 38 && st.lines === 25, st);
-    await page.selectOption('#set-madeFor', 'dotpad');
-    await page.waitForTimeout(400);
-    st = await saved(page);
-    ok('editor: Dot Pad fixes the page at 20 x 10', st.madeFor === 'dotpad' && st.cells === 20 && st.lines === 10, st);
-    ok('editor: no page error', errors.length === 0, errors);
-    await ctx.close();
-  }
-
-  // ---------- Settings in Quick Mode ----------
-  {
-    const { ctx, page, errors } = await open({ ...BASE_SET, simpleMode: true });
-    await goQuick(page);
-    await openSettings(page);
-    ok('Quick Mode: the five answers', JSON.stringify(await optionValues(page, '#set-madeFor')) === JSON.stringify(['paper', 'paper-graphics', 'paper-swell', 'monarch', 'dotpad']));
-    ok('Quick Mode: the model list is shown for text only, with every model (Paul, 28 Nov 2026)', (await shown(page, '#set-embosser')) && JSON.stringify(await enabledValues(page, '#set-embosser')) === JSON.stringify(['generic', 'aph', 'viewplus', 'braillo', 'index', 'romeo', 'custom']), await enabledValues(page, '#set-embosser'));
-    await page.selectOption('#set-madeFor', 'paper-graphics');
-    await page.waitForTimeout(400);
-    ok('Quick Mode: with embossed graphics only the four graphics models can be chosen', (await shown(page, '#set-embosser')) && JSON.stringify(await enabledValues(page, '#set-embosser')) === JSON.stringify(['aph', 'viewplus', 'index', 'romeo']));
-    await page.selectOption('#set-embosser', 'index');
-    await page.waitForTimeout(400);
-    let st = await saved(page);
-    ok('Quick Mode: the choice is saved', st.madeFor === 'paper-graphics' && st.embosser === 'index', st);
-    await page.selectOption('#set-madeFor', 'paper-swell');
-    await page.waitForTimeout(400);
-    st = await saved(page);
-    ok('Quick Mode: swell paper keeps the page and the model list', st.madeFor === 'paper-swell' && st.cells === 38 && st.embosser === 'index' && (await shown(page, '#set-embosser')), st);
-    await page.selectOption('#set-madeFor', 'dotpad');
-    await page.waitForTimeout(400);
-    ok('Quick Mode: the model list is shown for the DotPad too', await shown(page, '#set-embosser'));
-    ok('Quick Mode: no page error', errors.length === 0, errors);
+    ok(`${where}: ... swell paper does not`, !(await shown(page, '#set-deviceNoGraphics')));
+    if (where === 'editor') {
+      await page.selectOption('#set-device', 'generic');
+      await page.waitForTimeout(400);
+      await page.evaluate(() => window.markDocumentClean?.());
+      await page.reload();
+      await page.waitForFunction(() => typeof window.importFile === 'function', null, { timeout: 60000 });
+      await openSettings(page);
+      ok('editor: after a reload the list shows the device saved', (await page.inputValue('#set-device')) === 'generic' && (await saved(page)).madeFor === 'paper');
+      await closeSettings(page);
+      await page.keyboard.press('Control+Shift+Backslash');
+      await page.waitForTimeout(300);
+      await openSettings(page);
+      ok('editor: with the graphics switch off (its key) the no-graphics line is not shown', !(await page.evaluate(() => document.body.classList.contains('graphics-on'))) && !(await page.evaluate(() => { const e = document.getElementById('set-deviceNoGraphics'); return getComputedStyle(e).display !== 'none' && !e.hidden; })));
+    }
+    ok(`${where}: no page error`, errors.length === 0, errors);
     await ctx.close();
   }
 
@@ -167,7 +147,7 @@ try {
     await loadBlocks(page, [{ type: 'para', text: 'Before.' }, GRAPHIC]);
     ok('a document made for text-only paper shows the note', (await badge(page))?.canvas === false);
     await openSettings(page);
-    await page.selectOption('#set-madeFor', 'monarch');
+    await page.selectOption('#set-device', 'monarch');
     await closeSettings(page);
     await page.waitForTimeout(1200);
     const after = await badge(page);
@@ -194,10 +174,10 @@ try {
   // ---------- the library: the document's target and "Change…", no device list ----------
   {
     for (const [name, set, want] of [
-      ['text only', { madeFor: 'paper' }, 'Made for: Paper, text only'],
-      ['swell', { madeFor: 'paper-swell' }, 'Made for: Paper, with the graphics on swell paper'],
-      ['embossed graphics', { madeFor: 'paper-graphics', embosser: 'index' }, 'Made for: Paper, with embossed graphics: Index Basic-D / Everest-D V5'],
-      ['Monarch', { madeFor: 'monarch' }, 'Made for: APH Monarch (32 × 10)'],
+      ['text only', { madeFor: 'paper' }, 'Braille device: Any braille embosser (text only)'],   // Paul, 4 Dec 2026: the device in the words of Settings' Braille device list
+      ['swell', { madeFor: 'paper-swell' }, 'Braille device: Any embosser, with the graphics on swell paper'],
+      ['embossed graphics', { madeFor: 'paper-graphics', embosser: 'index' }, 'Braille device: Index Basic-D / Everest-D V5'],
+      ['Monarch', { madeFor: 'monarch' }, 'Braille device: APH Monarch (32 × 10)'],
     ]) {
       const { ctx, page, errors } = await open({ ...BASE_SET, ...set });
       await goEditor(page);
@@ -209,7 +189,7 @@ try {
       if (name === 'text only') {
         await page.click('#tsb-change-made-for');
         await page.waitForTimeout(500);
-        ok('library: "Change…" closes it and opens Settings at the Made for question', await page.evaluate(() => document.getElementById('settingsDialog').open && document.activeElement && document.activeElement.id === 'set-madeFor' && getComputedStyle(document.getElementById('tactile-symbol-modal')).display === 'none'));
+        ok('library: "Change…" closes it and opens Settings at the Braille device question', await page.evaluate(() => document.getElementById('settingsDialog').open && document.activeElement && document.activeElement.id === 'set-device' && getComputedStyle(document.getElementById('tactile-symbol-modal')).display === 'none'));
       }
       ok(`library (${name}): no page error`, errors.length === 0, errors);
       await ctx.close();
@@ -225,7 +205,7 @@ try {
     const b = await badge(page);
     ok('old settings (paper + ViewPlus): the ViewPlus graphic is previewed', !!b && b.text === 'Preview: ViewPlus embosser' && b.canvas === true, b);
     await openSettings(page);
-    ok('... Settings shows Paper, with embossed graphics and the ViewPlus', (await page.inputValue('#set-madeFor')) === 'paper-graphics' && (await page.inputValue('#set-embosser')) === 'viewplus' && (await page.inputValue('#set-cells')) === '40');
+    ok('... Settings shows the ViewPlus as the braille device (embossed graphics)', (await page.inputValue('#set-device')) === 'viewplus' && (await page.inputValue('#set-madeFor')) === 'paper-graphics' /* read as converted; stored at the next save */ && (await page.inputValue('#set-cells')) === '40');
     ok('old settings: no page error', errors.length === 0, errors);
     await ctx.close();
 
@@ -252,7 +232,7 @@ try {
     await t.page.waitForTimeout(700);
     let st = await saved(t.page);
     ok('choosing the old text-only template: Paper, text only, 38 x 27', st.madeFor === 'paper' && st.cells === 38 && st.lines === 27, st);
-    await t.page.selectOption('#set-madeFor', 'paper-swell');
+    await t.page.selectOption('#set-device', 'swell');
     await t.page.waitForTimeout(500);
     const modified = await t.page.evaluate(() => document.getElementById('tplSelect').selectedOptions[0].textContent.trim());
     ok('changing the answer makes the template "(modified)", as before', /modified/.test(modified), modified);

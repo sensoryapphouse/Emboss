@@ -71,7 +71,7 @@ import { initI18n, t, setLocale, getLocale, getLocaleInfo, getSupportedLocales, 
 import { watchOfflineReady } from '/web/offline-ready.mjs';
 import { getBuildInfo } from '/web/build-info.mjs';
 import { iconSvg, iconEl } from '/web/icons.mjs';   // Iconoir line icons; also adds the page's icon symbols (feedback 30 Sep, item 18)
-import { mountSettingsDialog, wireThemeControl, bindTemplateUi, syncMadeForControls, applyMadeForSize } from '/web/settings-panes.mjs';
+import { mountSettingsDialog, wireThemeControl, bindTemplateUi, syncMadeForControls, applyMadeForSize, deviceOf } from '/web/settings-panes.mjs';
 import { graphicsTargetOf, graphicsModels, embosserForMadeFor, getDevice, targetFlags } from '/format/devices.mjs';   // R1/R2: the one list of output devices and the one graphics target
 import { templateForSave, settingsPatch, docPatch, producerPatch, cleanProducer } from '/web/templates.mjs';
 import { initAutosave, checkForRecovery, clearSnapshot as clearAutosaveSnapshot, forceAutosaveTick, noteChange as noteAutosaveChange } from '/web/editor/autosave.mjs';
@@ -3156,8 +3156,9 @@ function openGraphicDialog() {
   if (!graphicsOn(settings)) return;   // the graphics switch is off (R20): the library cannot be opened
   // R2 (Paul, 11 Nov 2026, D-R3): the library has no device list of its own; it shows the document's "Made for" answer in plain words and a "Change…" link to Settings.
   const target = graphicsTargetOf(settings);
-  const answer = tOr('settings.made_for_' + String(settings.madeFor || 'paper').replace('-', '_'), 'Paper, text only');
-  const model = settings.madeFor === 'paper-graphics' && target ? getDevice(target)?.plain : '';
+  // Paul, 4 Dec 2026: the device in the words of Settings' Braille device list
+  const deviceId = deviceOf(settings.madeFor, settings.embosser);
+  const deviceWords = document.querySelector(`#set-device option[value="${deviceId}"]`)?.textContent || getDevice(deviceId)?.plain || deviceId;
   // R27 (Paul, 14 Nov 2026): the library hands over the SVG for the document as it must stay (the drawing unchanged inside, the pins of each
   // display's frames, the teaching keys: format/tactile-library.mjs). `raw` keeps it out of the texture and label conversion, which is for
   // print pictures: a library graphic's shading and dots are its maker's.
@@ -3165,11 +3166,11 @@ function openGraphicDialog() {
     insertGraphicDiagram(svgContent, { title: item.name, alt: item.name, raw: true }).then(() => editor.focus());   // the keyboard goes back to the document
   }, {
     target,   // 'monarch' | 'dotpad' | 'swell' | a graphics model | null (text only: the picture becomes a note)
-    label: model ? `${answer}: ${model}` : answer,
-    onChange: () => {   // "Change…": close the library and open Settings at Made for
+    label: deviceWords,
+    onChange: () => {   // "Change…": close the library and open Settings at the Braille device
       $id('settingsBtn')?.click();
       $id('settingsDialog')?.querySelector('.tab-btn[data-tab="tab-rules"]')?.click();
-      $id('set-madeFor')?.focus();
+      $id('set-device')?.focus();
     },
   });
 }
@@ -3964,8 +3965,6 @@ function wireControls() {
     setSettings(saveSettings({ asciiBraille: $id('set-asciiBraille').checked }));
     render();
   });
-  // "Start in Quick Mode": where Emboss opens, nothing more. Being in the editor does not change it, and ticking it does not move you (item 12).
-  $id('set-simpleMode')?.addEventListener('change', () => { setSettings(saveSettings({ simpleMode: $id('set-simpleMode').checked })); });
   $id('set-showExplanationBar')?.addEventListener('change', () => {
     setSettings(saveSettings({ showExplanationBar: $id('set-showExplanationBar').checked }));
     applyExplanationBarVisibility();

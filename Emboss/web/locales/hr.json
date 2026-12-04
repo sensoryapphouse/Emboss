@@ -331,7 +331,20 @@
     "theme_label": "Izgled",
     "theme_system": "Prati sustav",
     "theme_light": "Svijetlo",
-    "theme_dark": "Tamno"
+    "theme_dark": "Tamno",
+    "everyday_intro_short": "Nekoliko pitanja određuje kako se izrađuje vaša brajica. Emboss pamti vaše odgovore.",
+    "language_en_ukaaf": "Engleski (Ujedinjeno Kraljevstvo i međunarodno)",
+    "language_en_bana": "Engleski (SAD i Kanada)",
+    "braille_language_help_en": "Obje opcije engleskog su Unified English Braille. Ujedinjeno Kraljevstvo ili SAD određuje stranicu, popise, tablice i matematičku brajicu.",
+    "use_contractions": "Koristi kratice",
+    "device_label": "Brajični uređaj",
+    "device_help": "Pisač brajice ili brajični redak za koji je ova brajica namijenjena. Određuje koja se grafika može izraditi; nikada ne mijenja tekst.",
+    "device_no_graphics": "Ovaj uređaj ne može izraditi grafiku pa grafika postaje bilješka u brajici. Za grafiku odaberite pisač koji utiskuje grafiku, swell papir, Monarch ili DotPad.",
+    "device_group_text": "Pisači brajice, samo tekst",
+    "device_group_graphics": "Pisači brajice, tekst i grafika",
+    "device_group_other": "Swell papir i brajični redci",
+    "device_swell": "Bilo koji pisač brajice, s grafikom na swell papiru",
+    "page_fixed_device": "{device} određuje stranicu: {cells} ćelija sa {lines} redaka."
   },
   "templates": {
     "intro": "Predložak je imenovani skup brajičnih postavki. Odaberite jedan i spremni ste. BANA i UKAAF su ugrađeni i ne mogu se mijenjati; spremite vlastiti da biste zadržali stil ustanove ili postavke posla.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Bilješke o ovoj grafici",
       "limits_none": "Za ovu grafiku nisu zabilježene bilješke.",
       "limits_common": "Za svaku grafiku u knjižnici",
-      "limits_failed": "Bilješke se nisu mogle učitati. Provjerite internetsku vezu i ponovno ovo otvorite."
+      "limits_failed": "Bilješke se nisu mogle učitati. Provjerite internetsku vezu i ponovno ovo otvorite.",
+      "device_line": "Brajični uređaj: {device}"
     },
     "symbol_notice": {
       "text": "Ovaj dokument koristi simbole koje brajični čitatelj možda ne poznaje: {symbols}. Brajica za njih nema standardan znak, pa čitatelju treba reći što je svaki od njih.",

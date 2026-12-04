@@ -241,6 +241,12 @@ export function translateDOM(root = null) {
       el.placeholder = t(key);
     }
   }
+
+  // 5. Labels of option groups: data-i18n-label="key" (Settings' Braille device list, Paul 4 Dec 2026)
+  for (const el of container.querySelectorAll('[data-i18n-label]')) {
+    const key = el.getAttribute('data-i18n-label');
+    if (key) el.label = t(key);
+  }
 }
 
 /**

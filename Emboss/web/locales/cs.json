@@ -331,7 +331,20 @@
     "theme_label": "Vzhled",
     "theme_system": "Podle systému",
     "theme_light": "Světlý",
-    "theme_dark": "Tmavý"
+    "theme_dark": "Tmavý",
+    "everyday_intro_short": "Několik otázek určuje, jak se vytvoří váš braille. Emboss si vaše odpovědi pamatuje.",
+    "language_en_ukaaf": "Angličtina (Velká Británie a mezinárodní)",
+    "language_en_bana": "Angličtina (USA a Kanada)",
+    "braille_language_help_en": "Obě varianty angličtiny jsou Unified English Braille. Volba Velké Británie nebo USA určuje stránku, seznamy, tabulky a matematický braille.",
+    "use_contractions": "Používat zkratky",
+    "device_label": "Braillské zařízení",
+    "device_help": "Braillská tiskárna nebo řádek, pro které je tento braille určen. Rozhoduje o tom, jaká grafika se dá vytvořit; text nikdy nemění.",
+    "device_no_graphics": "Toto zařízení neumí vytvářet grafiku, takže se grafika změní na poznámku v braillu. Pro grafiku zvolte tiskárnu, která grafiku vytiskne, bobtnavý papír, Monarch nebo DotPad.",
+    "device_group_text": "Braillské tiskárny, jen text",
+    "device_group_graphics": "Braillské tiskárny, text i grafika",
+    "device_group_other": "Bobtnavý papír a braillské řádky",
+    "device_swell": "Jakákoli braillská tiskárna, s grafikou na bobtnavém papíru",
+    "page_fixed_device": "{device} určuje stránku: {cells} znaků na {lines} řádků."
   },
   "templates": {
     "intro": "Šablona je pojmenovaná sada braillských nastavení. Vyberte jednu a můžete začít. BANA a UKAAF jsou vestavěné a nelze je měnit; uložte si vlastní šablonu pro interní styl nebo nastavení určité zakázky.",
@@ -1833,7 +1846,8 @@
       "limits_this": "Poznámky k této grafice",
       "limits_none": "K této grafice nejsou zaznamenány žádné poznámky.",
       "limits_common": "Pro každou grafiku v knihovně",
-      "limits_failed": "Poznámky se nepodařilo načíst. Zkontrolujte připojení k internetu a otevřete to znovu."
+      "limits_failed": "Poznámky se nepodařilo načíst. Zkontrolujte připojení k internetu a otevřete to znovu.",
+      "device_line": "Braillské zařízení: {device}"
     },
     "symbol_notice": {
       "text": "Tento dokument používá symboly, které čtenář braillu nemusí znát: {symbols}. Braille pro ně nemá standardní znak, takže je třeba čtenáři říci, co každý znamená.",

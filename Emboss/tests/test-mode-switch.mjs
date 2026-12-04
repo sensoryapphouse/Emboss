@@ -1,7 +1,7 @@
 // Feedback 17 Oct 2026, items 12 and 13 (Paul's decisions):
-//  12  "Start in Quick Mode" decides only where Emboss OPENS: the site address (Quick Mode's page) goes to the editor when the setting is off, unless the user has just
-//      chosen Quick Mode with the editor's button. Switching pages — Quick Mode's "Advanced Editor", the editor's "Quick Mode" — no longer changes the setting; the
-//      editor's own address always opens the editor; ticking or unticking the setting in Settings moves nobody.
+//  12  (Paul, 4 Dec 2026, replacing the "Start in Quick Mode" setting) Emboss opens where it was last used: each page records itself when it opens, and the
+//      site address (Quick Mode's page) goes to the editor when the editor was the last used - unless the user has just chosen Quick Mode with the editor's
+//      button. The editor's own address always opens the editor. There is no setting.
 //  13  Switching is quiet: no "leave this page?" prompt, no recovery offer, no import notice, no large-file question when the document is carried across — and the
 //      braille the editor already made goes with the document to Quick Mode (keyed to the document and every setting it was made from), which then shows it with no
 //      formatting; when the keys differ (another setting, a table of contents ...) the document is brailled again, as before.
@@ -36,63 +36,38 @@ const editorReady = (page) => page.waitForFunction(() => typeof window.modelToLe
 const settle = (page) => page.waitForTimeout(900);
 
 try {
-  // ============================================================ 12. where Emboss opens, and what switching does to the setting
+  // ============================================================ 12. where Emboss opens: where it was last used (Paul, 4 Dec 2026; replaces "Start in Quick Mode")
   {
-    // setting ON (the default): the editor's own address opens the editor; the buttons switch and change nothing
     const ctx = await newContext(null); const page = await ctx.newPage(); const dialogs = []; watch(page, dialogs);
+    const siteAddress = async () => { const t = await ctx.newPage(); watch(t, dialogs); await t.goto(`${BASE}/web/index.html`, { waitUntil: 'load' }); await t.waitForTimeout(2500); const w = where(t); await t.close(); return w; };
     await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-    ok('a fresh visit to the site address opens Quick Mode (the setting is on by default)', where(page) === '/web/index.html' && (await saved(page)).simpleMode === true);
+    ok('a first visit to the site address opens Quick Mode', where(page) === '/web/index.html' && (await saved(page)).simpleMode === true);
     await page.goto(`${BASE}/web/editor/index.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 }); await settle(page);
-    ok('the editor\'s own address opens the editor, though "Start in Quick Mode" is on', where(page) === '/web/editor/index.html');
-    await page.evaluate(() => window.markDocumentClean?.());
-    await Promise.all([page.waitForURL(/\/web\/index\.html/), page.click('#backToSimple')]);
-    ok('the editor\'s Quick Mode button goes to Quick Mode', where(page) === '/web/index.html');
-    ok('...and the setting is as it was (on)', (await saved(page)).simpleMode === true);
-    await page.waitForFunction(() => !!document.getElementById('advancedBtn')); await settle(page);
-    await Promise.all([page.waitForURL(/\/web\/editor\//), page.click('#advancedBtn')]);
-    ok('Quick Mode\'s Advanced Editor button goes to the editor, and the setting is still on', where(page) === '/web/editor/index.html' && (await saved(page)).simpleMode === true);
-    await ctx.close();
-  }
-  {
-    // setting OFF: the site address goes to the editor; Quick Mode chosen from the editor stays, on reload too; the buttons change nothing
-    const ctx = await newContext({ simpleMode: false, mode: 'bana' }); const page = await ctx.newPage(); const dialogs = []; watch(page, dialogs);
-    await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-    await page.waitForURL(/\/web\/editor\//, { timeout: 20000 });
-    ok('with "Start in Quick Mode" off, the site address opens the editor', where(page) === '/web/editor/index.html');
-    await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 }); await settle(page);
+    ok('the editor\'s own address opens the editor, and the editor records itself as the page last used', where(page) === '/web/editor/index.html' && (await saved(page)).simpleMode === false);
+    ok('...so a new tab at the site address now opens the editor', (await siteAddress()) === '/web/editor/index.html');
     await page.evaluate(() => window.markDocumentClean?.());
     await Promise.all([page.waitForURL(/\/web\/index\.html/), page.click('#backToSimple')]);
     await page.waitForFunction(() => !!document.getElementById('advancedBtn')); await settle(page);
-    ok('the editor\'s Quick Mode button opens Quick Mode even with the setting off (it is not sent straight back)', where(page) === '/web/index.html');
-    ok('...and the setting is still off', (await saved(page)).simpleMode === false);
+    ok('the editor\'s Quick Mode button opens Quick Mode (it is not sent straight back), and Quick Mode is now the page last used', where(page) === '/web/index.html' && (await saved(page)).simpleMode === true);
+    ok('...so a new tab at the site address opens Quick Mode', (await siteAddress()) === '/web/index.html');
     await page.reload({ waitUntil: 'load' }); await settle(page);
-    ok('a reload of Quick Mode, chosen from the editor, stays in Quick Mode', where(page) === '/web/index.html');
+    ok('a reload of Quick Mode stays in Quick Mode', where(page) === '/web/index.html');
     await Promise.all([page.waitForURL(/\/web\/editor\//), page.click('#advancedBtn')]);
-    ok('Advanced Editor goes to the editor, and the setting is still off', where(page) === '/web/editor/index.html' && (await saved(page)).simpleMode === false);
-    // a new tab arriving at the site address follows the setting
-    const tab2 = await ctx.newPage(); watch(tab2, dialogs);
-    await tab2.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-    await tab2.waitForURL(/\/web\/editor\//, { timeout: 20000 });
-    ok('a new tab at the site address opens the editor again (the choice was for the tab that made it)', where(tab2) === '/web/editor/index.html');
-    // the setting in the editor's Settings: moves nobody, and is saved
-    await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 });
+    await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 }); await settle(page);
+    ok('Quick Mode\'s Editor button goes to the editor, which is then the page last used', where(page) === '/web/editor/index.html' && (await saved(page)).simpleMode === false);
+    ok('...and a new tab at the site address opens the editor again', (await siteAddress()) === '/web/editor/index.html');
+    // there is no setting any more
     await page.click('#settingsBtn'); await page.click('.tab-btn[data-tab="tab-display"]');
-    ok('the editor\'s Settings > User Interface has "Start in Quick Mode", unticked', await page.evaluate(() => { const c = document.getElementById('set-simpleMode'); return !!c && !c.checked && /Quick Mode/.test(c.closest('label').textContent); }));
-    await page.check('#set-simpleMode'); await page.waitForTimeout(300);
-    ok('ticking it saves it and does not move the page', where(page) === '/web/editor/index.html' && (await saved(page)).simpleMode === true);
-    await page.uncheck('#set-simpleMode'); await page.waitForTimeout(300);
-    ok('unticking it saves that and does not move the page', where(page) === '/web/editor/index.html' && (await saved(page)).simpleMode === false);
+    ok('the editor\'s Settings has no "Start in Quick Mode"', !(await page.$('#set-simpleMode')) && !/Start in Quick Mode/.test(await page.evaluate(() => document.getElementById('settingsDialog').innerText)));
     ok('no prompts in any of that', dialogs.length === 0, dialogs);
     await ctx.close();
   }
   {
-    // Quick Mode's own Settings shows the same setting, and ticking or unticking there moves nobody either
     const ctx = await newContext({ simpleMode: true, mode: 'bana' }); const page = await ctx.newPage(); const dialogs = []; watch(page, dialogs);
     await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' }); await settle(page);
     await page.click('#settingsBtn'); await page.click('.tab-btn[data-tab="tab-display"]');
-    await page.uncheck('#set-simpleMode'); await page.waitForTimeout(400);
-    ok('in Quick Mode, unticking "Start in Quick Mode" saves it and keeps you where you are (it used to send you to the editor)', where(page) === '/web/index.html' && (await saved(page)).simpleMode === false);
+    ok('Quick Mode\'s Settings has no "Start in Quick Mode" either', !(await page.$('#set-simpleMode')));
     await ctx.close();
   }
 

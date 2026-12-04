@@ -635,7 +635,12 @@ export function createWordLinking({
         if (wordRange) {
           const rRect = wordRange.getBoundingClientRect();
           const cRect = editorEl.getBoundingClientRect();
-          const isVisibleInEditor = (rRect.top >= cRect.top + 15) && (rRect.bottom <= cRect.bottom - 15);
+          // A word at the caret itself ('caret', 'editor') is where the browser and Lexical have just put the caret, with the smallest move
+          // that shows it, so it can sit right at the edge: centring it then threw the view half a screen (seen on deleting a card at the
+          // top of the view; Paul, 1 Dec 2026). For those, a word whose middle can be seen is left where it is.
+          const atCaret = source === 'caret' || source === 'editor';
+          const mid = (rRect.top + rRect.bottom) / 2;
+          const isVisibleInEditor = atCaret ? (mid >= cRect.top && mid <= cRect.bottom) : (rRect.top >= cRect.top + 15) && (rRect.bottom <= cRect.bottom - 15);
           if (!isVisibleInEditor && rRect.height > 0) {
             const wordDocTop = editorEl.scrollTop + (rRect.top - cRect.top);
             const targetScrollTop = Math.max(0, wordDocTop - (editorEl.clientHeight / 2) + (rRect.height / 2));

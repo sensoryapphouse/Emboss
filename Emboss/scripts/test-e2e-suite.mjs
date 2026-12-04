@@ -302,7 +302,7 @@ async function runBrowserTests(engine, browserName) {
     // Changed (Paul, 11 Nov 2026, D-R3/R2): no device list in the library; it names the document's Made for answer and offers "Change…"
     const noDeviceList = await page.$('#tactile-symbol-modal select');
     const madeForLine = await page.$eval('#tsb-made-for-text', el => el.textContent.trim()).catch(() => '');
-    recordTest('Tactile library has no device list and shows the Made for answer with Change…', !noDeviceList && /^Made for: /.test(madeForLine) && !!(await page.$('#tsb-change-made-for')), madeForLine);
+    recordTest('Tactile library has no device list and shows the Braille device answer with Change… (Paul, 4 Dec 2026)', !noDeviceList && /^Braille device: /.test(madeForLine) && !!(await page.$('#tsb-change-made-for')), madeForLine);
 
     // Close modal
     await page.click('#tsb-close-btn');
@@ -403,14 +403,15 @@ async function runBrowserTests(engine, browserName) {
     // Switch to BANA standard
     await page.click('button[data-tab="tab-rules"]');
     // Paul, 11 Nov 2026, D-R2/R3: with Transcriber tools off the standard is the everyday question "Braille rules" (USA and Canada = BANA); Template settings is a Transcriber tool
-    await page.selectOption('#set-rules', 'bana');
+    // Paul, 4 Dec 2026 (Braille device / language / Use contractions): the rules are chosen as Braille language "English (USA and Canada)"
+    await page.selectOption('#set-brailleLanguage', 'en-bana');
     await page.waitForTimeout(500);
 
     const statusBana = await page.$eval('#statusBar', el => el.textContent);
     recordTest('Settings update to BANA triggered live braille re-transcription', statusBana.includes('BANA'), statusBana);
 
     // Switch back to UKAAF
-    await page.selectOption('#set-rules', 'ukaaf');
+    await page.selectOption('#set-brailleLanguage', 'en-ukaaf');
     await page.waitForTimeout(300);
     await page.click('#settingsDialog button[value="close"]');
     await page.waitForTimeout(300);
@@ -429,20 +430,22 @@ async function runBrowserTests(engine, browserName) {
     await page.waitForTimeout(300);
     // Changed (Paul, 28 Nov 2026, replacing D-R3 of 11 Nov): the Embosser model list is always shown, with every paper model (seven);
     // with embossed graphics only the four graphics models can be chosen (the others stay listed, disabled). tests/test-made-for.mjs checks the same in detail.
-    const modelShownForText = await page.$eval('#embosserField', el => getComputedStyle(el).display !== 'none');
-    await page.selectOption('#set-madeFor', 'paper-graphics');
+    // Changed (Paul, 4 Dec 2026: Braille device / language / Use contractions): Made for and the embosser model are one "Braille device" list: the seven paper models
+    // in two groups (three text-only, four with graphics), then swell paper, the Monarch and the DotPad.
+    const modelShownForText = await page.$eval('#deviceField', el => getComputedStyle(el).display !== 'none');
+    const presetsCount = await page.$$eval('#set-device optgroup:nth-of-type(-n+2) option', opts => opts.length);
+    const choosableCount = await page.$$eval('#set-device optgroup:nth-of-type(2) option', opts => opts.filter(o => !o.disabled).length);
+    recordTest('Braille device list: shown; seven paper models, four of them with graphics', modelShownForText && presetsCount === 7 && choosableCount === 4, `${presetsCount} models, ${choosableCount} with graphics`);
+    await page.selectOption('#set-device', 'viewplus');
     await page.waitForTimeout(300);
-    const presetsCount = await page.$$eval('#set-embosser option', opts => opts.length);
-    const choosableCount = await page.$$eval('#set-embosser option', opts => opts.filter(o => !o.disabled).length);
-    recordTest('Embosser model list: shown for text-only paper; seven models, four choosable under embossed graphics', modelShownForText && presetsCount === 7 && choosableCount === 4, `${presetsCount} models, ${choosableCount} choosable`);
-    await page.selectOption('#set-madeFor', 'paper');
+    await page.selectOption('#set-device', 'generic');
     await page.waitForTimeout(300);
 
     // -------------------------------------------------------------------------
     // TEST 15b: Made for Monarch — 32 x 10 and the Monarch view beside the braille
     // -------------------------------------------------------------------------
     console.log(`\n--- [15b] Testing Made for: APH Monarch ---`);
-    await page.selectOption('#set-madeFor', 'monarch');
+    await page.selectOption('#set-device', 'monarch');
     await page.waitForTimeout(400);
     const monarchCells = await page.$eval('#set-cells', el => el.value);
     const monarchLines = await page.$eval('#set-lines', el => el.value);
@@ -457,7 +460,7 @@ async function runBrowserTests(engine, browserName) {
     await page.waitForSelector('#settingsDialog[open]');
     await page.click('button[data-tab="tab-rules"]');
     await page.evaluate(() => { document.getElementById('tplSettings').open = true; });
-    await page.selectOption('#set-madeFor', 'paper');
+    await page.selectOption('#set-device', 'generic');
     await page.waitForTimeout(300);
     await page.click('#settingsDialog button[value="close"]');
     await page.waitForTimeout(300);
