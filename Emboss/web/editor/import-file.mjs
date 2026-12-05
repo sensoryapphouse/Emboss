@@ -14,6 +14,7 @@ import { SCRIPT_MARKS } from '/format/text-style.mjs';
 import { IGNORE_FONT_STYLE, HYPERLINK_STYLE, TF_SCRIPT, SCRIPT_STYLE, transcriberTfStyle, langStyle, TYPED_BRAILLE_TEXT_RE } from '/web/editor/build-model.mjs';
 import { mathmlToLatex } from '/engine/mathml-to-latex.mjs';
 import { piecesOfText } from '/input/sixkey-runs.mjs';
+import { injectCommentMarkers, modelHasCommentRanges, readCommentMarker, COMMENT_MARKER_RE, commentIdsOfStyle, withCommentIds } from '/format/comment-marks.mjs';   // X7
 import { isBulletMarker, bulletName } from '/input/nimas-export.mjs';
 import { isLibraryGraphic } from '/format/tactile-library.mjs';
 import { transpileTactileSvg, readGraphicOptions } from '/format/tactile-svg.mjs';
@@ -123,6 +124,7 @@ export function createImportFile({
   $createMathNode, $createLineBreakNode, $createNoteRefNode, $createLineNumberNode, $createImgNoteNode, $createBrlNode, $createSixKeyNode, $createLinkNode,
   $createCiteNode, $createBreakNode, $createPrintPageNode, $createGraphicNode, $createImageNode, $createTitlePageNode, $createTnPageNode, $createSymPageNode,
   $createSidebarNode, $createTableNode, $createBanaParagraphNode, $fillTitlePage, $fillSymPage, $titlePageSegments, $symNodeEntries,
+  onModelLoaded = null,   // X7: (model) => the editor takes the document's proofreader comments (web/editor/comments.mjs loadFromModel)
 }) {
   let noteGroupSeq = 0;
   function fillFromBlock(parent, b) {
@@ -484,15 +486,60 @@ export function createImportFile({
     }
   }
 
+  // X7 (Paul, 5 Dec 2026): proofreader comments. A copy of the model gets each block's comments as marker characters in its text
+  // (format/comment-marks.mjs); the nodes are built from that copy as ever, and then each marker comes out of its text node again, the text
+  // between a comment's start and end carrying it in its style (--emboss-comment). Tables keep none: their cells are not text nodes.
+  function withCommentMarkers(model) {
+    if (!model || !modelHasCommentRanges(model)) return model;
+    let copy;
+    try { copy = structuredClone(model); } catch { return model; }
+    (function dropInTables(o) {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(dropInTables); return; }
+      if (o.type === 'table') { (function strip(x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(strip); return; } delete x.comments; Object.values(x).forEach(strip); })(o); return; }
+      Object.values(o).forEach(dropInTables);
+    })(copy.blocks);
+    injectCommentMarkers(copy.blocks);
+    return copy;
+  }
+  function $applyCommentMarkers(root) {
+    let open = new Set(), parentKey = null;
+    for (const node of root.getAllTextNodes()) {
+      const pk = node.getParent() ? node.getParent().getKey() : null;
+      if (pk !== parentKey) { open = new Set(); parentKey = pk; }
+      const text = node.getTextContent();
+      COMMENT_MARKER_RE.lastIndex = 0;
+      if (!COMMENT_MARKER_RE.test(text)) {
+        COMMENT_MARKER_RE.lastIndex = 0;
+        if (open.size) node.setStyle(withCommentIds(node.getStyle(), [...commentIdsOfStyle(node.getStyle()), ...open]));
+        continue;
+      }
+      COMMENT_MARKER_RE.lastIndex = 0;
+      // split the node at every marker (each marker its own piece), then drop the marker pieces
+      const cuts = [];
+      let i = 0;
+      for (const ch of text) { if (readCommentMarker(ch)) cuts.push(i, i + ch.length); i += ch.length; }
+      const pieces = node.splitText(...cuts.filter((c) => c > 0 && c < text.length));
+      for (const p of pieces) {
+        const pt = p.getTextContent();
+        const r = pt.length <= 2 && [...pt].length === 1 ? readCommentMarker(pt) : null;
+        if (r) { if (r.edge === 'start') open.add(r.id); else open.delete(r.id); p.remove(); continue; }
+        if (open.size) p.setStyle(withCommentIds(p.getStyle(), [...commentIdsOfStyle(p.getStyle()), ...open]));
+      }
+    }
+  }
   function modelToLexical(model) {
     window.modelToLexical = modelToLexical;
     clearTranslationCache();
+    const built = withCommentMarkers(model);
     editor.update(() => {
       const root = $getRoot();
       root.clear();
-      for (const b of (model.blocks || [])) appendBlock(root, b);
+      for (const b of (built.blocks || [])) appendBlock(root, b);
+      if (built !== model) $applyCommentMarkers(root);   // X7
       if (!root.getFirstChild()) root.append($createParagraphNode());
     }, { discrete: true });
+    if (typeof onModelLoaded === 'function') { try { onModelLoaded(model); } catch (err) { console.warn('[comments] load:', err); } }
   }
   function setLoadingProgress(pct, msg, title) {
     const pctEl = $id('loadingPercent');
@@ -635,5 +682,5 @@ export function createImportFile({
       hideLoading();
     }
   }
-  return { importFile, modelToLexical, getImporting: () => importing };
+  return { importFile, modelToLexical, appendBlock, getImporting: () => importing };   // appendBlock: WL2 (a table turned into a list) builds its nodes the way a loaded document does
 }

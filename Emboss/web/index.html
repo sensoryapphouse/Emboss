@@ -176,7 +176,7 @@
           <span class="chip">HTML</span><span class="chip">NIMAS XML</span><span class="chip">DAISY</span><span class="chip">MD</span><span class="chip">RTF</span><span class="chip">TXT</span>
         </div>
         <input id="fileInput" type="file"
-               accept=".docx,.docm,.dotx,.dotm,.doc,.dot,.odt,.ott,.fodt,.epub,.html,.htm,.md,.markdown,.rtf,.txt,.xml,.nimas,.dtbook,.zip,text/plain,text/html,text/xml,application/xml" hidden />
+               accept=".brf,.brl,.docx,.docm,.dotx,.dotm,.doc,.dot,.odt,.ott,.fodt,.epub,.html,.htm,.md,.markdown,.rtf,.txt,.xml,.nimas,.dtbook,.zip,text/plain,text/html,text/xml,application/xml" hidden />
         <p id="fileName" class="dz-file"></p>
       </div>
     </section>
@@ -234,7 +234,7 @@
 
         <h3>How to Use Quick Mode</h3>
         <ol>
-          <li>Drag a document onto the drop area, or click <em>Choose file</em> (<code>.docx · .doc · .odt · .epub · .html · .md · .rtf · .txt · .xml · .nimas · .dtbook</code>, or a NIMAS package <code>.zip</code>). It is brailled straight away and shown as a braille preview, with the number of braille pages above it. Emboss cannot read PDFs, pictures, spreadsheets or slides: such a file is refused with a message that lists the formats it can read (for a PDF, save it as a Word document first).</li>
+          <li>Drag a document onto the drop area, or click <em>Choose file</em> (<code>.docx · .doc · .odt · .epub · .html · .md · .rtf · .txt · .xml · .nimas · .dtbook</code>, or a NIMAS package <code>.zip</code>). A braille file (<code>.brf</code>) is shown exactly as it is, and downloads unchanged. A document is brailled straight away and shown as a braille preview, with the number of braille pages above it. Emboss cannot read PDFs, pictures, spreadsheets or slides: such a file is refused with a message that lists the formats it can read (for a PDF, save it as a Word document first).</li>
           <li>Or click <strong>Type or paste text</strong>, type or paste into the box, and click <strong>Braille it</strong> (or press Ctrl+Enter, ⌘+Enter on a Mac). It is brailled exactly as a <code>.txt</code> file would be, and the text stays in the box so you can change it and braille it again.</li>
           <li>Open <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong> to answer a few questions: <strong>Braille language</strong> (<strong>English (UK and international)</strong> or <strong>English (USA and Canada)</strong>, which also choose the braille rules, then every other language; a language other than English, Spanish or French is fetched from the internet the first time you choose it), <strong>Use contractions</strong> (not shown for a language with only one braille code), <strong>Braille device</strong> (your embosser, swell paper, an APH Monarch or a DotPad) and <strong>Paper</strong> (US braille paper 11 × 11½ in, UK 12-inch paper or A4, or <strong>Custom size</strong>, which shows boxes for the cells and lines you type). The line under the name (rules · contractions · size) shows what is in use; click it to open Settings.</li>
           <li>Click <strong>Export</strong> and choose <strong>Braille (BRF)</strong> or <strong>eBraille</strong>.</li>
@@ -242,6 +242,7 @@
 
         <h3>Interface Language</h3>
         <p>Choose the language of the buttons and menus in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg> › Emboss on this computer</strong>. This does not change the braille: choose the braille code separately, in the braille settings.</p>
+        <p>Acronyms you want brailled without contractions (NASA, WHO), in every document, go in <strong>Settings › Emboss on this computer › Acronyms brailled uncontracted</strong>, one per line, written as in the text (capitals count). Contracted English braille (UEB) only.</p>
 
         <h3>Working with Document Structure</h3>
         <p>Emboss reads document <em>structure</em> rather than visual styling. In Word, apply <strong>Title</strong> and <strong>Heading&nbsp;1–3</strong> styles for headings, and standard bulleted/numbered lists for lists. In Markdown or HTML, use semantic heading and list tags. House-style choices (indented 3-1 vs block paragraphs, quotation mark exchange, and list formats) can be customized in <strong>Settings&nbsp;<svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></strong>. Making formal braille books? Switch on <strong>Show transcriber tools</strong> in <strong>Settings › Emboss on this computer</strong> for the extra choices; Settings then has three places, and opens on <strong>Template</strong>. With it on, the document's title is also put into the braille (BANA: the top of the first page and the running heads; UKAAF: the running heads), and a document with no title of its own uses its first heading.</p>

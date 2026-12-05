@@ -13,6 +13,7 @@
 // settings.mjs stays the single store. The editor wires these controls in editor.mjs; Quick Mode wires them with bindSettingsDialog below, which
 // is the same behaviour for the controls the two pages share (tests/settings_panes.test.mjs checks every control is wired in both).
 import { applyTheme, loadSettings, saveSettings, setGraphics, graphicsOn, MODE_GEOMETRY, MADE_FOR_PAGE, PAGE_SIZE_PRESETS, fillPageSizeSelect, relaxedEnabled, hardwareEnabled } from '/web/settings.mjs';
+import { cleanAcronyms } from '/format/acronyms.mjs';   // X8
 import { embosserForMadeFor, graphicsModels, paperModels, getDevice, deviceHasGraphics } from '/format/devices.mjs';   // R1/R2: the one device list
 import { CODES } from '/Translate/braille-codes.mjs';
 import { languageOfCode, brailleLanguageName } from '/web/braille-table.mjs';   // a code's true language and its name (13 Nov 2026)
@@ -287,6 +288,19 @@ export const SETTINGS_DIALOG_HTML = `
               <div class="field"><label for="set-rate"><span data-i18n="settings.speed_label">Reading Speed</span> <span id="rateVal" class="rate-val"></span></label>
                 <input id="set-rate" type="range" min="0.5" max="2" step="0.1" value="1" /></div>
             </div>
+            <!-- X8 (Paul, 5 Dec 2026): the acronym list, kept on this computer (not in a template or a document). Each acronym, as it is written, is brailled
+                 uncontracted wherever it stands as a word, in every document, with UEB contracted braille. -->
+            <div class="field" id="acronymsField" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+              <label for="set-acronyms" data-i18n="app.settings.acronyms_label">Acronyms brailled uncontracted</label>
+              <textarea id="set-acronyms" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="set-acronymsHelp" style="width:100%; box-sizing:border-box; font:inherit; resize:vertical;"></textarea>
+              <small id="set-acronymsHelp" data-i18n="app.settings.acronyms_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">One per line, written as in the text (capitals count), for example NASA or WHO. Each is brailled without contractions wherever it stands as a word, in every document on this computer. UEB contracted braille only.</small>
+            </div>
+            <!-- X7 (Paul, 5 Dec 2026): the name proofreader comments are signed with; the editor only, a Transcriber tool -->
+            <div class="field fmt-transcriber" id="commentAuthorField" data-scope="editor" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+              <label for="set-commentAuthor" data-i18n="app.settings.comment_author_label">Your name for comments</label>
+              <input type="text" id="set-commentAuthor" maxlength="100" autocomplete="name" aria-describedby="set-commentAuthorHelp" style="width:100%; box-sizing:border-box;" />
+              <small id="set-commentAuthorHelp" data-i18n="app.settings.comment_author_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">Comments you add are signed with this name. Left empty, they are signed "Proofreader". Kept on this computer.</small>
+            </div>
             <!-- The graphics switch (Paul, 11 Nov 2026, D-R1 / R20): tactile graphics in every form under one tick box, off at first; Ctrl/Cmd+Shift+\ toggles it. It stands on its own (Transcriber tools need not be on). -->
             <div class="field field-check" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
               <label class="check-label" for="set-graphics">
@@ -340,7 +354,7 @@ export const SETTINGS_DIALOG_HTML = `
   `;
 
 // Controls that only the editor has (data-scope="editor"), by id: Quick Mode leaves these out, and a test pins the list.
-export const EDITOR_ONLY_IDS = ['set-voice', 'set-rate', 'set-showTitleField', 'set-showExplanationBar', 'btnTitlepageDetails', 'docOptionsGroup', 'docFilter', 'docFilterCount', 'docFilterNone', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad'];
+export const EDITOR_ONLY_IDS = ['set-voice', 'set-rate', 'set-showTitleField', 'set-showExplanationBar', 'btnTitlepageDetails', 'docOptionsGroup', 'docFilter', 'docFilterCount', 'docFilterNone', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad', 'set-commentAuthor', 'set-commentAuthorHelp'];   // set-commentAuthor: X7
 
 export function mountSettingsDialog(dialog, { page = 'editor' } = {}) {
   if (!dialog) return null;
@@ -828,6 +842,23 @@ export function bindTemplateUi(dialog, host) {
 
 // The wiring of the shared controls, for the page that has no editor of its own (Quick Mode). `onChange({ locale, transcriber, code })` runs after
 // a change has been saved: the page re-brailles, or re-words itself.
+// X8 (Paul, 5 Dec 2026): the acronym list's box, the same on both pages. `save(list)` gets the cleaned list a moment after typing stops (the box is left
+// as typed) and when the box is left (the box then shows the cleaned list); nothing is saved when the list has not changed.
+export function bindAcronymsBox(box, save) {
+  if (!box) return;
+  let timer = 0, last = JSON.stringify(cleanAcronyms(loadSettings().acronyms));
+  const commit = (tidy) => {
+    clearTimeout(timer);
+    const list = cleanAcronyms(box.value);
+    if (tidy) box.value = list.join('\n');
+    const key = JSON.stringify(list);
+    if (key === last) return;
+    last = key;
+    save(list);
+  };
+  box.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => commit(false), 700); });
+  box.addEventListener('change', () => commit(true));
+}
 export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } = {}) {
   const $ = (id) => dialog.querySelector('#' + id);
   let codesExpanded = false;
@@ -901,6 +932,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     val('set-volumePages', s.volumePages || 0);
     chk('set-includeCovers', s.includeCovers); chk('set-asciiBraille', s.asciiBraille);
     chk('set-graphics', graphicsOn(s));
+    if ($('set-acronyms') && document.activeElement !== $('set-acronyms')) $('set-acronyms').value = (s.acronyms || []).join('\n');   // X8
     chk('set-transcriberTools', s.transcriberTools === true);
     syncConnection(s.connectionType);
   }
@@ -976,6 +1008,8 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     setGraphics(on);
     onChange({ graphics: true, on });
   });
+  // X8: the acronym list. Saved a moment after typing stops, and again (tidied: one per line, no repeats) when the box is left; the braille follows.
+  bindAcronymsBox($('set-acronyms'), (list) => { saveSettings({ acronyms: list }); onChange({ acronyms: true }); });
   $('set-uiLanguage')?.addEventListener('change', async (e) => {
     saveSettings({ uiLanguage: e.target.value });
     await setLocale(e.target.value);

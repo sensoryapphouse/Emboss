@@ -26,7 +26,7 @@ import { docOptionFields, TRANSCRIBER_STYLES, EVERYDAY_STYLES, titlePageTemplate
 import { titlePagePrintHtml } from '/format/titlepage-print.mjs';   // K29 Stage 1d: "Print title page…" — see that module's own header comment
 import { buildNimasPackage } from '/input/nimas-package.mjs';
 import { checkPackagePaths } from '/input/nimas-package.mjs';   // (a separate line: tests/nimas_package_export.test.mjs matches the line above)
-import { cellToMarkup } from '/format/cell-markup.mjs';
+import { cellToMarkup, cellSegments } from '/format/cell-markup.mjs';
 import { makeZip } from '/web/zip.mjs';
 import { exportToDocxBlob } from '/web/docx-export.mjs';
 import { exportToText, exportToMarkdown, exportToHtml, bytesToBase64 } from '/web/export-formats.mjs';   // S5d: the alternative saves (txt, md, html), one traversal of the model
@@ -71,7 +71,7 @@ import { initI18n, t, setLocale, getLocale, getLocaleInfo, getSupportedLocales, 
 import { watchOfflineReady } from '/web/offline-ready.mjs';
 import { getBuildInfo } from '/web/build-info.mjs';
 import { iconSvg, iconEl } from '/web/icons.mjs';   // Iconoir line icons; also adds the page's icon symbols (feedback 30 Sep, item 18)
-import { mountSettingsDialog, wireThemeControl, bindTemplateUi, syncMadeForControls, applyMadeForSize, deviceOf } from '/web/settings-panes.mjs';
+import { mountSettingsDialog, wireThemeControl, bindTemplateUi, syncMadeForControls, applyMadeForSize, deviceOf, bindAcronymsBox } from '/web/settings-panes.mjs';
 import { graphicsTargetOf, graphicsModels, embosserForMadeFor, getDevice, targetFlags } from '/format/devices.mjs';   // R1/R2: the one list of output devices and the one graphics target
 import { templateForSave, settingsPatch, docPatch, producerPatch, cleanProducer } from '/web/templates.mjs';
 import { initAutosave, checkForRecovery, clearSnapshot as clearAutosaveSnapshot, forceAutosaveTick, noteChange as noteAutosaveChange } from '/web/editor/autosave.mjs';
@@ -87,7 +87,10 @@ import { createReadAloud } from '/web/editor/read-aloud.mjs';
 import { createSixKeyInput } from '/web/editor/sixkey-input.mjs';
 // R33 step 8: document dirty tracking (web/editor/dirty-tracking.mjs). After the state import, as its state is read from there.
 import { createBuildModel, convertLatexCached, SCRIPT_STYLE, hasScript, mergeListItemBlocks } from '/web/editor/build-model.mjs';   // R33 step 14: the Lexical document -> block model conversion (web/editor/build-model.mjs)
-import { createImportFile, scriptMarked, getBlockBanaStyle } from '/web/editor/import-file.mjs';   // R33 step 16: importing a document - importFile(), modelToLexical() (web/editor/import-file.mjs)
+import { createImportFile, scriptMarked, getBlockBanaStyle } from '/web/editor/import-file.mjs';
+import { createGoToPage } from '/web/editor/go-to-page.mjs';
+import { createComments } from '/web/editor/comments.mjs';   // X7: proofreader comments (Paul, 5 Dec 2026)
+import { createFindReplace } from '/web/editor/find-replace.mjs';   // X3: Ctrl/Cmd+F, find and replace, by style too   // X4: Ctrl/Cmd+G, go to a braille page, a print page or a volume   // R33 step 16: importing a document - importFile(), modelToLexical() (web/editor/import-file.mjs)
 import { createAskText } from '/web/editor/ask-text.mjs';   // R33 step 17: the one-line text dialog askText (web/editor/ask-text.mjs)
 import { createTranscriberTools } from '/web/editor/transcriber-tools.mjs';   // R33 step 17: the Transcriber tools code (web/editor/transcriber-tools.mjs)
 import { createBrailleFmtDialog } from '/web/editor/braille-fmt-dialog.mjs';   // R33 step 17: the per-block "Braille formatting…" dialog (web/editor/braille-fmt-dialog.mjs)
@@ -252,7 +255,7 @@ const BLOCK_STYLES = [
   { value: 'note', slash: 'note', icon: 'i:info-circle', title: "Transcriber's Note", desc: "Transcriber's note with BANA indicators (7-5)",
     keywords: ['note', 'transcriber', 'transcriber note', 'tn', 'prodnote', 'comment', 'remark'],
     full: () => `${tOr('styles.note', "Transcriber's Note")}`, short: () => tOr('app.styles.short_note', 'Note'), mini: () => tOr('app.styles.mini_note', 'TN') },
-  { value: 'sidebar', slash: 'sidebar', icon: 'i:box-iso', title: 'Sidebar Box', desc: 'Insert callout box with BANA boxlines',
+  { value: 'sidebar', slash: 'sidebar', icon: 'i:box-iso', title: 'Sidebar Box', desc: 'Put the selected paragraphs in a box, or add a new box (BANA box lines)',
     keywords: ['sidebar', 'box', 'callout', 'panel', 'aside'], slashAction: () => insertSidebar(),
     full: () => `${tOr('app.styles.sidebar', 'Sidebar Box')}`, short: () => tOr('app.styles.short_sidebar', 'Sidebar'), mini: () => tOr('app.styles.mini_sidebar', 'Box') },
   { value: 'titlepage', slash: 'titlepage', icon: 'i:open-book', title: 'Title Page', desc: 'Insert the Title Page (BANA 2.3.3), at the start of the book',
@@ -274,9 +277,11 @@ const BLOCK_STYLES = [
   { value: 'table-listed', slash: 'listedtable', icon: 'i:table-rows', title: 'Listed Table', desc: 'Insert BANA listed linear table format',
     keywords: ['listedtable', 'table', 'listed', 'linear'], slashAction: () => insertTable(3, 3, 'listed'),
     full: () => `${tOr('app.styles.table_listed', 'Table (Listed)')}`, short: () => tOr('app.styles.short_table_listed', 'Tbl-List'), mini: () => tOr('app.styles.mini_table_listed', 'List') },
-  { value: 'quote', slash: 'quote', icon: 'i:quote', title: 'Blockquote', desc: 'Indented quotation block (3-1)',
-    keywords: ['quote', 'blockquote', 'quotation', 'citation', 'excerpt', 'indent'],
-    full: () => tOr('styles.quote', 'Blockquote'), short: () => tOr('app.styles.short_quote', 'Quote'), mini: () => tOr('app.styles.mini_quote', 'Quote') },
+  // Paul, 4 Dec 2026 (WL6 decision 3): "Displayed Text" - the transcribers' term (BANA 9, displayed material), and the old "(3-1)" was wrong
+  // (it brailles 3-3 in BANA, 7-5 in UKAAF); "quote" and "blockquote" still find it.
+  { value: 'quote', slash: 'quote', icon: 'i:quote', title: 'Displayed Text', desc: 'Displayed material: a quotation or other text set apart (BANA 9.2: 3-3, blank lines before and after)',
+    keywords: ['quote', 'blockquote', 'quotation', 'displayed', 'display', 'citation', 'excerpt', 'indent'],
+    full: () => tOr('styles.quote', 'Displayed Text'), short: () => tOr('app.styles.short_quote', 'Quote'), mini: () => tOr('app.styles.mini_quote', 'Quote') },
   // A print structure (like Blockquote), not a transcriber judgement: in the same audience group as Blockquote (not an everyday
   // style, so offered with Transcriber tools on; a code block that is already in the document always shows its style).
   { value: 'code', slash: 'code', icon: 'i:code', title: 'Computer Code', desc: 'Displayed computer code: lines and spaces kept, a grade 1 passage (BANA 19)',
@@ -494,7 +499,7 @@ const editor = createEditor({
   nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, MathNode, NoteRefNode, LineNumberNode, ImgNoteNode, BrlNode, LinkNode, CiteNode, SixKeyNode, BreakNode, GraphicNode, ImageNode, TableNode, PrintPageNode, SidebarNode, TnPageNode, SymPageNode, TitlePageNode, TpSegmentNode, TpFieldNode],
   onError: (e) => { lexicalErrorCount++; recordProblem('editor', `Lexical: ${e?.message || e}`, { stack: e?.stack || '' }); console.warn('Lexical non-fatal state warning:', e); },
   theme: { heading: { h1: 'ed-h1', h2: 'ed-h2', h3: 'ed-h3' }, list: { ul: 'ed-ul', ol: 'ed-ol' }, paragraph: 'ed-p',
-    text: { bold: 'ed-b', italic: 'ed-i', underline: 'ed-u', strikethrough: 'ed-s', underlineStrikethrough: 'ed-u ed-s' } },
+    text: { bold: 'ed-b', italic: 'ed-i', underline: 'ed-u', strikethrough: 'ed-s', underlineStrikethrough: 'ed-u ed-s', code: 'ed-g1' } },   // code: WL3's grade 1 mark
 });
 editor.setRootElement($id('editor'));
 window.editor = editor;
@@ -1377,7 +1382,7 @@ window.insertTitlePageField = insertTitlePageField;   // Playwright test hook (t
 // ---- K29 Stage 1d: "Print title page…" and R23 stage 1: "Print graphic pages…" (swell paper, ViewPlus/APH, Index) ----
 // Moved to web/editor/print-pages.mjs (R33 step 1; the code is unchanged, including its two update listeners, registered here in the same order, and the
 // window.openPrintTitlePage / window.openPrintSwellPages test hooks). See that file's header for what it is handed.
-const { tpFullDocForPrint, updateSwellPagesMenuItem, openPrintTitlePage, openPrintSwellPages } = createPrintPages({
+const { tpFullDocForPrint, updateSwellPagesMenuItem, openPrintTitlePage, openPrintSwellPages, openPrintBrailleDialog } = createPrintPages({
   editor, $getRoot, $isTitlePageNode, $isGraphicNode, buildModel: (...a) => buildModel(...a), mergeListItemBlocks, waitForCurrentOutput: (...a) => waitForCurrentOutput(...a), refuseOutput: (...a) => refuseOutput(...a),   // (buildModel: build-model.mjs, created later in the file: R33 step 14)
   getSettings: () => settings, getLastModel: () => lastModel, getLastTrace: () => lastTrace, t, tOr, announce,
 });
@@ -1641,7 +1646,7 @@ const { mountPictureCard } = createPictureCard({ editor, announce, tOr, askText:
   pendingAltDrafts, pendingCardCommits, refreshCardEditPending });
 const { mountTableWidget, isTableCellEl, applyCellFormat, applyCellScriptFormat, getLastActiveTableCellInput } = createTableWidget({ editor, editorEl, $isTableNode, $removeProtectedDecorator, keepKeysInText,
   updateTableWarningBadge, caretClientRect, lineRects, resolveCellImgSrc: (...a) => resolveCellImgSrc(...a), openBrailleFmtDialog: (...a) => openBrailleFmtDialog(...a),
-  handleTableCellEvent: (...a) => handleTableCellEvent(...a) });
+  handleTableCellEvent: (...a) => handleTableCellEvent(...a), tableToList: (...a) => tableToList(...a) });
 // R33 step 24: the print-page card. clearTranslationCache and scheduleRender (createRender), bfKindIsTranscriberOnly and openBrailleFmtDialog (createBrailleFmtDialog) are made later in the file: wrappers.
 const { mountPrintPageCard } = createPrintPageCard({ editor, announce, $removeProtectedDecorator, keepKeysInText,
   clearTranslationCache: (...a) => clearTranslationCache(...a), scheduleRender: (...a) => scheduleRender(...a),
@@ -1943,6 +1948,16 @@ $id('tocToggle')?.addEventListener('change', (e) => {
 createEmphasisToolbar({
   editor, announce, refreshToolbar, isTableCellEl, applyCellFormat, applyCellScriptFormat, $isTextNode,
   getLastActiveTableCellInput, getLastActiveEditorSelection: () => lastActiveEditorSelection,
+  // WL4: the print meaning of the transcriber's typeforms 3-5 is a document option (ttfNMeaning, Settings > This document)
+  askText: (...a) => askText(...a),
+  typeformMeaning: {
+    get: (n) => String((loadedDocInfo.options || {})[`ttf${n}Meaning`] || '').trim(),
+    set: (n, text) => {
+      replaceLoadedDocInfo({ ...loadedDocInfo, options: { ...(loadedDocInfo.options || {}), [`ttf${n}Meaning`]: text } });
+      setContentChangedSinceClean(true); clearTranslationCache(); scheduleRender();
+      const el = document.getElementById(`docTtf${n}Meaning`); if (el) el.value = text;
+    },
+  },
 });
 
 // R33 step 19: Indent, Outdent and Continue Item (web/editor/list-item-commands.mjs); the #btnIndent / #btnOutdent click listeners are registered when it is created, here, where they were.
@@ -1950,9 +1965,51 @@ createEmphasisToolbar({
 const { indentCurrentItem, outdentCurrentItem, continueListItem, continueListItemAvailable } = createListItemCommands({ editor, announce, refreshToolbar, fmtOf, $isListItemNode });
 export { indentCurrentItem, outdentCurrentItem, continueListItem };
 
+// X4: Go to page (web/editor/go-to-page.mjs); window hooks for the tests and the Help menu.
+const goToPage = createGoToPage({ editor, $getNodeByKey, askText: (...a) => askText(...a), announce, t, editorEl, brailleEl,
+  getTrace: () => lastTrace, getPageStarts: () => lastPageLineStarts, getModel: () => lastModel, getVolumePages: () => settings.volumePages });
+window.goToPage = (q) => goToPage.goToPage(q);
+window.openGoToPage = () => goToPage.openGoTo();
+window.__pageStartsForTest = () => lastPageLineStarts;
+// X3: Find and replace (web/editor/find-replace.mjs). The style names are the style menu's own (BLOCK_STYLES; not the menu's options of the moment,
+// which follow the cursor's place); "Only in" lists only the styles the document uses.
+const findReplace = createFindReplace({ editor, $getRoot, $getNodeByKey, $isTextNode, $isElementNode, announce, t, editorEl, getModel: () => lastModel,
+  getStyles: () => BLOCK_STYLES.map((d) => ({ value: d.value, label: d.full ? d.full() : d.title })),
+  applyBlockStyle: (v) => applyBlockStyle(v), RESTYLABLE: new Set(['p', 'h1', 'h2', 'h3', 'quote', 'code', 'caption', 'attribution', 'note']) });
+window.openFindReplace = () => findReplace.openFind();
+// WL7 / A10 (Paul, 4 Dec 2026): Layout > Print front matter - the blocks the selection touches (or the caret's block) are marked as print front
+// matter (fmt.frontMatter -> block.frontMatter): BANA numbers their pages p1, p2 ... after the contents (format/document.mjs). Paragraphs,
+// headings and lists; chosen again, it comes off.
+function frontMatterBlocks() {
+  const sel = $getSelection();
+  if (!$isRangeSelection(sel)) return [];
+  const tops = new Map();
+  for (const n of [sel.anchor.getNode(), sel.focus.getNode(), ...sel.getNodes()]) {
+    const top = n && typeof n.getTopLevelElement === 'function' ? n.getTopLevelElement() : null;
+    if (top && typeof top.setFmt === 'function' && (top instanceof ParagraphNode || top instanceof HeadingNode || top instanceof ListNode)) tops.set(top.getKey(), top);
+  }
+  return [...tops.values()];
+}
+function toggleFrontMatter() {
+  let n = 0, on = false;
+  editor.update(() => {
+    const blocks = frontMatterBlocks();
+    if (!blocks.length) return;
+    on = !blocks.every((b) => (fmtOf(b) || {}).frontMatter);
+    for (const b of blocks) b.setFmt({ ...(fmtOf(b) || {}), frontMatter: on || null });
+    n = blocks.length;
+  });
+  if (!n) return;
+  clearTranslationCache(); scheduleRender(); refreshToolbar();
+  announce(t(on ? 'app.layout_menu.front_on' : 'app.layout_menu.front_off', { n }));
+}
+$id('btnFrontMatter')?.addEventListener('click', () => toggleFrontMatter());
+// its tick follows the caret's block each time the Layout menu opens
+{ const dd = $id('layoutDropdown'); if (dd) new MutationObserver(() => { if (dd.hidden) return; let on = false; editor.getEditorState().read(() => { const bs = frontMatterBlocks(); on = bs.length > 0 && bs.every((b) => (fmtOf(b) || {}).frontMatter); }); $id('btnFrontMatter')?.setAttribute('aria-checked', String(on)); }).observe(dd, { attributes: true, attributeFilter: ['hidden'] }); }
+
 // ---- toolbar: maths / break / TOC / sidebar / table / lists ----
 // Keep the editor's selection alive when a toolbar BUTTON is pressed (mousedown)
-['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnOutdent', 'btnIndent', 'btnMath', 'btnFormula', 'btnTable', 'btnGraphicMenu', 'btnGraphic', 'btnGraph', 'btnSidebar', 'btnBreak', 'btnInsertPrintPage'].forEach((id) =>
+['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnOutdent', 'btnIndent', 'btnMath', 'btnFormula', 'btnTable', 'btnGraphicMenu', 'btnGraphic', 'btnGraph', 'btnSidebar', 'btnBreak', 'btnInsertPrintPage', 'btnGrade1', 'btnComment'].forEach((id) =>
   $id(id)?.addEventListener('mousedown', (e) => e.preventDefault()));
 
 // ---- Lexical document → Emboss block model ----
@@ -1961,12 +2018,14 @@ export { indentCurrentItem, outdentCurrentItem, continueListItem };
 // here, where it stood, and handed the node-class tests (the node classes stay here until they move last) and the paragraph-format helpers.
 // The Title field's own code (docTitleField, setLoadedDocInfo, flushPendingDocTitle) stays below. Earlier factories that were handed `buildModel` (it was a
 // hoisted function declaration) are handed a wrapper, as this `const` is made after them.
+let commentsApi = null;   // X7: web/editor/comments.mjs, made below once word-linking exists (buildModel, the loader and the render reach it through this)
 const { buildModel } = createBuildModel({
   $isMathNode, $isLineNumberNode, $isNoteRefNode, $isBrlNode, $isImgNoteNode, $isLinkNode, $isCiteNode, $isLineBreakNode, $isSixKeyNode, $isBreakNode,
   $isPrintPageNode, $isTnPageNode, $isSymPageNode, $isTitlePageNode, $isSidebarNode, $isTableNode, $isImageNode, $isGraphicNode,
   $symNodeEntries, $titlePageSegments, UNEDITABLE_MATH_LATEX, NO_MARKER, scriptMarked, flushPendingDocTitle,
   fmtOf, fmtToBlock, FMT_PARA_KEYS, FMT_CODE_KEYS, FMT_PAGENUM_KEYS, FMT_PBB_KEYS, FMT_TABLE_KEYS, FMT_HEADING_KEYS, FMT_ITEM_KEYS, FMT_LIST_KEYS,
   listItemsForPlan, listGroups, planListMarkers, isItemContLi, pendingAltDrafts,
+  getComments: () => (commentsApi ? commentsApi.getComments() : []),
 });
 
 // The loaded document's own title and metadata (A17): the save (<doctitle>, dc:Title …) and
@@ -2095,7 +2154,7 @@ function liveDocumentModel() {
 function refreshToolbar(explicitTarget) {
   editor.getEditorState().read(() => {
     const sel = $getSelection();
-    let block = 'p', b = false, i = false, u = false, strike = false, script = false;
+    let block = 'p', b = false, i = false, u = false, strike = false, script = false, g1 = false;   // g1: WL3, the grade 1 mark (Lexical's 'code' format)
 
     // 1. Unconditionally sync bold / italic / underline / strikethrough / script from Lexical selection
     if ($isRangeSelection(sel)) {
@@ -2103,6 +2162,7 @@ function refreshToolbar(explicitTarget) {
       i = sel.hasFormat('italic');
       u = sel.hasFormat('underline');
       strike = sel.hasFormat('strikethrough');
+      g1 = sel.hasFormat('code');
       // K5: no Lexical format bit for script, so — like the DOM fallback below — this checks
       // every selected text node's own style (sel.getNodes() covers a collapsed selection's
       // one node too, matching hasFormat's own all-or-nothing semantics for the other three).
@@ -2114,6 +2174,7 @@ function refreshToolbar(explicitTarget) {
           i = anchorNode.hasFormat('italic');
           u = anchorNode.hasFormat('underline');
           strike = anchorNode.hasFormat('strikethrough');
+          g1 = anchorNode.hasFormat('code');
           script = hasScript(anchorNode);
         }
       }
@@ -2124,6 +2185,7 @@ function refreshToolbar(explicitTarget) {
         i = node.hasFormat('italic');
         u = node.hasFormat('underline');
         strike = node.hasFormat('strikethrough');
+        g1 = node.hasFormat('code');
         script = hasScript(node);
       }
     } else {
@@ -2143,6 +2205,7 @@ function refreshToolbar(explicitTarget) {
         if (activeDomNode.closest('u, ins, .ed-u') || activeDomNode.style?.textDecoration?.includes('underline')) u = true;
         if (activeDomNode.closest('s, strike, del, .ed-s') || activeDomNode.style?.textDecoration?.includes('line-through')) strike = true;
         if (activeDomNode.closest('[style*="--bana-script"]')) script = true;
+        if (activeDomNode.closest('.ed-g1')) g1 = true;
       }
     }
 
@@ -2306,6 +2369,7 @@ function refreshToolbar(explicitTarget) {
     $id('btnUnderline')?.setAttribute('aria-pressed', String(u));
     $id('btnStrike')?.setAttribute('aria-pressed', String(strike));
     $id('btnScript')?.setAttribute('aria-pressed', String(script));
+    $id('btnGrade1')?.setAttribute('aria-pressed', String(g1));
 
     // F-39 — sync the "Blocked Paragraph" toggle to the current selection's own paragraph.
     let blockedPara = false;
@@ -2382,7 +2446,7 @@ const { render, scheduleRender, renderPending, renderSettled, currentOutput, wai
   getCurrentStatusText: () => currentStatusText, getTitleHintPending: () => titleHintPending, setTitleHintPending: (v) => { titleHintPending = v; }, getReader: () => reader, getReadingBlock: (...a) => getReadingBlock(...a),
   // created later in the file (block-linking, word-linking, proof-warnings, notices): looked up when a render runs, as before
   setLastKeys: (...a) => setLastKeys(...a), linkCursor: (...a) => linkCursor(...a), tagPrintBlocks: (...a) => tagPrintBlocks(...a), getCellText: (...a) => getCellText(...a),
-  buildCellText: (...a) => buildCellText(...a), syncCaretWithBraille: (...a) => syncCaretWithBraille(...a), updateWarningsUI: (...a) => updateWarningsUI(...a),
+  buildCellText: (...a) => { buildCellText(...a); commentsApi?.afterRender(a[0]); }, syncCaretWithBraille: (...a) => syncCaretWithBraille(...a), updateWarningsUI: (...a) => updateWarningsUI(...a),
   runProofread: (...a) => runProofread(...a), updateSymbolNotice: (...a) => updateSymbolNotice(...a),
 });
 editor.registerUpdateListener(({ editorState, dirtyElements, dirtyLeaves }) => {
@@ -2452,6 +2516,16 @@ const { HL_API, setHl, delHl, buildCellText, getCellText, printUnitEl, handleTab
   getCurrentBrailleTab, drawMonarchEmulator, drawDotPadEmulator,
   linkByBlock, isElementVisibleIn, cancelScrollSync, markProgrammaticScroll, quietUserInteraction, setLastLinkedBlock, getLastKeys,
 });
+// ---- X7 (Paul, 5 Dec 2026): proofreader comments: web/editor/comments.mjs ----
+commentsApi = createComments({
+  editor, $getRoot, $getSelection, $isRangeSelection, $isTextNode, $getNodeByKey, announce, setStatus, tOr, editorEl, brailleEl,
+  getModel: () => lastModel, getTrace: () => lastTrace, getPageStarts: () => lastPageLineStarts, transcriberToolsOn,
+  getAuthor: () => settings.commentAuthor || '', getDocTitle: () => (lastModel && lastModel.title) || loadedDocInfo.title || '',
+  onStoreChanged: () => { setContentChangedSinceClean(true); setDocInfoChangedSinceClean(true); noteAutosaveChange(); scheduleRender(); },
+  saveBlob: (blob, name) => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); },
+  getActiveWordHighlight, printUnitEl, charRangeInEl, getCellText,
+});
+window.__comments = commentsApi;   // tests
 // ---- Table of Contents print preview in editor (Expandable / Collapsible): web/editor/toc-preview.mjs (R33 step 2) ----
 const { updatePrintToc } = createTocPreview({ editor, editorEl, $getNodeByKey, getLastModel: () => lastModel, getLastKeys, scrollWithin, linkByBlock, t, escapeHtml: (s) => escapeHtml(s) });
 window.syncCaretWithBraille = syncCaretWithBraille;
@@ -3189,7 +3263,57 @@ window.plotAndInsertGraph = plotAndInsertGraph;
 const { openGraphDialog } = createGraphDialog({ t, tOr, announce, graphicsOn, getSettings: () => settings, targetFlags, graphicsTarget, graphPlotOptions, plotAndInsertGraph, plotTactileFunction, isPlottableEquation });
 window.openGraphDialog = openGraphDialog;
 
-function insertSidebar(title = 'Sidebar Title') {
+// WL1 (Willow, via Greg, 4 Dec 2026): with blocks selected, Box puts THOSE blocks in a box (the reverse of Remove box)
+// instead of inserting a new empty one. The blocks are the children, between the selection's two ends, of the nearest
+// place a box may sit (the document or a box: boxes nest, A26). A selection that only reaches the very start of a
+// later block (a triple-click) does not take that block; words selected inside one paragraph box that paragraph (it
+// used to be split round a new empty box). The Title Page, Transcriber's Notes page and Special Symbols page cannot go
+// in a box: then nothing changes and Emboss says why. Returns null when the selection is collapsed (the old behaviour:
+// a new box), else { blocks } or { refused: true }.
+function $blocksForBox() {
+  const sel = $getSelection();
+  if (!$isRangeSelection(sel) || sel.isCollapsed()) return null;
+  const holders = (n) => {   // [node, parent] pairs up to the root, keeping only parents a box may sit in
+    const out = [];
+    for (let c = n; c && c.getParent(); c = c.getParent()) { const p = c.getParent(); if (p === $getRoot() || $isSidebarNode(p)) out.push([c, p]); }
+    return out;
+  };
+  const [first, last] = sel.isBackward() ? [sel.focus, sel.anchor] : [sel.anchor, sel.focus];
+  const a = holders(first.getNode()), b = holders(last.getNode());
+  let pair = null;
+  for (const [ca, pa] of a) { const m = b.find(([, pb]) => pb === pa); if (m) { pair = [ca, m[0], pa]; break; } }
+  if (!pair) return null;
+  let [startBlock, endBlock, parent] = pair;
+  const atStartOf = (pt, block) => pt.offset === 0 && (pt.key === block.getKey() || block.getFirstDescendant()?.getKey() === pt.key);
+  if (startBlock !== endBlock && atStartOf(last, endBlock)) endBlock = endBlock.getPreviousSibling();
+  const kids = parent.getChildren();
+  const i = kids.indexOf(startBlock), j = kids.indexOf(endBlock);
+  if (i < 0 || j < i) return null;
+  const blocks = kids.slice(i, j + 1);
+  if (blocks.some((n) => $isTnPageNode(n) || $isSymPageNode(n) || $isTitlePageNode(n))) return { refused: true };
+  return { blocks };
+}
+
+function insertSidebar(title = 'Sidebar Title', { removeList = false } = {}) {
+  let wrapped = 0, refused = false, wrapKey = null;
+  editor.update(() => {
+    const r = $blocksForBox();
+    if (!r) return;
+    if (r.refused) { refused = true; return; }
+    const firstBlock = r.blocks[0];
+    const box = $createSidebarNode($isHeadingNode(firstBlock) ? firstBlock.getTextContent() : '');
+    firstBlock.insertBefore(box);
+    box.append(...r.blocks);
+    wrapped = r.blocks.length;
+    wrapKey = box.getKey();
+  });
+  if (refused) { announce(t('app.editor.sidebar_wrap_refused')); return; }
+  if (wrapped) {
+    announce(t('app.editor.sidebar_wrapped').replace('{count}', String(wrapped)));
+    refreshToolbar(editor.getElementByKey(wrapKey || ''));
+    return;
+  }
+  if (removeList) editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
   let createdKey = null;
   editor.update(() => {
     const node = $createSidebarNode(title);
@@ -3199,9 +3323,18 @@ function insertSidebar(title = 'Sidebar Title') {
     p.append($createTextNode(t('app.editor.sidebar_placeholder')));
     node.append(h, p);
 
+    // WL1 (4 Dec 2026): never split the caret's paragraph. The new box goes after it (before it with the caret at its
+    // start; in its place when it is empty), beside it in the document or the box that holds it.
     const sel = $getSelection();
-    if ($isRangeSelection(sel)) $insertNodeToNearestRoot(node);
-    else $getRoot().append(node);
+    let block = null;
+    if ($isRangeSelection(sel)) {
+      for (let c = sel.anchor.getNode(); c && c.getParent(); c = c.getParent()) { const p = c.getParent(); if (p === $getRoot() || $isSidebarNode(p)) { block = c; break; } }
+    }
+    if (!block) $getRoot().append(node);
+    else if ($isTitlePageNode(block) || $isTnPageNode(block) || $isSymPageNode(block)) block.insertAfter(node);
+    else if (!(block instanceof DecoratorNode) && block.getTextContent().trim() === '' && !(block.getChildren?.() || []).some((n) => n instanceof DecoratorNode)) block.replace(node);
+    else if (sel.anchor.offset === 0 && (sel.anchor.key === block.getKey() || block.getFirstDescendant()?.getKey() === sel.anchor.key)) block.insertBefore(node);
+    else block.insertAfter(node);
     createdKey = node.getKey();
     h.select(0, title.length);
   });
@@ -3210,6 +3343,54 @@ function insertSidebar(title = 'Sidebar Title') {
   refreshToolbar(domEl);
 }
 window.insertSidebar = insertSidebar;
+
+// WL2 (Willow, via Greg, 4 Dec 2026): a table that is really a list — a NIMAS file's one-column "table", say — becomes an
+// unmarked list (a style the user can then change), one item per row, in one undo step. Nothing is lost: the table's
+// title, caption and heading row become paragraphs above the list; the cells of a row with several columns are joined
+// with "; " in one item; each cell keeps its emphasis, maths and pictures (its own segments, built the way a loaded
+// document builds a list). Empty rows are left out. The caret goes to the first item.
+function tableToList(key) {
+  let made = 0, firstKey = null;
+  editor.update(() => {
+    const n = $getNodeByKey(key);
+    if (!$isTableNode(n)) return;
+    const join = (cells) => {
+      const segs = [];
+      for (const c of cells) {
+        const cs = cellSegments(c).filter((g) => g && (g.type !== 'text' || String(g.text || '').trim() !== ''));
+        if (!cs.length) continue;
+        if (segs.length) segs.push({ type: 'text', text: '; ' });
+        segs.push(...cs);
+      }
+      return segs.length ? { text: segs.map((g) => (g.type === 'text' ? g.text : '')).join(''), segments: segs } : null;
+    };
+    const blocks = [];
+    const title = n.getTitle && n.getTitle();
+    const titleSegs = typeof title === 'string' ? join([title]) : (title ? join([title]) : null);
+    if (titleSegs) blocks.push({ type: 'para', ...titleSegs });
+    const cap = n.getCaption && n.getCaption();
+    const capSegs = cap ? join([cap]) : null;
+    if (capSegs) blocks.push({ type: 'para', ...capSegs });
+    const head = join(n.getHeaders() || []);
+    if (head) blocks.push({ type: 'para', ...head });
+    const items = (n.getRows() || []).map((r) => join(r || [])).filter(Boolean);
+    if (items.length) blocks.push({ type: 'list', kind: 'plain', items });
+    const holder = $createParagraphNode();   // a scratch parent: appendBlock adds the new nodes to it, then they take the table's place
+    for (const b of blocks) appendBlock(holder, b);
+    const kids = holder.getChildren();
+    let at = n;
+    for (const k of kids) { at.insertAfter(k); at = k; }
+    n.remove();
+    made = items.length;
+    const list = kids.find((k) => $isListNode(k));
+    const first = list ? list.getFirstChild() : kids[0];
+    if (first) { first.selectStart(); firstKey = first.getKey(); }
+  }, { onUpdate: keepKeysInText });
+  if (!made) return;
+  announce(t('app.table.to_list_done').replace('{count}', String(made)));
+  refreshToolbar(firstKey ? editor.getElementByKey(firstKey) : null);
+}
+window.tableToList = tableToList;
 
 window.unboxAtCaret = unboxAtCaret;
 initUnbox();
@@ -3439,6 +3620,7 @@ let seedDocText = null;
 
 // ---- seed demo content ----
 function seed() {
+  commentsApi?.loadFromModel(null);   // X7: a new document has no comments
   editor.update(() => {
     const root = $getRoot();
     root.clear();
@@ -3473,7 +3655,7 @@ function seed() {
 // Set by the undo/redo system: forget the history and make the current document the
 // undo floor (G7 — undo after a load must not step back into the previous document).
 let resetUndoHistory = () => {};
-const { importFile, modelToLexical, getImporting } = createImportFile({
+const { importFile, modelToLexical, appendBlock, getImporting } = createImportFile({
   editor, editorEl, $id, setStatus, announce, isDocumentDirty, markDocumentClean, reader, render, clearRenderTimer, clearTranslationCache,
   setLoadedDocInfo, insertGraphicDiagram,
   showParseWarning: (...a) => showParseWarning(...a), hideParseWarning: (...a) => hideParseWarning(...a), applyOpenedTemplate: (...a) => applyOpenedTemplate(...a),
@@ -3482,6 +3664,7 @@ const { importFile, modelToLexical, getImporting } = createImportFile({
   $createMathNode, $createLineBreakNode, $createNoteRefNode, $createLineNumberNode, $createImgNoteNode, $createBrlNode, $createSixKeyNode, $createLinkNode,
   $createCiteNode, $createBreakNode, $createPrintPageNode, $createGraphicNode, $createImageNode, $createTitlePageNode, $createTnPageNode, $createSymPageNode,
   $createSidebarNode, $createTableNode, $createBanaParagraphNode, $fillTitlePage, $fillSymPage, $titlePageSegments, $symNodeEntries,
+  onModelLoaded: (m) => { commentsApi?.loadFromModel(m); commentsApi?.noticeIfHidden(m); },   // X7
 });
 window.modelToLexical = modelToLexical;
 window.render = render;
@@ -3947,6 +4130,14 @@ function wireControls() {
     populateLanguageDropdown();
     announce(t('aria.language_changed', { language: newLang }));
   });
+  // X8: the acronym list (Settings > Emboss on this computer); the braille follows when it changes (web/settings-panes.mjs bindAcronymsBox).
+  bindAcronymsBox($id('set-acronyms'), (list) => { setSettings(saveSettings({ acronyms: list })); render(); });
+  // X6 (Paul, 5 Dec 2026): the braille pane's "Print above each line" tick box (settings.interline, kept on this computer; the braille is unchanged)
+  if ($id('chkInterline')) {
+    $id('chkInterline').checked = !!settings.interline;
+    $id('chkInterline').addEventListener('change', () => { setSettings(saveSettings({ interline: $id('chkInterline').checked })); render(); });
+  }
+  $id('set-commentAuthor')?.addEventListener('change', () => { setSettings(saveSettings({ commentAuthor: $id('set-commentAuthor').value })); });   // X7: the name comments are signed with
   $id('set-includeCovers')?.addEventListener('change', () => {
     setSettings(saveSettings({ includeCovers: $id('set-includeCovers').checked }));
     render();
@@ -3956,6 +4147,7 @@ function wireControls() {
     setTranscriberTools($id('set-transcriberTools').checked);
     setSettings(saveSettings({ transcriberTools }));
     applyTranscriberTools();
+    commentsApi?.onToolsChanged();                    // X7: comments are a Transcriber tool
     if (lastModel) updateSymbolNotice(lastModel, lastFormatOpts);
     // The Advanced Production tab goes with the switch (Paul, 4 Nov 2026, section P item 2): if it was open, Settings goes back to User Interface.
     if (!transcriberTools) { const adv = document.querySelector('#settingsDialog .tab-btn[data-tab="tab-document"]'); if (adv && adv.classList.contains('active')) document.querySelector('#settingsDialog .tab-btn[data-tab="tab-display"]')?.click(); }
@@ -4642,6 +4834,20 @@ function wireControls() {
     }
   }
 
+  // W18 (5 Dec 2026): the state to go back to. A snapshot keeps the editor's own state object (`ref`) beside its JSON; putting that object back keeps
+  // every node's key, so Lexical redraws only the paragraphs that differ. Rebuilding from the JSON gave every node a new key and redrew the whole
+  // document (a whole novel: about half a second an undo in Firefox). The object is used only while it still matches its JSON exactly (nothing
+  // has changed a node in place since); otherwise the JSON, as before.
+  function historyStateOf(item) {
+    try {
+      if (item.ref && item.ref !== editor.getEditorState()) {
+        const json = JSON.stringify(item.ref.toJSON());
+        if (json === item.state) return item.ref;
+      }
+    } catch { /* fall back to the JSON */ }
+    return editor.parseEditorState(item.state);
+  }
+
   function performUndo() {
     flushHistorySnapshot();                 // anything typed in the last burst is undone first
     if (historyIndex > 0) {
@@ -4651,8 +4857,7 @@ function wireControls() {
       if (item && item.state) {
         isHistoryUpdating = true;
         try {
-          const state = editor.parseEditorState(item.state);
-          editor.setEditorState(state);
+          editor.setEditorState(historyStateOf(item), { tag: 'historic' });   // 'historic': the list markers and the like are redrawn for the whole document
           item.ref = editor.getEditorState();    // identity fast-path for the next snapshot attempt
           keepViewAfterHistory(fromJson, item.state, scrollTop);
           announce(t('app.history.undo'));
@@ -4677,8 +4882,7 @@ function wireControls() {
       if (item && item.state) {
         isHistoryUpdating = true;
         try {
-          const state = editor.parseEditorState(item.state);
-          editor.setEditorState(state);
+          editor.setEditorState(historyStateOf(item), { tag: 'historic' });   // 'historic': the list markers and the like are redrawn for the whole document
           item.ref = editor.getEditorState();
           keepViewAfterHistory(fromJson, item.state, scrollTop);
           announce(t('app.history.redo'));
@@ -4778,6 +4982,25 @@ function wireControls() {
       if (e.shiftKey && (e.key.toLowerCase() === 'x' || e.code === 'KeyX')) {
         e.preventDefault();
         $id('btnStrike')?.click();
+        return;
+      }
+      // X3: Ctrl/⌘+F, Find and replace (and Ctrl+H, the Windows word processors' Replace; ⌘+H hides the app on a Mac, so it is left alone there).
+      if (!e.shiftKey && ((e.key.toLowerCase() === 'f' || e.code === 'KeyF') || (!e.metaKey && (e.key.toLowerCase() === 'h' || e.code === 'KeyH')))) {
+        e.preventDefault();
+        findReplace.openFind();
+        return;
+      }
+      // X4: Ctrl/⌘+G, Go to page (a braille page, a print page or a volume), as in word processors.
+      if (!e.shiftKey && (e.key.toLowerCase() === 'g' || e.code === 'KeyG')) {
+        e.preventDefault();
+        goToPage.openGoTo();
+        return;
+      }
+      // WL3 Grade 1: Ctrl/⌘+Shift+1 (by the key's place, e.code: Shift+1 types a different character on each keyboard layout). Live with
+      // Transcriber tools off, as strikethrough is; not where the braille code has no grade 1 to switch to (body.no-grade1-mark).
+      if (e.shiftKey && e.code === 'Digit1') {
+        e.preventDefault();
+        if (!document.body.classList.contains('no-grade1-mark')) $id('btnGrade1')?.click();
         return;
       }
       // K5 / UEB §9 script typeform: Ctrl/⌘+Shift+S — same "always live" reasoning as
@@ -5056,6 +5279,7 @@ function wireControls() {
   $id('titlepagePrintOfferDismiss')?.addEventListener('click', () => { const el = $id('titlepagePrintOffer'); if (el) el.hidden = true; });
   $id('printTitlepageItem')?.addEventListener('click', () => { closeAllDropdownMenus(); openPrintTitlePage(); });
   $id('printSwellPagesItem')?.addEventListener('click', () => { closeAllDropdownMenus(); openPrintSwellPages(); });
+  $id('printBrailleItem')?.addEventListener('click', () => { closeAllDropdownMenus(); openPrintBrailleDialog($id('downloadBtn')); });   // X6
 
   $id('downloadBrfItem')?.addEventListener('click', () => triggerDownloadFormat('brf'));
   $id('downloadPefItem')?.addEventListener('click', () => triggerDownloadFormat('pef'));

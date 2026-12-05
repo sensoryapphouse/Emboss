@@ -890,8 +890,22 @@ try {
     const typeEnd = async (text, ch, at) => {   // caret at the end of the text node whose content is `text` (or at offset `at` inside it)
       const hit = await page.evaluate(([tx, off]) => { let ok = false; window.editor.update(() => { for (const n of window.editor.getEditorState()._nodeMap.values()) { if (n.getType && n.getType() === 'text' && n.getTextContent() === tx) { if (off == null) n.selectEnd(); else n.select(off, off); ok = true; break; } } }); window.editor.focus(); return ok; }, [text, at == null ? null : at]);
       ok(`batch A/B fields: found the text "${text}" to edit`, hit);
-      await wait(150);
-      if (at != null) { await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); await wait(100); }   // a caret moved by the keyboard, as a user's is (a programmatic one carries no run style)
+      // A67/A81 (5 Dec 2026): wait for the caret itself, not a fixed time - on a busy machine the keys used to arrive before the browser had put the
+      // caret where the editor said (4-7 of these checks failed under load, none on a quiet machine).
+      const caretAt = (off) => page.waitForFunction(([tx, o]) => {
+        const s = getSelection();
+        if (!s || !s.rangeCount || !s.isCollapsed || document.activeElement?.id !== 'editor') return false;
+        const n = s.anchorNode;
+        return !!n && n.nodeType === 3 && n.nodeValue === tx && s.anchorOffset === (o == null ? tx.length : o);
+      }, [text, off], { timeout: 15000 }).then(() => true, () => false);
+      ok(`batch A/B fields: the caret is in "${text}" before typing`, await caretAt(at));
+      if (at != null) {   // a caret moved by the keyboard, as a user's is (a programmatic one carries no run style)
+        await page.keyboard.press('ArrowLeft');
+        await caretAt(at - 1);
+        await page.keyboard.press('ArrowRight');
+        await caretAt(at);
+      }
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // the editor has read the caret
       await page.keyboard.type(ch);
     };
     const first = await abLoad(AB_XML);
@@ -1064,8 +1078,9 @@ try {
       console.log(`        (${ENGINE_LABEL}: the scrolling region #brailleFmtGroups is a Tab stop of its own, not counted below)`);
       order.splice(i, 1);
     }
+    // WL6 (4 Dec 2026): a heading's "Inside displayed material" (fmtDisplayedHeading, BANA 3-5 displayed material) is a field of the dialog now, after End marker before.
     ok('braille fmt: Tab order fields (including the shared fonts/page-break group) -> Cancel/Apply/Close and wraps inside the dialog',
-      order.join(',') === 'fmtNotConnected,fmtAccompaniesBox,fmtEntryWord,fmtEndMarkerBefore,fmtIgnoreFont,fmtDiacriticNotation,fmtOmitFullEmphasis,fmtOmitEmphasis,fmtPageBreakBefore,brailleFmtCancel,brailleFmtApply,brailleFmtClose,fmtNotConnected', order);
+      order.join(',') === 'fmtNotConnected,fmtAccompaniesBox,fmtEntryWord,fmtEndMarkerBefore,fmtDisplayedHeading,fmtIgnoreFont,fmtDiacriticNotation,fmtOmitFullEmphasis,fmtOmitEmphasis,fmtPageBreakBefore,brailleFmtCancel,brailleFmtApply,brailleFmtClose,fmtNotConnected', order);
     await page.keyboard.press('Shift+Tab');                // back one: on the first field again
     await page.keyboard.press('Space');
     ok('braille fmt: Space ticks the focused checkbox', await page.evaluate(() => document.getElementById('fmtNotConnected').checked));

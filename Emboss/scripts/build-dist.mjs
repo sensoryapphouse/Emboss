@@ -157,6 +157,10 @@ for (const [s, d] of [
   ['web/editor/render.mjs', 'editor/render.mjs'],
   ['web/editor/import-file.mjs', 'editor/import-file.mjs'],
   ['web/editor/ask-text.mjs', 'editor/ask-text.mjs'],
+  ['web/editor/find-replace.mjs', 'editor/find-replace.mjs'],   // X3: find and replace
+  ['web/editor/go-to-page.mjs', 'editor/go-to-page.mjs'],   // X4: go to a page
+  ['web/editor/comments.mjs', 'editor/comments.mjs'],   // X7: proofreader comments
+  ['web/editor/cell-text.mjs', 'editor/cell-text.mjs'],   // X6: the flat text of each (block, unit); the print above each braille line
   ['web/editor/transcriber-tools.mjs', 'editor/transcriber-tools.mjs'],
   ['web/editor/braille-fmt-dialog.mjs', 'editor/braille-fmt-dialog.mjs'],
   ['web/editor/insert-layout-menus.mjs', 'editor/insert-layout-menus.mjs'],
@@ -187,6 +191,9 @@ for (const [s, d] of [
   ['format/page.mjs', 'format/page.mjs'],
   ['format/document.mjs', 'format/document.mjs'],
   ['format/text-style.mjs', 'format/text-style.mjs'],
+  ['format/acronyms.mjs', 'format/acronyms.mjs'],   // X8: the acronym list
+  ['format/braille-print.mjs', 'format/braille-print.mjs'],   // X6: Export > Print braille
+  ['format/comment-marks.mjs', 'format/comment-marks.mjs'],   // X7: proofreader comments in the model and the saved file
   // A91 relaxed braille: web/braille-table.mjs (task 3) imports relaxed-braille, which imports relaxed-signs; settings.mjs imports relaxed-signs
   ['format/relaxed-braille.mjs', 'format/relaxed-braille.mjs'],
   ['format/relaxed-signs.mjs', 'format/relaxed-signs.mjs'],
@@ -228,6 +235,7 @@ for (const [s, d] of [
   ['input/nimas-export.mjs', 'input/nimas-export.mjs'],
   // 4 Nov 2026 (X9 / W16): six-key braille runs and the print they replaced (imported by editor.mjs, input/parse.mjs and input/nimas-export.mjs).
   ['input/sixkey-runs.mjs', 'input/sixkey-runs.mjs'],
+  ['input/brf.mjs', 'input/brf.mjs'],   // X5: opening a BRF
   ['input/omml.mjs', 'input/omml.mjs'],
   // Added in Sep 2026 (A25, A2, A4, G15). check-dist.mjs now also resolves every import
   // in the build, so a module missing from this list fails the build instead of the site.

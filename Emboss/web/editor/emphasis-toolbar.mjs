@@ -13,22 +13,22 @@
 // `getLastActiveEditorSelection()` (each read at the same moment as before, so the values are the same).
 
 import { $getSelection, $isRangeSelection, $getNodeByKey, FORMAT_TEXT_COMMAND } from '/web/editor/vendor-lexical.mjs';
-import { SCRIPT_STYLE, hasScript } from '/web/editor/build-model.mjs';
+import { SCRIPT_STYLE, hasScript, transcriberTfOf, transcriberTfStyle } from '/web/editor/build-model.mjs';
 import { t } from '/web/i18n.mjs';
 
 const $id = (id) => document.getElementById(id);
 
-export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTableCellEl, applyCellFormat, applyCellScriptFormat, $isTextNode, getLastActiveTableCellInput, getLastActiveEditorSelection }) {
-  function fmtBtn(id, format, label) {
+export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTableCellEl, applyCellFormat, applyCellScriptFormat, $isTextNode, getLastActiveTableCellInput, getLastActiveEditorSelection, askText = null, typeformMeaning = null }) {
+  function fmtBtn(id, format, label, cellFormat = (cell) => applyCellFormat(cell, format)) {   // cellFormat: how a table cell takes it (WL3: grade 1 has no execCommand)
     $id(id).addEventListener('click', () => {
       const active = document.activeElement;
       if (isTableCellEl(active)) {
-        applyCellFormat(active, format);
+        cellFormat(active);
         announce(label + ' toggled');
         return;
       }
       if (getLastActiveTableCellInput() && document.contains(getLastActiveTableCellInput()) && (getLastActiveTableCellInput() === document.activeElement || document.activeElement === $id(id))) {
-        applyCellFormat(getLastActiveTableCellInput(), format);
+        cellFormat(getLastActiveTableCellInput());
         announce(label + ' toggled');
         return;
       }
@@ -91,10 +91,15 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
   // bold/italic/underline (Lexical's built-in 'strikethrough' format; document.execCommand
   // supports it too, so applyCellFormat's table-cell path works unchanged).
   fmtBtn('btnStrike', 'strikethrough', 'Strikethrough');
+  // WL3 (Willow, via Greg; Paul, 4 Dec 2026): Grade 1 - the word or passage is brailled uncontracted, with the grade 1 indicators
+  // format/document.mjs works out (RUEB section 5). It is Lexical's own 'code' text format, the mark an imported uncontracted run
+  // (a NIMAS <code class="uncontracted">, a Word or Markdown code run) already has - shown as a dotted underline and a small 1 (.ed-g1).
+  // In a table cell it is the cell's own `cell-code` span (format/cell-dom.mjs reads it back as uncontracted).
+  fmtBtn('btnGrade1', 'code', 'Grade 1', (cell) => applyCellScriptFormat(cell, 'cell-code'));
   // A table cell's DOM selection (unlike a Lexical selection) is lost the instant focus
   // moves to the button, so keep focus in the cell on mousedown — the click still fires
   // fmtBtn's handler right afterwards, with the cell's selection still intact.
-  ['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnScript'].forEach((id) => {
+  ['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnScript', 'btnGrade1'].forEach((id) => {
     $id(id)?.addEventListener('mousedown', (e) => { if (isTableCellEl(document.activeElement)) e.preventDefault(); });
   });
 
@@ -123,6 +128,10 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
     }
     const nodes = sel.getNodes().filter($isTextNode);
     if (!nodes.length) return [];
+    // A selection that starts at the very END of a text node, or ends at the very START of one, does not take in any of that node
+    // (WebKit often reports a selection starting after "The " rather than before "red"); before 4 Dec 2026 such a node was marked whole.
+    if (nodes.length > 1 && nodes[0].is(startNode) && startPoint.offset >= startNode.getTextContentSize()) nodes.shift();
+    if (nodes.length > 1 && nodes[nodes.length - 1].is(endNode) && endPoint.offset === 0) nodes.pop();
     if (nodes[0].is(startNode) && startPoint.offset > 0 && startPoint.offset < startNode.getTextContentSize()) {
       nodes[0] = startNode.splitText(startPoint.offset)[1];
     }
@@ -158,4 +167,92 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
     if (turnedOn !== null) announce(t(turnedOn ? 'ui.script_on' : 'ui.script_off'));
   }
   $id('btnScript')?.addEventListener('click', () => toggleScriptFormat());
+
+  // ---- WL4 (Willow, via Greg; Paul, 4 Dec 2026): the transcriber's own transcriber-defined typeforms, UEB 9.5.1 ----
+  // The Layout menu's Third / Fourth / Fifth typeform items mark the selection (or the word at the caret) with slot 3, 4 or 5 - the node's
+  // --bana-ttf style, which build-model reads as segment.transcriberTypeform 'trans3'..'trans5' (slots 1 and 2 are Emboss's own: hyperlink and
+  // crossed-out text). Chosen again on text that has it, it comes off. A slot with no print meaning yet asks for one first (UEB 9.5.1 has it
+  // listed on the Special Symbols page); the meaning is the document's ttfNMeaning, also in Settings > This document.
+  const ORD = { 3: 'Third', 4: 'Fourth', 5: 'Fifth' };
+  const $ttfStyle = (node, ttf) => {
+    const cur = (typeof node.getStyle === 'function' ? node.getStyle() || '' : '').replace(/--bana-ttf\s*:\s*[a-z0-9-]+;?\s*/g, '').trim();
+    node.setStyle([cur, transcriberTfStyle(ttf)].filter(Boolean).join(' '));
+  };
+  // The editor's selection, or the one it had before the menu took the focus; a caret in a word widens to the word (as the emphasis buttons do).
+  function $selectionForMark() {
+    let sel = $getSelection();
+    const last = getLastActiveEditorSelection();
+    if (!$isRangeSelection(sel) && last?.anchorKey) {
+      const a = $getNodeByKey(last.anchorKey), f = $getNodeByKey(last.focusKey || last.anchorKey);
+      if (a && f && $isTextNode(a) && $isTextNode(f)) {
+        sel = a.select(last.anchorOffset, last.anchorOffset);   // as fmtBtn does (this Lexical bundle has no $createRangeSelection)
+        sel.focus.set(f.getKey(), last.focusOffset ?? last.anchorOffset, 'text');
+      }
+    }
+    if (!$isRangeSelection(sel)) return null;
+    if (sel.isCollapsed() && $isTextNode(sel.anchor.getNode())) {
+      const node = sel.anchor.getNode(), text = node.getTextContent();
+      let s = Math.min(sel.anchor.offset, text.length), e = s;
+      while (s > 0 && /[\w'-]/.test(text[s - 1])) s--;
+      while (e < text.length && /[\w'-]/.test(text[e])) e++;
+      if (e > s) sel.setTextNodeRange(node, s, node, e);
+    }
+    return sel;
+  }
+  function slotState() {
+    const on = { 3: false, 4: false, 5: false };
+    editor.getEditorState().read(() => {
+      const sel = $getSelection();
+      if (!$isRangeSelection(sel)) {                       // the menu took the selection (WebKit): the caret's node as it was
+        const last = getLastActiveEditorSelection();
+        let n = last && last.anchorKey ? $getNodeByKey(last.anchorKey) : null;
+        if (n && $isTextNode(n) && last.anchorOffset >= n.getTextContentSize() && $isTextNode(n.getNextSibling())) n = n.getNextSibling();   // at the end of "The ": the next node
+        if (n && $isTextNode(n)) for (const k of [3, 4, 5]) on[k] = transcriberTfOf(n) === `trans${k}`;
+        return;
+      }
+      // the nodes the selection really covers (not one it only touches at an edge), read without splitting anything
+      const first = sel.isBackward() ? sel.focus : sel.anchor, last = sel.isBackward() ? sel.anchor : sel.focus;
+      const tns = sel.getNodes().filter($isTextNode).filter((x, i, all) => !(all.length > 1 && ((i === 0 && x.getKey() === first.key && first.offset >= x.getTextContentSize()) || (i === all.length - 1 && x.getKey() === last.key && last.offset === 0))));
+      for (const n of [3, 4, 5]) on[n] = tns.length > 0 && tns.every((x) => transcriberTfOf(x) === `trans${n}`);
+    });
+    return on;
+  }
+  function labelSlots() {
+    const on = slotState();
+    for (const n of [3, 4, 5]) {
+      const item = $id(`btnTtf${n}`); if (!item) continue;
+      const meaning = typeformMeaning?.get(n) || '';
+      const text = meaning ? t('app.layout_menu.ttf_named', { ord: t(`app.layout_menu.ttf_ord_${n}`), meaning }) : t('app.layout_menu.ttf_unnamed', { ord: t(`app.layout_menu.ttf_ord_${n}`) });
+      const lbl = item.querySelector('.ttf-lbl'); if (lbl && lbl.textContent !== text) lbl.textContent = text;
+      item.setAttribute('aria-label', text);
+      item.setAttribute('aria-checked', String(on[n]));
+    }
+  }
+  async function markTypeform(n) {
+    if (!typeformMeaning) return;
+    if (!typeformMeaning.get(n)) {
+      if (!askText) return;
+      const meaning = await askText({ title: t('app.layout_menu.ttf_ask_title', { ord: t(`app.layout_menu.ttf_ord_${n}`) }), label: t('app.layout_menu.ttf_ask_label'), hint: t('app.layout_menu.ttf_ask_hint'), okLabel: t('app.layout_menu.ttf_ask_ok') });
+      if (!meaning || !meaning.trim()) { editor.focus(); return; }
+      typeformMeaning.set(n, meaning.trim());
+    }
+    let turnedOn = null;
+    editor.update(() => {
+      const sel = $selectionForMark();
+      if (!sel) return;
+      const nodes = $scriptSelectionTextNodes(sel);
+      if (!nodes.length) return;
+      turnedOn = !nodes.every((x) => transcriberTfOf(x) === `trans${n}`);
+      nodes.forEach((x) => $ttfStyle(x, turnedOn ? `trans${n}` : null));
+    });
+    editor.focus();
+    refreshToolbar();
+    if (turnedOn !== null) announce(t(turnedOn ? 'app.layout_menu.ttf_on' : 'app.layout_menu.ttf_off', { ord: t(`app.layout_menu.ttf_ord_${n}`), meaning: typeformMeaning.get(n) }));
+  }
+  for (const n of [3, 4, 5]) $id(`btnTtf${n}`)?.addEventListener('click', () => { markTypeform(n); });
+  // The items' words and ticks are brought up to date each time the Layout menu opens.
+  const layoutDropdown = $id('layoutDropdown');
+  if (layoutDropdown) new MutationObserver(() => { if (!layoutDropdown.hidden) labelSlots(); }).observe(layoutDropdown, { attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('i18n:localechange', () => labelSlots());   // the words come from the language file, which may load after this runs
+  labelSlots();
 }

@@ -88,10 +88,13 @@ try {
       };
     });
     ok('the Layout menu opens (role=menu, aria-expanded true)', lay.open && lay.role === 'menu' && lay.expanded === 'true' && lay.haspopup === 'menu', lay);
-    ok('it has the three items, with words', lay.items.length === 3 && lay.items.map((i) => i.id).join() === 'btnBlockedPara,btnDirectionsPara,btnBrailleFmt'
+    // WL4 (4 Dec 2026): the transcriber's typeforms 3-5 follow the three layout items (UEB 9.5.1; Willow's comments via Greg); WL7 (Paul, 4 Dec
+    // 2026): Print front matter before them - seven items now.
+    ok('it has the three layout items, with words, then Print front matter and the three transcriber typeforms', lay.items.length === 7 && lay.items.map((i) => i.id).join() === 'btnBlockedPara,btnDirectionsPara,btnBrailleFmt,btnFrontMatter,btnTtf3,btnTtf4,btnTtf5'
+      && lay.items.slice(4).every((i) => i.role === 'menuitemcheckbox' && /typeform/.test(i.text)) && lay.items[3].role === 'menuitemcheckbox'
       && /^Blocked paragraph/.test(lay.items[0].text) && /1-1/.test(lay.items[0].text) && /^Directions/.test(lay.items[1].text) && /5-5/.test(lay.items[1].text) && /^Braille formatting/.test(lay.items[2].text), lay.items);
     ok('the two toggles are menuitemcheckbox with aria-checked=false at first; the third is a plain menuitem', lay.items[0].role === 'menuitemcheckbox' && lay.items[1].role === 'menuitemcheckbox' && lay.items[0].checked === 'false' && lay.items[1].checked === 'false' && lay.items[2].role === 'menuitem', lay.items);
-    ok('all three are shown and enabled with the caret in a body paragraph', lay.items.every((i) => i.visible && !i.disabled), lay.items);
+    ok('all seven are shown and enabled with the caret in a body paragraph', lay.items.every((i) => i.visible && !i.disabled), lay.items);
 
     // Blocked paragraph: toggles the paragraph's blocked margins (1-1) -- class bana-blocked on the node, aria-checked on the item
     await page.click('#btnBlockedPara'); await wait(300);
@@ -131,11 +134,11 @@ try {
     await page.keyboard.press('ArrowDown');
     ok('keyboard: ArrowDown moves to the next item', (await focusId()) === 'btnDirectionsPara', await focusId());
     await page.keyboard.press('End');
-    ok('keyboard: End goes to the last item', (await focusId()) === 'btnBrailleFmt', await focusId());
+    ok('keyboard: End goes to the last item', (await focusId()) === 'btnTtf5', await focusId());   // WL4: the fifth typeform is the last item now
     await page.keyboard.press('ArrowDown');
     ok('keyboard: ArrowDown on the last item wraps to the first', (await focusId()) === 'btnBlockedPara', await focusId());
     await page.keyboard.press('ArrowUp');
-    ok('keyboard: ArrowUp on the first item wraps to the last', (await focusId()) === 'btnBrailleFmt', await focusId());
+    ok('keyboard: ArrowUp on the first item wraps to the last', (await focusId()) === 'btnTtf5', await focusId());
     await page.keyboard.press('Escape'); await wait(150);
     ok('keyboard: Escape closes the menu and returns to the button', !(await menuState(page)).layout && (await focusId()) === 'btnLayoutMenu', await focusId());
     await page.keyboard.press('Enter'); await wait(150);

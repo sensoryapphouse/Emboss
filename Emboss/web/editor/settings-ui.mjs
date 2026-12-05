@@ -89,6 +89,8 @@ export function createSettingsUi({ tOr, uiText, onHardware, getSpooler, activate
     applyExplanationBarVisibility();
     applyTitleFieldVisibility();
     if ($id('set-graphics')) $id('set-graphics').checked = graphicsOn(settings);
+    if ($id('set-acronyms') && document.activeElement !== $id('set-acronyms')) $id('set-acronyms').value = (settings.acronyms || []).join('\n');   // X8
+    if ($id('set-commentAuthor') && document.activeElement !== $id('set-commentAuthor')) $id('set-commentAuthor').value = settings.commentAuthor || '';   // X7
     applySixKeyInput(true);   // the Settings checkbox is gone (F9 E1, Paul 9 Oct): the toolbar's six-key button is the one control, so an old saved "sixKeyInput: false" no longer hides it
 
     syncConnectionControls(settings.connectionType);

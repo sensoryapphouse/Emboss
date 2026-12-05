@@ -38,6 +38,7 @@ import * as maths from '/engine/maths.mjs';
 import { brfToUnicodeBraille } from '/engine/brf-ascii.mjs';
 import { expandRowCells, autoFitBraille } from '/web/braille-render.mjs';
 import { cellSegments } from '/format/cell-markup.mjs';
+import { flatSegTextOf, flatCellTexts } from '/web/editor/cell-text.mjs';   // X6: the flat text of each (block, unit), shared
 import { cellHtmlToSegments } from '/format/cell-dom.mjs';
 import { styledTranslatePos, clipWordAtDashes } from '/format/text-style.mjs';
 import { saveSettings, effectiveMathCode } from '/web/settings.mjs';
@@ -107,60 +108,11 @@ export function createWordLinking({
   }
   let cellText = {};                                 // `${blockIdx}:${unit}` → flat source text
   let lastRuleSpoken = '';                            // plain-English rule info for the screen reader
-  function flatSegText(segments) {
-    return (segments || []).map((s) => (s && s.type === 'math') ? (s.latex ? `$${s.latex}$` : '⟨equation⟩') : ((s && s.text) || '').replace(/\s+/g, ' ')).join('');
-  }
+  function flatSegText(segments) { return flatSegTextOf(segments); }
   function buildCellText(model) {
-    cellText = {};
+    cellText = flatCellTexts(model);                 // web/editor/cell-text.mjs (shared with the interline print, X6)
     window.cellText = cellText;
     clearWordLink();                                 // stale Range/highlights point at the pre-render DOM
-    (model.blocks || []).forEach((b, i) => {
-      if (!b) return;
-      if (b.type === 'list') {
-        (b.items || []).forEach((it, u) => { cellText[`${i}:${u}`] = it.segments ? flatSegText(it.segments) : (it.text || ''); });
-      } else if (b.type === 'table') {
-        const rawHeaders = Array.isArray(b.headers) ? b.headers : [];
-        const rawRows = (Array.isArray(b.rows) ? b.rows : []).map((r) => (Array.isArray(r) ? r : (r == null ? [] : [r])));
-        const colCount = Math.max(rawHeaders.length, ...rawRows.map((r) => r.length));
-        const headerCount = rawHeaders.length;
-        for (let ci = 0; ci < headerCount; ci++) {
-          cellText[`${i}:${ci}`] = flatSegText(cellSegments(rawHeaders[ci]));
-        }
-        rawRows.forEach((r, ri) => {
-          for (let ci = 0; ci < colCount; ci++) {
-            const unit = headerCount + ri * colCount + ci;
-            cellText[`${i}:${unit}`] = flatSegText(cellSegments(r && r[ci]));
-          }
-        });
-        if (headerCount === 0 && rawRows.length === 0 && (b.title || b.caption)) {
-          cellText[`${i}:0`] = String(b.title || b.caption);
-        }
-      } else if (b.type === 'tnpage') {
-        let u = 0;   // same order as the formatter's tnpageParas: each entry, then its further paragraphs
-        const add = (o) => { const tx = o.segments ? flatSegText(o.segments) : (o.text || ''); if (String(tx).trim()) cellText[`${i}:${u++}`] = tx; };
-        for (const e of (Array.isArray(b.entries) ? b.entries : [])) { if (!e) continue; add(e); (Array.isArray(e.paragraphs) ? e.paragraphs : []).forEach((pp) => pp && add(pp)); }
-      } else if (b.type === 'sympage') {
-        (Array.isArray(b._shown) ? b._shown : []).forEach((tx, u) => { if (String(tx).trim()) cellText[`${i}:${u}`] = tx; });
-      } else if (b.type === 'box' || b.type === 'sidebar') {
-        if (Array.isArray(b.blocks) && b.blocks.length) {
-          b.blocks.forEach((cb, u) => {
-            if (cb.type === 'list' && Array.isArray(cb.items)) {
-              cb.items.forEach((it, liIdx) => {
-                const itemUnit = u * 1000 + liIdx;
-                cellText[`${i}:${itemUnit}`] = it.segments ? flatSegText(it.segments) : (it.text || '');
-              });
-              cellText[`${i}:${u}`] = cb.items.map(it => (it.segments ? flatSegText(it.segments) : (it.text || ''))).join(' ');
-            } else {
-              cellText[`${i}:${u}`] = cb.segments ? flatSegText(cb.segments) : (cb.text || '');
-            }
-          });
-        } else {
-          cellText[`${i}:0`] = b.segments ? flatSegText(b.segments) : (b.text || b.title || '');
-        }
-      } else {
-        cellText[`${i}:0`] = b.segments ? flatSegText(b.segments) : (b.text || '');
-      }
-    });
     updatePrintToc();
   }
   // The print element for a (block, unit): the block, its unit-th <li> for a list, or its unit-th cell for a table.

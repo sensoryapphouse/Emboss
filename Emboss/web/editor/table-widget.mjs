@@ -6,6 +6,7 @@
 //   editor, editorEl                              the Lexical editor and its element
 //   $isTableNode, $removeProtectedDecorator, keepKeysInText, updateTableWarningBadge, caretClientRect, lineRects     node and layout helpers that stay in editor.mjs (hoisted declarations or consts made earlier)
 //   resolveCellImgSrc, openBrailleFmtDialog, handleTableCellEvent     consts made later in the file (the document's pictures; the Braille formatting dialog; word-linking.mjs): wrappers, called only from events
+//   tableToList                                   WL2: turn the table into an unmarked list (editor.mjs), a wrapper
 // It owns `lastActiveTableCellInput` (the cell last focused or pressed; editor.mjs assigned it before) and returns its getter.
 // It returns mountTableWidget(key, val, el) (the old `val.type === 'table'` branch), isTableCellEl, applyCellFormat and applyCellScriptFormat (the emphasis toolbar and the word linking use them) and getLastActiveTableCellInput (the emphasis and block-style toolbars read it).
 // Changed beyond indentation: `continue` is `return` (a widget already built is only re-synced); the factory lines, the return line and getLastActiveTableCellInput are new.
@@ -16,7 +17,7 @@ import { t } from '/web/i18n.mjs';
 import { cellPlainText } from '/format/cell-markup.mjs';
 import { cellToEditableHtml } from '/format/cell-dom.mjs';
 
-export function createTableWidget({ editor, editorEl, $isTableNode, $removeProtectedDecorator, keepKeysInText, updateTableWarningBadge, caretClientRect, lineRects, resolveCellImgSrc, openBrailleFmtDialog, handleTableCellEvent }) {
+export function createTableWidget({ editor, editorEl, $isTableNode, $removeProtectedDecorator, keepKeysInText, updateTableWarningBadge, caretClientRect, lineRects, resolveCellImgSrc, openBrailleFmtDialog, handleTableCellEvent, tableToList }) {
   function mountTableWidget(key, val, el) {
     const colCount = Math.max(val.headers?.length || 0, ...(val.rows?.map(r => r.length) || [0]), 1);
     const rowCount = val.rows?.length || 0;
@@ -155,6 +156,15 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
     });
     bar.appendChild(btnDelCol);
 
+    // WL2 (4 Dec 2026): a table that is really a list becomes an unmarked list, one item per row (editor.mjs tableToList).
+    const btnToList = document.createElement('button');
+    btnToList.type = 'button';
+    btnToList.className = 'table-context-btn table-to-list-btn';
+    btnToList.textContent = t('app.table.to_list');
+    btnToList.title = t('app.table.to_list_title');
+    btnToList.addEventListener('click', (e) => { e.stopPropagation(); tableToList(key); });
+    bar.appendChild(btnToList);
+
     const btnDelete = document.createElement('button');
     btnDelete.type = 'button';
     btnDelete.className = 'table-context-btn danger';
@@ -169,6 +179,11 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
     });
     bar.appendChild(btnDelete);
 
+    // A67/A81 follow-up (5 Dec 2026): a press on a bar button keeps the focus where it was, as the toolbar's own buttons do (editor.mjs). Taking the
+    // focus moved the caret's paragraph style to the table's ("Tbl"); in a narrow pane the style button grew and wrapped the toolbar onto a
+    // second row, the document moved down under the pointer, and the click landed on the table instead of the button (it did nothing).
+    // The press still ends the burst of typing before it, as leaving the text did, so the button's change is an undo step of its own.
+    bar.addEventListener('mousedown', (e) => { if (e.button === 0 && e.target.closest('button')) { e.preventDefault(); window.__flushHistorySnapshot?.(); } });
     el.appendChild(bar);
 
     const table = document.createElement('table');
@@ -352,7 +367,8 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
   // this wraps/unwraps the selection's own Range directly in a `<span class="cell-script">` —
   // format/cell-dom.mjs's cellHtmlToSegments already reads that class straight back into
   // TF_SCRIPT on save (the same convention segmentsToCellHtml writes for a script run).
-  function applyCellScriptFormat(cell) {
+  // WL3: the same wrap/unwrap for the grade 1 mark, with cls 'cell-code' (an uncontracted run).
+  function applyCellScriptFormat(cell, cls = 'cell-script') {
     cell.focus();
     const sel = window.getSelection();
     if (!sel || !sel.rangeCount) return;
@@ -360,7 +376,7 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
     if (range.collapsed) return;
     const container = range.commonAncestorContainer;
     const holder = container.nodeType === 1 ? container : container.parentElement;
-    const existing = holder && holder.closest ? holder.closest('.cell-script') : null;
+    const existing = holder && holder.closest ? holder.closest('.' + cls) : null;
     if (existing && cell.contains(existing) && existing.textContent === range.toString()) {
       // The whole selection IS one script span already: unwrap it (toggle off).
       const parent = existing.parentNode;
@@ -368,7 +384,7 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
       parent.removeChild(existing);
     } else {
       const span = document.createElement('span');
-      span.className = 'cell-script';
+      span.className = cls;
       try {
         range.surroundContents(span);
       } catch {

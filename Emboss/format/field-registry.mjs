@@ -322,23 +322,42 @@ export const FIELDS = [
     ui: [check('fmtTranslationPairs', 'list', 'translation_pairs', 'Translation pairs (BANA 9.2.6)', 'Displayed foreign text paired with its translation: formats the list as a nested list, no columns, and omits print emphasis that only distinguishes the two languages (BANA June 2024 9.2.6).')],
     affectsBraille: true, cache: 'key', rule: 'BANA 9.2.6',
     sample: { type: 'list', items: [{ text: 'Bonjour' }, { text: 'Hello', level: 1 }], translationPairs: true } },
+  // WL5 part 2 (Paul, 4 Dec 2026): keep Nemeth on through a numbered or lettered series of maths problems (BANA Nemeth-in-UEB guidance rule 8;
+  // format/document.mjs applyNemethLists). Nemeth maths only.
+  { key: 'nemethList', where: ['list'], type: 'bool', default: false, save: [{ class: 'bana-nemeth-list' }], carry: ['list'], audience: T,
+    ui: [check('fmtNemethList', 'list', 'nemeth_list', 'Keep Nemeth on through the list', 'A numbered or lettered series of maths problems: one opening Nemeth indicator at the end of the paragraph before the list, the identifiers in Nemeth (#8_4, ;A_4), one terminator after the last item (BANA Nemeth guidance 8 and 9a). Each item must be "1." or "a." and an equation. Nemeth only.')],
+    affectsBraille: true, cache: 'key', rule: 'BANA Nemeth guidance 8', sample: { type: 'list', items: [{ marker: 'a.', segments: [{ type: 'math', latex: 'x=1' }] }], nemethList: true } },
+  // WL7 / A10 (Willow, via Greg; Paul, 4 Dec 2026): print front matter (dedication, preface, foreword ...: BANA 2.7-2.9). Its braille pages are
+  // numbered p1, p2 ... after the contents' own p pages, each front-matter heading starts a page, the body starts on a fresh page
+  // (format/document.mjs applyTranscriberPageSeries, forcedPageBreakBlocks). BANA only (UKAAF B004 7 numbers every page from 1). Set from
+  // Layout > Print front matter.
+  { key: 'frontMatter', where: ['para', 'heading', 'list'], type: 'bool', default: false, save: [{ class: 'bana-front-matter', types: ['para', 'heading', 'list'] }], carry: ['para', 'heading', 'list'], audience: T, ui: [],
+    affectsBraille: true, cache: 'key', rule: 'BANA 2.7.1', note: 'set from Layout > Print front matter', sample: { type: 'para', text: 'For my mother.', frontMatter: true } },
   // ---- sixth batch (K6, 26 Sep 2026): displayed material (BANA §9.2) ----
   // K6 / BANA §9.1.2: "Lists within displayed material are part of that displayed material
   // and must use adjusted margins" (formatList's own `displayed`-driven offset, F-79) and
   // BANA §9.2.2c: a cell-5/cell-7 heading nested in displayed material shifts outward by the
   // same 2 cells the adjusted margin itself is offset by (formatHeading). One flag serves
   // both block types; the reader sets it from the source's own nesting inside a displayed
-  // passage (a <blockquote>'s child heading/list) — never a transcriber's own choice, so
-  // there is no dialog control (compare `lnMargin`, `dotLocator`: "set by import only").
+  // passage (a <blockquote>'s child heading/list). WL6 (Willow, via Greg; 4 Dec 2026): a transcriber can also set it in the Braille
+  // formatting dialog, for a list or heading that print displays (BANA 9.1.2), and for several displayed sentences, which 9.2.2e
+  // formats as a list at the adjusted margin (an unmarked list marked displayed gives 3-5).
   { key: 'displayed', where: ['heading', 'list'], type: 'bool', default: false,
-    save: [{ class: 'bana-displayed', types: ['heading', 'list'] }], carry: ['heading', 'list'], audience: T, ui: [],
-    affectsBraille: true, cache: 'key', rule: 'BANA 9.1.2 / 9.2.2c', finding: 'K6', note: 'set by import only; no editor control',
+    save: [{ class: 'bana-displayed', types: ['heading', 'list'] }], carry: ['heading', 'list'], audience: T,
+    ui: [check('fmtDisplayedList', 'list', 'displayed_list', 'Displayed material (BANA 9.2)', 'This list is displayed material, or sits inside it: it starts 2 cells to the right, at the adjusted margin, with a blank line before and after. Several displayed sentences are an unmarked list marked displayed (BANA 9.2.2e). BANA only.'),
+      check('fmtDisplayedHeading', 'heading', 'displayed_heading', 'Inside displayed material (BANA 9.2.2c)', 'This heading is inside displayed material: a cell-5 or cell-7 heading moves 2 cells to the right, with the displayed text (BANA 9.2.2c). BANA only.')],
+    affectsBraille: true, cache: 'key', rule: 'BANA 9.1.2 / 9.2.2c', finding: 'K6',
     samples: [{ type: 'heading', level: 3, text: 'Inside a quotation', displayed: true }, { type: 'list', items: [{ text: 'one' }, { text: 'two' }], displayed: true }] },
   // K6 / BANA §9.2.2d: "Blocked paragraphs are blocked at the adjusted left margin; indented
   // paragraphs begin 2 cells to the right of the adjusted left margin." KD: "Both! Fully
   // dependent upon what print has" — set per displayed paragraph from print's own first-line
   // indent (DOCX w:ind firstLine, HTML/EPUB CSS text-indent, ODT fo:text-indent, .doc
   // dxaLeft1), each read by its own reader; see quoteMargins (document.mjs).
+  // X5 (Paul, 1 Nov 2026): a paragraph brought in from a BRF is braille cells (typed-braille text, X9), but it is a paragraph of the book,
+  // not braille the transcriber typed to stand exactly as typed (feedback 30 Sep item 3): it takes the ordinary paragraph margins and is
+  // reflowed to the page. Set by the BRF reader (input/brf.mjs) only.
+  { key: 'brailleText', where: ['para'], type: 'bool', default: false, save: [{ class: 'bana-braille-text' }], carry: ['para'], audience: T, ui: [],
+    affectsBraille: true, cache: 'key', rule: 'X5', note: 'set by the BRF reader only; no editor control', sample: { type: 'para', text: '⠠⠮ ⠉⠁⠞', brailleText: true } },
   { key: 'displayIndent', where: ['para'], type: 'bool', default: false, save: [{ class: 'bana-display-indent' }], carry: ['para'], audience: T,
     ui: [check('fmtDisplayIndent', 'para', 'display_indent', 'Indented displayed paragraph', "The first line begins 2 cells right of the rest of the displayed passage, following print's own indent (BANA 9.2.2d). Off (blocked): the first line lines up with the rest of the passage. Only applies to a displayed quotation paragraph.")],
     affectsBraille: true, cache: 'key', rule: 'BANA 9.2.2d', finding: 'K6', sample: { type: 'para', style: 'quote', text: 'Quoted text.', displayIndent: true } },
@@ -576,6 +595,18 @@ export const FIELDS = [
   { key: 'runningHeadKeyWords', where: ['doc'], type: 'string', default: '', save: [{ meta: 'bana-running-head-key-words', text: true }], audience: T,
     ui: [docText('docRunningHeadKeyWords', 'runningHeadKeyWords', 'Running head key words', 'Your own key words for the running head, tried when the title does not fit (BANA 1.8.2e). You choose the words.')],
     affectsBraille: true, cache: 'doc', finding: 'F-61', rule: 'BANA 1.8.2e', sample: { doc: { runningHeadKeyWords: 'Birds' } } },
+  // WL4 (Willow, via Greg; Paul, 4 Dec 2026): the print meaning of the transcriber-defined typeforms a transcriber uses (UEB 9.5.1: "List the
+  // transcriber-defined typeform indicator on the special symbols page ... giving the print typeform it represents"). Slots 1 and 2 are Emboss's own
+  // (hyperlink, F-233; crossed-out text); 3 to 5 are the transcriber's, marked from the Layout menu (segment.transcriberTypeform 'trans3'..'trans5').
+  { key: 'ttf3Meaning', where: ['doc'], type: 'string', default: '', save: [{ meta: 'bana-ttf3', text: true }], audience: T,
+    ui: [docText('docTtf3Meaning', 'ttf3Meaning', 'Third transcriber-defined typeform: what it shows in print', 'What the third transcriber-defined typeform stands for, for example "coloured text" or "small capitals". It is listed on the Special Symbols page (UEB 9.5.1). Mark text with it from the Layout menu.')],
+    affectsBraille: true, cache: 'doc', rule: 'UEB 9.5.1', sample: { doc: { ttf3Meaning: 'coloured text' } } },
+  { key: 'ttf4Meaning', where: ['doc'], type: 'string', default: '', save: [{ meta: 'bana-ttf4', text: true }], audience: T,
+    ui: [docText('docTtf4Meaning', 'ttf4Meaning', 'Fourth transcriber-defined typeform: what it shows in print', 'What the fourth transcriber-defined typeform stands for, for example "coloured text" or "small capitals". It is listed on the Special Symbols page (UEB 9.5.1). Mark text with it from the Layout menu.')],
+    affectsBraille: true, cache: 'doc', rule: 'UEB 9.5.1', sample: { doc: { ttf4Meaning: 'coloured text' } } },
+  { key: 'ttf5Meaning', where: ['doc'], type: 'string', default: '', save: [{ meta: 'bana-ttf5', text: true }], audience: T,
+    ui: [docText('docTtf5Meaning', 'ttf5Meaning', 'Fifth transcriber-defined typeform: what it shows in print', 'What the fifth transcriber-defined typeform stands for, for example "coloured text" or "small capitals". It is listed on the Special Symbols page (UEB 9.5.1). Mark text with it from the Layout menu.')],
+    affectsBraille: true, cache: 'doc', rule: 'UEB 9.5.1', sample: { doc: { ttf5Meaning: 'coloured text' } } },
   // K13: some agencies want every symbol explained, not only the ones BANA Appendix G requires. On, the Special
   // Symbols page also lists the ordinary UEB indicators/punctuation the document uses that Appendix G does not
   // require (grade 1, numeric and capitals indicators, the standard typeform indicators, modified-letter
@@ -1000,7 +1031,7 @@ export const EVERYDAY_STYLES = ['p', 'h1', 'h2', 'h3', 'bullet', 'number', 'tabl
 // K29 Stage 1c: btnTitlepageRegen (the Title Page's "Regenerate" toolbar button, same pattern as btnSymRegen)
 // joins them. btnTitlepageDetails ("Book details…") is NOT here: it already lives inside the Settings dialog
 // behind its own `fmt-transcriber` wrapper (index.html), the same CSS gate this list drives for toolbar buttons.
-export const TRANSCRIBER_BUTTONS = ['btnTnSuggest', 'btnSymRegen', 'btnTitlepageRegen', 'btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt', 'btnStrike', 'btnScript', 'btnSidebar'];
+export const TRANSCRIBER_BUTTONS = ['btnTnSuggest', 'btnSymRegen', 'btnTitlepageRegen', 'btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt', 'btnStrike', 'btnScript', 'btnGrade1', 'btnSidebar'];   // btnGrade1: WL3, the grade 1 mark (Paul, 4 Dec 2026: Transcriber tools only)
 
 // Class tokens the exporter writes that are structure, not optional formatting fields (so the test can tell a
 // missing registry entry from a structural token). A trailing * is a prefix.
@@ -1011,9 +1042,9 @@ export const STRUCTURAL_TOKENS = ['bana-title', 'bana-code', 'bana-level-*', 'ba
 // `kinds`: the focused-block kinds (editor bfResolveTarget) that show the group. `first`: the control focused on open.
 export const GROUPS = [
   { id: 'fmtGroupList', group: 'list', kinds: ['list'], legendKey: L('g_list'), legend: 'List', first: 'fmtEnum',
-    controls: ['fmtBullet', 'fmtColumns', 'fmtEnum', 'fmtStart', 'fmtSym0', 'fmtSym1', 'fmtSym2', 'fmtAfterNote', 'fmtWordList', 'fmtStripContinuation', 'fmtItemIgnoreFont', 'fmtKeepEmphasis', 'fmtTranslationPairs',
+    controls: ['fmtBullet', 'fmtColumns', 'fmtEnum', 'fmtStart', 'fmtSym0', 'fmtSym1', 'fmtSym2', 'fmtAfterNote', 'fmtWordList', 'fmtStripContinuation', 'fmtItemIgnoreFont', 'fmtKeepEmphasis', 'fmtTranslationPairs', 'fmtDisplayedList', 'fmtNemethList',
       { wrap: 'fmtListGlossaryWrap', controls: ['fmtThesaurus', 'fmtDictionary', 'fmtAlphabeticMargins', 'fmtSharedMargin'] }] },
-  { id: 'fmtGroupHeading', group: 'heading', kinds: ['heading'], legendKey: L('g_heading'), legend: 'Heading', controls: ['fmtNotConnected', 'fmtAccompaniesBox', 'fmtEntryWord', 'fmtEndMarkerBefore'] },
+  { id: 'fmtGroupHeading', group: 'heading', kinds: ['heading'], legendKey: L('g_heading'), legend: 'Heading', controls: ['fmtNotConnected', 'fmtAccompaniesBox', 'fmtEntryWord', 'fmtEndMarkerBefore', 'fmtDisplayedHeading'] },
   { id: 'fmtGroupSpeaker', group: 'speaker', kinds: ['speaker'], legendKey: L('g_speaker'), legend: 'Play speaker', controls: ['fmtSpeakerGap'] },
   { id: 'fmtGroupVerse', group: 'verse', kinds: ['verse'], legendKey: L('g_verse'), legend: 'Line numbers',
     controls: ['fmtLnNoteText', 'fmtLnNoteOff', 'fmtLnNoteBeforeHeading', 'fmtCountedWords', 'fmtWordGaps', 'fmtWideSpaces', 'fmtRhymeLetters', 'fmtUncontractedPoem', 'fmtDisplayedPoem', 'fmtPoemMethod'] },
@@ -1033,7 +1064,7 @@ export const GROUPS = [
   { id: 'docOptionsGroup', group: 'doc', settings: true,
     controls: ['docVerseKeep', 'docListPageRules', 'docInterpointOmitEven', 'docEndOfVolume', 'docTocHeading', 'docTocRightBuffer', 'docLineIndicator', 'docNestedBullets', 'docEndMarkers', 'docRunningHeadKeyWords',
       'docSpacedEllipsis', 'docElisionApostrophe', 'docTypeformWordPunct', 'docPilPrintPage', 'docExhaustiveSymbols', 'docForeignText', 'docForeignTitle', 'docGuideWords', 'docIndexGuideWords',
-      'docTableEndMarker', 'docDocEndMarker', 'docShowBullets'] },   // UK-6 / UK-10
+      'docTableEndMarker', 'docDocEndMarker', 'docShowBullets', 'docTtf3Meaning', 'docTtf4Meaning', 'docTtf5Meaning'] },   // UK-6 / UK-10
 ];
 
 // R4 (three places for three kinds of setting; Emboss/docs/fable-review-11nov.md, Paul, 11 Nov 2026: stage 2). The Settings pane "This document" shows the
@@ -1067,6 +1098,9 @@ export const DOC_OPTION_PLACE = {
   docElisionApostrophe: { group: 'marks' },
   docTypeformWordPunct: { group: 'marks' },
   docExhaustiveSymbols: { group: 'marks' },
+  docTtf3Meaning: { group: 'marks' },
+  docTtf4Meaning: { group: 'marks' },
+  docTtf5Meaning: { group: 'marks' },
   docLineIndicator: { group: 'marks', standard: 'ukaaf' },
   docForeignText: { group: 'foreign' },
   docForeignTitle: { group: 'foreign' },

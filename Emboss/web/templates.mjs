@@ -64,7 +64,10 @@ export const TEMPLATE_SETTING_KEYS = Object.freeze(['mode', 'brailleCode', 'math
 export const TEMPLATE_KEYS_NOT_CHANGING_BRAILLE = Object.freeze(['embosser']);
 
 const DOC_CONTROLS = groupControlIds(GROUPS.find((g) => g.id === 'docOptionsGroup')).map(controlById).filter(Boolean);
-export const TEMPLATE_DOC_KEYS = Object.freeze(DOC_CONTROLS.map((c) => c.field));
+// WL4 (4 Dec 2026): what the transcriber's typeforms 3-5 mean (ttf3Meaning..ttf5Meaning) belongs to the marks in one document, like Book details,
+// not to a job setup - applying a template must never wipe or change it.
+const DOC_ONLY_NOT_TEMPLATE = new Set(['ttf3Meaning', 'ttf4Meaning', 'ttf5Meaning']);
+export const TEMPLATE_DOC_KEYS = Object.freeze(DOC_CONTROLS.map((c) => c.field).filter((k) => !DOC_ONLY_NOT_TEMPLATE.has(k)));
 
 const has = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -109,7 +112,7 @@ export function cleanDoc(raw) {
   const out = {};
   if (!isObj(raw)) return out;
   for (const ctl of DOC_CONTROLS) {
-    if (!has(raw, ctl.field)) continue;
+    if (!has(raw, ctl.field) || DOC_ONLY_NOT_TEMPLATE.has(ctl.field)) continue;   // WL4: the typeform meanings stay with the document
     const v = raw[ctl.field];
     if (ctl.codec === 'docBool') { if (v === true) out[ctl.field] = true; }
     else if (ctl.codec === 'docOff') { if (v === false) out[ctl.field] = false; }

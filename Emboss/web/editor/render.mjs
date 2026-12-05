@@ -16,6 +16,7 @@ import { graphicPagesMode } from '/format/graphic-pages.mjs';
 import { withListNestLevel, formatDocumentAsync } from '/format/document.mjs';
 import { recordProblem } from '/web/problem-report.mjs';
 import { renderBraille } from '/web/braille-render.mjs';
+import { flatCellTexts, interlineRowTexts } from '/web/editor/cell-text.mjs';   // X6: the print above each braille line
 import { graphicsTargetOf } from '/format/devices.mjs';
 import { tactileDisplay, rasterizeSvgToDotPadCells, rasterizeSvgToMonarchCells } from '/format/tactile-display.mjs';
 import { defaultBrailleTranslator } from '/format/tactile-svg.mjs';
@@ -70,12 +71,16 @@ export function createRender({
   // Before this the language dropdown was saved and its tables fetched, but every render
   // still translated English UEB at the selected grade: the choice had no effect at all.
   let activeTable = UEB_TABLES.g2;
+  // WL3 (Paul, 4 Dec 2026): the Grade 1 mark is offered only where the language has both grades and Emboss has the grade 1 table and its
+  // indicators - contracted English UEB (translateG1 below). Elsewhere the button is hidden (an imported mark still brailles as before).
+  const syncGrade1Mark = () => document.body?.classList.toggle('no-grade1-mark', !/en-ueb-g2/.test(activeTable));
   async function activateTable() {
     const want = resolveTable(settings);
-    if (want === activeTable) return activeTable;
+    if (want === activeTable) { syncGrade1Mark(); return activeTable; }
     try {
       await louis.ensureTables(want);
       activeTable = want;
+      syncGrade1Mark();
     } catch (e) {
       console.warn('braille code unavailable, keeping', activeTable, e);
       setStatus(t('app.render.table_failed', { code: settings.brailleCode }));
@@ -115,6 +120,7 @@ export function createRender({
         // What the eBraille export declares (S3b #17, #18): the braille system and language of the table this braille is made with, and the maths code.
         brailleSystem: registryName(settingsForTable(table)), brailleCode: settingsForTable(table).brailleCode, codeLanguage: codeLanguage(settingsForTable(table)), mathCode: effectiveMathCode(settings),
         blockCache: blockTranslationCache,
+        acronyms: /en-ueb-g2/.test(table) ? settings.acronyms : undefined,   // X8: the acronym list (Settings > Emboss on this computer), brailled uncontracted; UEB grade 2 only, as the G1 mark
         graphicPages: graphicPagesMode(settings),   // R23: for swell paper and (stage 2) ViewPlus, APH and Index each graphic leaves a numbered blank braille page in the BRF (BANA Tactile Graphics 5.12.1); the sheet is printed from Export
       };
   }
@@ -348,7 +354,8 @@ export function createRender({
         cellW: isManualZoom ? brailleCellW : undefined,   // Ctrl/⌘+Shift+= / − zoom; auto-fit otherwise
         textMode: false, asciiBraille: settings.asciiBraille,
         volumePages: Number(settings.volumePages) || 0,
-        rowPrintText, blocks: model.blocks,
+        // X6 (Paul, 5 Dec 2026): the braille pane's "Print above each line" tick box (settings.interline; on screen only, never in the braille)
+        interline: !!settings.interline, rowPrintText: settings.interline ? interlineRowTexts(trace, flatCellTexts(model), allBrfLines.length) : rowPrintText, blocks: model.blocks,
         graphicsTarget: graphicsTargetOf(settings),   // R1/R2: the one graphics target of this document (Monarch, Dot Pad, swell, a model, or null = text-only paper: a note)
         hardwarePreview: graphicsOn(settings),   // the tactile-graphic device preview: behind the graphics switch (feedback item 8; Paul, 11 Nov 2026, R20), whether or not Transcriber tools are on
       });

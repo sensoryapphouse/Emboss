@@ -355,12 +355,14 @@ for (const fill of [0, 40]) {
     assert.equal(asyn.cited, brlNum(asyn.actual), 'async formatter (the editor path)');
   });
 }
-test('#14 a Transcriber\'s Note page (its own T-series) ahead of the chapter: the manual contents cites the number printed on the chapter\'s page', async () => {
+// A82 (5 Dec 2026): UKAAF has no T-series - B004 7 numbers every braille page in one Arabic series (UK-9: title page 1, notice 2) - so the note page is
+// numbered in it (it was T#A); the contents still cites the number printed on the chapter's page.
+test('#14 a Transcriber\'s Note page ahead of the chapter (an ordinary numbered page in UKAAF): the manual contents cites the number printed on the chapter\'s page', async () => {
   const doc = ukContentsDoc(40);
   doc.blocks.splice(1, 0, { type: 'para', text: 'A transcriber note.', matter: 'transcriber' });
   for (const [label, brf] of [['one-pass', formatDocument(doc, fopts('ukaaf'))], ['async', await formatDocumentAsync(doc, fopts('ukaaf'))]]) {
     const pages = brf.replace(/\r/g, '').split('\f');
-    assert.ok(pages.some((p) => /^\s*T#/.test(p.split('\n')[0])), 'there is a T-series page');
+    assert.ok(!pages.some((p) => /T#/.test(p.split('\n')[0])), 'no T-series page in UKAAF (A82)');
     const head = pages.find((p, i) => i > 2 && p.split('\n').some((l) => l.trim() === 'CHAPTER ONE'));
     const printed = head.split('\n')[0].trim().split(/\s+/).pop();
     const cited = pages.join('\n').match(/^CHAPTER ONE -+\s+\S+\s+(#\S+)$/m)[1];

@@ -304,7 +304,7 @@ export const STYLE_DEFINITIONS = {
   },
   quote: {
     id: 'quote',
-    name: 'Blockquote',
+    name: 'Displayed Text',   // Paul, 4 Dec 2026: was "Blockquote" (BANA 9: displayed material)
     category: 'text',
     xmlTag: 'blockquote',
     firstCell: 3,

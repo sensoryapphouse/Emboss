@@ -6,6 +6,8 @@ import { wrapCells, wrapCellsSrc, GAP_CELL, GAP3_CELL, LN_OPEN, LN_CLOSE, hasLin
 import { assemble, banaLineOne, banaRunningHead, toBRF, brailleNumber, seriesPageNumber, linesPerPage, banaPageChangeNumber, renumberPage, renumberPageSeries, continuationPrefix, formatPrintPageHeader } from './page.mjs';
 import { unicodeBrailleToBrf, BRF64 } from '../engine/brf-ascii.mjs';
 import { cellSegments, cellPlainText, cellIsBlank, cellFromSegments } from './cell-markup.mjs';
+import { cleanAcronyms } from './acronyms.mjs';   // X8: the acronym list
+export { cleanAcronyms };
 import { STYLE_DEFINITIONS, getStyleMargins, isListStyle, resolveStyleFromXml } from './styles.mjs';
 import { titlepageBookDetails, REPRODUCTION_NOTICES, ukAccessibleCopyStatement, titlePageTemplateSegments, refreshTitlePageValues } from './field-registry.mjs';   // K29 Stage 1b: Title Page book-details pre-fill (Stage 1a). Stage 1c rework: the ONE shared Title Page template (wording) traceTitlePage lays out — see traceTitlePage's own comment.
 
@@ -34,7 +36,7 @@ const TF_UNDERLINE = 2;
 // quotation mark as an opening/closing UEB quote). Opt-in per table: `block.dittoMarks`.
 const DITTO_RE = /^["″”‘’]$/;
 const DITTO_BRL = '"1';
-const G1_PASSAGE_OPEN = ';;;', G1_TERMINATOR = ";'", G1_WORD = ';;';
+const G1_PASSAGE_OPEN = ';;;', G1_TERMINATOR = ";'", G1_WORD = ';;', G1_SYMBOL = ';';
 // TBL-NUM-1 (Paul, 28 Sep 2026; KD round-2 Q4) / BANA §11.7.1j-l, UEB §6.9: the numeric
 // passage indicator ('##', dots 3456-3456) opens a run of digits that need no numeral
 // sign of their own, closed by the numeric terminator ("#'", dots 3456-3, i.e. the
@@ -290,6 +292,155 @@ function verseRunLevels(blocks) {
 //  'stanza-cell3' (F-129), B004 App J line-by-line method: "...alternatively, each stanza or paragraph may start in cell 3 of a
 //    new line." No blank line between stanzas; the first line of each stanza is in cell 3, the rest in cell 1, runovers cell 5.
 // Runs a pass over the whole block list before layout so formatBlock and traceBlock see the same ordinary `play` blocks (A39 parity).
+// WL5 part 2 (Paul, 4 Dec 2026): a list marked `nemethList` (Braille formatting: "Keep Nemeth on through the list") is a numbered or lettered
+// series of maths problems, kept in Nemeth for the identifiers too, by BANA's Nemeth-in-UEB guidance, rule 8 ("In a numbered or lettered
+// series of math problems that are in Nemeth Code, keep Nemeth Code in effect for the identifiers to avoid excessive switching") and 9a (the
+// opening indicator "at the end of the line of text that precedes the list"; the terminator "on the same line with the text where Nemeth
+// Code ends"). Each identifier becomes Nemeth ("8." -> #8_4, "a." -> ;A_4, "A." -> ;,A_4), each equation loses its own switches, `_%` goes
+// at the end of the paragraph before the list and `_:` after the last item. Only when every item is a number or letter with a full stop
+// followed by maths alone, the paragraph before is ordinary text and the maths is Nemeth; otherwise the list is left as it is, with a
+// warning. A transformation of the blocks before layout (no block added or removed), so both layout paths and the editor's links agree.
+const NEMETH_IDENT_RE = /^([0-9]+|[A-Za-z])\.$/;
+function nemethIdentifier(marker) {
+  const m = NEMETH_IDENT_RE.exec(String(marker ?? '').trim());
+  if (!m) return null;
+  if (/^[0-9]+$/.test(m[1])) return `#${m[1]}_4`;
+  return `;${m[1] === m[1].toUpperCase() ? ',' : ''}${m[1].toUpperCase()}_4`;
+}
+// WL7 (Paul, 5 Dec 2026: "Replace at its place"): BANA, with a contents made from the headings (o.toc) - when the book's own printed contents (a
+// list of kind 'toc', and the heading just before it) is among its print front matter, Emboss's contents takes its place (2.7.1d: follow print for
+// page order; 2.10.3a: the print's own contents heading). The book's heading and list become empty placeholders (a dormant Special Symbols
+// block renders nothing on both layout paths; no block is added or removed, so the editor's links keep their indices); o._contentsPlace is the
+// first placeholder's index and o.tocHeading the book's wording. buildDocPages puts the contents' pages there (o._tocFrontBefore).
+function placeBookContents(blocks, o) {
+  if (!o || !o.toc || !isBanaOpts(o) || !Array.isArray(blocks)) return blocks;
+  const li = blocks.findIndex((b) => b && b.type === 'list' && b.kind === 'toc' && b.frontMatter === true);
+  if (li < 0) return blocks;
+  const out = blocks.slice();
+  const head = out[li - 1];
+  const headText = head && head.type === 'heading' && head.frontMatter === true ? String(head.text ?? (Array.isArray(head.segments) ? head.segments.map((g) => g.text || '').join('') : '')).replace(/\s+/g, ' ').trim() : '';
+  const placeholder = { type: 'sympage', dormant: true, frontMatter: true, contentsPlace: true };
+  out[li] = { ...placeholder };
+  if (headText) { out[li - 1] = { ...placeholder }; if (!(typeof o.tocHeading === 'string' && o.tocHeading.trim())) o.tocHeading = headText; }
+  o._contentsPlace = headText ? li - 1 : li;
+  return out;
+}
+// The number of print front-matter pages before the place of the book's own contents (WL7): pages of kind 'front' whose first line belongs to
+// a block before it. 0 when there is no such place.
+function frontPagesBeforeContents(tSeries, pagePlan, content, contentBlock, o) {
+  if (!tSeries || o._contentsPlace == null) return 0;
+  const { range } = planPages(pagePlan, content.length);
+  let k = 0;
+  tSeries.kinds.forEach((kind, p) => {
+    if (kind !== 'front') return;
+    const [from, to] = range(p);
+    for (let i = from; i < to; i++) if (content[i] !== '' && contentBlock[i] >= 0) { if (contentBlock[i] < o._contentsPlace) k++; return; }
+  });
+  return k;
+}
+function applyNemethLists(blocks, o) {
+  if (!Array.isArray(blocks) || !blocks.some((b) => b && b.type === 'list' && b.nemethList)) return blocks;
+  const nemeth = o && (o.mathCode === 'nemeth' || (o.mathCode == null && o.mode === 'bana'));
+  const out = blocks.slice();
+  const refuse = (i, why) => pushWarning(o, 'nemeth-list', `A list marked "Keep Nemeth on through the list" was left with its own switches: ${why}`, { blockIndex: i });
+  for (let i = 0; i < out.length; i++) {
+    const b = out[i];
+    if (!b || b.type !== 'list' || !b.nemethList) continue;
+    if (!nemeth || !o.mathToBrf) continue;                                   // UEB maths: nothing to keep on
+    const items = Array.isArray(b.items) ? b.items : [];
+    const prev = out[i - 1];
+    if (!prev || prev.type !== 'para' || prev.style || prev.brailleText) { refuse(i, 'the opening indicator goes at the end of the paragraph before the list, and there is none.'); continue; }
+    const made = [];
+    let ok = items.length > 0;
+    for (const it of items) {
+      const ident = it && !it.blocks && !(it.level > 0) ? nemethIdentifier(it.marker) : null;
+      const segs = it && Array.isArray(it.segments) ? it.segments.filter(Boolean) : [];
+      if (!ident || !segs.some((g) => g.type === 'math') || segs.some((g) => g.type !== 'math' && !(g.type === 'text' || g.type == null) || (g.type !== 'math' && String(g.text ?? '').trim()))) { ok = false; break; }
+      const parts = [];
+      for (const g of segs) {
+        if (g.type !== 'math') continue;
+        const brf = mathGroupBrf({ math: g }, o);
+        if (!brf.startsWith(NEMETH_OPEN_BRF) || !brf.endsWith(NEMETH_CLOSE_BRF)) { ok = false; break; }
+        parts.push(brf.slice(NEMETH_OPEN_BRF.length, -NEMETH_CLOSE_BRF.length));
+      }
+      if (!ok) break;
+      made.push({ ...it, marker: undefined, bullet: undefined, segments: [{ type: 'brl', text: String(it.marker), brl: `${ident} ${parts.join(' ')}` }] });
+    }
+    if (!ok) { refuse(i, 'every item must be a number or letter with a full stop (1. or a.) followed by an equation and nothing else.'); continue; }
+    made[made.length - 1] = { ...made[made.length - 1], segments: [...made[made.length - 1].segments, { type: 'brl', text: '', brl: ` ${NEMETH_CLOSE_BRF.trim()}` }] };
+    out[i] = { ...b, items: made };
+    const prevSegs = Array.isArray(prev.segments) && prev.segments.length ? prev.segments : [{ type: 'text', text: String(prev.text ?? '') }];
+    out[i - 1] = { ...prev, segments: [...prevSegs, { type: 'brl', text: '', brl: ` ${NEMETH_OPEN_BRF.trim()}` }] };
+  }
+  return out;
+}
+// X8 (Paul, 5 Dec 2026: the list is kept on this computer, not in a template or a document): the acronym list. Each listed acronym, written exactly as
+// it stands in the text (capitals count) and found as a whole word (with any ending after an apostrophe: WHO's), is brailled uncontracted - the same uncontracted run as the G1 mark (WL3), so the
+// grade 1 indicators follow RUEB section 5 as there. Only where there is a grade 1 to switch to (o.translateG1: the pages pass the list for UEB grade 2
+// only). Not in computer code, typed braille, links, foreign-language runs or a run already marked. A transformation of the blocks before layout (no
+// block added or removed; a text run is only split, its text unchanged), so both layout paths and the editor's links agree.
+const acronymReCache = new Map();
+function acronymRe(list) {
+  const key = list.join('\n');
+  if (!acronymReCache.has(key)) {
+    if (acronymReCache.size > 20) acronymReCache.clear();
+    const alts = [...list].sort((a, b) => b.length - a.length).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    acronymReCache.set(key, new RegExp(`(?<![\\p{L}\\p{N}])(?:${alts.join('|')})(?:['\u2019]\\p{L}+)?(?![\\p{L}\\p{N}])`, 'gu'));   // an ending after an apostrophe (WHO's, NASA'll) goes with it, so the capitals terminator is right (RUEB 8.6.1)
+  }
+  const re = acronymReCache.get(key);
+  re.lastIndex = 0;
+  return re;
+}
+function acronymSegs(segs, list) {
+  let changed = false;
+  const out = [];
+  for (const g of segs) {
+    if (!isG1TextSeg(g) || g.uncontracted || g.sixkey || g.spanTypeform || (g.lang && foreignLangIndex(g.lang)) || !g.text) { out.push(g); continue; }
+    const re = acronymRe(list);
+    let last = 0, m, hit = false;
+    while ((m = re.exec(g.text))) {
+      hit = true;
+      if (m.index > last) out.push({ ...g, text: g.text.slice(last, m.index) });
+      out.push({ ...g, text: m[0], uncontracted: true, acronym: true });
+      last = m.index + m[0].length;
+    }
+    if (!hit) { out.push(g); continue; }
+    if (last < g.text.length) out.push({ ...g, text: g.text.slice(last) });
+    changed = true;
+  }
+  return changed ? out : segs;
+}
+function acronymBlock(b, list) {
+  if (!b || typeof b !== 'object' || b.type === 'code' || b.brailleText) return b;
+  let nb = b;
+  const set = (k, v) => { if (v !== nb[k]) nb = nb === b ? { ...b, [k]: v } : Object.assign(nb, { [k]: v }); };
+  if (Array.isArray(b.segments) && b.segments.length) set('segments', acronymSegs(b.segments, list));
+  else if ((b.type === 'para' || b.type === 'heading') && typeof b.text === 'string' && b.text) {
+    const segs = [{ type: 'text', text: b.text }];
+    const made = acronymSegs(segs, list);
+    if (made !== segs) set('segments', made);
+  }
+  if (Array.isArray(b.items)) { const items = b.items.map((it) => acronymBlock(it, list)); if (items.some((it, i) => it !== b.items[i])) set('items', items); }
+  if (Array.isArray(b.blocks)) { const blocks = b.blocks.map((x) => acronymBlock(x, list)); if (blocks.some((x, i) => x !== b.blocks[i])) set('blocks', blocks); }
+  if (b.type === 'table') {
+    const cell = (c) => {
+      if (c == null || cellIsBlank(c)) return c;
+      const segs = cellSegments(c);
+      const made = acronymSegs(segs, list);
+      if (made === segs) return c;
+      return typeof c === 'object' ? { ...c, segments: made } : cellFromSegments(cellPlainText(c), made);
+    };
+    if (Array.isArray(b.headers)) { const h = b.headers.map(cell); if (h.some((c, i) => c !== b.headers[i])) set('headers', h); }
+    if (Array.isArray(b.rows)) { const r = b.rows.map((row) => (Array.isArray(row) ? row.map(cell) : cell(row))); if (r.some((row, i) => (Array.isArray(row) ? row.some((c, j) => c !== b.rows[i][j]) : row !== b.rows[i]))) set('rows', r); }
+  }
+  return nb;
+}
+function applyAcronyms(blocks, o) {
+  const list = o && typeof o.translateG1 === 'function' ? cleanAcronyms(o.acronyms) : [];
+  if (!list.length || !Array.isArray(blocks)) return blocks;
+  const out = blocks.map((b) => acronymBlock(b, list));
+  return out.some((b, i) => b !== blocks[i]) ? out : blocks;
+}
 function applyPoemMethods(blocks, o) {
   if (!Array.isArray(blocks) || o.mode === 'bana' || o.standard === 'bana') return blocks;
   if (!blocks.some((b) => b && b.poemMethod && isVerseLineBlock(b))) return blocks;
@@ -1707,7 +1858,7 @@ const arrowLinesOf = (block, o) => (Array.isArray(block.arrowLines) ? block.arro
 // the editor's link coordinates (its cellText: raw offsets for plain text, each segment's whitespace runs counted as one), or null.
 const TYPED_BRAILLE_RE = /^[⠀-⣿ \n]*[⠁-⣿][⠀-⣿ \n]*$/;
 function typedBrailleRuns(block) {
-  if (!block || block.type !== 'para' || block.diagram || (block.style && block.style !== 'body')) return null;   // a styled paragraph (quote, verse, ...) keeps its style's margins
+  if (!block || block.type !== 'para' || block.diagram || block.brailleText || (block.style && block.style !== 'body')) return null;   // a styled paragraph (quote, verse, ...) keeps its style's margins; X5: a BRF's paragraph is reflowed as a paragraph
   if (Array.isArray(block.segments)) {
     if (!block.segments.length || !block.segments.every((g) => g && (g.type === undefined || g.type === 'text') && typeof g.text === 'string')) return null;
     if (!TYPED_BRAILLE_RE.test(block.segments.map((g) => g.text).join(''))) return null;
@@ -1856,6 +2007,8 @@ function foreignCharTf(text, base, seg, o) {
   const hi = idx * FOREIGN_UNIT;
   return Array.from({ length: t.length }, (_, i) => base | hi | (FOREIGN_LETTER_RE.test(t[i]) ? FOREIGN_NO_CONTRACT : 0));
 }
+// foreignCharTf, plus (WL3) liblouis's no_contract bit on the letters of a marked piece inside a word (see uncontractedInWord).
+const inWordTf = (t, seg, o) => { const tf = foreignCharTf(t, segTf(seg), seg, o); return seg && seg.inWordG1 ? tf.map((v, i) => v | (FOREIGN_LETTER_RE.test(t[i]) ? FOREIGN_NO_CONTRACT : 0)) : tf; };
 const tfHasForeign = (tf) => Array.isArray(tf) && tf.some((v) => v >= FOREIGN_UNIT);
 // NFC with a position map (decomposed accents would otherwise miss the sign table), typeform kept per character.
 function foreignNfc(t, tf) {
@@ -2131,9 +2284,25 @@ function spliceSpanNotes(braille, inputPos, g, state, o, mark) {
   }
   return { braille: out, inputPos: pos };
 }
+// WL3 (RUEB 5.3.1, 5.10): a marked (uncontracted) piece that is only PART of a word - a letter or digit of plain text touching it on either
+// side, "child" + marked "ren" - is brailled inside its whole word, with liblouis's no_contract bit on its letters, so the rest of the word
+// keeps its own contractions (`*ILDREN`, not the wordsign for "child" followed by `;;REN`); liblouis itself writes a grade 1 indicator where a
+// letter could be misread. The run's own text is unchanged.
+const isG1TextSeg = (g) => !!g && (g.type == null || g.type === 'text') && typeof g.text === 'string' && !g.hyperlink;
+const WORD_EDGE_RE = /[\p{L}\p{N}]/u;
+function uncontractedInWord(segList, si) {
+  const seg = segList[si];
+  if (!isG1TextSeg(seg) || !seg.uncontracted || !seg.text) return false;
+  let p = si - 1; while (p >= 0 && !segList[p]) p--;
+  let n = si + 1; while (n < segList.length && !segList[n]) n++;
+  const prev = segList[p], next = segList[n];
+  const touches = (g, ch) => isG1TextSeg(g) && !g.uncontracted && WORD_EDGE_RE.test(ch || '');
+  return (touches(prev, prev?.text.slice(-1)) && WORD_EDGE_RE.test(seg.text[0]))
+    || (touches(next, next?.text[0]) && WORD_EDGE_RE.test(seg.text.slice(-1)));
+}
 function groupSegments(segments, o) {
   const groups = [];
-  const segList = segments || [];
+  const segList = (segments || []).map((g, i, all) => (uncontractedInWord(all, i) ? { ...g, uncontracted: false, inWordG1: true } : g));
   for (const [si, seg] of segList.entries()) {
     if (!seg) continue;
     if (seg.type === 'math') {
@@ -2178,7 +2347,7 @@ function groupSegments(segments, o) {
     // indicator pair wraps exactly the hyperlinked text, layered outside any tf it also carries).
     if (!seg.hyperlink && !seg.uncontracted && last && last.text != null && !last.uncontracted && !last.hyperlink) {
       last.text += t;
-      for (const v of foreignCharTf(t, segTf(seg), seg, o)) last.tf.push(v);   // K16: a foreign run's language code (foreignText only)
+      for (const v of inWordTf(t, seg, o)) last.tf.push(v);   // K16: a foreign run's language code (foreignText only); WL3: no_contract on a marked part-word
     } else if (!seg.hyperlink && seg.uncontracted && last && last.text != null && last.uncontracted && !last.hyperlink && (seg.tf || seg.transcriberTypeform || last.hasTf)) {
       // Adjacent uncontracted pieces, one of them emphasised (17.4.1b partial emphasis: `a` **cc** `ident`), are ONE uncontracted word.
       last.text += t;
@@ -2189,7 +2358,7 @@ function groupSegments(segments, o) {
       // with UEB's own underline typeform (below), not the hyperlink wrap — decided once
       // here, from the SOURCE segment's own tf (never a merged/foreign-adjusted one), since a
       // hyperlink segment always starts its own group (see the F-233 comment above).
-      groups.push({ text: t, tf: foreignCharTf(t, segTf(seg), seg, o), uncontracted: !!seg.uncontracted, hasTf: !!seg.uncontracted && (!!seg.tf || !!seg.transcriberTypeform), hyperlink: !!seg.hyperlink, linkUnderline: !!seg.hyperlink && !!((seg.tf || 0) & TF_UNDERLINE) });
+      groups.push({ text: t, tf: inWordTf(t, seg, o), uncontracted: !!seg.uncontracted, hasTf: !!seg.uncontracted && (!!seg.tf || !!seg.transcriberTypeform), hyperlink: !!seg.hyperlink, linkUnderline: !!seg.hyperlink && !!((seg.tf || 0) & TF_UNDERLINE) });
     }
     { const lg = groups[groups.length - 1]; lg.len = lg.text.length + (lg.notes ? lg.notes.reduce((a, n) => a + n.len - 1, 0) : 0); }
   }
@@ -2334,7 +2503,98 @@ function uncontractedLineBraille(str, tf, o) {
   // BANA 17.4.1c / 17.10.3 / 17.13.1: print emphasis is kept on an uncontracted run (typeform forwarded to the grade-1 table).
   const tr = g1 ? (tf ? g1(str, tf) : g1(str)) : (tf ? o.translate(str, tf) : o.translate(str));
   if (o.g1Bare || (o.g1Quiet && !g1IndicatorNeeded(str))) return tr;   // g1Bare: the caller writes one passage indicator/terminator around several lines (13.6.4a)
-  return str.includes(' ') ? `${G1_PASSAGE_OPEN}${tr}${G1_TERMINATOR}` : `${G1_WORD}${tr}`;
+  return withG1Indicators(str, tr);
+}
+// WL3 (Willow, via Greg; Paul, 4 Dec 2026): the grade 1 indicators of a marked run, by RUEB (3rd ed. 2024) section 5:
+//  - one print word that is a single letter: the grade 1 SYMBOL indicator (5.2.1, `;B`), none before a, i or o (5.2.1 note: they have no
+//    contraction meaning standing alone);
+//  - one or two words: the WORD indicator before each (5.3) - for two words that is 4 cells against the passage form's 5, and 5.9.1 asks
+//    for the fewest indicators and cells;
+//  - three or more: the PASSAGE indicator and the terminator (5.4, 5.5).
+// The indicators go after any typeform indicator that opens the word and before the capitals indicator (5.8.1), as the rule book's own
+// examples place them (5.7.1 "letter d" `.2;D`, "X marks the spot." `.7 8;,X`); a passage's terminator closes before a typeform
+// terminator that ends the run (9.8.1: nested, first opened last closed). Before WL3 a run with any space took the passage form, a lone
+// letter the word indicator, and the indicator came before the typeform's.
+const TF_OPEN_RE = /^(?:(?:@#|[._^@])[127])+/;          // typeform symbol/word/passage indicators: italic . bold ^ underline _ script @ transcriber-defined @#
+const TF_CLOSE_RE = /(?:(?:@#|[._^@])')+$/;              // typeform terminators
+const afterTfOpen = (b, ind) => { const m = b.match(TF_OPEN_RE); const k = m ? m[0].length : 0; return b.slice(0, k) + ind + b.slice(k); };
+function withG1Indicators(str, tr) {
+  const words = String(str).trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 3 || !words.length) {
+    const lead = tr.match(/^\s*/)[0], trail = tr.match(/\s*$/)[0];
+    let body = tr.slice(lead.length, tr.length - trail.length);
+    const m = body.match(TF_CLOSE_RE);
+    body = m ? afterTfOpen(body.slice(0, m.index), G1_PASSAGE_OPEN) + G1_TERMINATOR + m[0] : afterTfOpen(body, G1_PASSAGE_OPEN) + G1_TERMINATOR;
+    return lead + body + trail;
+  }
+  // one or two words: the braille has as many words as the print (a word never breaks in two), each takes its own indicator
+  const parts = tr.split(/(\s+)/);
+  const brWords = parts.filter((x, i) => i % 2 === 0 && x);
+  if (brWords.length !== words.length) return `${G1_PASSAGE_OPEN}${tr}${G1_TERMINATOR}`;   // not lined up: the passage form is never wrong
+  let w = 0;
+  return parts.map((x, i) => {
+    if (i % 2 || !x) return x;
+    const word = words[w++];
+    if (/^[aio]$/i.test(word)) return x;                                   // 5.2.1 note
+    return afterTfOpen(x, /^\p{L}[^\p{L}\p{N}]*$/u.test(word) ? G1_SYMBOL : G1_WORD);   // a lone letter (with any punctuation after it): 5.2.1
+  }).join('');
+}
+// One inline equation's braille, as both layout paths make it (A89 unreadable, S2b #11 rejected, A65 skipped with a warning).
+function mathGroupBrf(g, o) {
+  if (isUnreadableMath(g.math)) return unreadableMathBrf(o, g.math);
+  if (!o.mathToBrf) return '';
+  try { return o.mathToBrf(g.math) || ''; }
+  catch (e) {
+    if (isRejectedMath(e)) return unreadableMathBrf(o, g.math, e);
+    if (typeof console !== 'undefined') console.warn('[maths] inline equation skipped:', (e && e.message) || e);
+    warnInlineMathSkipped(o, e);
+    return '';
+  }
+}
+// WL5 (Willow, via Greg; Paul, 4 Dec 2026): code switching between UEB and Nemeth, by BANA's Guidance for Transcription Using the Nemeth
+// Code within UEB Contexts (rev. April 2018; references/bana-nemeth-guidance/):
+//   rule 4: a single word standing alone between two expressions stays in Nemeth, preceded by the single-word switch indicator ,' (dots 6-3)
+//           and contracted as UEB ("_% (ax+by)(cx+dy), ,'": ac .k #12 _:");
+//   rule 3c: a comma between two expressions is transcribed in Nemeth, inside the switches ("ac .k #12, bd .k -#10");
+//   rule 6: "A switch from UEB to Nemeth Code terminates the effect of a typeform indicator. No UEB typeform terminator is required."
+// Only where both expressions really are Nemeth (their braille opens with `_% ` and closes with ` _:`, engine/maths-core.mjs), so UEB maths
+// is untouched. Planned once per run of segments and applied by both layout paths (segmentsToBraille and the cell trace), so they agree.
+// Returns null when nothing in the run can bridge (the paths then make every equation as before, each with its own switches).
+const NEMETH_OPEN_BRF = '_% ', NEMETH_CLOSE_BRF = ' _:', SINGLE_WORD_SWITCH = ",'";
+const NEMETH_BRIDGE_RE = /^\s*(,)?\s*(?:([A-Za-z][A-Za-z'’-]*)\s*)?$/;
+const TYPEFORM_TERM_END_RE = /(?:@#|\^#|_#|"#|\.#|[._^@])'(\s*)$/;
+function nemethPlan(grouped, o) {
+  const plainText = (g) => g && g.text != null && !g.uncontracted && !g.hyperlink && !g.notes && Array.isArray(g.lines) && g.lines.length === 1;
+  const bridges = [], terms = [];
+  grouped.forEach((g, gi) => {
+    if (!plainText(g)) return;
+    const prev = grouped[gi - 1], next = grouped[gi + 1];
+    const tfAll = g.lines[0].tf;
+    if (prev && prev.math && next && next.math && !(tfAll && tfAll.some(Boolean))) {
+      const m = NEMETH_BRIDGE_RE.exec(g.text);
+      if (m && (m[1] || m[2])) bridges.push({ gi, comma: !!m[1], word: m[2] || null });
+    }
+    if (next && next.math && tfAll && tfAll[tfAll.length - 1]) terms.push(gi);
+  });
+  if (!bridges.length && !terms.length) return null;
+  const mathBrf = new Map();
+  grouped.forEach((g, gi) => { if (g.math) mathBrf.set(gi, mathGroupBrf(g, o)); });
+  const isNemeth = (gi) => { const b = mathBrf.get(gi); return typeof b === 'string' && b.startsWith(NEMETH_OPEN_BRF) && b.endsWith(NEMETH_CLOSE_BRF); };
+  const plan = { mathBrf, noOpen: new Set(), noClose: new Set(), bridge: new Map(), stripTerm: new Set() };
+  for (const { gi, comma, word } of bridges) {
+    if (!isNemeth(gi - 1) || !isNemeth(gi + 1)) continue;
+    plan.noClose.add(gi - 1); plan.noOpen.add(gi + 1);
+    plan.bridge.set(gi, (comma ? ',' : '') + (word ? ` ${SINGLE_WORD_SWITCH}${String(o.translate(word) ?? '').trim()} ` : ' '));
+  }
+  for (const gi of terms) if (isNemeth(gi + 1)) plan.stripTerm.add(gi);
+  return plan;
+}
+// An equation's braille under the plan: its own switch indicators dropped where a bridge joins it to its neighbour.
+function plannedMathBrf(plan, gi, brf) {
+  let b = brf;
+  if (plan && plan.noOpen.has(gi) && b.startsWith(NEMETH_OPEN_BRF)) b = b.slice(NEMETH_OPEN_BRF.length);
+  if (plan && plan.noClose.has(gi) && b.endsWith(NEMETH_CLOSE_BRF)) b = b.slice(0, -NEMETH_CLOSE_BRF.length);
+  return b;
 }
 // Render a mixed run of text/math segments into one braille string (no wrapping).
 // Shared by paragraphs, list items and headings that contain inline maths.
@@ -2346,8 +2606,10 @@ function segmentsToBraille(segments, o, lineNumbers = false) {
     return tf ? o.translate(str, typeformWordPunct(str, tf, o)) : o.translate(str);
   };
   const grouped = groupSegments(segments, o);
+  const plan = nemethPlan(grouped, o);                              // WL5: Nemeth code switching (mirrored in the cell trace)
   for (const [gi, g] of grouped.entries()) {
     if (g.gap) { braille += ` ${g.cells === 3 ? GAP3_CELL : GAP_CELL} `; continue; }
+    if (plan && plan.bridge.has(gi)) { braille += plan.bridge.get(gi); continue; }
     if (g.noteref) { braille += noterefBraille(g.noteref, o) + noterefTerminator(g.noteref, grouped[gi + 1]); continue; }
     if (g.linenum) { if (lineNumbers) braille += lineNumberWord(g.linenum, o); continue; }
     // BANA 10.11.1: an image inside exercise material becomes an embedded transcriber's
@@ -2355,13 +2617,8 @@ function segmentsToBraille(segments, o, lineNumbers = false) {
     if (g.imgnote) { braille += TN_OPEN + imgnoteBraille(g.imgnote, o) + TN_CLOSE; continue; }
     if (g.brl) { braille += String(g.brl.brl ?? ''); continue; }
     if (g.math) {
-      if (isUnreadableMath(g.math)) { braille += unreadableMathBrf(o, g.math); continue; }   // A89
-      if (!o.mathToBrf) continue;
-      try { const brf = o.mathToBrf(g.math); if (brf) braille += brf; }
-      catch (e) {
-        if (isRejectedMath(e)) braille += unreadableMathBrf(o, g.math, e);   // S2b #11: the engine rejected a non-empty equation: the note stands for it
-        else { if (typeof console !== 'undefined') console.warn('[maths] inline equation skipped:', (e && e.message) || e); warnInlineMathSkipped(o, e); }
-      }
+      // A89 unreadable / S2b #11 rejected (the note stands for it) / A65 skipped with a warning: mathGroupBrf; WL5: the plan's switches
+      braille += plannedMathBrf(plan, gi, plan ? plan.mathBrf.get(gi) : mathGroupBrf(g, o));
       continue;
     }
     if (g.notes) {                                                   // spanTypeform notes: swap the placeholder cells for the notes
@@ -2371,6 +2628,7 @@ function segmentsToBraille(segments, o, lineNumbers = false) {
     }
     if (g.hyperlink && !g.linkUnderline) { braille += HYPERLINK_OPEN + g.lines.map((l) => translateLine(l.text, l.tf, g.uncontracted)).join('\n') + HYPERLINK_CLOSE; continue; }   // LINK-2: an underlined link skips the wrap — UEB's own underline indicator (from `l.tf`, below) is enough
     braille += g.lines.map((l) => translateLine(l.text, l.tf, g.uncontracted)).join('\n');
+    if (plan && plan.stripTerm.has(gi)) braille = braille.replace(TYPEFORM_TERM_END_RE, '$1');   // WL5 rule 6: the switch into Nemeth ends the typeform
   }
   return braille.replace(/^[^\S\n]+|[^\S\n]+$/g, '');          // trim boundary spaces, keep newlines
 }
@@ -2884,7 +3142,7 @@ function buildStandaloneTitlePage(blocks, o, kinds, tocPages, content, contentBl
   const tCount = (k ? k.filter((x) => x === 'transcriber').length : 0) + 1;   // +1: the title page itself, never counted in `kinds` (see above)
   const pCount = Array.isArray(tocPages) ? tocPages.length : 0;
   const bodyCount = k ? k.filter((x) => x === 'body').length : (Number(bodyPageCount) || 0);
-  const braillePages = tpBraillePagesRange(tCount, pCount, bodyCount);
+  const braillePages = isBanaOpts(o) ? tpBraillePagesRange(tCount, pCount, bodyCount) : tpBraillePagesRange(0, 0, bodyCount + 2);   // A82: UKAAF one Arabic run (title page and notice are 1 and 2)
   const printPages = tpPrintPageRange(blocks, content || [], contentBlock || [], 0, (content || []).length);
   const volume = block.volume ?? 1, volumeOf = block.volumeOf ?? 1;
   const full = { ...block, volume, volumeOf, volumeLabel: block.volumeLabel ?? `Volume ${volume}`, braillePages, printPages };
@@ -5645,7 +5903,7 @@ function graphicKeyEntries(block) {
 // document when the caller has not set it; an option the caller sets still wins. (spacedEllipsis, typeformWordPunct, elisionApostrophe,
 // pilPrintPage, exhaustiveSymbols, the foreign-text options, guide words and running-head key words were already read from the document.)
 export const DOC_ONLY_OPTION_KEYS = ['verseKeep', 'listPageRules', 'interpointOmitEven', 'endOfVolume', 'tocRightBuffer', 'nestedBullets',
-  'endMarkers', 'tableEndMarker', 'docEndMarker', 'showBullets', 'tocHeading', 'lineIndicator'];
+  'endMarkers', 'tableEndMarker', 'docEndMarker', 'showBullets', 'tocHeading', 'lineIndicator', 'ttf3Meaning', 'ttf4Meaning', 'ttf5Meaning'];   // ttfNMeaning: WL4
 export function docOptionsFromDocument(doc, o) {
   if (!doc || typeof doc !== 'object' || !o) return o;
   for (const k of DOC_ONLY_OPTION_KEYS) if (o[k] === undefined && doc[k] !== undefined && doc[k] !== null) o[k] = doc[k];
@@ -6013,8 +6271,16 @@ function tcJoined(o, parts, lineNumbers = false) {
   }
   let s = '', src = [], pos = 0;
   const grouped = groupSegments(flat, o);
+  const plan = nemethPlan(grouped, o);                              // WL5: mirror segmentsToBraille's Nemeth code switching
   for (const [gi, g] of grouped.entries()) {
     if (g.gap) { s += ` ${g.cells === 3 ? GAP3_CELL : GAP_CELL} `; src.push(null, null, null); continue; }
+    if (plan && plan.bridge.has(gi)) {                       // WL5: the word or comma between two Nemeth expressions
+      const brl = plan.bridge.get(gi);
+      s += brl;
+      for (let i = 0; i < brl.length; i++) src.push(charSrc[pos + Math.min(i, Math.max(0, g.len - 1))] ?? null);
+      pos += g.len;
+      continue;
+    }
     if (g.linenum) {
       const brl = lineNumbers ? lineNumberWord(g.linenum, o) : '';
       s += brl;
@@ -6048,7 +6314,7 @@ function tcJoined(o, parts, lineNumbers = false) {
     }
     if (g.math) {
       if (o.mathToBrf || isUnreadableMath(g.math)) {
-        let brf = ''; try { brf = isUnreadableMath(g.math) ? unreadableMathBrf(o, g.math) : (o.mathToBrf(g.math) || ''); } catch (e) { if (isRejectedMath(e)) brf = unreadableMathBrf(o, g.math, e); else { brf = ''; warnInlineMathSkipped(o, e); } }   // mirror segmentsToBraille (A65; A89 for an unreadable equation; S2b #11 for one the engine rejected)
+        const brf = plannedMathBrf(plan, gi, plan ? plan.mathBrf.get(gi) : mathGroupBrf(g, o));   // mirror segmentsToBraille (A65, A89, S2b #11; WL5)
         s += brf;
         for (let i = 0; i < brf.length; i++) src.push(charSrc[pos + Math.min(i, g.len - 1)] ?? null);
       }
@@ -6097,6 +6363,10 @@ function tcJoined(o, parts, lineNumbers = false) {
       for (const p of inputPos) src.push(charSrc[at + (typeof p === 'number' ? p : 0)] ?? null);
     });
     if (g.hyperlink && !g.linkUnderline) { s += HYPERLINK_CLOSE; for (let i = 0; i < HYPERLINK_CLOSE.length; i++) src.push(null); }   // mirror segmentsToBraille (F-233 / LINK-2)
+    if (plan && plan.stripTerm.has(gi)) {                    // WL5 rule 6, mirror segmentsToBraille: no typeform terminator before Nemeth
+      const m = TYPEFORM_TERM_END_RE.exec(s);
+      if (m) { const cut = m[0].length - m[1].length; s = s.slice(0, m.index) + m[1]; src.splice(m.index, cut); }
+    }
     pos += g.len;
   }
   return tcTrimBoth(s, src);
@@ -7498,13 +7768,20 @@ function buildToc(headings, o) {
   const lines = [...centredBlock(o.translate(tocTitle), w - buffer).map((l) => l.replace(/\s+$/, '')), ''];
   const maxLevel = headings.reduce((m, h) => Math.max(m, (h.level || 1) - 1), 0);
   for (const h of headings) {
-    const num = brailleNumber(h.page);
+    // A10 (BANA 2.10.9): a volume identifier, centred and enclosed in transcriber's note indicators - "Volume 1" under the heading, then a blank
+    // line and "Volume 2" ... before each later volume's entries; no blank line after it.
+    if (h.volumeDivider) {
+      if (!h.first && lines.length && lines[lines.length - 1] !== '') lines.push('');
+      lines.push(...centredBlock(TN_OPEN + o.translate(h.volumeDivider) + TN_CLOSE, w - buffer).map((l) => l.replace(/\s+$/, '')));
+      continue;
+    }
+    const num = h.page && typeof h.page === 'object' ? seriesPageNumber('front', h.page.front + (h.page.front > (o._tocFrontBefore || 0) ? (o._tocFrontOffset || 0) : 0)) : brailleNumber(h.page);   // WL7: a front-matter heading's p page (after the contents' place: past its pages)
     // Nested contents pattern (Formats §2.10.6b: runovers two cells right of the
     // deepest sub-level, e.g. 1-5, 3-5). Wrap a long entry so it never overflows
     // the page; put the page number right-justified on the last line, or on its
     // own line if it won't fit there.
     const { first: indent, runover } = nestedMargins('toc', (h.level || 1) - 1, maxLevel, o.mode);
-    const wrapped = wrapCells(o.translate(h.text), w - buffer, indent, runover);
+    const wrapped = wrapCells(o.translate(h.cont ? `${h.text} (cont.)` : h.text), w - buffer, indent, runover);   // A10 (2.10.10a): "(cont.)" after the item the volume begins in
     const li = wrapped.length - 1;
     // Leaders: BANA guide dots with a blank cell either side (Formats §2.10.7a); UKAAF
     // lead lines of hyphens (B004 H). No room for two leader cells: spaces only.
@@ -7533,7 +7810,7 @@ function buildToc(headings, o) {
     // Front-matter series (BANA 2.7.1b "Precede braille page numbers by p"). BANA 2.10.2c says a
     // transcriber-*generated* contents "has a t page number", but calls it a judgement for informal
     // materials, so the default stays the p series; o.tocPageSeries === 'transcriber' opts in.
-    const pnum = seriesPageNumber(o.tocPageSeries === 'transcriber' ? 'transcriber' : 'front', pages.length + 1);   // e.g. P#A
+    const pnum = seriesPageNumber(o.tocPageSeries === 'transcriber' ? 'transcriber' : 'front', (o.tocPageSeries === 'transcriber' ? 0 : (o._tocFrontBefore || 0)) + pages.length + 1);   // e.g. P#A (WL7: after the front pages before its place)
     const chunk = lines.slice(i, i + perPage);
     // Match the body's per-mode page-number placement: BANA on the last line
     // (bottom-right), UKAAF on the first line (top-right). (Was always top-right.)
@@ -7986,6 +8263,14 @@ function forcedPageBreakBlocks(blocks, isBana) {
         || (b.reference !== false && (titles.some((t) => ALPHA_REFERENCE_TITLE.test(t)) || !titles.length));   // no introducing heading at all: cannot be told apart, keep the old behaviour
       if (isReference && !continuation && !samePiece) set.add(start);
     }
+    // WL7 / A10 (Paul, 4 Dec 2026): print front matter (block.frontMatter, BANA only). "Each item in the front matter begins on a new
+    // braille page" (BANA 2.7.1a): the first front-matter block and every front-matter heading open a page, and the body after it starts
+    // on a fresh page too. UKAAF numbers every braille page from 1 (B004 7), so the setting does nothing there.
+    if (isBana) {
+      let pj = bi - 1; while (pj >= 0 && !(blocks[pj] && typeof blocks[pj] === 'object')) pj--;
+      const prevFront = pj >= 0 && isFrontBlock(blocks[pj]);
+      if (isFrontBlock(b) ? (b.type === 'heading' || !prevFront) : prevFront) set.add(bi);
+    }
     // BANA 2.2.1a (transcriber-generated pages, each on its own page): a Transcriber's Notes page
     // (`tnpage`) or any block with matter:'transcriber' opens a fresh braille page AND the block after
     // it opens another (so the page holds only that block). Not BANA-only: a transcriber's page is
@@ -8027,27 +8312,53 @@ function planPages(pagePlan, total) {
 // itself never reaches this function, since the content loop skips it entirely), the remaining transcriber
 // pages this function finds (Special Symbols, Transcriber's Notes) must start their own numbering at t2,
 // not t1. Passing 1 there reserves it.
+// WL7 / A10: pages of print front matter (block.frontMatter, BANA only) are numbered in the p series (BANA 2.7.1b) - p1, p2 ... here,
+// moved on past the generated contents' own p-pages by shiftFrontPages once those are counted (the contents come first among the front
+// matter, Paul, 4 Dec 2026). `frontNumber[p]` is a front page's p number (null otherwise).
+const isFrontBlock = (b) => !!(b && typeof b === 'object' && b.frontMatter === true);
 function applyTranscriberPageSeries(pages, content, contentBlock, blocks, pagePlan, o, startAt = 0) {
+  // A82 (found 28 Sep 2026): UKAAF numbers every braille page in one Arabic series (B004 7; UK-9: title page 1, notice 2), so its "Note to Braille
+  // Edition" page (UK-8) is an ordinary numbered page, not t1/t2; and print front matter is BANA only. Nothing to renumber.
+  if (!isBanaOpts(o)) return null;
   const isT = (bi) => bi >= 0 && blockMatter(blocks[bi]) === 'transcriber';
-  if (!blocks.some((b) => b && typeof b === 'object' && blockMatter(b) === 'transcriber' && b.type !== 'titlepage')) return null;
+  const front = isBanaOpts(o);
+  const isF = (bi) => front && bi >= 0 && isFrontBlock(blocks[bi]);
+  if (!blocks.some((b) => b && typeof b === 'object' && ((blockMatter(b) === 'transcriber' && b.type !== 'titlepage') || (front && isFrontBlock(b))))) return null;
   const { range } = planPages(pagePlan, content.length);
   const kinds = pages.map((_, p) => {
     const [from, to] = range(p);
     for (let i = from; i < to; i++) {
-      if (content[i] !== '' && contentBlock[i] >= 0) return isT(contentBlock[i]) ? 'transcriber' : 'body';
+      if (content[i] !== '' && contentBlock[i] >= 0) return isT(contentBlock[i]) ? 'transcriber' : (isF(contentBlock[i]) ? 'front' : 'body');
     }
     return 'body';
   });
-  if (!kinds.includes('transcriber')) return null;
+  if (!kinds.includes('transcriber') && !kinds.includes('front')) return null;
   const renum = { width: o.width, mode: isBanaOpts(o) ? 'bana' : 'ukaaf', suppressHeader: o.suppressHeader, pageHeaders: o.pageHeaders };
-  let t = startAt, n = 0;
-  const bodyNumber = [];
+  let t = startAt, n = 0, f = 0;
+  const bodyNumber = [], frontNumber = [];
   const out = pages.map((pg, p) => {
-    if (kinds[p] === 'transcriber') { t++; bodyNumber.push(null); return renumberPageSeries(pg, p + 1, 'transcriber', t, renum); }
-    n++; bodyNumber.push(n);
+    if (kinds[p] === 'transcriber') { t++; bodyNumber.push(null); frontNumber.push(null); return renumberPageSeries(pg, p + 1, 'transcriber', t, renum); }
+    if (kinds[p] === 'front') { f++; bodyNumber.push(null); frontNumber.push(f); return renumberPageSeries(pg, p + 1, 'front', f, renum); }
+    n++; bodyNumber.push(n); frontNumber.push(null);
     return renumberPageSeries(pg, p + 1, 'body', n, renum);
   });
-  return { pages: out, kinds, bodyNumber };
+  return { pages: out, kinds, bodyNumber, frontNumber };
+}
+// The front-matter pages renumbered to follow the contents' own `offset` p-pages (WL7 / A10).
+function shiftFrontPages(tSeries, offset, o) {
+  if (!tSeries || !offset || !tSeries.kinds.includes('front')) return;
+  const before = o._tocFrontBefore || 0;                     // WL7: the front pages before the contents' place keep their numbers
+  const renum = { width: o.width, mode: isBanaOpts(o) ? 'bana' : 'ukaaf', suppressHeader: o.suppressHeader, pageHeaders: o.pageHeaders, fromSeries: 'front' };
+  tSeries.pages = tSeries.pages.map((pg, p) => (tSeries.frontNumber[p] > before ? renumberPageSeries(pg, tSeries.frontNumber[p], 'front', tSeries.frontNumber[p] + offset, renum) : pg));
+  tSeries.frontNumber = tSeries.frontNumber.map((n) => (n > before ? n + offset : n));
+}
+// The contents with front-matter headings at their p numbers, which follow the contents' own pages: built until its page count settles.
+function buildTocWithFront(headings, o) {
+  if (!headings.some((h) => h.page && typeof h.page === 'object')) return buildToc(headings, o);
+  const own = o.tocPageSeries === 'transcriber';
+  let k = 0, pages = buildToc(headings, { ...o, _tocFrontOffset: 0 });
+  for (let n = 0; n < 4 && !own && pages.length !== k; n++) { k = pages.length; pages = buildToc(headings, { ...o, _tocFrontOffset: k }); }
+  return pages;
 }
 
 // UK-9 follow-up (this brief): shift already-numbered UKAAF 'body' pages by a fixed offset so the body's
@@ -9237,6 +9548,7 @@ function pushWarning(o, kind, message, extra) {
 // claim pages 1-2, so the body continues from 3 - the same shift shiftUkBodyPages applies to the pages themselves at the end).
 // tocPageMap used to leave the offset out, so a manual contents sent a reader to the Title Page.
 function headingBraillePage(line, pageOf, tSeries, ukTitleOffset) {
+  if (tSeries && tSeries.frontNumber && tSeries.frontNumber[pageOf(line)]) return { front: tSeries.frontNumber[pageOf(line)] };   // WL7: a p page
   return (tSeries ? (tSeries.bodyNumber[pageOf(line)] || 1) : pageOf(line) + 1) + (ukTitleOffset || 0);
 }
 
@@ -9286,7 +9598,7 @@ function buildDocPages(doc, o) {
   preassignIconSymbols(Array.isArray(doc?.blocks) ? doc.blocks : [], o);   // ICON-1: symbol slots assigned in document order before the Special Symbols page is resolved below
   o.width = Math.max(10, Math.min(60, Number(o.width) || 38));
   o.depth = Math.max(10, Math.min(45, Number(o.depth) || 25));
-  const blocks0 = applyPoemMethods(resolveWordLists(resolvePageNumbers(combineEmptyPrintPages(resolveTitlePage(resolveSymPages(Array.isArray(doc?.blocks) ? doc.blocks : [], o), doc, o), o))), o);   // F-45/F-46: implied and blank-page print numbers (1.11.8d: blank and picture-only pages combined); F-227: word list moved before its exercise; K29: title page fields + sort-first (design §4)
+  const blocks0 = applyAcronyms(applyNemethLists(applyPoemMethods(resolveWordLists(resolvePageNumbers(combineEmptyPrintPages(placeBookContents(resolveTitlePage(resolveSymPages(Array.isArray(doc?.blocks) ? doc.blocks : [], o), doc, o), o), o))), o), o), o);   // X8: the acronym list (uncontracted); WL5: Nemeth kept on through a marked list   // F-45/F-46: implied and blank-page print numbers (1.11.8d: blank and picture-only pages combined); F-227: word list moved before its exercise; K29: title page fields + sort-first (design §4)
   const en = planEndnoteSection(blocks0, o);               // IMP-W3: the end-of-book endnote section (null when there is none)
   const blocks = en ? en.blocks : blocks0;
   const enSet = en ? new Set(en.moved) : null;
@@ -9503,6 +9815,7 @@ function buildDocPages(doc, o) {
   if (en && isBana && hasPrintPages && !hideHeader) clearEndnotePrintPages(bodyPages, content, contentBlock, pagePlan, en, asm, o);   // IMP-W3: BANA 16.9.3d
   applyGuideWords(bodyPages, content, contentBlock, blocks, pagePlan, o, doc);   // K12 / BANA 21.3.2: guide words on line 25 (no line counts change)
   const tSeries = applyTranscriberPageSeries(bodyPages, content, contentBlock, blocks, pagePlan, o, hasTP ? 1 : 0);   // BANA 2.2.1b (null for ordinary books); K29: t1 reserved for the standalone title page
+  o._tocFrontBefore = frontPagesBeforeContents(tSeries, pagePlan, content, contentBlock, o);   // WL7: the contents' place among the front pages
   let tocPages = [];
   if (o.toc && headings.length) {
     // The page each heading's text is really on: its first nonblank line (a heading carried to the next page by breakPage
@@ -9515,8 +9828,9 @@ function buildDocPages(doc, o) {
       h.line = Math.max(0, line);
       h.page = headingBraillePage(h.line, pageOf, tSeries, ukTitleOffset);   // UK-9 follow-up: the TOC cites the body's own (now possibly shifted) page numbers
     }
-    tocPages = buildToc(headings, o);
+    tocPages = buildTocWithFront(headings, o);
   }
+  if (tSeries) shiftFrontPages(tSeries, o.tocPageSeries === 'transcriber' ? 0 : tocPages.length, o);   // WL7: front matter after the contents' p pages
   const titlePagePages = hasTP ? buildStandaloneTitlePage(blocks, o, tSeries ? tSeries.kinds : null, tocPages, content, contentBlock, tSeries ? tSeries.pages.length : bodyPages.length) : null;   // K29 Stage 1b — null for every document without a titlepage block; UK-9: an array of 1+ standalone pages
   return { empty: false, content, contentBlock, contentCells, headings, tocPages, bodyPages: tSeries ? tSeries.pages : bodyPages, pageKinds: tSeries ? tSeries.kinds : null, hasPrintPages, hasTitle, perPage, pagePlan, blocks, opts: o, alphaMerged: bodyPages.alphaMerged, titlePagePages, ukTitleOffset, bodyNumber: tSeries ? tSeries.bodyNumber : null, endnotes: en ? { headIdx: en.headIdx, moved: en.moved } : null };
 }
@@ -9565,7 +9879,7 @@ async function buildDocPagesAsync(doc, o) {
   preassignIconSymbols(Array.isArray(doc?.blocks) ? doc.blocks : [], o);   // ICON-1: symbol slots assigned in document order before the Special Symbols page is resolved below
   o.width = Math.max(10, Math.min(60, Number(o.width) || 38));
   o.depth = Math.max(10, Math.min(45, Number(o.depth) || 25));
-  const blocks0 = applyPoemMethods(resolveWordLists(resolvePageNumbers(combineEmptyPrintPages(resolveTitlePage(resolveSymPages(Array.isArray(doc?.blocks) ? doc.blocks : [], o), doc, o), o))), o);   // F-45/F-46: implied and blank-page print numbers (1.11.8d: blank and picture-only pages combined); F-227: word list moved before its exercise; K29: title page fields + sort-first (design §4)
+  const blocks0 = applyAcronyms(applyNemethLists(applyPoemMethods(resolveWordLists(resolvePageNumbers(combineEmptyPrintPages(placeBookContents(resolveTitlePage(resolveSymPages(Array.isArray(doc?.blocks) ? doc.blocks : [], o), doc, o), o), o))), o), o), o);   // X8: the acronym list (uncontracted); WL5: Nemeth kept on through a marked list   // F-45/F-46: implied and blank-page print numbers (1.11.8d: blank and picture-only pages combined); F-227: word list moved before its exercise; K29: title page fields + sort-first (design §4)
   const en = planEndnoteSection(blocks0, o);               // IMP-W3: the end-of-book endnote section (null when there is none)
   const blocks = en ? en.blocks : blocks0;
   const enSet = en ? new Set(en.moved) : null;
@@ -9781,6 +10095,7 @@ async function buildDocPagesAsync(doc, o) {
   if (en && isBana && hasPrintPages && !hideHeader) clearEndnotePrintPages(bodyPages, content, contentBlock, pagePlan, en, asm, o);   // IMP-W3: BANA 16.9.3d
   applyGuideWords(bodyPages, content, contentBlock, blocks, pagePlan, o, doc);   // K12 / BANA 21.3.2: guide words on line 25 (no line counts change)
   const tSeries = applyTranscriberPageSeries(bodyPages, content, contentBlock, blocks, pagePlan, o, hasTP ? 1 : 0);   // BANA 2.2.1b (null for ordinary books); K29: t1 reserved for the standalone title page
+  o._tocFrontBefore = frontPagesBeforeContents(tSeries, pagePlan, content, contentBlock, o);   // WL7: the contents' place among the front pages
   let tocPages = [];
   if (o.toc && headings.length) {
     // The page each heading's text is really on: its first nonblank line (a heading carried to the next page by breakPage
@@ -9793,8 +10108,9 @@ async function buildDocPagesAsync(doc, o) {
       h.line = Math.max(0, line);
       h.page = headingBraillePage(h.line, pageOf, tSeries, ukTitleOffset);   // UK-9 follow-up: the TOC cites the body's own (now possibly shifted) page numbers
     }
-    tocPages = buildToc(headings, o);
+    tocPages = buildTocWithFront(headings, o);
   }
+  if (tSeries) shiftFrontPages(tSeries, o.tocPageSeries === 'transcriber' ? 0 : tocPages.length, o);   // WL7: front matter after the contents' p pages
   const titlePagePages = hasTP ? buildStandaloneTitlePage(blocks, o, tSeries ? tSeries.kinds : null, tocPages, content, contentBlock, tSeries ? tSeries.pages.length : bodyPages.length) : null;   // K29 Stage 1b — null for every document without a titlepage block; UK-9: an array of 1+ standalone pages
   return { empty: false, content, contentBlock, contentCells, headings, tocPages, bodyPages: tSeries ? tSeries.pages : bodyPages, pageKinds: tSeries ? tSeries.kinds : null, hasPrintPages, hasTitle, perPage, pagePlan, blocks, opts: o, alphaMerged: bodyPages.alphaMerged, titlePagePages, ukTitleOffset, bodyNumber: tSeries ? tSeries.bodyNumber : null, endnotes: en ? { headIdx: en.headIdx, moved: en.moved } : null };
 }
@@ -9866,15 +10182,41 @@ function reservedGraphicPageNumbers(b) {
   return list.map(({ blockIndex, planIndex }) => ({ blockIndex, page: headingBraillePage(b.pagePlan[planIndex].start, pageOf, tSeries, b.ukTitleOffset) }));
 }
 
+// WL7 (Paul, 4 Dec 2026; built 5 Dec): BANA 2.2.1 puts the transcriber-generated pages first - title page, Special Symbols page,
+// Transcriber's Notes page - and 2.7.1 the print front matter, the contents among it (2.10), after them. The Special Symbols and
+// Transcriber's Notes pages are the first pages of the body (their t numbers already right); with a contents (p numbers) they now go
+// before it. UKAAF (its own order, B004) and a contents numbered in the t series (o.tocPageSeries 'transcriber') are unchanged.
+function leadingTranscriberPages(b) {
+  const o = b && b.opts;
+  if (!o || !isBanaOpts(o) || o.tocPageSeries === 'transcriber' || !b.tocPages || !b.tocPages.length || !Array.isArray(b.pageKinds)) return 0;
+  let k = 0;
+  while (k < b.pageKinds.length && b.pageKinds[k] === 'transcriber') k++;
+  return k;
+}
+// Where the contents goes among the body's pages: after the leading t-pages and, when it takes the place of the book's own contents (WL7), after
+// the front pages before that place.
+function tocInsertIndex(b) {
+  const o = b && b.opts;
+  if (!o || !b.tocPages || !b.tocPages.length || !Array.isArray(b.pageKinds)) return 0;
+  let k = leadingTranscriberPages(b);
+  let fronts = (isBanaOpts(o) && o.tocPageSeries !== 'transcriber' && o._tocFrontBefore) || 0;
+  while (fronts > 0 && k < b.pageKinds.length && b.pageKinds[k] === 'front') { k++; fronts--; }
+  return k;
+}
+function orderedSinglePages(b, finalBodyPages) {
+  const k = tocInsertIndex(b);
+  return [...(b.titlePagePages || []), ...finalBodyPages.slice(0, k), ...b.tocPages, ...finalBodyPages.slice(k)];
+}
+
 function formatDocument(doc, o) {
   const b = buildDocPagesFull(doc, o);
   if (b.empty) return '';
   if (b.opts && b.opts.untranslatable) o.untranslatable = b.opts.untranslatable;   // F-213: the distinct untranslatable print characters, for a Special Symbols page / warning
   o.warnings = (b.opts && b.opts._warnings) || [];   // transcription-warnings channel (Fable review #5) — never affects the braille above
-  if (o.trace) { const t = traceRows(b.content, b.contentBlock, b.contentCells, b.tocPages, b.opts, b.hasPrintPages, b.hasTitle, b.alphaMerged); o.trace.rows = t.rows; o.trace.rowCells = t.rowCells; }
+  if (o.trace) { const t = traceRows(b.content, b.contentBlock, b.contentCells, b.tocPages, b.opts, b.hasPrintPages, b.hasTitle, b.alphaMerged, tocInsertIndex(b)); o.trace.rows = t.rows; o.trace.rowCells = t.rowCells; }
   if (o.trace && typeof o.trace === 'object') o.trace.graphicPages = reservedGraphicPageNumbers(b);   // R23: the braille page left for each swell-paper graphic
   const finalBodyPages = shiftUkBodyPages(b.bodyPages, b.pageKinds, b.ukTitleOffset, b.opts);   // UK-9 follow-up: continuous Arabic numbering after a UKAAF title page (+ notice) — see shiftUkBodyPages' own comment
-  return toBRF([...(b.titlePagePages || []), ...b.tocPages, ...finalBodyPages]);   // K29 Stage 1b: the title page (when present) is rendered standalone, outside b.bodyPages — see buildStandaloneTitlePage; UK-9: possibly 2 pages
+  return toBRF(orderedSinglePages(b, finalBodyPages));   // WL7: BANA's t-pages before the contents; K29 Stage 1b: the title page (when present) is rendered standalone, outside b.bodyPages — see buildStandaloneTitlePage; UK-9: possibly 2 pages
 }
 
 async function formatDocumentAsync(doc, o) {
@@ -9882,10 +10224,10 @@ async function formatDocumentAsync(doc, o) {
   if (b.empty) return '';
   if (b.opts && b.opts.untranslatable) o.untranslatable = b.opts.untranslatable;   // F-213: the distinct untranslatable print characters, for a Special Symbols page / warning
   o.warnings = (b.opts && b.opts._warnings) || [];   // transcription-warnings channel (Fable review #5) — never affects the braille above
-  if (o.trace) { const t = traceRows(b.content, b.contentBlock, b.contentCells, b.tocPages, b.opts, b.hasPrintPages, b.hasTitle, b.alphaMerged); o.trace.rows = t.rows; o.trace.rowCells = t.rowCells; }
+  if (o.trace) { const t = traceRows(b.content, b.contentBlock, b.contentCells, b.tocPages, b.opts, b.hasPrintPages, b.hasTitle, b.alphaMerged, tocInsertIndex(b)); o.trace.rows = t.rows; o.trace.rowCells = t.rowCells; }
   if (o.trace && typeof o.trace === 'object') o.trace.graphicPages = reservedGraphicPageNumbers(b);   // R23: the braille page left for each swell-paper graphic
   const finalBodyPages = shiftUkBodyPages(b.bodyPages, b.pageKinds, b.ukTitleOffset, b.opts);   // UK-9 follow-up
-  return toBRF([...(b.titlePagePages || []), ...b.tocPages, ...finalBodyPages]);
+  return toBRF(orderedSinglePages(b, finalBodyPages));   // WL7
 }
 
 // Print a braille page with a centered title, a volume number, and border rows
@@ -10203,6 +10545,49 @@ function renderEndnoteVolumeSection(b, doc, o, noteIdx, isLast, firstNumber, ren
 // rendered standalone (assembleTitlePage, the same function buildStandaloneTitlePage itself calls) rather
 // than reusing `b.titlePagePages`, so all volumes go through one code path. TP-5: a document with NO
 // titlepage block is completely unchanged (hasTP false keeps the original volumeTitlePage bolt-on).
+// A10 (BANA 2.10.9, 2.10.10): a multi-volume book's contents, volume by volume. Braille pages start again at 1 in each volume, so an entry
+// cites its heading's page in its own volume. Volume 1 has the whole contents, "Volume 1" centred under the heading and each later volume's
+// entries after a blank line and its own centred identifier (in transcriber's note indicators); each later volume has only its own entries,
+// and when it begins in the middle of a chapter, the heading it begins in (and the headings above it) first, the last marked "(cont.)", at the
+// volume's first page. BANA only; null (the contents as before, in volume 1) for UKAAF, a contents in the t series, or a book with print
+// front matter (its p-numbered pages are left as they are).
+function volumeContents(b, volOrig, o) {
+  if (!isBanaOpts(o) || !o.toc || o.tocPageSeries === 'transcriber' || !Array.isArray(b.headings) || !b.headings.length || volOrig.length < 2) return null;
+  if (Array.isArray(b.pageKinds) && b.pageKinds.includes('front')) return null;
+  const { pageOf, range } = planPages(b.pagePlan, b.content.length);
+  const where = new Map();                                   // original page -> [volume, its page number in that volume]
+  volOrig.forEach((list, v) => list.forEach((orig, k) => { if (!where.has(orig)) where.set(orig, [v, k + 1]); }));
+  const heads = b.headings.map((h) => { const at = where.get(pageOf(h.line)); return at ? { ...h, vol: at[0], page: at[1] } : null; }).filter(Boolean);
+  if (!heads.length) return null;
+  const isHeadingLine = (p) => {                              // does the volume's first page begin with a heading?
+    const [from, to] = range(p);
+    for (let i = from; i < to; i++) if (b.content[i] !== '' && b.contentBlock[i] >= 0) return b.blocks[b.contentBlock[i]] && b.blocks[b.contentBlock[i]].type === 'heading';
+    return true;
+  };
+  const volLabel = (v) => `Volume ${v + 1}`;
+  const all = [{ volumeDivider: volLabel(0), first: true }];
+  volOrig.forEach((_, v) => {
+    const mine = heads.filter((h) => h.vol === v);
+    if (v > 0 && mine.length) all.push({ volumeDivider: volLabel(v) });
+    all.push(...mine);
+  });
+  const out = [buildToc(all, o)];
+  for (let v = 1; v < volOrig.length; v++) {
+    const mine = heads.filter((h) => h.vol === v);
+    const lead = [];
+    if (volOrig[v].length && !isHeadingLine(volOrig[v][0])) {
+      const before = heads.filter((h) => h.vol < v);
+      const last = before[before.length - 1];
+      if (last) {
+        const chain = [last];                                 // the headings above it: the last of each higher level before it
+        for (let lvl = (last.level || 1) - 1; lvl >= 1; lvl--) { const up = [...before].reverse().find((h) => (h.level || 1) === lvl); if (up) chain.unshift(up); }
+        chain.forEach((h, i) => lead.push({ ...h, page: 1, cont: i === chain.length - 1 }));
+      }
+    }
+    out.push(lead.length || mine.length ? buildToc([...lead, ...mine], o) : []);
+  }
+  return out;
+}
 function formatVolumesFromBuild(b, doc, o, title) {
   if (b.empty) return [{ volume: 1, of: 1, brf: '', spineLabel: `${title} - VOL 1/1` }];
   const hasTP = Array.isArray(doc?.blocks) && doc.blocks.some((bl) => bl && typeof bl === 'object' && bl.type === 'titlepage');
@@ -10210,7 +10595,7 @@ function formatVolumesFromBuild(b, doc, o, title) {
   if (!maxV || (b.pageKinds ? b.pageKinds.filter((k) => k === 'body').length : b.bodyPages.length) <= maxV) {
     const finalBodyPages = shiftUkBodyPages(b.bodyPages, b.pageKinds, b.ukTitleOffset, o);   // UK-9 follow-up: continuous Arabic numbering after a UKAAF title page (+ notice)
     if (o.trace && typeof o.trace === 'object') o.trace.graphicPages = reservedGraphicPageNumbers(b).map((g) => ({ ...g, volume: 1, of: 1 }));   // cleanup batch item 4
-    const pages = [...(b.titlePagePages || []), ...b.tocPages, ...finalBodyPages];
+    const pages = orderedSinglePages(b, finalBodyPages);   // WL7: BANA's t-pages before the contents
     return [{ volume: 1, of: 1, brf: toBRF(o.endOfVolume ? addEndOfVolume(pages, 1, 1, o, b) : pages), spineLabel: `${title} - VOL 1/1` }];
   }
   const renum = { width: o.width, mode: (o.standard === 'bana' || o.mode === 'bana') ? 'bana' : 'ukaaf', suppressHeader: o.suppressHeader, pageHeaders: o.pageHeaders };
@@ -10289,7 +10674,7 @@ function formatVolumesFromBuild(b, doc, o, title) {
       const vol = idx + 1;
       const tCount = vol === 1 ? tCountVol1 : 1;
       const pCount = vol === 1 ? b.tocPages.length : 0;
-      const braillePages = tpBraillePagesRange(tCount, pCount, chunk.length);
+      const braillePages = tpBraillePagesRange(0, 0, tCount + 1 + pCount + chunk.length);   // A82: UKAAF one Arabic run (title page, notice, the rest)
       const printPages = tpPrintPageRangeFromPages(chunk);
       const tpFields = { ...titlePageFieldsFrom(doc), volume: vol, volumeOf: of, volumeLabel: `Volume ${vol}`, braillePages, printPages };
       // UK-9 follow-up: assembleTitleAndNotice (not a bare assembleTitlePage call) — every volume gets its
@@ -10321,6 +10706,9 @@ function formatVolumesFromBuild(b, doc, o, title) {
   // (matches splitTranscriberPages' own +1 shift for the UKAAF/legacy path above, and the pre-existing
   // 'Multi-volume' expectation in transcriber_pages_tn.test.mjs).
   const startAt = 1;
+  const volTocFronts = (o.tocPageSeries !== 'transcriber' && o._tocFrontBefore) || 0;   // WL7: volume 1's contents after the front pages before its place
+  const volToc = volumeContents(b, volOrig, o);   // A10: each volume's own contents (null: volume 1 has the contents as before)
+  const tocOf = (idx) => (volToc ? volToc[idx] || [] : (idx === 0 ? b.tocPages : []));
   const matterPagesFor = (idx) => {
     const pieces = [];
     if (symTemplate) {
@@ -10344,7 +10732,7 @@ function formatVolumesFromBuild(b, doc, o, title) {
       return {
         volume: idx + 1, of,
         spineLabel: `${title} - VOL ${idx + 1}/${of}`,
-        brf: toBRF([volumeTitlePage(idx + 1, of, title, o), ...matterPages, ...(idx === 0 ? b.tocPages : []), ...addEndOfVolume(chunk, idx + 1, of, o, b)]),
+        brf: toBRF([volumeTitlePage(idx + 1, of, title, o), ...matterPages, ...(!(idx === 0 && volTocFronts) ? tocOf(idx) : []), ...addEndOfVolume(idx === 0 && volTocFronts ? [...chunk.slice(0, volTocFronts), ...b.tocPages, ...chunk.slice(volTocFronts)] : chunk, idx + 1, of, o, b)]),
       };
     });
   }
@@ -10352,7 +10740,7 @@ function formatVolumesFromBuild(b, doc, o, title) {
     const vol = idx + 1;
     const matterPages = renderTranscriberMatterPages(matterPagesFor(idx), o, doc, startAt).pages;
     const tCount = matterPages.length + 1;   // +1: the volume's own title page
-    const pCount = vol === 1 ? b.tocPages.length : 0;
+    const pCount = tocOf(idx).length;   // A10: this volume's own contents pages
     const braillePages = tpBraillePagesRange(tCount, pCount, chunk.length);
     const printPages = tpPrintPageRangeFromPages(chunk);
     const tpFields = { ...titlePageFieldsFrom(doc), volume: vol, volumeOf: of, volumeLabel: `Volume ${vol}`, braillePages, printPages };
@@ -10360,7 +10748,7 @@ function formatVolumesFromBuild(b, doc, o, title) {
     return {
       volume: vol, of,
       spineLabel: `${title} - VOL ${vol}/${of}`,
-      brf: toBRF([tpPage, ...matterPages, ...(vol === 1 ? b.tocPages : []), ...addEndOfVolume(chunk, vol, of, o, b)]),
+      brf: toBRF([tpPage, ...matterPages, ...(!(vol === 1 && volTocFronts) ? tocOf(idx) : []), ...addEndOfVolume(vol === 1 && volTocFronts ? [...chunk.slice(0, volTocFronts), ...b.tocPages, ...chunk.slice(volTocFronts)] : chunk, vol, of, o, b)]),
     };
   });
 }
@@ -10380,10 +10768,12 @@ async function formatVolumesAsync(doc, o) {
 
 // Reconstruct assemble()'s per-page row layout to label each output row with its
 // source block. Must mirror assemble() + buildToc() exactly.
-function traceRows(content, contentBlock, contentCells, tocPages, o, hasPrintPages = false, hasTitle = false, alphaMerged = null) {
+function traceRows(content, contentBlock, contentCells, tocPages, o, hasPrintPages = false, hasTitle = false, alphaMerged = null, tocAfterPages = 0) {
   const rows = [], rowCells = [];
   const push = (b, c) => { rows.push(b); rowCells.push(c); };
-  for (const page of tocPages) for (let i = 0; i < page.length; i++) push(-1, null);
+  let tocDone = false;
+  const pushToc = () => { if (tocDone) return; tocDone = true; for (const page of tocPages) for (let i = 0; i < page.length; i++) push(-1, null); };
+  if (!tocAfterPages) pushToc();   // WL7: else after the first `tocAfterPages` pages (BANA's t-pages), as the braille has them
   const hideHeader = o.suppressHeader || o.pageHeaders === false;
   const isBana = (o.standard === 'bana' || o.mode === 'bana');
   const hasFurniture = hasPrintPages || hasTitle;
@@ -10392,6 +10782,7 @@ function traceRows(content, contentBlock, contentCells, tocPages, o, hasPrintPag
   let lineIdx = 0, pageIdx = -1;
   while (lineIdx < content.length) {
     pageIdx++;
+    if (pageIdx === tocAfterPages) pushToc();
     if (hideHeader) {
       const chunk = content.slice(lineIdx, lineIdx + perPage);
       for (let k = 0; k < chunk.length; k++) push(contentBlock[lineIdx + k], contentCells[lineIdx + k]);
@@ -10422,6 +10813,7 @@ function traceRows(content, contentBlock, contentCells, tocPages, o, hasPrintPag
       lineIdx += perPage;
     }
   }
+  pushToc();
   return { rows, rowCells };
 }
 
@@ -10590,8 +10982,11 @@ const BULLET_GLYPH_NAME = Object.fromEntries(Object.entries(BULLET_NAMES).map(([
 const TRANS_TF_WORD_BRL = { 1: '@#1', 2: '^#1', 3: '_#1', 4: '"#1', 5: '.#1' };
 const TRANS_TF_ORDINAL = { 1: 'First', 2: 'Second', 3: 'Third', 4: 'Fourth', 5: 'Fifth' };
 // PROVISIONAL wording (no transcriber-approved text yet, like SYMBOL_MEANINGS above).
-function transTfDescription(n, strike) {
-  return strike ? `${TRANS_TF_ORDINAL[n]} transcriber-defined typeform: crossed-out text` : `${TRANS_TF_ORDINAL[n]} transcriber-defined typeform`;
+// WL4: a slot the transcriber has named (Settings > This document, `o.ttf3Meaning`..`o.ttf5Meaning`) is listed with that meaning.
+function transTfDescription(n, strike, o = null) {
+  if (strike) return `${TRANS_TF_ORDINAL[n]} transcriber-defined typeform: crossed-out text`;
+  const named = o && typeof o[`ttf${n}Meaning`] === 'string' ? o[`ttf${n}Meaning`].trim() : '';
+  return named ? `${TRANS_TF_ORDINAL[n]} transcriber-defined typeform: ${named}` : `${TRANS_TF_ORDINAL[n]} transcriber-defined typeform`;
 }
 const HYPERLINK_TF_DESCRIPTION = `${TRANS_TF_ORDINAL[1]} transcriber-defined typeform: hyperlink`;   // F-233 / BANA Sample 6-15
 
@@ -10716,6 +11111,40 @@ function collectExhaustiveSymbols(blocks, o, add) {
     }
   }
 }
+// WL5: "These indicators should be listed on the Special Symbols page in braille order. The Nemeth Code terminator and single-word switch
+// indicator are Nemeth symbols. Following the definition of both of these symbols, insert this phrase: (Nemeth Code symbol)." (BANA,
+// Guidance for Transcription Using the Nemeth Code within UEB Contexts, rev. April 2018.) Listed when the maths is Nemeth (o.mathCode, or
+// BANA by default as web/settings.mjs effectiveMathCode) and the document has an equation; the single-word switch only where a single word
+// stands between two equations (nemethPlan's rule 4).
+function collectNemethSwitches(blocks, o, add) {
+  const nemeth = o && (o.mathCode === 'nemeth' || (o.mathCode == null && o.mode === 'bana'));
+  if (!nemeth) return;
+  let anyMath = false, bridge = false;
+  const segsOf = (n) => (Array.isArray(n.segments) ? n.segments : []);
+  const walk = (list, depth) => {
+    if (!Array.isArray(list) || depth > 12) return;
+    for (const n of list) {
+      if (Array.isArray(n)) { walk(n, depth + 1); continue; }
+      if (!n || typeof n !== 'object') continue;
+      if (n.type === 'math') anyMath = true;
+      const segs = segsOf(n).filter(Boolean);
+      segs.forEach((g, i) => {
+        if (g.type === 'math') anyMath = true;
+        else if (g.type === 'text' || g.type == null) {
+          const m = i > 0 && i < segs.length - 1 && segs[i - 1].type === 'math' && segs[i + 1].type === 'math' ? NEMETH_BRIDGE_RE.exec(String(g.text ?? '')) : null;
+          if (m && m[2]) bridge = true;
+        }
+      });
+      if (Array.isArray(n.items)) n.items.forEach((it) => it && walk([it], depth + 1));
+      for (const key of ['blocks', 'entries', 'paragraphs', 'rows', 'cells', 'header']) if (Array.isArray(n[key])) walk(n[key], depth + 1);
+    }
+  };
+  walk(blocks, 0);
+  if (!anyMath) return;
+  add({ print: '', braille: '_%', kind: 'indicator', description: 'Opening Nemeth Code indicator', firstUse: [] });
+  add({ print: '', braille: '_:', kind: 'indicator', description: 'Nemeth Code terminator (Nemeth Code symbol)', firstUse: [] });
+  if (bridge) add({ print: '', braille: SINGLE_WORD_SWITCH, kind: 'indicator', description: 'Single-word switch indicator (Nemeth Code symbol)', firstUse: [] });
+}
 // collectSpecialSymbols(blocks, o) -> [{ print, braille, kind: 'bullet'|'literal'|'typeform'|'exhaustive', name?, level?, firstUse: [index path] }]
 // Bullet glyphs the formatter knows (BULLET_BRAILLE, primary bullet _4 excluded, §8.6.2b), literal-cell
 // segments { type:'brl' } (transcriber-defined symbols etc.), the hyperlink indicator (`seg.hyperlink`,
@@ -10737,7 +11166,7 @@ function collectSpecialSymbols(blocks, o) {
           add({ print: '', braille: TRANS_TF_WORD_BRL[2], kind: 'typeform', description: transTfDescription(2, true), firstUse: path });
         } else {
           const m = /trans([1-5])$/.exec(sg.transcriberTypeform);
-          if (m) { const n = Number(m[1]); add({ print: '', braille: TRANS_TF_WORD_BRL[n], kind: 'typeform', description: transTfDescription(n, false), firstUse: path }); }
+          if (m) { const n = Number(m[1]); add({ print: '', braille: TRANS_TF_WORD_BRL[n], kind: 'typeform', description: transTfDescription(n, false, o), firstUse: path }); }
         }
       }
     });
@@ -10769,6 +11198,7 @@ function collectSpecialSymbols(blocks, o) {
   };
   walk(blocks, [], 0);
   collectForeignSigns(blocks, o, add);   // K16: foreign alphabet signs (BANA 21.6.3c, Appendix G; foreignText only)
+  collectNemethSwitches(blocks, o, add);   // WL5: the Nemeth switch indicators the document uses (BANA Nemeth-in-UEB guidance)
   collectIconSymbols(blocks, o, add);   // ICON-1: icons (assigned by preassignIconSymbols/replaceUndefinedChar) this BLOCKS subset actually uses
   if (o?.exhaustiveSymbols === true) collectExhaustiveSymbols(blocks, o, add);   // K13: opt-in, everything above is still what BANA requires
   return [...found.values()].sort((a, b) => (brailleOrderKey(a.braille) < brailleOrderKey(b.braille) ? -1 : brailleOrderKey(a.braille) > brailleOrderKey(b.braille) ? 1 : 0));

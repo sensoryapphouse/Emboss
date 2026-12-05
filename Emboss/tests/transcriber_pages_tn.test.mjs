@@ -111,11 +111,13 @@ test('Stage 3: the generated contents page cites the body page number, not the p
   assert.match(toc.find((l) => /CHAPTER ONE/.test(l)), /#A$/);
 });
 
-test('Stage 3: UKAAF puts the t number at the end of line 1; suppressed page furniture: no number', () => {
+// A82 (5 Dec 2026): UKAAF has no t series (B004 7: every braille page in one Arabic series; UK-9), so its Note to Braille Edition page is page 1
+// at the end of line 1 and the body follows at 2 (this test expected T#A then #A before A82).
+test('Stage 3: UKAAF numbers the notes page in its one Arabic series at the end of line 1; suppressed page furniture: no number', () => {
   const doc = { title: null, blocks: [tn(), para('Body.')] };
   const u = pagesOf(formatDocument(doc, ukaaf));
-  assert.match(u[0][0], /T#A$/);
-  assert.match(u[1][0], / #A$/);
+  assert.match(u[0][0], / #A$/);
+  assert.match(u[1][0], / #B$/);
   const bare = pagesOf(formatDocument(doc, { ...bana, suppressHeader: true }));
   assert.ok(!bare.flat().some((l) => /T#/.test(l)));
 });

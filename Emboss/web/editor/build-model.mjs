@@ -23,6 +23,7 @@
 import * as louis from '/engine/louis-browser.mjs';
 import { htmlNamedCharsToText, repairMathLiveScripts, prepareLatexForMathLive, texToPresentationMathML } from '/input/omml.mjs';
 import { normalizePrint, sixkeyForText } from '/input/sixkey-runs.mjs';
+import { commentIdsOfStyle, rangesThroughCollapse } from '/format/comment-marks.mjs';   // X7: proofreader comments
 import { applyGraphicOptions, markGraphicOptions } from '/format/tactile-svg.mjs';
 import { isBulletMarker } from '/input/nimas-export.mjs';
 import { $getRoot, $isHeadingNode, $isListNode, DecoratorNode, ParagraphNode } from '/web/editor/vendor-lexical.mjs';
@@ -71,7 +72,7 @@ const hasHyperlink = (n) => typeof n.getStyle === 'function' && /--bana-hyperlin
 // hyperlink above — they ride a CSS custom property in the node's own Lexical style,
 // independent of the format bitmask.
 const TRANSCRIBER_TF_STYLE_RE = /--bana-ttf\s*:\s*([a-z0-9-]+)/;
-const transcriberTfOf = (n) => { const m = typeof n.getStyle === 'function' && TRANSCRIBER_TF_STYLE_RE.exec(n.getStyle() || ''); return m ? m[1] : null; };
+export const transcriberTfOf = (n) => { const m = typeof n.getStyle === 'function' && TRANSCRIBER_TF_STYLE_RE.exec(n.getStyle() || ''); return m ? m[1] : null; };
 export const transcriberTfStyle = (ttf) => (ttf ? `--bana-ttf: ${ttf};` : '');
 // A foreign-language run (seg.lang, a BCP-47 primary subtag — input/lang.mjs) rides the same channel, its own custom
 // property, so it survives typing, undo and save. No control sets it yet; it arrives from an imported document.
@@ -213,13 +214,26 @@ export function createBuildModel({
   $symNodeEntries, $titlePageSegments, UNEDITABLE_MATH_LATEX, NO_MARKER, scriptMarked, flushPendingDocTitle,
   fmtOf, fmtToBlock, FMT_PARA_KEYS, FMT_CODE_KEYS, FMT_PAGENUM_KEYS, FMT_PBB_KEYS, FMT_TABLE_KEYS, FMT_HEADING_KEYS, FMT_ITEM_KEYS, FMT_LIST_KEYS,
   listItemsForPlan, listGroups, planListMarkers, isItemContLi, pendingAltDrafts,
+  getComments = null,   // X7: () => the document's proofreader comments ([{ id, text, author, date, done }], web/editor/comments.mjs)
 }) {
   // Used for BOTH paragraphs and list items so emphasis + inline maths survive in lists
   // too (previously list items were flattened to plain text, dropping both).
   function nodeToRuns(node, opts = {}) {
     const runs = [];
     let hasEmph = false, hasMath = false;
+    // X7 (Paul, 5 Dec 2026): proofreader comments ride each run's style (--emboss-comment, format/comment-marks.mjs). They never change the
+    // runs (so never the braille): only where each starts and ends is noted, as offsets in the runs' text (commentRanges).
+    const commentRanges = [];
+    const openComments = new Map();
+    const runsTextLength = () => runs.reduce((n, r) => n + (typeof r.text === 'string' ? r.text.length : 0), 0);
+    const syncComments = (ids) => {
+      if (!ids.length && !openComments.size) return;
+      const at = runsTextLength();
+      for (const [id, start] of openComments) if (!ids.includes(id)) { if (at > start) commentRanges.push({ id, start, end: at }); openComments.delete(id); }
+      for (const id of ids) if (!openComments.has(id)) openComments.set(id, at);
+    };
     for (const child of node.getChildren()) {
+      syncComments(typeof child.getStyle === 'function' ? commentIdsOfStyle(child.getStyle()) : []);
       if ($isMathNode(child)) {
         const latex = (child.getLatex() || '').trim();
         const source = child.getSourceMathml();
@@ -371,10 +385,25 @@ export function createBuildModel({
       if (last && last.type === 'text' && !last.href && !last.cite && !last.sixkey && (last.tf || 0) === tf && !!last.uncontracted === unc && !!last.ignoreFont === ign && !!last.hyperlink === hyp && (last.transcriberTypeform || null) === ttf && (last.lang || null) === lg) last.text += text;   // one run per form
       else runs.push({ type: 'text', text, tf, ...(unc ? { uncontracted: true } : {}), ...(ttf ? { transcriberTypeform: ttf } : {}), ...(ign ? { ignoreFont: true } : {}), ...(hyp ? { hyperlink: true } : {}), ...(lg ? { lang: lg } : {}) });
     }
-    return { runs, hasEmph, hasMath };
+    syncComments([]);
+    commentRanges.sort((a, b) => a.start - b.start || a.end - b.end);
+    return { runs, hasEmph, hasMath, commentRanges };
+  }
+  // X7: a block's (or list item's) comments, as offsets in its own text: its segments when they are the runs, else its text (the runs'
+  // text with its spaces collapsed, as the block keeps it). Nothing is attached when the two do not match.
+  function attachComments(h, rr) {
+    const ranges = rr && rr.commentRanges;
+    if (!h || !ranges || !ranges.length) return h;
+    if (Array.isArray(h.segments)) { if (h.segments === rr.runs) h.comments = ranges; return h; }
+    if (typeof h.text === 'string') {
+      const all = rr.runs.map((r) => (typeof r.text === 'string' ? r.text : '')).join('');
+      if (all.replace(/\s+/g, ' ').trim() === h.text) { const m = rangesThroughCollapse(all, ranges); if (m.length) h.comments = m; }
+    }
+    return h;
   }
   function paraBlock(node) {
-    const { runs, hasEmph, hasMath } = nodeToRuns(node, { sidecar: true });
+    const rr = nodeToRuns(node, { sidecar: true });
+    const { runs, hasEmph, hasMath } = rr;
     if (!runs.length) return null;
     const banaStyle = typeof node.getBanaStyle === 'function' ? node.getBanaStyle() : null;
     // A plain paragraph holding one equation and nothing else is displayed maths (A26): the
@@ -392,6 +421,7 @@ export function createBuildModel({
     const typedBraille = !hasMath && !hasEmph && TYPED_BRAILLE_TEXT_RE.test(raw);
     const block = (hasMath || hasEmph) ? { type: 'para', segments: runs }
       : { type: 'para', text: typedBraille ? raw.replace(/\s+$/, '') : raw.replace(/\s+/g, ' ').trim() };
+    if (!typedBraille) attachComments(block, rr);                 // X7
     if (!hasMath && !hasEmph) {                           // X9 / W16: six-key runs ride beside the text (the text, so the braille, is exactly as before)
       const ranges = [];
       let at = 0;
@@ -492,6 +522,7 @@ export function createBuildModel({
       block.type = 'code';
       block.text = codeStyle ? node.getTextContent().replace(/\n+$/, '') : node.getTextContent();
       delete block.segments;
+      delete block.comments;                              // X7: not kept on computer code (its text keeps its spaces)
       if (codeStyle) delete block.style;                  // 'code' is the block's type now
       if (codeStyle && !block.text.trim()) return null;   // only blanks: nothing to braille (an empty paragraph)
     } else if (codeStyle) delete block.style;   // an equation in a code paragraph: not a code block
@@ -700,7 +731,8 @@ export function createBuildModel({
       });
       fmtToBlock(blocks[blocks.length - 1], node, FMT_PBB_KEYS);
     } else if ($isHeadingNode(node)) {
-      const { runs, hasEmph, hasMath } = nodeToRuns(node);
+      const hrr = nodeToRuns(node);
+      const { runs, hasEmph, hasMath } = hrr;
       const text = node.getTextContent().replace(/\s+/g, ' ').trim();
       // #49: a poem's own title keeps its role and its poem
       const poemHead = node.getPoemRole && node.getPoemRole() === 'title' ? { poemRole: 'title', ...(node.getPoemId() != null ? { poemId: node.getPoemId() } : {}) } : {};
@@ -714,9 +746,9 @@ export function createBuildModel({
           blocks.push(fmtToBlock({ type: 'title', ...(keepSegs ? { segments: runs } : {}), text: tText, _key: nodeKey }, node, FMT_HEADING_KEYS));
         }
       } else if (runs.length && (hasEmph || hasMath)) {
-        blocks.push(fmtToBlock({ type: 'heading', level: Number(node.getTag().slice(1)) || 1, segments: runs, text, ...poemHead, _key: nodeKey }, node, FMT_HEADING_KEYS));
+        blocks.push(fmtToBlock(attachComments({ type: 'heading', level: Number(node.getTag().slice(1)) || 1, segments: runs, text, ...poemHead, _key: nodeKey }, hrr), node, FMT_HEADING_KEYS));
       } else if (text) {
-        blocks.push(fmtToBlock({ type: 'heading', level: Number(node.getTag().slice(1)) || 1, text, ...poemHead, _key: nodeKey }, node, FMT_HEADING_KEYS));
+        blocks.push(fmtToBlock(attachComments({ type: 'heading', level: Number(node.getTag().slice(1)) || 1, text, ...poemHead, _key: nodeKey }, hrr), node, FMT_HEADING_KEYS));
       }
     } else if ($isListNode(node)) {
       const listType = typeof node.getListType === 'function' ? node.getListType() : null;
@@ -750,10 +782,11 @@ export function createBuildModel({
       const plan = ordered && !isPlain ? planListMarkers(planItems, 'number', null) : null;
       const planOf = new Map(planItems.map((x, i) => [x.node.getKey(), plan ? plan[i] : null]));
       for (const li of node.getChildren()) {
-        const { runs, hasEmph, hasMath } = runsOf.get(li.getKey());
+        const lrr = runsOf.get(li.getKey());
+        const { runs, hasEmph, hasMath } = lrr;
         if (!runs.length) continue;
         if (isItemContLi(li)) {                          // an item's further paragraph: back into that item's blocks
-          const para = (hasEmph || hasMath) ? { type: 'para', segments: runs } : { type: 'para', text: li.getTextContent().replace(/\s+/g, ' ').trim() };
+          const para = attachComments((hasEmph || hasMath) ? { type: 'para', segments: runs } : { type: 'para', text: li.getTextContent().replace(/\s+/g, ' ').trim() }, lrr);
           if (items.length) { (items[items.length - 1].blocks ||= []).push(para); continue; }
           // First line of a list that goes on after a table inside an item (fmt.listResume): the save joins it to the
           // item before the table (mergeListItemBlocks). Until then it is an unmarked line of this list.
@@ -765,8 +798,9 @@ export function createBuildModel({
         const lvl = Math.max(0, Math.min(9, typeof li.getLevel === 'function' ? (li.getLevel() || 0) : 0));   // sources nest deeper than 4 (A28)
         const pl = planOf.get(li.getKey());
         const marker = pl ? pl.marker : null;
-        let item = (hasEmph || hasMath) ? { segments: runs } : { text: li.getTextContent().replace(/\s+/g, ' ').trim() };
+        let item = attachComments((hasEmph || hasMath) ? { segments: runs } : { text: li.getTextContent().replace(/\s+/g, ' ').trim() }, lrr);
         const bullet = typeof li.getBulletPrefix === 'function' ? li.getBulletPrefix() : null;
+        if (bullet && item.comments) item.comments = item.comments.map((r) => ({ ...r, start: r.start + bullet.text.length, end: r.end + bullet.text.length }));   // X7: after the bullet put back
         if (bullet) {                                    // put the print bullet back, in its own form
           const first = item.segments && item.segments[0];
           if (item.text != null && !bullet.tf) item.text = bullet.text + item.text;
@@ -774,7 +808,7 @@ export function createBuildModel({
           else if (first && first.type === 'text' && (first.tf || 0) === bullet.tf && !first.uncontracted) item.segments = [{ ...first, text: bullet.text + first.text }, ...item.segments.slice(1)];
           else item.segments = [{ type: 'text', text: bullet.text, tf: bullet.tf }, ...item.segments];
         }
-        if (listKind === 'glossary') item = glossaryItem(runs) || item;
+        if (listKind === 'glossary') item = glossaryItem(runs) || item;   // (X7: a glossary entry made here keeps no comments)
         const kept = !isPlain && typeof li.getMarker === 'function' && (ordered || li.getMarker() === NO_MARKER) ? li.getMarker() : null;   // (a bullet list keeps only "no marker")
         const plainKept = isPlain && listKind === 'plain' && typeof li.getMarker === 'function' && li.getMarker() && li.getMarker() !== NO_MARKER && !isBulletMarker(li.getMarker()) ? li.getMarker() : null;   // a plain list's numbered inner item (see appendBlock)
         if (kept !== NO_MARKER && (kept || marker)) item.marker = kept || marker;
@@ -849,6 +883,7 @@ export function createBuildModel({
     Object.assign(model, loadedDocInfo.options || {});
     // A NIMAS package's own images/PDF (A3), so a save can package them back out (A4).
     if (loadedDocInfo.resources.length) model.resources = loadedDocInfo.resources;
+    if (typeof getComments === 'function') { const c = getComments(); if (Array.isArray(c) && c.length) model.comments = c; }   // X7
     return model;
   }
 

@@ -14,6 +14,8 @@ import { loadLibraryRecord, loadLibraryPaper } from '/web/tactile-library-store.
 import { formatVolumes } from '/format/document.mjs';
 import { brfToUnicodeBraille } from '/engine/brf-ascii.mjs';
 import { graphicsOn } from '/web/settings.mjs';
+import { braillePrintHtml } from '/format/braille-print.mjs';   // X6: Export > Print braille
+import { flatCellTexts, interlineRowTexts } from '/web/editor/cell-text.mjs';
 
 const $id = (id) => document.getElementById(id);
 
@@ -125,5 +127,49 @@ export function createPrintPages({ editor, $getRoot, $isTitlePageNode, $isGraphi
   }
   window.openPrintSwellPages = openPrintSwellPages;   // Playwright test hook (test-swell-pages.mjs)
 
-  return { tpFullDocForPrint, updateSwellPagesMenuItem, openPrintTitlePage, openPrintSwellPages };
+  // ---- X6 (Paul, 5 Dec 2026): Export > Print braille. The dialog asks whether to print the print above each braille line (it starts as the braille
+  // pane's tick box is); Print opens the window inside the click (so it is not taken for a pop-up) and writes the pages once the braille is current.
+  function openPrintBrailleDialog(opener) {
+    const dlg = $id('printBrailleDialog');
+    if (!dlg || dlg.open) return;
+    const box = $id('printBrailleInterline');
+    box.checked = !!getSettings().interline;
+    const back = opener || document.activeElement;
+    const form = $id('printBrailleForm');
+    const onSubmit = (e) => { e.preventDefault(); const interline = box.checked; dlg.close(); printBraille(interline); };
+    const onCancel = () => dlg.close();
+    const onClose = () => {
+      form.removeEventListener('submit', onSubmit); $id('printBrailleCancel').removeEventListener('click', onCancel); dlg.removeEventListener('close', onClose);
+      try { (back && back.isConnected && back !== document.body ? back : $id('editor'))?.focus(); } catch { /* the page is going away */ }
+    };
+    form.addEventListener('submit', onSubmit);
+    $id('printBrailleCancel').addEventListener('click', onCancel);
+    dlg.addEventListener('close', onClose);
+    dlg.showModal();
+    box.focus();
+  }
+  async function printBraille(interline) {
+    const win = window.open('', '_blank');
+    if (!win) { announce(tOr('app.print_braille.blocked', 'Pop-up blocked: allow pop-ups for this page to print the braille.')); return; }
+    const res = await waitForCurrentOutput();
+    if (!res.out) { try { win.close(); } catch {} refuseOutput('download', res); return; }
+    const { brf, model } = res.out;
+    const lineCount = String(brf || '').split('\f').reduce((n, p) => { const l = p.split(/\r\n|\n/); if (l.length && l[l.length - 1] === '') l.pop(); return n + l.length; }, 0);
+    const lineTexts = interline ? interlineRowTexts(getLastTrace() || {}, flatCellTexts(model || {}), lineCount) : null;
+    const html = braillePrintHtml({ brf, title: (model && model.title) || '', lineTexts, interline, lang: document.documentElement.lang || 'en', labels: { page: tOr('app.print_braille.page_label', 'Braille page {n} of {total}') } });
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    win.print();
+    announce(tOr('app.print_braille.opened', 'The braille is ready to print in a new window.'));
+  }
+  window.__printBrailleHtml = async (interline) => {   // tests: the page Print braille would print
+    const res = await waitForCurrentOutput();
+    if (!res.out) return null;
+    const { brf, model } = res.out;
+    const lineCount = String(brf || '').split('\f').reduce((n, p) => { const l = p.split(/\r\n|\n/); if (l.length && l[l.length - 1] === '') l.pop(); return n + l.length; }, 0);
+    return braillePrintHtml({ brf, title: (model && model.title) || '', lineTexts: interline ? interlineRowTexts(getLastTrace() || {}, flatCellTexts(model || {}), lineCount) : null, interline });
+  };
+  return { tpFullDocForPrint, updateSwellPagesMenuItem, openPrintTitlePage, openPrintSwellPages, openPrintBrailleDialog };
 }

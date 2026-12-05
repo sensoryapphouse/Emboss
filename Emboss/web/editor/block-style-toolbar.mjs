@@ -77,8 +77,7 @@ export function createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, ref
           }
         });
       } else if (norm === 'sidebar') {
-        editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
-        insertSidebar();
+        insertSidebar(undefined, { removeList: true });   // WL1: selected blocks go in the box; a new box takes the list off, as before
       } else if (norm === 'titlepage') {
         editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
         insertTitlePage();

@@ -82,7 +82,7 @@ const EXPECTED_INSPECTOR_BADGES_BANA = [
   { style: 'table-spatial', expected: 'Style: Spatial Columnar Table (Grid) | Cell: 1 | Alignment: Left | Profile: BANA' },
   { style: 'table', expected: 'Style: Spatial Columnar Table (Grid) | Cell: 1 | Alignment: Left | Profile: BANA' },
   { style: 'table-listed', expected: 'Style: Listed Table (1-3) | Cell: 1 | Alignment: Left | Profile: BANA' },
-  { style: 'quote', expected: 'Style: Blockquote (3-3) | Cell: 3 | Alignment: Left | Profile: BANA' },   // Formats §9.2.2 displayed material, blocked 3-3
+  { style: 'quote', expected: 'Style: Displayed Text (3-3) | Cell: 3 | Alignment: Left | Profile: BANA' },   // Formats §9.2.2 displayed material, blocked 3-3 (renamed from Blockquote, Paul 4 Dec 2026)
   { style: 'break', expected: 'Style: Document Break (1-1) | Cell: 1 | Alignment: Left | Profile: BANA' },
   { style: 'print-page', expected: 'Style: Print Page Indicator | Cell: 1 | Alignment: Left | Profile: BANA' },
 ];
@@ -101,7 +101,7 @@ check('UKAAF Style Inspector format for body', actualUkaafBody === 'Style: Body 
 
 // B004 App. B: quoted material 7-5 in UKAAF; TN keeps the house 1-3 there (BANA 7-5, Formats §3.2.2)
 const actualUkaafQuote = formatStyleInspectorBadge('quote', 'ukaaf');
-check('UKAAF Style Inspector format for quote (7-5)', actualUkaafQuote === 'Style: Blockquote (7-5) | Cell: 7 | Alignment: Left | Profile: UKAAF', `Got: "${actualUkaafQuote}"`);
+check('UKAAF Style Inspector format for quote (7-5)', actualUkaafQuote === 'Style: Displayed Text (7-5) | Cell: 7 | Alignment: Left | Profile: UKAAF', `Got: "${actualUkaafQuote}"`);
 const actualUkaafNote = formatStyleInspectorBadge('note', 'ukaaf');
 check('UKAAF Style Inspector format for note (1-3)', actualUkaafNote === "Style: Transcriber's Note (1-3) | Cell: 1 | Alignment: Left | Profile: UKAAF", `Got: "${actualUkaafNote}"`);
 const ukaafQuoteMargins = getStyleMargins('quote', 'ukaaf');

@@ -3,6 +3,7 @@
 // grade, page geometry, quote style and list style.
 import { cleanContractions, contractionsSet } from './reader-profiles.mjs';
 import { MADE_FOR, DEVICES, graphicsTargetOf, migrateMadeFor } from '../format/devices.mjs';   // R1: the one list of output devices
+import { cleanAcronyms } from '../format/acronyms.mjs';   // X8: the acronym list
 const KEY = 'emboss-settings';
 export const SETTINGS_KEY = KEY;
 // R9 (Paul's review of 11 Nov 2026): the saved settings hold only keys this version uses. The embosser / display connection keys below belong to the put-aside
@@ -47,7 +48,7 @@ export const DEFAULTS = {
   // shown to everyone under "Made for: Paper" (Paul, 4 Nov 2026: teachers need it too). It no longer sets the page size (the page size presets do); unused for printing while writing to devices is put aside.
   embosser: 'generic',         // 'generic' | 'aph' | 'viewplus' | 'braillo' | 'index' | 'romeo' | 'custom' - read only when madeFor is 'paper-graphics' (devices.mjs graphicsTargetOf)
   embosserDuplex: 'double',    // 'double' (interpoint) | 'single' (simplex). A template setting (P-L: Settings > Template > Template settings > Interpoint / single-sided)
-  interline: false,            // interline view (print text line directly above braille line)
+  interline: false,            // X6 (Paul, 5 Dec 2026): the braille pane's "Print above each line" tick box (on screen only; also the start of Export › Print braille's option)
   language: 'ueb',             // 'ueb' | 'spanish' | 'french' | 'german' | 'italian' | 'welsh' | 'gaelic'
   mathCode: 'auto',            // 'auto' (follow the layout standard: UKAAF→UEB maths, BANA→Nemeth) | 'ueb' | 'nemeth'
   brailleCode: 'en-ueb-g2',    // active liblouis braille code ID
@@ -78,6 +79,11 @@ export const DEFAULTS = {
   // The editor's Title field above the text (Paul, 7 Oct 2026): null = follow Transcriber tools (hidden for everyone else), true / false
   // once it is ticked or unticked in Settings > User Interface. It shows or hides the field only; the title is still brailled.
   showTitleField: null,
+  // X8 (Paul, 5 Dec 2026): the acronym list - acronyms brailled uncontracted wherever they stand as words, in every document. Kept on this computer
+  // (Settings > Emboss on this computer), not in a template or a document. Used with UEB contracted braille only (the pages pass it to the formatter then).
+  acronyms: [],
+  // X7 (Paul, 5 Dec 2026): the name a proofreader comment is signed with (Settings > Emboss on this computer); empty: "Proofreader". Kept on this computer.
+  commentAuthor: '',
   // The editor's explanation bar under the text and braille (Paul, 17 Oct 2026): on by default; off hides it, with its drag handle. Speech is unaffected.
   showExplanationBar: true,
   // Relaxed braille (A91; Paul, 2 Nov 2026: part of the template): the contractions the reader has learned, the "ticks" of the template in force.
@@ -234,6 +240,8 @@ export function sanitizeSettings(s) {
   clean.showExplanationBar = clean.showExplanationBar !== false;
   clean.contractions = cleanContractions(clean.contractions);
   clean.theme = ['light', 'dark'].includes(clean.theme) ? clean.theme : 'system';
+  clean.acronyms = cleanAcronyms(clean.acronyms);   // X8
+  clean.commentAuthor = typeof clean.commentAuthor === 'string' ? clean.commentAuthor.replace(/\s+/g, ' ').trim().slice(0, 100) : '';   // X7
   return clean;
 }
 

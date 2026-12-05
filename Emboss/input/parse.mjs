@@ -16,7 +16,9 @@ import { mathmlToLatex } from '../engine/mathml-to-latex.mjs';
 import { cellFromSegments, cellIsBlank, cellSegments } from '../format/cell-markup.mjs';
 import { classifyTable } from './table-kind.mjs';
 import { loadWarnings, hasClassWord, isLinenumClass } from './load-audit.mjs';
-import { printFromAttr } from './sixkey-runs.mjs';   // X9 / W16: six-key braille runs and the print they replaced
+import { printFromAttr } from './sixkey-runs.mjs';
+import { commentMarkerFromClass, stripCommentMarkers, cleanComments, COMMENTS_META_NAME } from '../format/comment-marks.mjs';   // X7: proofreader comments
+import { parseBrf, looksLikeBrf } from './brf.mjs';   // X5: open a BRF   // X9 / W16: six-key braille runs and the print they replaced
 import { docxLangContext, docxRunLang, odtLangContext, odtTextLang, primaryLang, lcidLang, scriptSlot, foreignLangOf, setMarkupMainLang, markupForeignLang, markupHasForeignLang, keepLangOn, langAttrOf, markdownInlineLang, finishLanguages } from './lang.mjs';
 import { NUMBER_PREFIX_RE, synthesizeOrderedMarker, readBanaFlags, isNonDotBulletMarker, isBulletMarker, isCustomBulletMarker, bulletName, BULLET_NAMES, BANA_DOC_OPTIONS, docOptionValue, classifyOrderedMarkerGroup } from './nimas-export.mjs';
 // Class names and ids are matched as WHOLE WORDS (Paul, 23 Oct 2026) with hasClassWord (defined, with the rule, in
@@ -11089,6 +11091,7 @@ export function parseDtbook(xmlStr) {
   let placeholderTitle = false;   // the exporter's 'Emboss Document' stand-in for a title the source never had
   const docOptions = [];
   let templateName = null, templateSettingsText = null, templateContractionsText = null;   // X1 (Templates): see the three metas below
+  let commentsText = null;                                   // X7: the document's proofreader comments (JSON), from the emboss-comments meta
   if (doc.getElementsByTagName) {
     const metaTags = [...doc.getElementsByTagName('meta')];
     for (const m of metaTags) {
@@ -11109,6 +11112,7 @@ export function parseDtbook(xmlStr) {
       else if (lname === 'dc:rights') metadata.rights = content;
       else if (lname === 'dc:format') metadata.format = content;
       else if (lname === 'dc:subject') metadata.subject = content;
+      else if (lname === COMMENTS_META_NAME) commentsText = content;                     // X7: proofreader comments (format/comment-marks.mjs)
       else if (lname === 'emboss-template') templateName = content;                       // X1: the template the document was made under (web/templates.mjs)
       else if (lname === 'emboss-template-settings') templateSettingsText = content;      // ... and the settings that shaped its braille (JSON)
       else if (lname === 'emboss-template-contractions') templateContractionsText = content;   // ... and, for relaxed braille, the contractions its reader has learned (JSON list; none = All)
@@ -11243,6 +11247,7 @@ export function parseDtbook(xmlStr) {
             continue;
           }
           const cls = (child.getAttribute ? (child.getAttribute('class') || '') : '').toLowerCase();
+          if (tag === 'span' && /(^|\s)emboss-comment-(start|end)(\s|$)/.test(cls)) { text += commentMarkerFromClass(cls); continue; }   // X7: as walkInline
           if (tag === 'img' || tag === 'image') { text += ' '; continue; }
           if (tag === 'brl' || tag === 'linenum' || isLinenumClass(cls)) continue;
           // A print page turn is never part of the running text ("…know, xxixtake a moment…");
@@ -11920,6 +11925,12 @@ export function parseDtbook(xmlStr) {
             continue;
           }
           if (tag === 'img' || tag === 'image') { breakWord(); continue; }
+          if (tag === 'span' && /(^|\s)emboss-comment-(start|end)(\s|$)/.test(cls)) {   // X7: where a proofreader comment starts or ends - a marker
+            const lg = markupForeignLang(child.parentNode);                            // character in the text, in the run the text around it is in
+            if (parentTf !== curTf || parentUnc !== curUnc || lg !== curLang) { flush(); curTf = parentTf; curUnc = parentUnc; curLang = lg; }
+            text += commentMarkerFromClass(cls);                                      // (taken out, and its offset kept, at the end: stripCommentMarkers)
+            continue;
+          }
           if (tag === 'span' && /(^|\s)bana-ignore-font(\s|$)/.test(cls)) {           // one run whose font is not brailled (exporter's seg.ignoreFont)
             flush();
             const before = segments.length;
@@ -12075,6 +12086,18 @@ export function parseDtbook(xmlStr) {
           // hold a bare 'trans1' value from `<span class="strikethrough">` — there should be
           // none yet — but that shape is never written any more and is not specially read back;
           // the class-based span above is what round-trips.)
+          // WL4: Emboss's own save of a transcriber's typeform (slots 3-5), `<span class="bana-ttf-N">` (nimas-export.mjs).
+          const ttfSpan = tag === 'span' ? /(^|\s)bana-ttf-([3-5])(\s|$)/.exec(cls) : null;
+          if (ttfSpan) {
+            flush();
+            const before = segments.length;
+            walkInline(child, nextTf, nextUnc);
+            flush();
+            for (let k = before; k < segments.length; k++) {
+              if (segments[k] && segments[k].type === 'text') segments[k].transcriberTypeform = `trans${ttfSpan[2]}`;
+            }
+            continue;
+          }
           if (tag === 's' || tag === 'strike' || tag === 'del' || (tag === 'span' && /(^|\s)strikethrough(\s|$)/.test(cls))) {
             flush();
             const before = segments.length;
@@ -14681,6 +14704,12 @@ export function parseDtbook(xmlStr) {
       try { const j = JSON.parse(templateContractionsText); if (Array.isArray(j)) result.template.contractions = j; } catch { /* unreadable: read as none (All) */ }
     }
   }
+  // X7 (Paul, 5 Dec 2026): the comment markers the reader put into the text (emboss-comment spans) come out here, each block keeping its
+  // comments' offsets (block.comments); the comments themselves are the emboss-comments meta. Nothing here changes the braille.
+  stripCommentMarkers(result.blocks);
+  if (commentsText) {
+    try { const c = cleanComments(JSON.parse(commentsText)); if (c.length) result.comments = c; } catch { /* unreadable: no comments */ }
+  }
   finishLanguages(result);                                   // foreign-language passages: noise dropped (input/lang.mjs)
   // Nothing is dropped silently (A2): anything the model lacks is reported to the user.
   if (rootTag === 'dtbook') {
@@ -15168,6 +15197,11 @@ async function parseFileByExtOf(name, dataOrText) {
     case 'html': case 'htm': case 'xhtml': return parseHtml(dataOrText);
     case 'md': case 'markdown': return parseMarkdown(dataOrText);
     case 'rtf':  return parseRtf(dataOrText);
+    case 'brf': case 'brl': {                                   // X5: formatted braille, cell for cell (input/brf.mjs)
+      const text = typeof dataOrText === 'string' ? dataOrText : new TextDecoder('latin1').decode(dataOrText);
+      if (!looksLikeBrf(text)) throw docxUserError('This file is not a braille (BRF) file: it holds characters a BRF never has.');
+      return parseBrf(text);
+    }
     default: {                                                   // txt / fallback — unless it is a kind of file Emboss cannot read
       const refusal = unsupportedFileMessage(name, ext, dataOrText);
       if (refusal) throw docxUserError(refusal);
@@ -15179,7 +15213,7 @@ async function parseFileByExtOf(name, dataOrText) {
 // Feedback 30 Sep 2026, item 2: a file Emboss cannot read fell through to the plain-text reader, so a dropped PDF was brailled as its
 // raw bytes ("%PDF-1.4 1 0 obj…") with no warning (drag-and-drop skips the file picker's type list). Such a file is now refused with a
 // plain message (userFacing: Quick Mode and the editor show it as it is). A text file with any other extension is still read as text.
-const SUPPORTED_FORMATS_TEXT = 'Word (.docx, .doc), OpenDocument (.odt), EPUB, HTML, Markdown, RTF, plain text and NIMAS/DAISY';
+const SUPPORTED_FORMATS_TEXT = 'Word (.docx, .doc), OpenDocument (.odt), EPUB, HTML, Markdown, RTF, plain text, NIMAS/DAISY and braille (.brf)';
 const PICTURE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'bmp', 'tif', 'tiff', 'webp', 'heic', 'heif', 'svg', 'ico']);
 const OTHER_KINDS = {
   xlsx: 'spreadsheet', xls: 'spreadsheet', xlsm: 'spreadsheet', ods: 'spreadsheet', numbers: 'spreadsheet',

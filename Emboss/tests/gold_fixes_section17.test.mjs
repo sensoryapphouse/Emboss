@@ -38,7 +38,7 @@ test('grade-1 indicator: none for unambiguous letters, kept for a lone letter, a
   assert.equal(one('their'), 'THEIR');
   assert.equal(one('en er gy'), 'EN ER GY');
   assert.equal(one('ge-r'), 'GE-R');
-  assert.match(one('b'), /^;;/);            // b = but
+  assert.equal(one('b'), ';B');             // b = but; a lone letter takes the grade 1 SYMBOL indicator, RUEB 5.2.1 (WL3, 4 Dec 2026; was ;;B)
   assert.match(one('ab'), /^;;/);           // ab = about
   assert.match(one('a1'), /;;/);            // digits
   assert.match(one('ab cd ef'), /^;;;/);    // passage form kept when any word is ambiguous

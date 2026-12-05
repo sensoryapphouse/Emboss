@@ -112,6 +112,7 @@ export function renderBraille(container, brf, opts = {}) {
   const items = [];
   const blockFirstItem = new Map();
   const rowHeight = Math.max(20, Math.round(fontSize * 1.45));
+  const interlineH = Math.max(14, Math.round(fontSize * 0.75));   // X6: the print line above a braille line (style.css .brl-interline-print)
 
   for (let pi = 0; pi < pages.length; pi++) {
     const page = pages[pi];
@@ -160,7 +161,8 @@ export function renderBraille(container, brf, opts = {}) {
         continue;
       }
 
-      const itemH = isGraphic ? Math.max(220, Math.round((blockObj.heightLines || 15) * rowHeight + 40)) : rowHeight;
+      const withPrint = !isGraphic && opts.interline && rawLine.trim() && opts.rowPrintText && opts.rowPrintText[rowIndex];   // X6: the print above the line
+      const itemH = isGraphic ? Math.max(220, Math.round((blockObj.heightLines || 15) * rowHeight + 40)) : rowHeight + (withPrint ? interlineH : 0);
 
       items.push({
         type: 'row',
@@ -274,7 +276,11 @@ export function renderBraille(container, brf, opts = {}) {
       if (printText) {
         const interlineText = document.createElement('div');
         interlineText.className = 'brl-interline-print';
+        interlineText.setAttribute('aria-hidden', 'true');   // for a sighted reader; the row's braille label is unchanged
         interlineText.textContent = printText;
+        interlineText.style.height = `${interlineH}px`;
+        interlineText.style.lineHeight = `${interlineH}px`;
+        interlineText.style.fontSize = `${Math.max(10, Math.round(interlineH * 0.78))}px`;
         row.appendChild(interlineText);
       }
     }

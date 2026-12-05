@@ -37,7 +37,7 @@ const TABLE = {
   docListPageRules: ['bana', 'lists'], docNestedBullets: ['both', 'lists'], docShowBullets: ['both', 'lists'],
   docTocHeading: ['both', 'contents'], docTocRightBuffer: ['bana', 'contents'],
   docGuideWords: ['bana', 'glossaries'], docIndexGuideWords: ['bana', 'glossaries'],
-  docSpacedEllipsis: ['both', 'marks'], docElisionApostrophe: ['both', 'marks'], docTypeformWordPunct: ['both', 'marks'], docExhaustiveSymbols: ['both', 'marks'], docLineIndicator: ['ukaaf', 'marks'],
+  docSpacedEllipsis: ['both', 'marks'], docElisionApostrophe: ['both', 'marks'], docTypeformWordPunct: ['both', 'marks'], docTtf3Meaning: ['both', 'marks'], docTtf4Meaning: ['both', 'marks'], docTtf5Meaning: ['both', 'marks'], docExhaustiveSymbols: ['both', 'marks'], docLineIndicator: ['ukaaf', 'marks'],
   docForeignText: ['both', 'foreign'], docForeignTitle: ['both', 'foreign'],
   docEndMarkers: ['ukaaf', 'endmarkers'], docTableEndMarker: ['ukaaf', 'endmarkers'], docDocEndMarker: ['ukaaf', 'endmarkers'],
 };

@@ -8,7 +8,8 @@ import { FIELDS, flagFieldTable, textFieldTable, docOptionTable, TITLE_SEP, titl
 // that export's own comment. No circular import: document.mjs never imports from input/.
 import { titlePageFieldsFrom } from '../format/document.mjs';
 import { htmlNamedCharsToText } from './omml.mjs';
-import { splitTextBySixkey, printToAttr } from './sixkey-runs.mjs';   // X9 / W16: six-key braille runs and the print they replaced
+import { splitTextBySixkey, printToAttr } from './sixkey-runs.mjs';
+import { injectCommentMarkers, commentMarkersToXml, cleanComments, COMMENTS_META_NAME } from '../format/comment-marks.mjs';   // X7: proofreader comments   // X9 / W16: six-key braille runs and the print they replaced
 
 const TF_ITALIC = 1;
 const TF_UNDERLINE = 2;
@@ -802,6 +803,9 @@ function serializeInlineLeaf(seg, idAlloc) {
   if (seg.transcriberTypeform === 'strike') {
     text = `<span class="strikethrough">${text}</span>`;
   }
+  // WL4: the transcriber's own typeforms (slots 3-5, marked in the editor's Layout menu; their meaning is the document's ttfNMeaning) round-trip.
+  // An imported bai-transN still does not (above).
+  { const m = /^trans([3-5])$/.exec(String(seg.transcriberTypeform || '')); if (m) text = `<span class="bana-ttf-${m[1]}">${text}</span>`; }
   if (seg.ignoreFont) text = `<span class="bana-ignore-font">${text}</span>`;       // 5.3.2 / 5.3.3 / 5.3.11: this run's font is not brailled
   if (seg.hyperlink) text = `<span class="bana-hyperlink">${text}</span>`;          // F-233 / BANA 6.12.3b(3): braille hyperlink indicator, layered on top of any tf
   // A foreign-language run (seg.lang, a BCP-47 primary subtag — input/lang.mjs): DTBook's %attrs gives every inline element
@@ -2442,6 +2446,18 @@ export function exportToNimasXml(docModel, options = {}) {
       expandSixkey(b.items); expandSixkey(b.blocks);
     }
   })(blocks);
+  // X7 (Paul, 5 Dec 2026): proofreader comments. Each block's comments (offsets in its text) become marker characters in the text here,
+  // and the very end of the save turns each into an empty <span class="emboss-comment-start c3"/> / -end span (format/comment-marks.mjs);
+  // the comments themselves go in one emboss-comments meta. Only comments attached somewhere in the text are written.
+  const commentIds = new Set();
+  (function commentIdsOf(o) {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(commentIdsOf); return; }
+    if (Array.isArray(o.comments)) for (const r of o.comments) if (r && r.id != null && r.start != null) commentIds.add(r.id);
+    for (const k of Object.keys(o)) if (k !== 'comments' && o[k] && typeof o[k] === 'object') commentIdsOf(o[k]);
+  })(blocks);
+  if (commentIds.size) injectCommentMarkers(blocks);
+  const savedComments = commentIds.size && !Array.isArray(docModel) ? cleanComments(docModel?.comments).filter((c) => commentIds.has(c.id)) : [];
   // An attribution straight after a heading is written as <byline class="bana-attribution">: a bare <byline> there is read back as
   // a second heading (K2 / BANA 4.3.3, an author's name under a title in a source book), so the attribution was lost (A89).
   (function markAfterHeading(list) {
@@ -2518,6 +2534,7 @@ export function exportToNimasXml(docModel, options = {}) {
     // (web/templates.mjs TEMPLATE_META_CONTRACTIONS). Written only when the caller gives `template.contractions` as a list (none ticked is "[]"); All writes nothing.
     if (Array.isArray(tpl.contractions)) headXml += `\n    <meta name="emboss-template-contractions" content="${escapeXml(JSON.stringify(tpl.contractions.filter((k) => typeof k === 'string')))}" />`;
   }
+  if (savedComments.length) headXml += `${headXml ? '\n' : ''}    <meta name="${COMMENTS_META_NAME}" content="${escapeXml(JSON.stringify(savedComments))}" />`;   // X7
   // Every author of the source (<docauthor> may repeat), unless the caller names one.
   const authors = !options.author && Array.isArray(meta.docauthors) && meta.docauthors.length ? meta.docauthors : (author ? [author] : []);
   const docauthorXml = authors.map((a) => `\n      <docauthor>${escapeXml(a)}</docauthor>`).join('');
@@ -2540,7 +2557,7 @@ ${bodyXml}
   </book>
 </dtbook>
 `;
-  return scriptMarkersToXml(dropDanglingInternalLinks(fullXml));
+  return commentMarkersToXml(scriptMarkersToXml(dropDanglingInternalLinks(fullXml)));   // X7: comment markers last
 }
 
 /**
