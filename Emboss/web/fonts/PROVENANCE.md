@@ -28,14 +28,31 @@ pane can use it directly.
 
 ## Permission
 
-**APH have agreed we may use this font.** Confirmed by Greg Hargraves and
-relayed by PB on 2026-08-09, which is the authority this inclusion rests on.
+**APH have given permission.** Paul, 2026-12-09, asked directly whether the
+typeface may be redistributed. That is the authority this now rests on, and it
+settles the question the two earlier entries below could only hedge: the font
+travels with the app, in the deployed site and in the public source
+repositories alike.
 
-The Translate audit of 2026-09-02 raised the gap between that and what the app
-does - permission to *use* a font is not obviously permission to *redistribute*
-it to every visitor of a public web app, which is what serving it as a webfont
-is. **PB confirmed the same day that this is fine**, so the app ships it. If APH
-ever put terms in writing, they belong in this file beside the sentence above.
+**What is still not on this page is a written grant from APH.** Nobody has
+produced terms in APH's own words. If Paul has the email or letter, it belongs
+here verbatim, because the next person to ask this question will find only this
+file. Until then the record is a decision by the person entitled to make it,
+which is enough to act on and worth being honest about.
+
+### How it got here
+
+**2026-08-09.** APH agreed we may *use* the font — Greg Hargraves, relayed by
+PB. That was the original authority.
+
+**2026-09-02.** The Translate audit raised the gap between that and what the
+app actually does: permission to *use* a font is not obviously permission to
+*redistribute* it to every visitor of a public web app, which is what serving
+it as a webfont is. PB confirmed the same day that this was fine, so the
+deployed app shipped it — but the public Translate repository went on
+withholding the files, and said in writing that we may not redistribute them,
+while the public Emboss repository shipped them. Both positions were held at
+once for three months. The 2026-12-09 answer above is what resolved it.
 
 That confirmation was needed because it could not be established from public
 sources: APH's own downloads page (`aph.org/manuals-downloads`) publishes the

@@ -13,6 +13,7 @@ import { ParagraphNode, $createParagraphNode, $createTextNode, DecoratorNode, El
 import { collectSpecialSymbols, symbolMeaning } from '/format/document.mjs';
 import { TP_FIELD_LABELS } from '/format/field-registry.mjs';
 import { cellFromEditableHtml } from '/format/cell-dom.mjs';
+import { cellCommentIds, withCellComments } from '/format/comment-marks.mjs';   // X7: proofreader comments on table cells
 import { normalizePrint } from '/input/sixkey-runs.mjs';
 import { t } from '/web/i18n.mjs';
 import { tOr } from '/web/editor/labels.mjs';
@@ -769,18 +770,40 @@ export class TableNode extends DecoratorNode {
   // exactly with no "was this cell edited?" comparison against the previous value needed.
   setCell(ri, ci, html) {
     const w = this.getWritable();
+    // X7: a cell's proofreader comments (on the whole cell) stay with it while its text is edited
+    const keep = (prev, next) => { const ids = cellCommentIds(prev); return ids.length ? withCellComments(next, ids) : next; };
     if (ri === -1) {
       const h = [...(w.__headers || [])];
       while (h.length <= ci) h.push('');
-      h[ci] = cellFromEditableHtml(html);
+      h[ci] = keep(h[ci], cellFromEditableHtml(html));
       w.__headers = h;
     } else {
       const rows = (w.__rows || []).map(r => [...r]);
       while (rows.length <= ri) rows.push([]);
       while (rows[ri].length <= ci) rows[ri].push('');
-      rows[ri][ci] = cellFromEditableHtml(html);
+      rows[ri][ci] = keep(rows[ri][ci], cellFromEditableHtml(html));
       w.__rows = rows;
     }
+  }
+  // X7 (9 Dec 2026): a proofreader comment on a whole cell (row -1: a heading cell); and taking a comment off every cell of the table
+  setCellComments(ri, ci, ids) {
+    const w = this.getWritable();
+    if (ri === -1) { const h = [...(w.__headers || [])]; while (h.length <= ci) h.push(''); h[ci] = withCellComments(h[ci], ids); w.__headers = h; }
+    else { const rows = (w.__rows || []).map(r => [...r]); while (rows.length <= ri) rows.push([]); while (rows[ri].length <= ci) rows[ri].push(''); rows[ri][ci] = withCellComments(rows[ri][ci], ids); w.__rows = rows; }
+  }
+  getCellCommentIds(ri, ci) {
+    const cell = ri === -1 ? (this.__headers || [])[ci] : ((this.__rows || [])[ri] || [])[ci];
+    return cellCommentIds(cell);
+  }
+  hasCellComment(id) {
+    return [...(this.__headers || []), ...(this.__rows || []).flat()].some((c) => cellCommentIds(c).includes(id));
+  }
+  removeCellComment(id) {
+    if (!this.hasCellComment(id)) return;
+    const w = this.getWritable();
+    const off = (c) => { const ids = cellCommentIds(c); return ids.includes(id) ? withCellComments(c, ids.filter((x) => x !== id)) : c; };
+    w.__headers = (w.__headers || []).map(off);
+    w.__rows = (w.__rows || []).map((r) => r.map(off));
   }
   addRow() {
     const w = this.getWritable();

@@ -1,7 +1,7 @@
 // X7 (Paul, 1 Nov 2026: comments on passages, kept in the document; 5 Dec 2026: a Transcriber tool, no replies, the list as text and Word):
 // proofreader comments in the editor. Checks:
 //   - Ctrl/Cmd+Alt+M with the cursor in a word comments on that word; Insert > Comment on a selection; the dialog shows the words; Enter saves,
-//     Escape cancels; the comment is signed with Settings > Emboss on this computer > Your name for comments ("Proofreader" when empty)
+//     Escape cancels; the comment is signed with Settings > User Interface > Your name for comments ("Proofreader" when empty)
 //   - the words are tinted in the print and in the braille; the braille (BRF) is exactly as it was
 //   - the Comments panel (the toolbar button, with the number not done): document order, braille page and line, Go to, Edit, Done (hidden until
 //     Show done), Delete, and Undo bringing a deleted comment back; Escape closes it and the keys go back to the text
@@ -187,6 +187,35 @@ try {
   const [dw] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#commentsSaveWord')]);
   ok(`${engine}: Save as Word gives a .docx`, /chapter-one-comments\.docx$/.test(dw.suggestedFilename()) && fs.readFileSync(await dw.path()).subarray(0, 2).toString() === 'PK', dw.suggestedFilename());
   await page.keyboard.press('Escape');
+
+  // ---- a table cell (9 Dec 2026): a comment on the whole cell
+  await page.evaluate(async () => { window.markDocumentClean(); window.modelToLexical({ title: 'T', blocks: [{ type: 'para', text: 'Before.' }, { type: 'table', headers: ['Place', 'Size'], rows: [['Africa', 'Big'], ['Europe', 'Small']] }] }); await window.render(); });
+  await page.waitForTimeout(700);
+  const brfT = await page.evaluate(() => window.lastBrf);
+  const cellBox = async (txt) => page.evaluate((x) => { const c = [...document.querySelectorAll('.table-cell-input')].find((e) => e.textContent === x); const b = c.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, txt);
+  let cb = await cellBox('Big');
+  await page.mouse.click(cb.x, cb.y); await page.waitForTimeout(200);
+  await page.keyboard.press(KEYS); await page.waitForTimeout(300);
+  e = await entry(page);
+  ok(`${engine}: in a table cell, the keys comment on the whole cell`, e.open && e.words === 'On: “Big”', e);
+  await page.keyboard.type('Right size?'); await page.keyboard.press('Enter'); await page.waitForTimeout(1300);
+  let cellState = await page.evaluate(() => { const c = [...document.querySelectorAll('.table-cell-input')].find((e) => e.textContent === 'Big'); return { cmt: c.dataset.cmt, bg: getComputedStyle(c).backgroundColor, focus: document.activeElement === c }; });
+  ok(`${engine}: the cell is tinted, and the keys are back in it`, /^\.c\d+\.$/.test(cellState.cmt || '') && cellState.bg !== 'rgba(0, 0, 0, 0)' && cellState.focus, cellState);
+  ok(`${engine}: the panel lists it with the cell's words; the braille is unchanged`, (await list(page)).some((c) => c.words === 'Big' && c.text === 'Right size?') && (await page.evaluate(() => window.lastBrf)) === brfT);
+  cb = await cellBox('Europe');
+  await page.mouse.click(cb.x, cb.y); await page.waitForTimeout(200);
+  await page.click('#btnInsertMenu'); await page.click('#btnComment'); await page.waitForTimeout(300);
+  e = await entry(page);
+  ok(`${engine}: Insert > Comment from a table cell comments on that cell`, e.open && e.words === 'On: “Europe”', e);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  const xmlT = await page.evaluate(async () => (await import('/input/nimas-export.mjs')).exportToNimasXml(window.lastModel));
+  ok(`${engine}: the save keeps it in the cell`, /<td><span class="emboss-comment-start c\d+"><\/span>Big<span class="emboss-comment-end c\d+"><\/span><\/td>/.test(xmlT));
+  await page.click('#btnComments'); await page.waitForTimeout(300);
+  await page.click('#commentsList .cmt-item:last-child .cmt-delete'); await page.waitForTimeout(1200);
+  ok(`${engine}: Delete takes it off the cell`, await page.evaluate(() => ![...document.querySelectorAll('.table-cell-input')].some((c) => c.dataset.cmt)));
+  await page.keyboard.press('Escape');
+  await page.evaluate(async (x) => { const m = await import('/input/parse.mjs'); window.markDocumentClean(); window.modelToLexical(m.parseDtbook(x)); await window.render(); }, xml);   // the document with its comments again
+  await page.waitForTimeout(800);
 
   // ---- Transcriber tools off
   await page.evaluate(() => { const c = document.getElementById('set-transcriberTools'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });

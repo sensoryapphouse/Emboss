@@ -1,4 +1,5 @@
-// X8 (Paul, 1 Nov 2026: yes; 5 Dec 2026: the list is kept on this computer): Settings > Emboss on this computer > Acronyms brailled uncontracted.
+// X8 (Paul, 1 Nov 2026: yes; 5 Dec 2026: the list is kept on this computer; 9 Dec 2026: on the Braille page, called Template with Transcriber tools on):
+// Settings > Braille > Acronyms brailled uncontracted.
 // Checks, in the editor: a saved list brailles its acronyms uncontracted (RUEB 5.3.1, 5.8.1: ;;,,WHO); typing in the box changes the braille a moment
 // later; leaving the box tidies it (one per line, no repeats); the list is saved in this computer's settings, not in a template or the saved document;
 // with uncontracted UEB nothing changes. In Quick Mode: the same box, and the braille of typed text follows it.
@@ -27,7 +28,7 @@ const flat = (brf) => String(brf || '').split(/\r?\n/).filter((l) => l.trim()).j
 const DOC = [{ type: 'para', text: 'The WHO met at ST Andrews.' }];
 const openComputerPane = async (page) => {
   if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) await page.click('#settingsBtn');
-  await page.click('#settingsDialog .settings-nav .tab-btn[data-tab="tab-display"]');
+  await page.click('#settingsDialog .settings-nav .tab-btn[data-tab="tab-rules"]');   // the Braille page (Paul, 9 Dec 2026)
   await page.waitForSelector('#set-acronyms', { state: 'visible' });
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('emboss-settings') || '{}').acronyms);
@@ -43,7 +44,7 @@ try {
 
   await openComputerPane(page);
   const box = await page.evaluate(() => { const t = document.getElementById('set-acronyms'); const l = document.querySelector('label[for="set-acronyms"]'); return { value: t.value, label: l && l.textContent.trim(), help: document.getElementById(t.getAttribute('aria-describedby'))?.textContent || '' }; });
-  ok(`${engine} editor: the box is in Emboss on this computer, labelled, with the list in it`, box.value === 'WHO' && /acronyms/i.test(box.label) && /this computer/i.test(box.help), box);
+  ok(`${engine} editor: the box is on the Braille page (Paul, 9 Dec 2026), labelled, with the list in it`, box.value === 'WHO' && /acronyms/i.test(box.label) && /this computer/i.test(box.help) && (await page.evaluate(() => !!document.querySelector('#tab-rules #set-acronyms') && !document.querySelector('#tab-display #set-acronyms'))), box);
 
   await page.click('#set-acronyms'); await page.keyboard.press('End'); await page.keyboard.type('\nST\nST\n  NASA  ');
   await page.waitForFunction(() => /;;,,ST/.test(window.lastBrf || ''), null, { timeout: 15000 }).catch(() => {});

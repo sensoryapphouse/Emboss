@@ -80,9 +80,9 @@ export const DEFAULTS = {
   // once it is ticked or unticked in Settings > User Interface. It shows or hides the field only; the title is still brailled.
   showTitleField: null,
   // X8 (Paul, 5 Dec 2026): the acronym list - acronyms brailled uncontracted wherever they stand as words, in every document. Kept on this computer
-  // (Settings > Emboss on this computer), not in a template or a document. Used with UEB contracted braille only (the pages pass it to the formatter then).
+  // (Settings > User Interface), not in a template or a document. Used with UEB contracted braille only (the pages pass it to the formatter then).
   acronyms: [],
-  // X7 (Paul, 5 Dec 2026): the name a proofreader comment is signed with (Settings > Emboss on this computer); empty: "Proofreader". Kept on this computer.
+  // X7 (Paul, 5 Dec 2026): the name a proofreader comment is signed with (Settings > User Interface); empty: "Proofreader". Kept on this computer.
   commentAuthor: '',
   // The editor's explanation bar under the text and braille (Paul, 17 Oct 2026): on by default; off hides it, with its drag handle. Speech is unaffected.
   showExplanationBar: true,

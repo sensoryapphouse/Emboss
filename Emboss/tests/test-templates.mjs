@@ -38,7 +38,7 @@ try {
   // Paul, 13 Nov 2026, R4b: with Transcriber tools on Settings opens on This document, so the Template pane is chosen here (it used to be the open one).
   if (await page.evaluate(() => document.querySelector('#settingsDialog .settings-nav .tab-btn.active')?.getAttribute('data-tab') === 'tab-document')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
   const tabs = await page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.innerText.trim()));
-  ok('the Template tab is the second tab, after This document (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2: This document, Template, Emboss on this computer)', tabs[0] === 'This document' && tabs[1] === 'Template' && !tabs.includes('Rules & Standards'), tabs);
+  ok('the Template tab is the second tab, after This document (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2: This document, Template, User Interface)', tabs[0] === 'This document' && tabs[1] === 'Template' && !tabs.includes('Rules & Standards'), tabs);
   let p = await picker();
   ok('the picker offers BANA and UKAAF and shows BANA, not modified', p.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)' && p.shown === 'BANA (USA and Canada)', p);
   ok('Undo changes, Save, Rename and Delete are not offered on a built-in; Save as, Export and Import are', !(await shown('tplRevert')) && !(await shown('tplSave')) && !(await shown('tplRename')) && !(await shown('tplDelete')) && (await shown('tplSaveAs')) && (await shown('tplExport')) && (await shown('tplImport')));
@@ -383,7 +383,7 @@ try {
       const tabs = [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.innerText.trim());
       return { tabs, picker: vis(document.getElementById('tplSelect')), rules: vis(document.getElementById('set-brailleLanguage')) && vis(document.getElementById('set-useContractions')) && vis(document.getElementById('set-device')), size: vis(document.getElementById('set-pageSize')), listStyle: vis(document.getElementById('set-listStyle')), tableFormat: vis(document.getElementById('set-tableFormat')) };
     });
-    ok(`everyday start (${label}): the tabs are Braille and Emboss on this computer only (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed), with no template picker`, b.tabs.join('|') === 'Braille|Emboss on this computer' && !b.picker, b);
+    ok(`everyday start (${label}): the tabs are Braille and User Interface only (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed), with no template picker`, b.tabs.join('|') === 'Braille|User Interface' && !b.picker, b);
     // (Paul, 4 Dec 2026: Braille device / language / Use contractions) the questions are Braille language, Use contractions, Braille device and Paper (Cells/Lines only for Custom size)
     ok(`everyday start (${label}): the four questions are there; List Format and Table Layout are not asked`, b.rules && b.size && !b.listStyle && !b.tableFormat, b);
     await p3.click('#settingsDialog .dialog-foot button');

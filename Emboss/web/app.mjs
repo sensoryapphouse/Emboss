@@ -465,7 +465,7 @@ async function buildOpts(s = loadSettings()) {
     tableFormat: s.tableFormat || 'auto',
     interpoint: (s.embosserDuplex || 'double') !== 'single',   // K15: facing-pages tables start on an even page in interpoint
     translate, translateG1,
-    acronyms: /en-ueb-g2/.test(table) ? s.acronyms : undefined,   // X8: the acronym list (Settings > Emboss on this computer), brailled uncontracted; UEB grade 2 only
+    acronyms: /en-ueb-g2/.test(table) ? s.acronyms : undefined,   // X8: the acronym list (Settings > Braille), brailled uncontracted; UEB grade 2 only
     titleInBraille: document.body.classList.contains('transcriber-tools'),   // F9 E2a (Paul, 9 Oct 2026): Quick Mode has no Title field; no title is added to the braille unless Transcriber tools is on
     mathToBrf: isMathsReady() ? (seg) => maths.mathToBrf(seg, effectiveMathCode(s)) : null,
     // What the eBraille export declares (S3b #17, #18): the braille system and language of the table this braille was made with, and the maths code.

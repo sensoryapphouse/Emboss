@@ -570,6 +570,9 @@ body.expert-hardware .tab-btn.hardware-expert-only { display: flex !important; }
   font-weight: 500;
 }
 
+/* X7 (9 Dec 2026): a table cell with a proofreader comment (on the whole cell), tinted while Transcriber tools are on, as commented words are */
+body.transcriber-tools .editor .table-cell-input[data-cmt] { background: var(--tint); box-shadow: inset 0 -2px 0 var(--muted); }
+
 /* X6 (Paul, 5 Dec 2026): the print above each braille line, for a sighted reader (the braille pane's "Print above each line"; on screen
    and in the ink print of the braille, never in the braille itself). Its height and size are set by braille-render.mjs. */
 .brl-interline-print {

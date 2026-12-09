@@ -103,7 +103,7 @@ try {
     await page.waitForTimeout(300);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('emboss-settings')).theme);
-    ok('Quick Mode: Appearance is the first field of Emboss on this computer; Dark turns the page dark at once and is saved for the editor too', first === 'set-theme' && isDark(bg) && saved === 'dark', { first, bg, saved });
+    ok('Quick Mode: Appearance is the first field of User Interface; Dark turns the page dark at once and is saved for the editor too', first === 'set-theme' && isDark(bg) && saved === 'dark', { first, bg, saved });
     await ctx.close();
   }
   ok('no page errors', errors.length === 0, errors);

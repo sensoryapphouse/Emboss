@@ -47,7 +47,8 @@ try {
     const edit = await page.evaluate(SNAPSHOT);
     await page.keyboard.press('Escape');
     // the editor's own extras: remove from its snapshot what is marked data-scope="editor" (voice, rate, Title field, explanation bar, Book details, the document's Braille formatting options: doc*)
-    const EDITOR_ONLY = ['voice', 'rate', 'showTitleField', 'showExplanationBar', 'btnTitlepageDetails', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad'];
+    // commentAuthor: Your name for comments (X7, Paul 5 Dec 2026): proofreader comments are in the editor only, so the field is data-scope="editor" (settings-panes.mjs EDITOR_ONLY_IDS)
+    const EDITOR_ONLY = ['voice', 'rate', 'showTitleField', 'showExplanationBar', 'btnTitlepageDetails', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad', 'commentAuthor'];
     const strip = (snap) => snap.map((t) => ({ ...t, items: t.items.filter((it) => !EDITOR_ONLY.includes(it[1]) && !/^(fmt|bf|doc)/.test(it[1] || '')) }));
     const names = (snap) => snap.map((t) => t.tab);
     ok(`[Transcriber tools ${tools ? 'on' : 'off'}] the same tabs, in the same order: ${names(quick).join(' | ')}`, JSON.stringify(names(quick)) === JSON.stringify(names(edit)), { quick: names(quick), edit: names(edit) });

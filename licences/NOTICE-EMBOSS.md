@@ -124,11 +124,17 @@ the modified version. To make that possible:
 ## APH Braille Shadows — the braille typeface
 
 * **Shipped as:** `fonts/APH_Braille_Shadows.{woff2,woff,ttf}`.
-* Used by permission of the American Printing House for the Blind. What is
-  known about that permission, and its limits, is recorded in
-  `fonts/PROVENANCE.md`, which ships with the app next to the font files.
-* It is NOT included in the public source repository, which is why that build
-  falls back to a plain braille face.
+* Used by permission of the American Printing House for the Blind, who gave
+  permission to redistribute it as well as to use it (Paul, 9 Dec 2026). What is
+  known about that permission, how it was established, and what is still not in
+  writing are all recorded in `fonts/PROVENANCE.md`, which ships with the app
+  next to the font files.
+* It travels with the app everywhere, the public source repository included.
+  (This bullet used to say the opposite - that the font was not in the public
+  repository - which was never true of Emboss: that repository has always
+  carried all three files and precached them.) Where the font is absent anyway,
+  the braille pane falls back to a plain braille face and the app works; what is
+  lost is the faint shadows of the unraised dots.
 
 ## In the source tree but not in the build
 

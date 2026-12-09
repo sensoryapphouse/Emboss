@@ -72,7 +72,7 @@ console.log('--- Transcriber tools gate ---');
   ok('body has no transcriber-tools class while the setting is off', btnState.bodyHasClass === false);
   ok('Book details button is not rendered while Transcriber tools is off', btnState.rendered === false, btnState);
 
-  // Turn Transcriber tools on (the checkbox is in Emboss on this computer, was User Interface; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2); the This document tab appears, with Book details.
+  // Turn Transcriber tools on (the checkbox is in User Interface, was User Interface; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2); the This document tab appears, with Book details.
   await page.check('#set-transcriberTools');
   await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
   const btnAfter = await page.evaluate(() => {

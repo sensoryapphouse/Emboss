@@ -488,18 +488,12 @@ export function createImportFile({
 
   // X7 (Paul, 5 Dec 2026): proofreader comments. A copy of the model gets each block's comments as marker characters in its text
   // (format/comment-marks.mjs); the nodes are built from that copy as ever, and then each marker comes out of its text node again, the text
-  // between a comment's start and end carrying it in its style (--emboss-comment). Tables keep none: their cells are not text nodes.
+  // between a comment's start and end carrying it in its style (--emboss-comment). A table's cells are not text nodes: they keep their comments.
   function withCommentMarkers(model) {
     if (!model || !modelHasCommentRanges(model)) return model;
     let copy;
     try { copy = structuredClone(model); } catch { return model; }
-    (function dropInTables(o) {
-      if (!o || typeof o !== 'object') return;
-      if (Array.isArray(o)) { o.forEach(dropInTables); return; }
-      if (o.type === 'table') { (function strip(x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(strip); return; } delete x.comments; Object.values(x).forEach(strip); })(o); return; }
-      Object.values(o).forEach(dropInTables);
-    })(copy.blocks);
-    injectCommentMarkers(copy.blocks);
+    injectCommentMarkers(copy.blocks, { skip: (o) => o.type === 'table' });   // a table's cells keep their comments as they are (on the whole cell, X7)
     return copy;
   }
   function $applyCommentMarkers(root) {

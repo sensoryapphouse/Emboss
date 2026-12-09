@@ -79,7 +79,12 @@ try {
     const items = await texts(page, '#insertDropdown .insert-item');
     // R26 (fable-review-11nov.md; BANA TG 2022 §6.6): Insert > Graph of an equation sits with the other graphics items, in the plain words (no ellipsis, like its neighbours).
     // R30 (fable-review-11nov.md; Paul, 13 Nov 2026): the three graphics items are one "Graphic" entry with a submenu (From the library, Draw, Graph of an equation), in the plain words.
-    const want = ['Equation (Ctrl+E)', 'Equation from a list', 'Table', 'Graphic', 'From the library', 'Draw', 'Graph of an equation', 'Box', 'Section break (* * *)', 'Print page break'];
+    // "Comment" added 9 Dec 2026: the item has existed since X7 (proofreader
+    // comments, 5 Dec 2026 - Insert > Comment, with its own suite in
+    // tests/test-proofreader-comments.mjs), but this list was never updated,
+    // so the check had been failing on a menu that is correct. The item is
+    // last in the menu and is last here.
+    const want = ['Equation (Ctrl+E)', 'Equation from a list', 'Table', 'Graphic', 'From the library', 'Draw', 'Graph of an equation', 'Box', 'Section break (* * *)', 'Print page break', 'Comment'];
     ok('editor: the Insert menu items are the plain words, in order', JSON.stringify(items) === JSON.stringify(want), items);
     ok('editor: no Insert item repeats the word "Insert"', !items.some((x) => /^Insert\b/i.test(x)), items);
     await page.keyboard.press('Escape');
@@ -95,7 +100,12 @@ try {
       genericModel: document.querySelector('#set-device option[value="generic"]')?.textContent.trim() || '',
     }));
     ok('Settings: "Braille code for equations", with its Auto option in plain words', sw.label === 'Braille code for equations' && sw.auto === 'Follow the braille rules (Nemeth for BANA, UEB for UKAAF)', sw);
-    ok('Settings: the codes keep their own names (UEB Technical, Nemeth Code)', /UEB Technical/.test(sw.ueb) && /^Nemeth Code/.test(sw.nemeth), sw);
+    // RENAMED (Paul, 9 Dec 2026, Translate feedback T7: "call it UEB Maths").
+    // James Bowden took issue with "UEB Technical"; he cannot be asked for an
+    // alternative, so the replacement is Paul's decision, not his. The point of
+    // the check is unchanged - each code is offered under its own name rather
+    // than a plain-words paraphrase - only the name itself has moved.
+    ok('Settings: the codes keep their own names (UEB Maths, Nemeth Code)', /^UEB Maths/.test(sw.ueb) && /^Nemeth Code/.test(sw.nemeth), sw);
     // Changed (Paul, 11 Nov 2026, D-R3/R2): "Any braille embosser (text only)" is no longer a model in the embosser list - it is the answer "Paper, text only" to the one Made for question
     // (the stored id `generic` is unchanged; the model list holds only the models that emboss graphics)
     // Paul, 28 Nov 2026 (replacing D-R3): the model list is always shown and holds every paper model, the text-only ones too, so the generic one says what it is

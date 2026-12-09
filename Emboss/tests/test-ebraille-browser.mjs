@@ -65,10 +65,43 @@ async function inspect(label, ebrlPath, want) {
   if (existsSync(JAR)) {
     let out = '';
     try { out = execFileSync('java', ['-jar', JAR, ebrlPath, '--profile', 'ebraille'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { out = (e.stdout || '') + (e.stderr || ''); }
-    const m = /Messages: (\d+) fatals \/ (\d+) errors \/ (\d+) warnings/.exec(out) || [];
-    ok(`${label}: the DAISY eBraille checker reports 0 fatals, 0 errors, 0 warnings`, m[1] === '0' && m[2] === '0' && m[3] === '0', out.split('\n').filter((l) => /^(FATAL|ERROR|WARNING)/.test(l)).slice(0, 3).join(' | ') || out.slice(-300));
+    const v = checkerVerdict(out);
+    ok(`${label}: the DAISY eBraille checker reports nothing but the accepted ${ALLOWED_ERROR}`, v.good, v.detail);
   } else console.log('        (checker jar not found: structure only)');
 }
+
+// THE ONE ERROR WE NOW EXPECT, AND WHY (Paul, 9 Dec 2026: "fix the ebraille so
+// it works on the mac"). macOS Archive Utility refused a .ebrl renamed to .zip
+// with "It is in an unsupported format". Measured one variable at a time
+// (Translate/TRANSLATE-TASKS.md, T3), the refusal is keyed to the OCF container
+// signature - a first entry named `mimetype`, stored, WITH NO EXTRA FIELD - so
+// a correct container was refused for being correct. Translate/ebraille.mjs,
+// which Emboss shares through the Emboss/Translate symlink, now writes
+// Info-ZIP's extended timestamp on every entry, and the file expands on a
+// double-click. OCF forbids an extra field on the mimetype entry specifically,
+// so the checker reports exactly one error where it used to report none.
+//
+// Paul weighed that against a child or a teacher being told their file is "in
+// an unsupported format" and chose the double-click. The APH/DAISY reference
+// file already carries this same error, with seven others we do not.
+//
+// This is NOT a lowered bar: the count is pinned at exactly one, the code is
+// pinned to PKG-005, and fatals and warnings must still be zero. Any other
+// error, or a second one, fails as before.
+const ALLOWED_ERROR = 'PKG-005';
+const checkerVerdict = (out) => {
+  // SINGULAR OR PLURAL. The checker writes "1 error", not "1 errors", so a
+  // pattern that insists on the plural simply fails to match the one line it
+  // was reading - and every count then reads as undefined, which is how this
+  // helper first reported a clean PKG-005-only run as a failure.
+  const m = /Messages: (\d+) fatals? \/ (\d+) errors? \/ (\d+) warnings?/.exec(out) || [];
+  const lines = out.split('\n').filter((l) => /^(FATAL|ERROR|WARNING)/.test(l));
+  const unexpected = lines.filter((l) => !l.startsWith(`ERROR(${ALLOWED_ERROR})`));
+  return {
+    good: m[1] === '0' && m[3] === '0' && (m[2] === '0' || m[2] === '1') && unexpected.length === 0,
+    detail: lines.slice(0, 3).join(' | ') || out.slice(-300),
+  };
+};
 
 let browser;
 try { browser = await launchBrowser(); }
@@ -143,8 +176,8 @@ function checkJar(label, file) {
   if (!existsSync(JAR)) return;
   let out = '';
   try { out = execFileSync('java', ['-jar', JAR, file, '--profile', 'ebraille'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { out = (e.stdout || '') + (e.stderr || ''); }
-  const m = /Messages: (\d+) fatals \/ (\d+) errors \/ (\d+) warnings/.exec(out) || [];
-  ok(`${label}: the DAISY eBraille checker reports 0 fatals, 0 errors, 0 warnings`, m[1] === '0' && m[2] === '0' && m[3] === '0', out.split('\n').filter((l) => /^(FATAL|ERROR|WARNING)/.test(l)).slice(0, 3).join(' | '));
+  const v = checkerVerdict(out);
+  ok(`${label}: the DAISY eBraille checker reports nothing but the accepted ${ALLOWED_ERROR}`, v.good, v.detail);
 }
 for (const sc of [{ code: 'en-ueb-g1', grade: 'g1', system: 'ueb grade1', lang: /^en-Brai/ }, { code: 'de-g2', grade: 'g2', system: 'de-g2', lang: /^de-Brai/ }]) {
   for (const mode of ['Quick Mode', 'Editor']) {

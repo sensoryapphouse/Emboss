@@ -10420,7 +10420,7 @@ function bodyFacingKinds(b) {
 // tell formatVolumesFromBuild's BANA branch which original pages (and so which content blocks,
 // blocksForOrigPages) ended up in each volume, to scope that volume's own Special Symbols page (KD round
 // 2 Q7d). Returns { pages: <the old return value, unchanged>, volOrig: [[origIdx...], ...] per volume }.
-function volumeChunks(pages, kinds, maxV, o, renum, origIdx, bodyStart = 1, reserve = null) {
+function volumeChunks(pages, kinds, maxV, o, renum, origIdx, bodyStart = 1, reserve = null, printed = null) {
   const interpoint = o.interpoint === true;
   const hideHeader = o.suppressHeader || o.pageHeaders === false;
   const bana = renum.mode === 'bana';
@@ -10460,7 +10460,10 @@ function volumeChunks(pages, kinds, maxV, o, renum, origIdx, bodyStart = 1, rese
   // standalone title page (+ UKAAF's accessible-copy notice), its body continues from bodyStart (3) in
   // EVERY volume rather than restarting at 1 right under them (formatVolumesFromBuild's own UKAAF+hasTP
   // branch passes 3; every other caller passes the default 1, so `bodyStart + k === k + 1`, byte-identical).
-  return { pages: vols.map((v) => v.map((e, k) => renumberPage(e.pg, e.from, bodyStart + k, renum))), volOrig: vols.map((v) => v.map((e) => e.orig)),
+  // `printed` (9 Dec 2026): each page's own braille page number, null for a print front-matter page (p-numbered, BANA 2.7.1b), which keeps its
+  // number; the text pages of each volume are numbered from bodyStart. Without it (no front matter) a page's number is its position, as before.
+  const numOf = (e) => (printed ? printed[e.from - 1] : e.from);
+  return { pages: vols.map((v) => { let n = 0; return v.map((e) => { const old = numOf(e); if (old == null) return e.pg; return renumberPage(e.pg, old, bodyStart + n++, renum); }); }), volOrig: vols.map((v) => v.map((e) => e.orig)),
     volReal: vols.map((v) => v.map((e) => !e.synthetic)) };   // per volume, per page: is it the book's own page (not a blank copy put in to keep a left-hand page even)
 }
 // ---- IMP-W3: the endnote section of a book of several volumes (BANA 16.9.2b) ----
@@ -10553,11 +10556,15 @@ function renderEndnoteVolumeSection(b, doc, o, noteIdx, isLast, firstNumber, ren
 // front matter (its p-numbered pages are left as they are).
 function volumeContents(b, volOrig, o) {
   if (!isBanaOpts(o) || !o.toc || o.tocPageSeries === 'transcriber' || !Array.isArray(b.headings) || !b.headings.length || volOrig.length < 2) return null;
-  if (Array.isArray(b.pageKinds) && b.pageKinds.includes('front')) return null;
+  const front = Array.isArray(b.pageKinds) && b.pageKinds.includes('front');   // print front matter (BANA 2.7): its pages keep their p numbers
+  if (front && o._tocFrontBefore) return null;              // the contents in the book's own place (WL7): left as it is
   const { pageOf, range } = planPages(b.pagePlan, b.content.length);
-  const where = new Map();                                   // original page -> [volume, its page number in that volume]
-  volOrig.forEach((list, v) => list.forEach((orig, k) => { if (!where.has(orig)) where.set(orig, [v, k + 1]); }));
-  const heads = b.headings.map((h) => { const at = where.get(pageOf(h.line)); return at ? { ...h, vol: at[0], page: at[1] } : null; }).filter(Boolean);
+  const where = new Map();                                   // original page -> [volume, its page number in that volume] (text pages; front pages none)
+  volOrig.forEach((list, v) => { let n = 0; list.forEach((orig) => { if (front && b.pageKinds[orig] === 'front') return; n++; if (!where.has(orig)) where.set(orig, [v, n]); }); });
+  const heads = b.headings.map((h) => {
+    if (h.page && typeof h.page === 'object') return { ...h, vol: 0 };   // a front-matter heading: its p page, in volume 1
+    const at = where.get(pageOf(h.line)); return at ? { ...h, vol: at[0], page: at[1] } : null;
+  }).filter(Boolean);
   if (!heads.length) return null;
   const isHeadingLine = (p) => {                              // does the volume's first page begin with a heading?
     const [from, to] = range(p);
@@ -10571,7 +10578,8 @@ function volumeContents(b, volOrig, o) {
     if (v > 0 && mine.length) all.push({ volumeDivider: volLabel(v) });
     all.push(...mine);
   });
-  const out = [buildToc(all, o)];
+  const out = [front ? buildTocWithFront(all, o) : buildToc(all, o)];
+  if (front && out[0].length !== b.tocPages.length) return null;   // the front pages' p numbers follow the contents' first length: keep that contents
   for (let v = 1; v < volOrig.length; v++) {
     const mine = heads.filter((h) => h.vol === v);
     const lead = [];
@@ -10626,7 +10634,8 @@ function formatVolumesFromBuild(b, doc, o, title) {
     return Math.ceil(lines / Math.max(1, enPlan.perPage));
   };
   const reserve = enPlan ? (origList) => pagesOfNotes(citedOn(origList)) : null;
-  const { pages: chunks0, volOrig, volReal } = volumeChunks(bodyOnly, facingKinds, maxV, o, renum, bodyOrigIndex, ukVolBodyStart, reserve);   // Formats §1.15.1d / B004 §7; K15 facing pages
+  const printedNums = b.bodyNumber && Array.isArray(b.pageKinds) && b.pageKinds.includes('front') ? bodyOrigIndex.map((i) => b.bodyNumber[i] ?? null) : null;   // front matter: each page's own number (null for a p page)
+  const { pages: chunks0, volOrig, volReal } = volumeChunks(bodyOnly, facingKinds, maxV, o, renum, bodyOrigIndex, ukVolBodyStart, reserve, printedNums);   // Formats §1.15.1d / B004 §7; K15 facing pages
   // Cleanup batch item 4 (BANA Tactile Graphics 5.12.1, 9.8.2.3): a page left blank for a graphic is numbered in ITS volume (each volume starts again at its first
   // body page, ukVolBodyStart), so the print pages get the number the BRF really gives that page, and the volume it is in.
   if (o.trace && typeof o.trace === 'object') {

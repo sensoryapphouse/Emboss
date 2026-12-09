@@ -32,7 +32,7 @@ export const SETTINGS_DIALOG_HTML = `
           <button type="button" class="tab-btn fmt-transcriber" data-tab="tab-document" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M6.75469 17.2828L5.32612 7.28284C5.154 6.07798 6.08892 5 7.30602 5H10.694C11.9111 5 12.846 6.07797 12.6739 7.28284L11.2453 17.2828C11.1046 18.2681 10.2607 19 9.26541 19H8.73459C7.73929 19 6.89545 18.2681 6.75469 17.2828Z" stroke="currentColor" stroke-width="1.5"/><path d="M2 12L6 12M22 12L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_document">This document</span></button>
           <button type="button" class="tab-btn active" data-tab="tab-rules" role="tab" aria-selected="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round"/><path d="M6 17L20 17" stroke="currentColor" stroke-linecap="round"/><path d="M6 21L20 21" stroke="currentColor" stroke-linecap="round"/><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7L15 7" stroke="currentColor" stroke-linecap="round"/></svg> <span class="fmt-everyday" data-i18n="settings.tab_braille">Braille</span><span class="fmt-transcriber" data-i18n="settings.tab_template">Template</span></button>
           <button type="button" class="tab-btn hardware-expert-only" data-tab="tab-hardware" role="tab" aria-selected="false" style="display:none;"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M17 13.01L17.01 12.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 17H17M6 10V3.6C6 3.26863 6.26863 3 6.6 3H17.4C17.7314 3 18 3.26863 18 3.6V10M21 20.4V14C21 11.7909 19.2091 10 17 10H7C4.79086 10 3 11.7909 3 14V20.4C3 20.7314 3.26863 21 3.6 21H20.4C20.7314 21 21 20.7314 21 20.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_embosser">Embosser &amp; Hardware</span></button>
-          <button type="button" class="tab-btn" data-tab="tab-display" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M2 21L17 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L22 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 16.4V3.6C2 3.26863 2.26863 3 2.6 3H21.4C21.7314 3 22 3.26863 22 3.6V16.4C22 16.7314 21.7314 17 21.4 17H2.6C2.26863 17 2 16.7314 2 16.4Z" stroke="currentColor" stroke-width="1.5"/></svg> <span data-i18n="settings.tab_computer">Emboss on this computer</span></button>
+          <button type="button" class="tab-btn" data-tab="tab-display" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M2 21L17 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L22 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 16.4V3.6C2 3.26863 2.26863 3 2.6 3H21.4C21.7314 3 22 3.26863 22 3.6V16.4C22 16.7314 21.7314 17 21.4 17H2.6C2.26863 17 2 16.7314 2 16.4Z" stroke="currentColor" stroke-width="1.5"/></svg> <span data-i18n="settings.tab_computer">User Interface</span></button>
         </nav>
         <div class="settings-panels">
           <div id="tab-rules" class="settings-panel active" role="tabpanel">
@@ -189,6 +189,15 @@ export const SETTINGS_DIALOG_HTML = `
               <div class="field fmt-transcriber"><label for="set-volumePages" data-i18n="settings.volume_pages_label">Volume Split Interval (0 = single volume)</label>
                 <input id="set-volumePages" type="number" min="0" max="500" value="0" /></div>
             </details>
+            <!-- X8 (Paul, 5 Dec 2026): the acronym list, kept on this computer (not in a template or a document); on the Braille page with the other braille
+                 choices (Paul, 9 Dec 2026), after the template's own settings, with a note when the page shows as Template. Each acronym, as it is written, is brailled
+                 uncontracted wherever it stands as a word, in every document, with UEB contracted braille. -->
+            <div class="field" id="acronymsField" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+              <label for="set-acronyms" data-i18n="app.settings.acronyms_label">Acronyms brailled uncontracted</label>
+              <textarea id="set-acronyms" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="set-acronymsHelp" style="width:100%; box-sizing:border-box; font:inherit; resize:vertical;"></textarea>
+              <small id="set-acronymsHelp" data-i18n="app.settings.acronyms_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">One per line, written as in the text (capitals count), for example NASA or WHO. Each is brailled without contractions wherever it stands as a word, in every document on this computer. UEB contracted braille only.</small>
+              <small class="fmt-transcriber" data-i18n="app.settings.acronyms_not_template" style="color:var(--muted); font-size:.78rem; display:block; margin-top:2px;">Kept on this computer: not part of the template.</small>
+            </div>
           </div>
 
           <div id="tab-hardware" class="settings-panel" role="tabpanel">
@@ -241,7 +250,7 @@ export const SETTINGS_DIALOG_HTML = `
           </div>
 
           <div id="tab-display" class="settings-panel" role="tabpanel">
-            <h3 data-i18n="settings.tab_computer">Emboss on this computer</h3>
+            <h3 data-i18n="settings.tab_computer">User Interface</h3>
             <div class="field" style="margin-bottom:14px;">
               <label for="set-theme" data-i18n="settings.theme_label">Appearance</label>
               <select id="set-theme">
@@ -287,13 +296,6 @@ export const SETTINGS_DIALOG_HTML = `
               <div class="field"><label for="set-voice" data-i18n="settings.voice_label">Reading Voice</label><select id="set-voice"></select></div>
               <div class="field"><label for="set-rate"><span data-i18n="settings.speed_label">Reading Speed</span> <span id="rateVal" class="rate-val"></span></label>
                 <input id="set-rate" type="range" min="0.5" max="2" step="0.1" value="1" /></div>
-            </div>
-            <!-- X8 (Paul, 5 Dec 2026): the acronym list, kept on this computer (not in a template or a document). Each acronym, as it is written, is brailled
-                 uncontracted wherever it stands as a word, in every document, with UEB contracted braille. -->
-            <div class="field" id="acronymsField" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
-              <label for="set-acronyms" data-i18n="app.settings.acronyms_label">Acronyms brailled uncontracted</label>
-              <textarea id="set-acronyms" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="set-acronymsHelp" style="width:100%; box-sizing:border-box; font:inherit; resize:vertical;"></textarea>
-              <small id="set-acronymsHelp" data-i18n="app.settings.acronyms_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">One per line, written as in the text (capitals count), for example NASA or WHO. Each is brailled without contractions wherever it stands as a word, in every document on this computer. UEB contracted braille only.</small>
             </div>
             <!-- X7 (Paul, 5 Dec 2026): the name proofreader comments are signed with; the editor only, a Transcriber tool -->
             <div class="field fmt-transcriber" id="commentAuthorField" data-scope="editor" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">

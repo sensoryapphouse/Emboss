@@ -116,10 +116,10 @@ test('the first tab is the Template tab: the picker, its buttons, a name form in
   for (const id of ['tplSelect', 'tplSaveAs', 'tplExport', 'tplImport', 'tplSettings', 'tplIntro']) assert.ok(doc.getElementById(id).closest('.fmt-transcriber'), `${id} is a transcriber-tools control (no "Template" for everyday use)`);
   for (const id of ['set-uiLanguage', 'set-asciiBraille', 'set-simpleMode', 'set-voice', 'set-connectionType', 'set-transcriberTools']) assert.ok(!details.querySelector('#' + id), `${id} is personal: not in the template`);
   // Paul, 4 Nov 2026: one Emboss: the Transcriber tools switch is in the personal pane and the document tab shows only while it is on (it was .beta-hide); List Format and Table Layout show for everyone
-  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the tabs are renamed This document (was Advanced Production, now first) and Emboss on this computer (was User Interface)
+  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the tabs are renamed This document (was Advanced Production, now first) and User Interface (was User Interface)
   assert.equal(doc.querySelector('.tab-btn[data-tab="tab-document"]').classList.contains('fmt-transcriber'), true, 'the This document tab shows only while Transcriber tools is on');
-  assert.deepEqual([...doc.querySelectorAll('.settings-nav .tab-btn')].map((b) => b.getAttribute('data-tab')), ['tab-document', 'tab-rules', 'tab-hardware', 'tab-display'], 'the three places in order: This document, Template, Emboss on this computer');
-  assert.ok(doc.getElementById('tab-display').querySelector('#set-transcriberTools'), 'the switch is in Emboss on this computer');
+  assert.deepEqual([...doc.querySelectorAll('.settings-nav .tab-btn')].map((b) => b.getAttribute('data-tab')), ['tab-document', 'tab-rules', 'tab-hardware', 'tab-display'], 'the three places in order: This document, Template, User Interface');
+  assert.ok(doc.getElementById('tab-display').querySelector('#set-transcriberTools'), 'the switch is in User Interface');
   assert.ok(!doc.getElementById('tab-document').querySelector('#set-transcriberTools'));
   assert.equal(doc.querySelector('.beta-hide'), null, 'no beta-hidden settings are left');
   assert.ok(!doc.getElementById('set-listStyle').closest('.field').classList.contains('fmt-transcriber') && !doc.getElementById('set-tableFormat').closest('.field').classList.contains('fmt-transcriber'));

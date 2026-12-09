@@ -11,6 +11,8 @@
 // spans back into markers, and stripCommentMarkers takes them out again and records the offsets. Each marker is one plane-15
 // private-use character that names its comment and edge: U+F0000 + 2n for the start of comment cN, + 1 for its end.
 
+import { cellSegments } from './cell-markup.mjs';
+
 const BASE = 0xF0000;
 const MAX_N = 32766;
 export const COMMENT_MARKER_RE = /[\u{F0000}-\u{FFFFD}]/gu;
@@ -85,6 +87,14 @@ export function stripCommentMarkers(model) {
     if (!o || typeof o !== 'object' || seen.has(o)) return;
     seen.add(o);
     if (Array.isArray(o)) {
+      for (let i = 0; i < o.length; i++) {
+        if (typeof o[i] === 'string' && o[i].search(COMMENT_MARKER_RE) >= 0) {   // X7: a plain table cell read with a comment: an object cell keeps it
+          const found = [];
+          const text = takeMarkers(o[i], 0, found);
+          const r = rangesFrom(found, text.length);
+          o[i] = r.length ? { text, comments: r } : text;
+        }
+      }
       for (const x of o) visit(x);
       for (let i = o.length - 1; i >= 0; i--) if (o[i] && typeof o[i] === 'object' && emptied.has(o[i])) o.splice(i, 1);
       return;
@@ -171,11 +181,12 @@ function injectHolder(h) {
 }
 
 /** Puts comment markers into a copy-to-be-saved document model (in place): every holder's `comments` becomes markers in its text. */
-export function injectCommentMarkers(model) {
+export function injectCommentMarkers(model, { skip = null } = {}) {
   const seen = new Set();
   const visit = (o) => {
     if (!o || typeof o !== 'object' || seen.has(o)) return;
     seen.add(o);
+    if (skip && !Array.isArray(o) && skip(o)) return;
     if (Array.isArray(o)) { for (const x of o) visit(x); return; }
     if (Array.isArray(o.comments) && (Array.isArray(o.segments) || typeof o.text === 'string')) injectHolder(o);
     for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') visit(v); }
@@ -264,4 +275,25 @@ export function rangesThroughCollapse(raw, ranges) {
   map[raw.length] = out;
   const len = raw.replace(/\s+/g, ' ').trim().length;
   return ranges.map((r) => ({ id: r.id, start: Math.min(map[r.start] ?? len, len), end: Math.min(map[r.end] ?? len, len) })).filter((r) => r.end > r.start);
+}
+
+// X7 in table cells (9 Dec 2026): a comment is on a whole cell - its comments are { id, start: 0, end: the cell's length } on an object cell, so the
+// save and the reader treat a cell like any other holder. A plain (string) cell becomes { text, segments } (the same runs, so the same braille).
+export function cellCommentIds(cell) {
+  return cell && typeof cell === 'object' && Array.isArray(cell.comments) ? [...new Set(cell.comments.map((r) => r && r.id).filter((x) => commentNumber(x) != null))] : [];
+}
+export function withCellComments(cell, ids) {
+  const list = [...new Set((ids || []).filter((x) => commentNumber(x) != null))];
+  const isObj = cell != null && typeof cell === 'object' && !Array.isArray(cell);
+  if (!list.length) {
+    if (!isObj || !cell.comments) return cell;
+    const { comments, ...rest } = cell;
+    return rest;
+  }
+  const segs = cellSegments(cell).map((g) => ({ ...g }));
+  const base = isObj ? { ...cell } : { text: segs.map((g) => (g.type === 'math' ? (g.latex || '') : (g.text || ''))).join('') };
+  if (!isObj && (segs.length > 1 || (segs[0] && Object.keys(segs[0]).some((k) => k !== 'type' && k !== 'text')))) base.segments = segs;
+  const len = Array.isArray(base.segments) ? base.segments.reduce((n, g) => n + (g && typeof g.text === 'string' ? g.text.length : 0), 0) : String(base.text || '').length;
+  base.comments = list.sort((a, b) => commentNumber(a) - commentNumber(b)).map((id) => ({ id, start: 0, end: Math.max(1, len) }));
+  return base;
 }

@@ -2,7 +2,7 @@
 // With Transcriber tools on, Settings has three places, in this order:
 //   This document (the options saved in the document, Book details, volume covers; "Advanced Production" is folded into it)
 //   Template (the house style, as before)
-//   Emboss on this computer (language, BRF letters, title field, explanation bar, voice, Tactile graphics, Show transcriber tools; was "User Interface").
+//   User Interface (language, BRF letters, title field, explanation bar, voice, Tactile graphics, Show transcriber tools; called "Emboss on this computer" 13 Nov - 9 Dec 2026, then "User Interface" again: Paul, 9 Dec 2026).
 // "This document" shows only the options that apply to the document's standard (BANA or UKAAF), under seven headings
 //   (Pages and volumes, Lists, Contents, Glossaries and indexes, Emphasis and marks, Foreign language, End markers; a heading with nothing under it is not shown),
 // and has a filter box that narrows the list by words in a label or its help text, says when nothing matches, and announces a count.
@@ -122,11 +122,12 @@ try {
     await loadDoc(s);
     await openSettings(page, 'tab-document');
     const label = `${std.toUpperCase()} document`;
-    ok(`${label}: Settings has three places, in this order: This document, Template, Emboss on this computer`, JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'Emboss on this computer']), await navLabels(page));
-    ok(`${label}: "Advanced Production" and "User Interface" are gone from the dialog`, await page.evaluate(() => !/Advanced Production|User Interface/.test(document.getElementById('settingsDialog').innerText || document.getElementById('settingsDialog').textContent)));
+    ok(`${label}: Settings has three places, in this order: This document, Template, User Interface`, JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'User Interface']), await navLabels(page));
+    // Paul, 9 Dec 2026: the third place is called "User Interface" again; "Advanced Production" stays gone
+    ok(`${label}: "Advanced Production" is gone from the dialog`, await page.evaluate(() => !/Advanced Production/.test(document.getElementById('settingsDialog').innerText || document.getElementById('settingsDialog').textContent)));
     ok(`${label}: This document holds Book details, Tactile Volume Covers and the document options`, await page.evaluate(() => { const p = document.getElementById('tab-document'); return !!p.querySelector('#btnTitlepageDetails') && !!p.querySelector('#set-includeCovers') && !!p.querySelector('#docOptionsGroup') && !!p.querySelector('#docVerseKeep') && p.querySelector('h3').textContent.trim() === 'This document'; }));
     ok(`${label}: the Template pane no longer holds the document options`, await page.evaluate(() => !document.getElementById('tab-rules').querySelector('#docOptionsGroup, #docVerseKeep, #docEndMarkers')));
-    ok(`${label}: Emboss on this computer holds the personal choices and the two switches`, await page.evaluate(() => { const p = document.getElementById('tab-display'); return p.querySelector('h3').textContent.trim() === 'Emboss on this computer' && ['set-uiLanguage', 'set-asciiBraille', 'set-showTitleField', 'set-showExplanationBar', 'set-voice', 'set-rate', 'set-graphics', 'set-transcriberTools'].every((id) => !!p.querySelector('#' + id)) && !p.querySelector('#set-simpleMode') /* Paul, 4 Dec 2026: Emboss opens where last used */; }));
+    ok(`${label}: User Interface holds the personal choices and the two switches`, await page.evaluate(() => { const p = document.getElementById('tab-display'); return p.querySelector('h3').textContent.trim() === 'User Interface' && ['set-uiLanguage', 'set-asciiBraille', 'set-showTitleField', 'set-showExplanationBar', 'set-voice', 'set-rate', 'set-graphics', 'set-transcriberTools'].every((id) => !!p.querySelector('#' + id)) && !p.querySelector('#set-simpleMode') /* Paul, 4 Dec 2026: Emboss opens where last used */; }));
     const here = await shownDocOptions(page);
     ok(`${label}: only the options that apply to ${std.toUpperCase()} are shown (${applies(std).length})`, JSON.stringify(here) === JSON.stringify(applies(std)), { missing: applies(std).filter((x) => !here.includes(x)), extra: here.filter((x) => !applies(std).includes(x)) });
     const heads = await shownHeadings(page);
@@ -177,7 +178,7 @@ try {
     }
 
     // ---- axe on each pane, light ----
-    for (const [tab, name] of [['tab-document', 'This document'], ['tab-rules', 'Template'], ['tab-display', 'Emboss on this computer']]) {
+    for (const [tab, name] of [['tab-document', 'This document'], ['tab-rules', 'Template'], ['tab-display', 'User Interface']]) {
       await page.click(`.settings-nav .tab-btn[data-tab="${tab}"]`);
       await page.waitForTimeout(250);
       if (std === 'bana') { const v = await axeScan(page); ok(`axe (light): ${name} has no WCAG 2 A/AA violations`, v.length === 0, v); }
@@ -191,7 +192,7 @@ try {
     const s = await open('editor', { simpleMode: false, mode: 'bana', grade: 'g2', transcriberTools: true }, 'dark');
     const { page } = s;
     await openSettings(page);
-    for (const [tab, name] of [['tab-document', 'This document'], ['tab-rules', 'Template'], ['tab-display', 'Emboss on this computer']]) {
+    for (const [tab, name] of [['tab-document', 'This document'], ['tab-rules', 'Template'], ['tab-display', 'User Interface']]) {
       await page.click(`.settings-nav .tab-btn[data-tab="${tab}"]`);
       await page.waitForTimeout(250);
       const v = await axeScan(page);
@@ -243,11 +244,11 @@ try {
     const s = await open(kind, { simpleMode: kind === 'quick', mode: 'ukaaf', grade: 'g2', uiLanguage: 'en' });
     const { page } = s;
     await openSettings(page, 'tab-rules');
-    ok(`${label}, Transcriber tools off: the tabs are Braille and Emboss on this computer`, JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'Emboss on this computer']), await navLabels(page));
+    ok(`${label}, Transcriber tools off: the tabs are Braille and User Interface`, JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'User Interface']), await navLabels(page));
     ok(`${label}, Transcriber tools off: no "This document", no filter, no document options`, !(await shown(page, '.settings-nav .tab-btn[data-tab="tab-document"]')) && !(await shown(page, '#docFilter')) && !(await shown(page, '#docVerseKeep')));
-    ok(`${label}, Transcriber tools off: the Braille pane is the everyday questions (Paul, 4 Dec 2026: Braille language - with the rules - Use contractions, Braille device, Paper)`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#tab-rules > .field label')].filter((l) => l.getClientRects().length).map((l) => l.textContent.trim()))) === JSON.stringify(['Braille language', 'Use contractions', 'Braille device', 'Paper']), await page.evaluate(() => [...document.querySelectorAll('#tab-rules > .field label')].filter((l) => l.getClientRects().length).map((l) => l.textContent.trim())));
+    ok(`${label}, Transcriber tools off: the Braille pane is the everyday questions (Paul, 4 Dec 2026: Braille language - with the rules - Use contractions, Braille device, Paper) and the acronym list (Paul, 9 Dec 2026)`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#tab-rules > .field label')].filter((l) => l.getClientRects().length).map((l) => l.textContent.trim()))) === JSON.stringify(['Braille language', 'Use contractions', 'Braille device', 'Paper', 'Acronyms brailled uncontracted']), await page.evaluate(() => [...document.querySelectorAll('#tab-rules > .field label')].filter((l) => l.getClientRects().length).map((l) => l.textContent.trim())));
     await page.click('.settings-nav .tab-btn[data-tab="tab-display"]');
-    ok(`${label}: the personal pane is headed "Emboss on this computer"`, (await page.evaluate(() => document.querySelector('#tab-display h3').textContent.trim())) === 'Emboss on this computer');
+    ok(`${label}: the personal pane is headed "User Interface"`, (await page.evaluate(() => document.querySelector('#tab-display h3').textContent.trim())) === 'User Interface');
     for (const scheme of [kind === 'editor' ? 'light' : 'light']) {
       const v = await axeScan(page);
       ok(`axe (${scheme}): ${label} everyday panes have no violations`, v.length === 0, v);
@@ -255,20 +256,20 @@ try {
     if (kind === 'quick') {
       // Quick Mode has no document: with Transcriber tools on it shows what it showed (the covers), no document options or filter
       await setTools(page, true);
-      ok('Quick Mode, tools on: the tabs are This document (only the covers), Template, Emboss on this computer', JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'Emboss on this computer']), await navLabels(page));
+      ok('Quick Mode, tools on: the tabs are This document (only the covers), Template, User Interface', JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'User Interface']), await navLabels(page));
       await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
       ok('Quick Mode, tools on: This document holds the covers and nothing from a document (no filter, no options, no Book details)', await page.evaluate(() => { const p = document.getElementById('tab-document'); return !!p.querySelector('#set-includeCovers') && !p.querySelector('#docFilter, #docOptionsGroup, #btnTitlepageDetails, [data-field]'); }));
       const v = await axeScan(page);
       ok('axe: Quick Mode This document pane has no violations', v.length === 0, v);
     } else {
       await setTools(page, true);
-      ok('editor: ticking Show transcriber tools adds This document, first in the list', JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'Emboss on this computer']), await navLabels(page));
+      ok('editor: ticking Show transcriber tools adds This document, first in the list', JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'User Interface']), await navLabels(page));
       // unticking while This document is open goes back to a pane that exists
       await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
       await page.click('.settings-nav .tab-btn[data-tab="tab-display"]');
       await page.setChecked('#set-transcriberTools', false);
       await page.waitForTimeout(300);
-      ok('editor: unticking it leaves no empty pane and the tabs go back to Braille and Emboss on this computer', JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'Emboss on this computer']) && (await page.evaluate(() => !!document.querySelector('#settingsDialog .settings-panel.active'))));
+      ok('editor: unticking it leaves no empty pane and the tabs go back to Braille and User Interface', JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'User Interface']) && (await page.evaluate(() => !!document.querySelector('#settingsDialog .settings-panel.active'))));
     }
     ok(`${label}: no page error`, s.errors.length === 0, s.errors);
     await s.ctx.close();
@@ -302,8 +303,8 @@ try {
   {
     const s = await open('editor', { simpleMode: false, mode: 'bana', grade: 'g2', transcriberTools: true });
     const text = await s.page.evaluate(() => document.getElementById('helpDialog').textContent.replace(/\s+/g, ' '));
-    ok('Help: no longer names "Advanced Production" or "User Interface"', !/Advanced Production|User Interface/.test(text), (text.match(/.{40}(Advanced Production|User Interface).{40}/g) || []).slice(0, 3));
-    ok('Help: describes This document, Template and Emboss on this computer', ['This document', 'Template', 'Emboss on this computer'].every((w) => text.includes(w)));
+    ok('Help: no longer names "Advanced Production" (and not the old "Emboss on this computer": Paul, 9 Dec 2026)', !/Advanced Production|Emboss on this computer/.test(text), (text.match(/.{40}(Advanced Production|Emboss on this computer).{40}/g) || []).slice(0, 3));
+    ok('Help: describes This document, Template and User Interface', ['This document', 'Template', 'User Interface'].every((w) => text.includes(w)));
     ok('Help: the old "Template settings › Braille formatting options" path is gone', !/Template settings › Braille formatting options/.test(text));
     await s.ctx.close();
   }

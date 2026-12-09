@@ -105,7 +105,7 @@ try {
       const s = await open(kind, {});
       const { page } = s;
       await openSettings(page);
-      ok(`${label}: the tabs are Braille and Emboss on this computer (no "Template", no "This document"; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2 renamed User Interface and folded Advanced Production into This document)`, JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'Emboss on this computer']), await navLabels(page));
+      ok(`${label}: the tabs are Braille and User Interface (no "Template", no "This document"; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2 renamed User Interface and folded Advanced Production into This document)`, JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'User Interface']), await navLabels(page));
       const text = await panelText(page);
       const found = FORBIDDEN.filter((w) => text.includes(w));
       ok(`${label}: none of the transcriber words is on the first screen`, found.length === 0, found);
@@ -146,7 +146,7 @@ try {
       }
       ok(`${label}: there is no Braille rules question, no Contractions list, no Made for and no Embosser model list any more (Paul, 4 Dec 2026)`, !(await page.$('#set-rules')) && !(await page.$('#set-contractions')) && !(await visible(page, '#set-madeFor')) && !(await visible(page, '#set-embosser')));
       ok(`${label}: the questions show the settings in force (English UK, contractions ticked, any embosser, UK 12in paper)`, (await page.inputValue('#set-brailleLanguage')) === 'en-ukaaf' && (await page.isChecked('#set-useContractions')) && (await page.inputValue('#set-device')) === 'generic' && (await page.inputValue('#set-pageSize')) === 'uk-38x27');
-      ok(`${label}: Emboss on this computer (was User Interface; R4) is as it was`, await (async () => { await page.click('.settings-nav .tab-btn[data-tab="tab-display"]'); const ids = await shownControls(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return ['set-uiLanguage', 'set-asciiBraille', 'set-graphics', 'set-transcriberTools'].every((i) => ids.includes(i)) && !ids.includes('set-simpleMode') /* Paul, 4 Dec 2026: Emboss opens where last used */; })());
+      ok(`${label}: User Interface (was User Interface; R4) is as it was`, await (async () => { await page.click('.settings-nav .tab-btn[data-tab="tab-display"]'); const ids = await shownControls(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return ['set-uiLanguage', 'set-asciiBraille', 'set-graphics', 'set-transcriberTools'].every((i) => ids.includes(i)) && !ids.includes('set-simpleMode') /* Paul, 4 Dec 2026: Emboss opens where last used */; })());
       ok(`${label}: no page error`, s.errors.length === 0, s.errors);
       await s.ctx.close();
     }
@@ -287,7 +287,7 @@ try {
       await page.selectOption('#set-brailleLanguage', 'en-bana');
       await page.waitForTimeout(800);
       await setTools(page, true);
-      ok(`${label}: with Transcriber tools on the tabs are This document, Template, Emboss on this computer (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2; Template is no longer the first)`, JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'Emboss on this computer']), await navLabels(page));
+      ok(`${label}: with Transcriber tools on the tabs are This document, Template, User Interface (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2; Template is no longer the first)`, JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'User Interface']), await navLabels(page));
       ok(`${label}: the built-ins are named "UKAAF (UK and international)" and "BANA (USA and Canada)"`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#tplSelect option')].map((o) => o.textContent.replace(/ \(modified\)$/, '')))) === JSON.stringify(['BANA (USA and Canada)', 'UKAAF (UK and international)']), await optionTexts(page, '#tplSelect'));
       const picked = await page.evaluate(() => { const sel = document.getElementById('tplSelect'); return sel.options[sel.selectedIndex].textContent; });
       ok(`${label}: the everyday answers are the built-in template, shown as modified (the true state)`, picked === 'BANA (USA and Canada) (modified)', picked);

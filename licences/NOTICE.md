@@ -70,8 +70,12 @@ copy had not carried across.
 
 ## APH Braille Shadows — the braille typeface
 
-* Used by permission of the American Printing House for the Blind. What is known
-  about that permission, and its limits, is recorded in
-  `/web/fonts/PROVENANCE.md`, which ships with the app.
-* It is NOT included in the public source repository, which is why that build
-  falls back to a plain braille face.
+* Used by permission of the American Printing House for the Blind, who gave
+  permission to redistribute it as well as to use it (Paul, 9 Dec 2026). What is
+  known about that permission, how it was established, and what is still not in
+  writing are all recorded in `/web/fonts/PROVENANCE.md`, which ships with the
+  app.
+* It travels with the app everywhere, the public source repositories included.
+  Where it is absent anyway - a clone that strips it, a build that omits it -
+  the braille pane falls back to a plain braille face and the app works; what is
+  lost is the faint shadows of the unraised dots.

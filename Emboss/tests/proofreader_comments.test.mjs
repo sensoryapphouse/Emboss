@@ -146,3 +146,25 @@ test('comments read from a file are cleaned: numbered ids, no repeats, text kept
   assert.deepEqual(cm.cleanComments([{ id: 'c1', text: 'a' }, { id: 'c1', text: 'again' }, { id: 'x', text: 'bad id' }, null, { id: 'c2', text: 'b', author: '  Pat  Smith ', done: 1 }]),
     [{ id: 'c1', text: 'a', author: '', date: '' }, { id: 'c2', text: 'b', author: 'Pat Smith', date: '', done: true }]);
 });
+
+// X7 in table cells (9 Dec 2026): a comment is on a whole cell, stored on the cell (an object cell { text | segments, comments }); a plain cell keeps
+// its runs, so its braille. Saved as the same empty spans inside the <td>, read back onto the cell.
+test('a comment on a table cell: saved and read back onto the cell, the braille unchanged', () => {
+  const m = { title: 'T', comments: [{ id: 'c1', text: 'right size?', author: 'Pat', date: '2026-12-09' }, { id: 'c2', text: 'bold heading', author: 'Pat', date: '2026-12-09' }],
+    blocks: [{ type: 'table', headers: ['Place', '**Size**'], rows: [['Africa', 'Big'], ['Europe', 'Small']] }] };
+  assert.ok(cm, 'format/comment-marks.mjs exists');
+  const withC = structuredClone(m);
+  withC.blocks[0].rows[0][1] = cm.withCellComments('Big', ['c1']);
+  withC.blocks[0].headers[1] = cm.withCellComments('**Size**', ['c2']);
+  const xml = exportToNimasXml(withC);
+  assert.match(xml, /<td><span class="emboss-comment-start c1"><\/span>Big<span class="emboss-comment-end c1"><\/span><\/td>/);
+  const back = parseDtbook(xml);
+  const tb = back.blocks.find((b) => b.type === 'table');
+  assert.deepEqual(cm.cellCommentIds(tb.rows[0][1]), ['c1']);
+  assert.deepEqual(cm.cellCommentIds(tb.headers[1]), ['c2']);
+  assert.deepEqual(back.comments.map((c) => c.id), ['c1', 'c2']);
+  for (const mode of ['bana', 'ukaaf']) {
+    assert.equal(brfOf(withC, mode), brfOf(m, mode), `${mode}: the model with cell comments`);
+    assert.equal(brfOf(back, mode), brfOf(m, mode), `${mode}: saved and read back`);
+  }
+});

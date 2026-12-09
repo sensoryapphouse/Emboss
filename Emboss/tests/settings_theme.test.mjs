@@ -31,7 +31,7 @@ test('applyTheme sets the page\'s class and the maths keyboard\'s theme attribut
   assert.ok(!root.classList.contains('light') && !root.classList.contains('dark')); assert.equal(root.getAttribute('theme'), null);
 });
 
-test('Settings: Appearance is the first field of Emboss on this computer, with three answers, wired on both pages', () => {
+test('Settings: Appearance is the first field of User Interface, with three answers, wired on both pages', () => {
   const P = read('web/settings-panes.mjs');
   const tab = P.slice(P.indexOf('<div id="tab-display"'), P.indexOf('</div>', P.indexOf('id="set-uiLanguage"')));
   assert.ok(tab.indexOf('id="set-theme"') > 0 && tab.indexOf('id="set-theme"') < tab.indexOf('id="set-uiLanguage"'), 'before the interface language');

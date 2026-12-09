@@ -16,6 +16,9 @@ import { iconEl } from '/web/icons.mjs';
 import { t } from '/web/i18n.mjs';
 import { cellPlainText } from '/format/cell-markup.mjs';
 import { cellToEditableHtml } from '/format/cell-dom.mjs';
+import { cellCommentIds } from '/format/comment-marks.mjs';   // X7: a cell's proofreader comments (tinted while Transcriber tools are on)
+const cmtAttr = (cell) => { const ids = cellCommentIds(cell); return ids.length ? `.${ids.join('.')}.` : ''; };
+const setCmt = (el, cell) => { const v = cmtAttr(cell); if (v) { if (el.dataset.cmt !== v) el.dataset.cmt = v; } else if (el.dataset.cmt != null) delete el.dataset.cmt; };
 
 export function createTableWidget({ editor, editorEl, $isTableNode, $removeProtectedDecorator, keepKeysInText, updateTableWarningBadge, caretClientRect, lineRects, resolveCellImgSrc, openBrailleFmtDialog, handleTableCellEvent, tableToList }) {
   function mountTableWidget(key, val, el) {
@@ -29,12 +32,13 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
       // the focused one, or the caret/in-progress edit would be clobbered mid-keystroke.
       const allCells = el.querySelectorAll('.table-cell-input');
       allCells.forEach((cellEl) => {
-        if (cellEl === document.activeElement) return;
         const u = parseInt(cellEl.dataset.unit, 10);
         if (isNaN(u)) return;
         const html = u < headerCount
           ? cellToEditableHtml(val.headers[u], resolveCellImgSrc)
           : cellToEditableHtml(val.rows[Math.floor((u - headerCount) / colCount)]?.[(u - headerCount) % colCount], resolveCellImgSrc);
+        setCmt(cellEl, u < headerCount ? val.headers[u] : val.rows[Math.floor((u - headerCount) / colCount)]?.[(u - headerCount) % colCount]);   // X7 (the focused cell too: an attribute moves no caret)
+        if (cellEl === document.activeElement) return;
         if (cellEl.innerHTML !== html) cellEl.innerHTML = html;
       });
       const bar = el.querySelector('.table-context-bar');
@@ -241,6 +245,8 @@ export function createTableWidget({ editor, editorEl, $isTableNode, $removeProte
     div.dataset.unit = String(unit);
     div.dataset.row = String(ri);
     div.dataset.col = String(ci);
+    div.dataset.tableKey = key;   // X7: a comment added in the cell finds its table
+    setCmt(div, cell);
     div.innerHTML = cellToEditableHtml(cell, resolveCellImgSrc);
 
     div.addEventListener('input', () => {

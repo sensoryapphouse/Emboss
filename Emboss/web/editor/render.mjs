@@ -120,7 +120,7 @@ export function createRender({
         // What the eBraille export declares (S3b #17, #18): the braille system and language of the table this braille is made with, and the maths code.
         brailleSystem: registryName(settingsForTable(table)), brailleCode: settingsForTable(table).brailleCode, codeLanguage: codeLanguage(settingsForTable(table)), mathCode: effectiveMathCode(settings),
         blockCache: blockTranslationCache,
-        acronyms: /en-ueb-g2/.test(table) ? settings.acronyms : undefined,   // X8: the acronym list (Settings > Emboss on this computer), brailled uncontracted; UEB grade 2 only, as the G1 mark
+        acronyms: /en-ueb-g2/.test(table) ? settings.acronyms : undefined,   // X8: the acronym list (Settings > Braille), brailled uncontracted; UEB grade 2 only, as the G1 mark
         graphicPages: graphicPagesMode(settings),   // R23: for swell paper and (stage 2) ViewPlus, APH and Index each graphic leaves a numbered blank braille page in the BRF (BANA Tactile Graphics 5.12.1); the sheet is printed from Export
       };
   }

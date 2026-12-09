@@ -4130,7 +4130,7 @@ function wireControls() {
     populateLanguageDropdown();
     announce(t('aria.language_changed', { language: newLang }));
   });
-  // X8: the acronym list (Settings > Emboss on this computer); the braille follows when it changes (web/settings-panes.mjs bindAcronymsBox).
+  // X8: the acronym list (Settings > Braille); the braille follows when it changes (web/settings-panes.mjs bindAcronymsBox).
   bindAcronymsBox($id('set-acronyms'), (list) => { setSettings(saveSettings({ acronyms: list })); render(); });
   // X6 (Paul, 5 Dec 2026): the braille pane's "Print above each line" tick box (settings.interline, kept on this computer; the braille is unchanged)
   if ($id('chkInterline')) {

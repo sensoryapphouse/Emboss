@@ -625,7 +625,7 @@ $('btnInsertMath')?.addEventListener('click', async () => {
         pTitle.font.size = 18;
         pTitle.font.color = '#1f4e79';
 
-        const pSub = body.insertParagraph('Live Translation into Nemeth Code & UEB Technical Math', Word.InsertLocation.end);
+        const pSub = body.insertParagraph('Live Translation into Nemeth Code & UEB Maths', Word.InsertLocation.end);
         pSub.font.italic = true;
         pSub.font.size = 11;
         pSub.font.color = '#595959';
@@ -683,7 +683,7 @@ $('btnInsertMath')?.addEventListener('click', async () => {
         title: 'Advanced Mathematics & Science Equations',
         blocks: [
           { type: 'heading', level: 1, text: 'Advanced Mathematics & Science Equations' },
-          { type: 'para', text: 'Live Translation into Nemeth Code & UEB Technical Math' },
+          { type: 'para', text: 'Live Translation into Nemeth Code & UEB Maths' },
           { type: 'heading', level: 2, text: '1. Quadratic Formula' },
           {
             type: 'para',

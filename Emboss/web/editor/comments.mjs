@@ -8,11 +8,12 @@
 // (--emboss-comment, format/comment-marks.mjs), which the braille formatter never reads; build-model.mjs records where each one is, and the
 // NIMAS save keeps them (nimas-export.mjs / parse.mjs).
 // What editor.mjs hands in: the editor and Lexical helpers; announce, setStatus, tOr; the two panes; getModel / getTrace / getPageStarts (the
-// last render); transcriberToolsOn; getAuthor (Settings > Emboss on this computer > Your name for comments); onStoreChanged (a change
+// last render); transcriberToolsOn; getAuthor (Settings > User Interface > Your name for comments); onStoreChanged (a change
 // that is not in the text: a comment's words, done); saveBlob; word-linking's getActiveWordHighlight / printUnitEl / charRangeInEl /
 // getCellText (a comment added from the braille).
 import { t } from '/web/i18n.mjs';
-import { commentIdsOfStyle, withCommentIds, cleanComments, commentNumber } from '/format/comment-marks.mjs';
+import { commentIdsOfStyle, withCommentIds, cleanComments, commentNumber, cellCommentIds } from '/format/comment-marks.mjs';
+import { cellPlainText } from '/format/cell-markup.mjs';
 import { exportToDocxBlob } from '/web/docx-export.mjs';
 import { expandRowCells } from '/web/braille-render.mjs';
 
@@ -58,6 +59,13 @@ export function createComments({
     (model && model.blocks || []).forEach((b, i) => {
       if (!b) return;
       if (b.type === 'list') (b.items || []).forEach((it, u) => it && out.push({ block: i, unit: u, h: it }));
+      else if (b.type === 'table') {                         // X7 (9 Dec 2026): a comment on a whole cell; units as buildCellText's (headers, then rows)
+        const heads = Array.isArray(b.headers) ? b.headers : [];
+        const rows = (Array.isArray(b.rows) ? b.rows : []).map((r) => (Array.isArray(r) ? r : []));
+        const cols = Math.max(heads.length, ...rows.map((r) => r.length), 0);
+        heads.forEach((c, ci) => { if (c && typeof c === 'object' && Array.isArray(c.comments)) out.push({ block: i, unit: ci, h: c, cell: { row: -1, col: ci } }); });
+        rows.forEach((r, ri) => r.forEach((c, ci) => { if (c && typeof c === 'object' && Array.isArray(c.comments)) out.push({ block: i, unit: heads.length + ri * cols + ci, h: c, cell: { row: ri, col: ci } }); }));
+      }
       else if ((b.type === 'box' || b.type === 'sidebar') && Array.isArray(b.blocks)) {
         b.blocks.forEach((cb, u) => {
           if (!cb) return;
@@ -116,12 +124,12 @@ export function createComments({
   // every comment attached somewhere, in document order, with its words and places
   function attached(model) {
     const byId = new Map();
-    for (const { block, unit, h } of holdersOf(model)) {
+    for (const { block, unit, h, cell } of holdersOf(model)) {
       if (!Array.isArray(h.comments)) continue;
-      const plain = plainOf(h);
+      const plain = cell ? cellPlainText(h) : plainOf(h);
       for (const r of h.comments) {
         if (!r || r.end <= r.start) continue;
-        const piece = { block, unit, start: r.start, end: r.end, fs: flatOffset(h, r.start), fe: flatOffset(h, r.end), words: plain.slice(r.start, r.end) };
+        const piece = { block, unit, start: r.start, end: r.end, fs: cell ? 0 : flatOffset(h, r.start), fe: cell ? Math.max(1, plain.length) : flatOffset(h, r.end), words: cell ? plain : plain.slice(r.start, r.end), cell };
         if (!byId.has(r.id)) byId.set(r.id, { id: r.id, pieces: [] });
         byId.get(r.id).pieces.push(piece);
       }
@@ -167,7 +175,7 @@ export function createComments({
     let st = $id('commentCurrentStyle');
     if (!st) { st = document.createElement('style'); st.id = 'commentCurrentStyle'; document.head.appendChild(st); }
     st.textContent = current && commentNumber(current) != null
-      ? `body.transcriber-tools .editor [style*=".${current}."] { background: var(--cmt-current); box-shadow: 0 2px 0 var(--accent); }` : '';
+      ? `body.transcriber-tools .editor [style*=".${current}."], body.transcriber-tools .editor [data-cmt*=".${current}."] { background: var(--cmt-current); box-shadow: 0 2px 0 var(--accent); }` : '';
   }
 
   // ---- after every render: the list, the toolbar button, the tint ----
@@ -265,6 +273,23 @@ export function createComments({
     return a && z && words ? { a: [...a, 'text'], z: [...z, 'text'], words } : null;
   }
   function inBraille() { const a = document.activeElement; return !!(a && brailleEl && brailleEl.contains(a)); }
+  // X7 (9 Dec 2026): in a table cell, a comment is on the whole cell
+  // The last table cell the keys were in, while they have not gone back to the text or the braille since (Insert > Comment takes the focus to the menu)
+  let lastCell = null;
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    const c = t && t.closest ? t.closest('[data-table-key][data-row][data-col]') : null;
+    if (c && editorEl.contains(c)) lastCell = c;
+    else if (t && (editorEl.contains(t) || (brailleEl && brailleEl.contains(t)))) lastCell = null;
+  }, true);
+  function targetCell() {
+    const a = document.activeElement;
+    let el = a && a.closest ? a.closest('[data-table-key][data-row][data-col]') : null;
+    if (!el && lastCell && lastCell.isConnected && !(a && (editorEl.contains(a) || (brailleEl && brailleEl.contains(a))))) el = lastCell;
+    if (!el || !editorEl.contains(el)) return null;
+    return { key: el.dataset.tableKey, row: Number(el.dataset.row), col: Number(el.dataset.col), words: (el.textContent || '').replace(/\s+/g, ' ').trim(), el };
+  }
+  const tableNodes = () => [...editor.getEditorState()._nodeMap.values()].filter((n) => n && typeof n.getType === 'function' && n.getType() === 'emboss-table');
 
   // ---- the comment dialog (add and edit) ----
   function askComment({ title, words, value = '' }) {
@@ -300,8 +325,32 @@ export function createComments({
   }
 
   // ---- adding, editing, done, deleting ----
+  async function addCellComment(cell) {
+    if (!cell.words) { const m = t('app.comments.nothing_selected'); setStatus(m); announce(m); return false; }
+    const text = await askComment({ title: t('app.comments.add_title'), words: cell.words });
+    if (!text) return false;
+    const id = nextId();
+    let ok = false;
+    editor.update(() => {
+      const n = $getNodeByKey(cell.key);
+      if (!n || typeof n.setCellComments !== 'function') return;
+      n.setCellComments(cell.row, cell.col, [...n.getCellCommentIds(cell.row, cell.col), id]);
+      ok = true;
+    }, { discrete: true });
+    if (!ok) return false;
+    store.set(id, { id, text, author: (getAuthor() || '').trim() || t('app.comments.default_author'), date: new Date().toISOString().slice(0, 10) });
+    current = id;
+    paintCurrent();
+    onStoreChanged();
+    try { cell.el.focus(); } catch { /* the cell was redrawn */ }
+    const m = t('app.comments.added', { words: cell.words });
+    setStatus(m); announce(m);
+    return true;
+  }
   async function addComment() {
     if (!transcriberToolsOn()) return false;
+    const cell = targetCell();
+    if (cell) return addCellComment(cell);
     const target = (inBraille() ? targetFromBraille() : null) || targetFromEditor() || (inBraille() ? null : targetFromBraille());
     if (!target) { const m = t('app.comments.nothing_selected'); setStatus(m); announce(m); return false; }
     const text = await askComment({ title: t('app.comments.add_title'), words: target.words });
@@ -354,12 +403,20 @@ export function createComments({
         const ids = commentIdsOfStyle(n.getStyle());
         if (ids.includes(id)) n.setStyle(withCommentIds(n.getStyle(), ids.filter((x) => x !== id)));
       }
+      for (const tn of tableNodes()) { const w = $getNodeByKey(tn.getKey()); if (w && typeof w.removeCellComment === 'function') w.removeCellComment(id); }   // X7: and off any table cell
     }, { discrete: true });
     if (current === id) { current = null; paintCurrent(); }
     // the comment itself stays in the store, so Undo brings it back with its words; a save writes only comments still in the text
     announce(t('app.comments.deleted'));
   }
   function goTo(id) {
+    const cellEl = editorEl.querySelector(`[data-table-key][data-cmt*=".${id}."]`);   // X7: a comment on a table cell: the keys go to the cell
+    if (cellEl && !editorEl.querySelector(`[style*=".${id}."]`)) {
+      current = id; paintCurrent(); paintBraille();
+      cellEl.scrollIntoView({ block: 'center' });
+      try { cellEl.focus(); const r = document.createRange(); r.selectNodeContents(cellEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch { /* not focusable */ }
+      return true;
+    }
     let found = false;
     editor.update(() => {
       const nodes = $getRoot().getAllTextNodes().filter((n) => commentIdsOfStyle(n.getStyle()).includes(id));

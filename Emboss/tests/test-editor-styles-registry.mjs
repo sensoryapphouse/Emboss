@@ -265,7 +265,7 @@ try {
     await load([{ type: 'tnpage', entries: [{ text: 'The atlas is omitted.' }] }, { type: 'heading', level: 1, text: 'Chapter' }]);
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
-    // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P item 2): the switch is in Emboss on this computer (was User Interface), "Show transcriber tools"; This document (was Advanced Production) shows only while it is on - R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2)
+    // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P item 2): the switch is in User Interface (was User Interface), "Show transcriber tools"; This document (was Advanced Production) shows only while it is on - R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2)
     await page.click('.tab-btn[data-tab="tab-display"]');
     ok('settings: Transcriber tools checkbox is labelled and explained', await page.evaluate(() => { const c = document.getElementById('set-transcriberTools'); return !!c && !c.checked && /transcriber tools/i.test(document.querySelector('label[for="set-transcriberTools"]').textContent) && /formal braille books/.test(document.getElementById('set-transcriberToolsHelp').textContent); }));
     // Paul, 1 Nov 2026, X1 decision 1 (braille settings behind the template): the document options group and Volume Split Interval moved from this tab into
