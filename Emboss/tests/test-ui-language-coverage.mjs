@@ -43,7 +43,8 @@ await page.route(/\/locales\/fr\.json/, (route) => route.fulfill({ status: 200, 
 
 // Everything the person can see or hear in the interface, outside the content areas. Returns [{where, text}].
 const collect = (all = false) => page.evaluate((all) => {
-  const SKIP = '#editor, .editor-root, [contenteditable="true"], #brailleOut, #braillePane, #brailleView, #previewPane, #previewContent, .braille-pane, .braille-out, .rich-preview, .doc-content, #outputText, #brlOut, .math-embed, math-field, .ML__keyboard, .MLK__backdrop, #set-uiLanguage, #typeText, svg, script, style, template, .help-content, .formula-item, [data-doc-content], .braille, .brl-row, .brl-sr-hint, .ri-seg, .ri-word, .ri-brl, .ri-rule, .ri-arrow, .print-doc, #printPane .print-page, #printTocList';
+  // #fileName: the name of the user's own file (F12-2, Paul 10 Dec 2026: the typed-text box, whose name was translated, is gone).
+  const SKIP = '#fileName, #editor, .editor-root, [contenteditable="true"], #brailleOut, #braillePane, #brailleView, #previewPane, #previewContent, .braille-pane, .braille-out, .rich-preview, .doc-content, #outputText, #brlOut, .math-embed, math-field, .ML__keyboard, .MLK__backdrop, #set-uiLanguage, #typeText, svg, script, style, template, .help-content, .formula-item, [data-doc-content], .braille, .brl-row, .brl-sr-hint, .ri-seg, .ri-word, .ri-brl, .ri-rule, .ri-arrow, .print-doc, #printPane .print-page, #printTocList';
   const out = [];
   const blocks = new Map();
   const visible = (el) => {
@@ -171,7 +172,7 @@ try {
     ok(`${scene}: the explanation bar shows an explanation of the clicked word`, await page.evaluate(() => /cell|⟦/.test(document.getElementById('statusBar')?.innerText || '') && /ri-brl|ri-note/.test(document.getElementById('statusBar')?.innerHTML || '')), await page.evaluate(() => document.getElementById('statusBar')?.innerText));
 
     // the menus
-    for (const sel of ['#btnInsertMenu', '#btnLayoutMenu', '#btnStyleMenu', '#downloadBtn']) {
+    for (const sel of ['#btnInsertMenu', '#btnStyleMenu', '#downloadBtn']   /* F12-12: no Layout menu */) {
       if (!(await page.$(sel)) || !(await page.isVisible(sel))) continue;
       await page.click(sel).catch(() => {}); await settle(500);
       await scan(scene + ': menus');

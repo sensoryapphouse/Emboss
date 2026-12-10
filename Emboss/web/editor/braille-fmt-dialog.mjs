@@ -18,50 +18,56 @@
 // It returns what editor.mjs still calls: bfKindIsTranscriberOnly (the print-page bar), bfHasTarget (the toolbar button and the slash menu) and
 // openBrailleFmtDialog (the context bars, Ctrl/Cmd+Alt+B and the window hook).
 import { $getRoot, $getSelection, $getNodeByKey, $isRangeSelection, $isHeadingNode, $isListNode } from '/web/editor/vendor-lexical.mjs';
-import { GROUPS as FIELD_GROUPS, CODECS as FIELD_CODECS, fieldByKey, controlById, groupControlIds, groupsForKind } from '/format/field-registry.mjs';
+import { ALL_CONTROLS, GROUPS as FIELD_GROUPS, CODECS as FIELD_CODECS, fieldByKey, controlById, groupControlIds, groupsForKind } from '/format/field-registry.mjs';
 import { bulletName } from '/input/nimas-export.mjs';
 import { t } from '/web/i18n.mjs';
 
 const $id = (id) => document.getElementById(id);
+const FIELD_GROUPS_CONTROLS_BY_HELP = (helpId) => ALL_CONTROLS.find((c) => c.helpId === helpId && c.help != null) || null;
 
 export function createBrailleFmtDialog({ editor, announce, tOr, transcriberToolsOn, audienceVisible, applyTranscriberTools, refreshToolbar, clearTranslationCache, scheduleRender,
-  getLastActiveEditorSelection, $isTableNode, $isPrintPageNode, $isSidebarNode, $isListItemNode, fmtOf,
+  getLastActiveEditorSelection, $isTableNode, $isPrintPageNode, $isSidebarNode, $isListItemNode, fmtOf, frontMatterRead, frontMatterWrite, isUkaaf,
   LIST_ENUMS, LIST_DEFAULT_GLYPHS, NO_MARKER, defaultEnumForLevel, listGroups, listItemsForPlan, planListMarkers }) {
   // Build one control from its registry entry (the markup the hand-written dialog used, so styles and tests still apply).
-  function buildFmtControl(ctl) {
+  // `quiet` (F12-4, Paul, 10 Dec 2026): neither the Settings > Advanced options nor this dialog have a grey help line under a control; the explanation is the control's tooltip (title, translated by data-i18n-title).
+  // Every control is built quiet now (see buildFmtGroupControls); the help sentences stay in the language files as the tooltips.
+  function buildFmtControl(ctl, quiet = false) {
     const mk = (tag, attrs = {}, text) => {
       const el = document.createElement(tag);
       for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
       if (text != null) el.textContent = text;
       return el;
     };
-    const helpId = ctl.help != null ? (ctl.helpId || `${ctl.id}Help`) : null;
+    const helpId = ctl.help != null && !quiet ? (ctl.helpId || `${ctl.id}Help`) : null;
     const describedBy = ctl.describedBy || helpId;
+    // A control that shares another's help line (describedBy, e.g. the bullet for level 1 and 2) takes that one's sentence as its tooltip.
+    const tipSrc = ctl.help != null ? ctl : (ctl.describedBy ? FIELD_GROUPS_CONTROLS_BY_HELP(ctl.describedBy) : null);
+    const tipAttrs = quiet && tipSrc ? { title: tipSrc.help, 'data-i18n-title': tipSrc.helpKey } : {};
     const helpEl = () => mk('span', { id: helpId, class: 'fmt-help', 'data-i18n': ctl.helpKey }, ctl.help);
     let wrap;
     if (ctl.control === 'check') {
       wrap = mk('div', { class: 'fmt-check' });
-      wrap.append(mk('input', { type: 'checkbox', id: ctl.id, 'aria-describedby': describedBy }));
+      wrap.append(mk('input', { type: 'checkbox', id: ctl.id, 'aria-describedby': describedBy, ...tipAttrs }));
       if (helpId) {
         const label = mk('label', { for: ctl.id });
         label.append(mk('span', { 'data-i18n': ctl.labelKey }, ctl.label), mk('br'), helpEl());
         wrap.append(label);
-      } else wrap.append(mk('label', { for: ctl.id, 'data-i18n': ctl.labelKey }, ctl.label));
+      } else wrap.append(mk('label', { for: ctl.id, 'data-i18n': ctl.labelKey, ...tipAttrs }, ctl.label));
     } else {
       wrap = mk('div', { class: 'fmt-field' });
       let label;
       if (ctl.labelExtraId) {
         label = mk('label', { for: ctl.id });
         label.append(mk('span', { 'data-i18n': ctl.labelKey }, ctl.label), document.createTextNode(' '), mk('span', { id: ctl.labelExtraId }));
-      } else label = mk('label', { for: ctl.id, 'data-i18n': ctl.labelKey }, ctl.label);
+      } else label = mk('label', { for: ctl.id, 'data-i18n': ctl.labelKey, ...tipAttrs }, ctl.label);
       let input;
       if (ctl.control === 'select') {
-        input = mk('select', { id: ctl.id, 'aria-describedby': describedBy });
+        input = mk('select', { id: ctl.id, 'aria-describedby': describedBy, ...tipAttrs });
         for (const o of ctl.options) input.append(mk('option', { value: o.value, 'data-i18n': o.key }, o.text));
       } else if (ctl.control === 'textarea') {
-        input = mk('textarea', { id: ctl.id, ...(ctl.attrs || {}), 'aria-describedby': describedBy });
+        input = mk('textarea', { id: ctl.id, ...(ctl.attrs || {}), 'aria-describedby': describedBy, ...tipAttrs });
       } else {
-        input = mk('input', { type: ctl.control === 'number' ? 'number' : 'text', id: ctl.id, ...(ctl.attrs || {}), ...(ctl.control === 'text' ? { autocomplete: 'off' } : {}), 'aria-describedby': describedBy });
+        input = mk('input', { type: ctl.control === 'number' ? 'number' : 'text', id: ctl.id, ...(ctl.attrs || {}), ...(ctl.control === 'text' ? { autocomplete: 'off' } : {}), 'aria-describedby': describedBy, ...tipAttrs });
       }
       wrap.append(label, input);
       if (helpId) wrap.append(helpEl());
@@ -73,7 +79,7 @@ export function createBrailleFmtDialog({ editor, announce, tOr, transcriberTools
   }
   function buildFmtGroupControls(g, host) {
     for (const item of g.controls) {
-      if (typeof item === 'string') { const ctl = controlById(item); if (ctl) host.append(buildFmtControl(ctl)); continue; }
+      if (typeof item === 'string') { const ctl = controlById(item); if (ctl) host.append(buildFmtControl(ctl, true)); continue; }
       if (item.note) {
         const p = document.createElement('p');
         p.id = item.note; p.className = 'fmt-help'; p.hidden = true; p.dataset.i18n = item.key; p.textContent = item.text;
@@ -82,7 +88,7 @@ export function createBrailleFmtDialog({ editor, announce, tOr, transcriberTools
       } else if (item.wrap) {
         const div = document.createElement('div');
         div.id = item.wrap; div.hidden = true;
-        for (const id of item.controls) { const ctl = controlById(id); if (ctl) div.append(buildFmtControl(ctl)); }
+        for (const id of item.controls) { const ctl = controlById(id); if (ctl) div.append(buildFmtControl(ctl, true)); }
         host.append(div);
       }
     }
@@ -245,9 +251,17 @@ export function createBrailleFmtDialog({ editor, announce, tOr, transcriberTools
       const fsEl = $id(g.id);
       if (fsEl && !groupControlIds(g).some((id) => audienceVisible((controlById(id) || {}).audience))) fsEl.hidden = true;
     }
+    // F12-12 (Paul, 10 Dec 2026): Print front matter is a tick here (it was a Layout menu item). Not offered in UKAAF (B004 section 7 has no p-pages) or for a table, a box or a print page change.
+    const fmRow = $id('fmtFrontMatterRow');
+    if (fmRow) {
+      const offer = !isUkaaf() && ['para', 'heading', 'list', 'note', 'footnote', 'speaker', 'verse', 'caption', 'directions'].includes(target.kind);
+      fmRow.hidden = !offer;
+      const fmBox = $id('fmtFrontMatter'); if (fmBox) fmBox.checked = offer ? frontMatterRead() : false;
+      target.frontMatter = offer ? !!fmBox?.checked : null;
+    }
     if (target.kind === 'list') { const lv = $id('fmtEnumLevel'); if (lv) lv.textContent = t('app.braille_fmt.enum_level', { level: target.level + 1 }); }
     const hint = tOr(`app.braille_fmt.hint_${target.kind}`, '');
-    const hintEl = $id('brailleFmtHint'); if (hintEl) hintEl.textContent = hint;
+    const titleEl = $id('brailleFmtTitle'); if (titleEl) { if (hint) titleEl.title = hint; else titleEl.removeAttribute('title'); }   // F12-4: the line under the title is the title's tooltip
     const st = $id('brailleFmtStatus'); if (st) st.textContent = '';
     bfState = { target, opener: document.activeElement };
     dlg.showModal();
@@ -414,10 +428,12 @@ export function createBrailleFmtDialog({ editor, announce, tOr, transcriberTools
     }
     const put = (node, o) => { if (node && typeof node.setFmt === 'function') node.setFmt({ ...(fmtOf(node) || {}), ...o }); };
     specials.sort((a, b) => BF_SPECIAL_ORDER.indexOf(a) - BF_SPECIAL_ORDER.indexOf(b));   // the order the hand-written dialog applied them in
+    const wantFront = $id('fmtFrontMatterRow') && !$id('fmtFrontMatterRow').hidden && target.frontMatter != null ? chk('fmtFrontMatter') : null;
     editor.update(() => {
       const n = $getNodeByKey(key);
       if (!n) return;
       if (kind === 'table' && !$isTableNode(n)) return;
+      if (wantFront != null && wantFront !== target.frontMatter) frontMatterWrite(wantFront);   // the selected blocks, as the old Layout item did
       put(n, patch);
       const c = { ...ctx, n, put };
       for (const sp of specials) sp.apply(c);

@@ -14,7 +14,7 @@ import {
   REMOVE_LIST_COMMAND, registerList, $isListNode, $createListNode, $createListItemNode,
   $setBlocksType, TextNode, KEY_BACKSPACE_COMMAND, KEY_DELETE_COMMAND, COMMAND_PRIORITY_HIGH,
   $setSelection, $createNodeSelection, $isNodeSelection,
-  PASTE_COMMAND, $insertDataTransferForRichText,
+  PASTE_COMMAND, $insertDataTransferForRichText, $createLineBreakNode,
 } from './vendor-lexical.mjs';
 
 const $isElementNode = (n) => typeof n?.getChildren === 'function';
@@ -45,6 +45,7 @@ import { createBrailleTabs } from '/web/editor/braille-tabs.mjs';   // R33 step 
 import { createTocPreview } from '/web/editor/toc-preview.mjs';   // R33 step 2: the Table of Contents preview (web/editor/toc-preview.mjs)
 import { createNotices } from '/web/editor/notices.mjs';   // R33 step 2: parse-warning banner and symbols notice (web/editor/notices.mjs)
 import * as maths from '/engine/maths.mjs';
+import { mathCatSpeech } from '/web/editor/math-speech.mjs';   // F12-5: equation speech through MathCAT
 import { loadSettings, saveSettings, MODE_GEOMETRY, MADE_FOR_PAGE, EMBOSSER_PRESETS, PAGE_SIZE_PRESETS, fillPageSizeSelect, graphicsOn, setGraphics, isGraphicsKey, isPhoneScreen, PHONE_EDITOR_ANYWAY_KEY, markStayInQuick, hardwareEnabled, keepNumbersInRange, relaxedProfileKey } from '/web/settings.mjs';
 keepNumbersInRange(document.getElementById('settingsDialog'));   // Settings only: dialogs that check their own numbers say why (Braille formatting)
 import { languageOfCode, brailleLanguageName } from '/web/braille-table.mjs';
@@ -202,89 +203,89 @@ for (const holder of [document.querySelector('main'), document.body, document.do
 // line breaks (a line break is a line of the code), paraBlock() turns it into a `{ type: 'code', text }` block (the formatter's
 // grade-1 passage, BANA 19 / UEB technical 17) and the save writes <p class="bana-code"> with <br/>. See paraBlock, appendBlock and the Enter rule (ParagraphNode.insertNewAfter).
 const BLOCK_STYLES = [
-  { value: 'p', slash: 'p', icon: 'i:text', title: 'Paragraph (Body)', desc: 'Standard body paragraph (3-1)',
+  { value: 'p', slash: 'p', icon: 'i:text', title: 'Paragraph (Body)',
     keywords: ['p', 'para', 'paragraph', 'body', 'text', 'standard'],
     full: () => tOr('styles.body', 'Body Text'), short: () => tOr('app.styles.short_text', 'Text'), mini: () => '' },
-  { value: 'h1', slash: 'h1', icon: 'H1', title: 'Heading 1', desc: 'Major centered heading (1-1)',
+  { value: 'h1', slash: 'h1', icon: 'H1', title: 'Heading 1',
     keywords: ['h1', 'heading 1', 'title', 'centered', 'major'],
     full: () => tOr('styles.h1', 'H1 Heading'), short: () => 'H1', mini: () => 'H1' },
-  { value: 'h2', slash: 'h2', icon: 'H2', title: 'Heading 2', desc: 'Section heading (Cell 5)',
+  { value: 'h2', slash: 'h2', icon: 'H2', title: 'Heading 2',
     keywords: ['h2', 'heading 2', 'section', 'subheading'],
     full: () => tOr('styles.h2', 'H2 Subheading'), short: () => 'H2', mini: () => 'H2' },
-  { value: 'h3', slash: 'h3', icon: 'H3', title: 'Heading 3', desc: 'Subsection heading (Cell 7)',
+  { value: 'h3', slash: 'h3', icon: 'H3', title: 'Heading 3',
     keywords: ['h3', 'heading 3', 'sub', 'subsection', 'minor'],
     full: () => tOr('styles.h3', 'H3 Sub-subheading'), short: () => 'H3', mini: () => 'H3' },
-  { value: 'bullet', slash: 'ul', icon: 'i:list', title: 'Bulleted List', desc: 'Create bulleted list items (1-3)',
+  { value: 'bullet', slash: 'ul', icon: 'i:list', title: 'Bulleted List',
     keywords: ['ul', 'bullet', 'bullets', 'list', 'unordered'],
     full: () => tOr('styles.bullet_list', 'Bullet List'), short: () => tOr('app.styles.short_list', 'List'), mini: () => '' },
-  { value: 'number', slash: 'ol', icon: '1.', title: 'Numbered List', desc: 'Create numbered list items (1-3)',
+  { value: 'number', slash: 'ol', icon: '1.', title: 'Numbered List',
     keywords: ['ol', 'number', 'numbered', 'list', 'ordered'],
     full: () => `1. ${tOr('styles.number_list', 'Numbered List')}`, short: () => `1. ${tOr('app.styles.short_list', 'List')}`, mini: () => '1.' },
-  { value: 'plain', slash: 'plain', icon: 'i:align-left', title: 'Plain List', desc: 'Unmarked list, DTBook <list type="pl"> (1-3; nested 1-5, 3-5)',
+  { value: 'plain', slash: 'plain', icon: 'i:align-left', title: 'Plain List',
     keywords: ['plain', 'pl', 'list', 'unmarked', 'simple', 'no bullets'],
     full: () => tOr('app.style_names.plain', 'Plain List'), short: () => tOr('app.styles.short_plain', 'Plain'), mini: () => tOr('app.styles.mini_plain', 'Pl') },
-  { value: 'index', slash: 'index', icon: 'i:page-search', title: 'Index Entry', desc: 'BANA §21 index entry (1-3; nested 1-5, 3-5; new braille page)',
+  { value: 'index', slash: 'index', icon: 'i:page-search', title: 'Index Entry',
     keywords: ['index', 'entry', 'subentry', 'alphabetic', 'reference', 'skill', 'skills'],
     full: () => `${tOr('app.styles.index', 'Index Entry')}`, short: () => tOr('app.styles.short_index', 'Index'), mini: () => tOr('app.styles.mini_index', 'Idx') },
-  { value: 'toc', slash: 'toc', icon: 'i:list', title: 'TOC Entry', desc: 'Table of Contents entry with dot leaders (1-3)',
+  { value: 'toc', slash: 'toc', icon: 'i:list', title: 'TOC Entry',
     keywords: ['toc', 'table of contents', 'contents', 'dot leaders', 'leader'],
     full: () => `${tOr('styles.toc_entry', 'TOC Entry')}`, short: () => tOr('app.styles.short_toc', 'TOC'), mini: () => tOr('app.styles.short_toc', 'TOC') },
-  { value: 'dialogue', slash: 'dialogue', icon: 'i:chat-lines', title: 'Play Dialogue', desc: 'Prose drama dialogue speaker line (1-3)',
+  { value: 'dialogue', slash: 'dialogue', icon: 'i:chat-lines', title: 'Play Dialogue',
     keywords: ['dialogue', 'play', 'drama', 'speaker', 'character', 'line', 'script', 'speech'],
     full: () => `${tOr('styles.dialogue', 'Play Dialogue')}`, short: () => tOr('app.styles.short_play', 'Play'), mini: () => tOr('app.styles.short_play', 'Play') },
-  { value: 'stage', slash: 'stage', icon: 'i:movie', title: 'Stage Direction', desc: 'Drama stage direction indented (7-7)',
+  { value: 'stage', slash: 'stage', icon: 'i:movie', title: 'Stage Direction',
     keywords: ['stage', 'direction', 'play', 'drama', 'setting', 'action', 'parenthetical'],
     full: () => `${tOr('styles.stage', 'Stage Direction')}`, short: () => tOr('app.styles.short_stage', 'Stage'), mini: () => tOr('app.styles.short_stage', 'Stage') },
-  { value: 'poem', slash: 'poem', icon: 'i:journal-page', title: 'Poetry / Verse', desc: 'Poetic stanza verse line (1-3)',
+  { value: 'poem', slash: 'poem', icon: 'i:journal-page', title: 'Poetry / Verse',
     keywords: ['poem', 'poetry', 'verse', 'stanza', 'rhyme', 'lines', 'lyric'],
     full: () => `${tOr('styles.poem', 'Poetry / Verse')}`, short: () => tOr('app.styles.short_poem', 'Poem'), mini: () => tOr('app.styles.short_poem', 'Poem') },
-  { value: 'exercise', slash: 'exercise', icon: 'i:help-circle', title: 'Exercise Question', desc: 'Numbered exercise question (1-5 / 3-5)',
+  { value: 'exercise', slash: 'exercise', icon: 'i:help-circle', title: 'Exercise Question',
     keywords: ['exercise', 'question', 'problem', 'homework', 'task', 'exam', 'quiz', 'subquestion'],
     full: () => `${tOr('styles.exercise', 'Exercise Question')}`, short: () => tOr('app.styles.short_exercise', 'Exercise'), mini: () => tOr('app.styles.mini_exercise', 'Ex') },
   // A caption and an attribution are two different DTBook elements (<caption>, <byline>).
   // There is only ONE attribution style — no separate "Byline" style (G1, 16 Sep).
-  { value: 'caption', slash: 'caption', slashKey: 'figcaption', icon: 'i:chat-bubble-empty', title: 'Caption', desc: 'Figure or image caption (7-5)',
+  { value: 'caption', slash: 'caption', slashKey: 'figcaption', icon: 'i:chat-bubble-empty', title: 'Caption',
     keywords: ['caption', 'photo', 'figure', 'image', 'label'],
     full: () => `${tOr('app.styles.caption', 'Caption')}`, short: () => tOr('app.styles.short_caption', 'Caption'), mini: () => tOr('app.styles.mini_caption', 'Cap') },
-  { value: 'attribution', slash: 'attribution', icon: 'i:edit-pencil', title: 'Attribution', desc: 'Source or author line, saved as <byline> (cell 5)',
+  { value: 'attribution', slash: 'attribution', icon: 'i:edit-pencil', title: 'Attribution',
     keywords: ['attribution', 'byline', 'author', 'source', 'credit'],
     full: () => `${tOr('app.styles.attribution', 'Attribution')}`, short: () => tOr('app.styles.short_attribution', 'Attrib'), mini: () => tOr('app.styles.mini_attribution', 'Attr') },
-  { value: 'footnote', slash: 'footnote', icon: 'i:notes', title: 'Footnote', desc: 'Footnote note text (1-3)',
+  { value: 'footnote', slash: 'footnote', icon: 'i:notes', title: 'Footnote',
     keywords: ['footnote', 'note', 'reference', 'citation', 'annotation', 'fn'],
     full: () => `${tOr('styles.footnote', 'Footnote')}`, short: () => tOr('app.styles.short_footnote', 'Footnote'), mini: () => tOr('app.styles.mini_footnote', 'Fn') },
-  { value: 'note', slash: 'note', icon: 'i:info-circle', title: "Transcriber's Note", desc: "Transcriber's note with BANA indicators (7-5)",
+  { value: 'note', slash: 'note', icon: 'i:info-circle', title: "Transcriber's Note",
     keywords: ['note', 'transcriber', 'transcriber note', 'tn', 'prodnote', 'comment', 'remark'],
     full: () => `${tOr('styles.note', "Transcriber's Note")}`, short: () => tOr('app.styles.short_note', 'Note'), mini: () => tOr('app.styles.mini_note', 'TN') },
-  { value: 'sidebar', slash: 'sidebar', icon: 'i:box-iso', title: 'Sidebar Box', desc: 'Put the selected paragraphs in a box, or add a new box (BANA box lines)',
+  { value: 'sidebar', slash: 'sidebar', icon: 'i:box-iso', title: 'Sidebar Box',
     keywords: ['sidebar', 'box', 'callout', 'panel', 'aside'], slashAction: () => insertSidebar(),
     full: () => `${tOr('app.styles.sidebar', 'Sidebar Box')}`, short: () => tOr('app.styles.short_sidebar', 'Sidebar'), mini: () => tOr('app.styles.mini_sidebar', 'Box') },
-  { value: 'titlepage', slash: 'titlepage', icon: 'i:open-book', title: 'Title Page', desc: 'Insert the Title Page (BANA 2.3.3), at the start of the book',
+  { value: 'titlepage', slash: 'titlepage', icon: 'i:open-book', title: 'Title Page',
     keywords: ['title', 'titlepage', 'title page', 'cover', 'front matter'], slashAction: () => insertTitlePage(),
     full: () => `${tOr('app.styles.titlepage', 'Title Page')}`, short: () => tOr('app.styles.short_titlepage', 'Title Page'), mini: () => tOr('app.styles.mini_titlepage', 'TP') },
-  { value: 'tnpage', slash: 'tnpage', icon: 'i:multiple-pages-empty', title: "Transcriber's Notes Page", desc: "Insert a Transcriber's Notes page (own page, 3-1 entries, no indicators)",
+  { value: 'tnpage', slash: 'tnpage', icon: 'i:multiple-pages-empty', title: "Transcriber's Notes Page",
     keywords: ['transcriber', 'notes', 'tn', 'tnpage', 'page', 'front matter', 'notes page'], slashAction: () => insertTnPage(),
     full: () => `${tOr('app.styles.tnpage', "Transcriber's Notes Page")}`, short: () => tOr('app.styles.short_tnpage', 'TN Page'), mini: () => tOr('app.styles.mini_tnpage', 'TNP') },
   // UK-8 (28 Sep): "UKAAF has no Special Symbols page... the style/slash/insert UI doesn't offer it in
   // UKAAF mode" — `when` keeps it out of the dropdown/slash menu while settings.mode isn't 'bana' (a
   // UKAAF document that already has one still shows/keeps it: the "current block's own style" exception
   // in syncStyleOptionVisibility, and the page itself is untouched either way).
-  { value: 'sympage', slash: 'sympage', icon: 'i:hashtag', title: 'Special Symbols Page', desc: 'Insert a Special Symbols page (own page, listed automatically from the document until edited)',
+  { value: 'sympage', slash: 'sympage', icon: 'i:hashtag', title: 'Special Symbols Page',
     keywords: ['special', 'symbols', 'symbol', 'sympage', 'page', 'front matter', 'dot locator', 'bullets'], slashAction: () => insertSymPage(), when: () => settings.mode === 'bana',
     full: () => `${tOr('app.styles.sympage', 'Special Symbols Page')}`, short: () => tOr('app.styles.short_sympage', 'Symbols Page'), mini: () => tOr('app.styles.mini_sympage', 'SSP') },
-  { value: 'table-spatial', slash: 'table', icon: 'i:table', title: 'Spatial Braille Table', desc: 'Insert 3×3 columnar data table',
+  { value: 'table-spatial', slash: 'table', icon: 'i:table', title: 'Spatial Braille Table',
     keywords: ['table', 'grid', 'column', 'row', 'spatial', 'data'], slashAction: () => insertTable(3, 3, 'spatial'),
     full: () => `${tOr('app.styles.table_spatial', 'Table (Spatial)')}`, short: () => tOr('app.styles.short_table', 'Table'), mini: () => tOr('app.styles.mini_table', 'Tbl') },
-  { value: 'table-listed', slash: 'listedtable', icon: 'i:table-rows', title: 'Listed Table', desc: 'Insert BANA listed linear table format',
+  { value: 'table-listed', slash: 'listedtable', icon: 'i:table-rows', title: 'Listed Table',
     keywords: ['listedtable', 'table', 'listed', 'linear'], slashAction: () => insertTable(3, 3, 'listed'),
     full: () => `${tOr('app.styles.table_listed', 'Table (Listed)')}`, short: () => tOr('app.styles.short_table_listed', 'Tbl-List'), mini: () => tOr('app.styles.mini_table_listed', 'List') },
   // Paul, 4 Dec 2026 (WL6 decision 3): "Displayed Text" - the transcribers' term (BANA 9, displayed material), and the old "(3-1)" was wrong
   // (it brailles 3-3 in BANA, 7-5 in UKAAF); "quote" and "blockquote" still find it.
-  { value: 'quote', slash: 'quote', icon: 'i:quote', title: 'Displayed Text', desc: 'Displayed material: a quotation or other text set apart (BANA 9.2: 3-3, blank lines before and after)',
+  { value: 'quote', slash: 'quote', icon: 'i:quote', title: 'Displayed Text',
     keywords: ['quote', 'blockquote', 'quotation', 'displayed', 'display', 'citation', 'excerpt', 'indent'],
     full: () => tOr('styles.quote', 'Displayed Text'), short: () => tOr('app.styles.short_quote', 'Quote'), mini: () => tOr('app.styles.mini_quote', 'Quote') },
   // A print structure (like Blockquote), not a transcriber judgement: in the same audience group as Blockquote (not an everyday
   // style, so offered with Transcriber tools on; a code block that is already in the document always shows its style).
-  { value: 'code', slash: 'code', icon: 'i:code', title: 'Computer Code', desc: 'Displayed computer code: lines and spaces kept, a grade 1 passage (BANA 19)',
+  { value: 'code', slash: 'code', icon: 'i:code', title: 'Computer Code',
     keywords: ['code', 'computer', 'program', 'source', 'listing', 'preformatted', 'pre', 'monospace', 'script'],
     full: () => tOr('styles.code', 'Computer Code'), short: () => tOr('app.styles.short_code', 'Code'), mini: () => tOr('app.styles.mini_code', 'Code') },
 ];
@@ -297,6 +298,12 @@ for (const d of BLOCK_STYLES) d.audience = EVERYDAY_STYLES.includes(d.value) ? '
 // "spatial" is a transcriber's word. The style stays in the menu with Transcriber tools, in the slash menu (/table) for everyone, and a table already in the document
 // keeps its own style listed (syncStyleOptionVisibility). So the style MENU has its own audience; the slash command keeps `audience`.
 for (const d of BLOCK_STYLES) d.menuAudience = d.value === 'table-spatial' ? 'transcriber' : d.audience;
+// F12-10 (Paul, 10 Dec 2026): block styles that cannot be made by typing are not in the paragraph-style menu: TOC Entry (the contents are made from the headings), Footnote,
+// Title Page, Transcriber's Notes Page, Special Symbols Page (automatic), Spatial and Listed Table (Insert > Table). Footnote, Title page and Transcriber's notes page are Insert
+// items now. A block that already has one of these styles (imported, or made by a slash command) keeps it: the menu lists the current block's own style (syncStyleOptionVisibility),
+// the style badge names it, and it can be changed away. The slash menu still offers them (it is built from BLOCK_STYLES, not from the menu).
+const NOT_IN_STYLE_MENU = ['toc', 'footnote', 'titlepage', 'tnpage', 'sympage', 'table-spatial', 'table-listed'];
+for (const d of BLOCK_STYLES) d.notInMenu = NOT_IN_STYLE_MENU.includes(d.value);
 
 // R6 (fable-review-11nov.md; Paul, 11 Nov 2026: stage 2): with Transcriber tools on, the paragraph-style menu is grouped under eight headings, in this order.
 // Every style belongs to one group; the group's name comes from en.json (app.style_groups.*), and a group with no style listed just now is left out.
@@ -349,7 +356,8 @@ function buildBlockStyleSelect() {
 }
 // The style menu (#btnStyleMenu / #styleDropdown) is in web/editor/style-menu.mjs (R33 step 20). It is created HERE, before the first updateStyleMenuUI() call (buildBlockStyleSelect ->
 // refreshBlockStyleLabels), because the old functions were hoisted declarations and a factory's const is not. `closeAllDropdownMenus` and `editor` are made later in the file: wrappers.
-const { updateStyleMenuUI, closeStyleMenu } = createStyleMenu({ BLOCK_STYLES, STYLE_GROUPS, tOr, transcriberToolsOn, closeAllDropdownMenus: () => closeAllDropdownMenus(), getEditor: () => editor });
+const { updateStyleMenuUI, closeStyleMenu } = createStyleMenu({ BLOCK_STYLES, STYLE_GROUPS, tOr, transcriberToolsOn, closeAllDropdownMenus: () => closeAllDropdownMenus(), getEditor: () => editor,
+  getLayoutState: () => layoutState(), toggleLayout: (a) => toggleLayout(a) });   // F12-12: Blocked paragraph / Directions rows (made later in the file: wrappers)
 buildBlockStyleSelect();
 // The options are built when the module loads, before the interface language has been loaded (initI18n runs later, and a language chosen in
 // Settings changes it again): write the labels again each time the language is set, so the style button and its list are never left in English.
@@ -506,8 +514,6 @@ window.editor = editor;
 // Test hooks (tests/test-decorator-delete.mjs): make a node selection the way the arrow keys do.
 window.__createNodeSelectionForTest = $createNodeSelection;
 window.__setSelectionForTest = $setSelection;
-// Lexical's core line-break node (not exported by the vendored bundle; registered on every editor).
-const $createLineBreakNode = () => new (editor._nodes.get('linebreak').klass)();
 registerRichText(editor);
 registerList(editor);
 
@@ -1685,7 +1691,7 @@ editor.registerDecoratorListener((decorators) => {
 // ---- toolbar: block style ----
 // Moved to web/editor/block-style-toolbar.mjs (R33 step 20, docs/editor-split-plan.md section 24; Paul's decision D-R7, 28 Nov 2026): applyBlockStyle and the #blockStyle change handler,
 // the Blocked-paragraph (F-39) and Directions buttons. The factory is called where the code stood, so the listeners are registered in the old order.
-const { applyBlockStyle, nearestParagraphNode, selectedBodyParagraphs } = createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, refreshToolbar, $isTableNode, $createBanaParagraphNode, insertSidebar, insertTitlePage, insertTnPage, insertSymPage, insertTable, updateStyleMenuUI,
+const { applyBlockStyle, nearestParagraphNode, selectedBodyParagraphs, layoutState, toggleLayout } = createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, refreshToolbar, $isTableNode, $createBanaParagraphNode, insertSidebar, insertTitlePage, insertTnPage, insertSymPage, insertTable, updateStyleMenuUI,
   closeAllDropdownMenus: () => closeAllDropdownMenus(), scheduleRender: (...a) => scheduleRender(...a), clearTranslationCache: (...a) => clearTranslationCache(...a),
   getLastActiveTableCellInput, getLastActiveEditorSelection: () => lastActiveEditorSelection });
 
@@ -1721,6 +1727,7 @@ const { bfKindIsTranscriberOnly, bfHasTarget, openBrailleFmtDialog } = createBra
   editor, announce, tOr, transcriberToolsOn, audienceVisible, applyTranscriberTools, refreshToolbar,
   clearTranslationCache: (...a) => clearTranslationCache(...a), scheduleRender: (...a) => scheduleRender(...a), getLastActiveEditorSelection: () => lastActiveEditorSelection,
   $isTableNode, $isPrintPageNode, $isSidebarNode, $isListItemNode, fmtOf,
+  frontMatterRead, frontMatterWrite, isUkaaf: () => settings.mode === 'ukaaf',   // F12-12: the dialog's Print front matter tick
   LIST_ENUMS, LIST_DEFAULT_GLYPHS, NO_MARKER, defaultEnumForLevel, listGroups, listItemsForPlan, planListMarkers,
 });
 window.openBrailleFmtDialog = openBrailleFmtDialog;
@@ -1865,7 +1872,10 @@ $id('btnBreak')?.addEventListener('click', () => {
   announce(t('app.editor.break_inserted'));
 });
 
-$id('btnSidebar')?.addEventListener('click', () => insertSidebar());
+// F12-10/F12-12 (Paul, 10 Dec 2026): Insert > Box is gone (the style menu's Box boxes the selected blocks); Insert has Footnote, Title page and Transcriber's notes page instead.
+$id('btnInsertFootnote')?.addEventListener('click', () => insertFootnote());
+$id('btnInsertTitlePage')?.addEventListener('click', () => insertTitlePage());
+$id('btnInsertTnPage')?.addEventListener('click', () => insertTnPage());
 
 // The print page that follows `raw`: a trailing number is incremented keeping any prefix
 // and zero padding ("R64" → "R65", "A-9" → "A-10"); roman numerals stay roman in the same
@@ -1990,26 +2000,18 @@ function frontMatterBlocks() {
   }
   return [...tops.values()];
 }
-function toggleFrontMatter() {
-  let n = 0, on = false;
-  editor.update(() => {
-    const blocks = frontMatterBlocks();
-    if (!blocks.length) return;
-    on = !blocks.every((b) => (fmtOf(b) || {}).frontMatter);
-    for (const b of blocks) b.setFmt({ ...(fmtOf(b) || {}), frontMatter: on || null });
-    n = blocks.length;
-  });
-  if (!n) return;
-  clearTranslationCache(); scheduleRender(); refreshToolbar();
-  announce(t(on ? 'app.layout_menu.front_on' : 'app.layout_menu.front_off', { n }));
+// F12-12 (Paul, 10 Dec 2026): Print front matter is a tick inside the Braille formatting dialog (not offered when the standard is UKAAF: B004 section 7 has no p-pages).
+// frontMatterRead() is whether every selected block is front matter; frontMatterWrite(on) sets it on all of them (called inside the dialog's one editor.update).
+function frontMatterRead() {
+  let on = false;
+  editor.getEditorState().read(() => { const bs = frontMatterBlocks(); on = bs.length > 0 && bs.every((b) => (fmtOf(b) || {}).frontMatter); });
+  return on;
 }
-$id('btnFrontMatter')?.addEventListener('click', () => toggleFrontMatter());
-// its tick follows the caret's block each time the Layout menu opens
-{ const dd = $id('layoutDropdown'); if (dd) new MutationObserver(() => { if (dd.hidden) return; let on = false; editor.getEditorState().read(() => { const bs = frontMatterBlocks(); on = bs.length > 0 && bs.every((b) => (fmtOf(b) || {}).frontMatter); }); $id('btnFrontMatter')?.setAttribute('aria-checked', String(on)); }).observe(dd, { attributes: true, attributeFilter: ['hidden'] }); }
+function frontMatterWrite(on) { for (const b of frontMatterBlocks()) b.setFmt({ ...(fmtOf(b) || {}), frontMatter: on || null }); }
 
 // ---- toolbar: maths / break / TOC / sidebar / table / lists ----
 // Keep the editor's selection alive when a toolbar BUTTON is pressed (mousedown)
-['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnOutdent', 'btnIndent', 'btnMath', 'btnFormula', 'btnTable', 'btnGraphicMenu', 'btnGraphic', 'btnGraph', 'btnSidebar', 'btnBreak', 'btnInsertPrintPage', 'btnGrade1', 'btnComment'].forEach((id) =>
+['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnOutdent', 'btnIndent', 'btnMath', 'btnFormula', 'btnTable', 'btnGraphicMenu', 'btnGraphic', 'btnGraph', 'btnInsertFootnote', 'btnInsertTitlePage', 'btnInsertTnPage', 'btnBreak', 'btnInsertPrintPage', 'btnGrade1', 'btnComment'].forEach((id) =>
   $id(id)?.addEventListener('mousedown', (e) => e.preventDefault()));
 
 // ---- Lexical document → Emboss block model ----
@@ -2066,13 +2068,19 @@ const docTitleField = $id('docTitleInput');
 // UKAAF it is the running head, which starts on braille page 2 — so the label says so, and after a title is typed into a document
 // of one page the status explains why the braille has not changed.
 let titleHintPending = false;
+// F12-4 (Paul, 10 Dec 2026): the label is just "Title"; what the title does for this standard is the field's tooltip (the old long label's words,
+// still under the keys doc_title_label and doc_title_label_ukaaf, so every language keeps its translation) and is in Help.
 function syncDocTitleLabel() {
   const label = docTitleField && document.querySelector(`label[for="${docTitleField.id}"]`);
   if (!label) return;
-  const key = settings?.mode === 'ukaaf' ? 'app.editor.doc_title_label_ukaaf' : 'app.editor.doc_title_label';
-  const text = settings?.mode === 'ukaaf' ? tOr(key, 'Title (the running head at the top of each braille page, from page 2)') : tOr(key, 'Title (shown at the top of the braille)');
-  if (label.getAttribute('data-i18n') !== key) label.setAttribute('data-i18n', key);
+  const text = tOr('app.editor.doc_title_short', 'Title');
   if (label.textContent !== text) label.textContent = text;
+  const tipKey = settings?.mode === 'ukaaf' ? 'app.editor.doc_title_label_ukaaf' : 'app.editor.doc_title_label';
+  const tip = settings?.mode === 'ukaaf' ? tOr(tipKey, 'Title (the running head at the top of each braille page, from page 2)') : tOr(tipKey, 'Title (shown at the top of the braille)');
+  for (const el of [label, docTitleField]) {
+    if (el.getAttribute('data-i18n-title') !== tipKey) el.setAttribute('data-i18n-title', tipKey);
+    if (el.title !== tip) el.title = tip;
+  }
 }
 function syncDocTitleField(model) {
   if (!docTitleField) return;
@@ -2154,7 +2162,7 @@ function liveDocumentModel() {
 function refreshToolbar(explicitTarget) {
   editor.getEditorState().read(() => {
     const sel = $getSelection();
-    let block = 'p', b = false, i = false, u = false, strike = false, script = false, g1 = false;   // g1: WL3, the grade 1 mark (Lexical's 'code' format)
+    let block = 'p', b = false, i = false, u = false, strike = false, script = false, g1 = false, sup = false, sub = false;   // sup, sub: F12-9, the more-formatting menu's Superscript and Subscript   // g1: WL3, the grade 1 mark (Lexical's 'code' format)
 
     // 1. Unconditionally sync bold / italic / underline / strikethrough / script from Lexical selection
     if ($isRangeSelection(sel)) {
@@ -2163,6 +2171,8 @@ function refreshToolbar(explicitTarget) {
       u = sel.hasFormat('underline');
       strike = sel.hasFormat('strikethrough');
       g1 = sel.hasFormat('code');
+      sup = sel.hasFormat('superscript');
+      sub = sel.hasFormat('subscript');
       // K5: no Lexical format bit for script, so — like the DOM fallback below — this checks
       // every selected text node's own style (sel.getNodes() covers a collapsed selection's
       // one node too, matching hasFormat's own all-or-nothing semantics for the other three).
@@ -2175,6 +2185,8 @@ function refreshToolbar(explicitTarget) {
           u = anchorNode.hasFormat('underline');
           strike = anchorNode.hasFormat('strikethrough');
           g1 = anchorNode.hasFormat('code');
+          sup = anchorNode.hasFormat('superscript');
+          sub = anchorNode.hasFormat('subscript');
           script = hasScript(anchorNode);
         }
       }
@@ -2186,6 +2198,8 @@ function refreshToolbar(explicitTarget) {
         u = node.hasFormat('underline');
         strike = node.hasFormat('strikethrough');
         g1 = node.hasFormat('code');
+        sup = node.hasFormat('superscript');
+        sub = node.hasFormat('subscript');
         script = hasScript(node);
       }
     } else {
@@ -2206,6 +2220,8 @@ function refreshToolbar(explicitTarget) {
         if (activeDomNode.closest('s, strike, del, .ed-s') || activeDomNode.style?.textDecoration?.includes('line-through')) strike = true;
         if (activeDomNode.closest('[style*="--bana-script"]')) script = true;
         if (activeDomNode.closest('.ed-g1')) g1 = true;
+        if (activeDomNode.closest('sup')) sup = true;
+        if (activeDomNode.closest('sub')) sub = true;
       }
     }
 
@@ -2366,34 +2382,16 @@ function refreshToolbar(explicitTarget) {
     }
     $id('btnBold')?.setAttribute('aria-pressed', String(b));
     $id('btnItalic')?.setAttribute('aria-pressed', String(i));
-    $id('btnUnderline')?.setAttribute('aria-pressed', String(u));
-    $id('btnStrike')?.setAttribute('aria-pressed', String(strike));
-    $id('btnScript')?.setAttribute('aria-pressed', String(script));
+    // F12-9: Underline, Strikethrough, Script, Superscript and Subscript are items of the more-formatting menu now (role menuitemcheckbox: the tick is aria-checked)
+    $id('btnUnderline')?.setAttribute('aria-checked', String(u));
+    $id('btnStrike')?.setAttribute('aria-checked', String(strike));
+    $id('btnScript')?.setAttribute('aria-checked', String(script));
+    $id('btnSuperscript')?.setAttribute('aria-checked', String(sup));
+    $id('btnSubscript')?.setAttribute('aria-checked', String(sub));
     $id('btnGrade1')?.setAttribute('aria-pressed', String(g1));
 
-    // F-39 — sync the "Blocked Paragraph" toggle to the current selection's own paragraph.
-    let blockedPara = false;
-    if ($isRangeSelection(sel)) {
-      const p = nearestParagraphNode(sel.anchor.getNode());
-      if (p) blockedPara = p.getBlocked();
-    } else if (lastActiveEditorSelection?.anchorKey) {
-      const p = nearestParagraphNode($getNodeByKey(lastActiveEditorSelection.anchorKey));
-      if (p) blockedPara = p.getBlocked();
-    }
-    $id('btnBlockedPara')?.setAttribute('aria-checked', String(blockedPara));   // R6: a menu item of the Layout menu now
-    let dirPara = false;
-    {
-      const p = $isRangeSelection(sel) ? nearestParagraphNode(sel.anchor.getNode())
-        : (lastActiveEditorSelection?.anchorKey ? nearestParagraphNode($getNodeByKey(lastActiveEditorSelection.anchorKey)) : null);
-      if (p) dirPara = !!(fmtOf(p) || {}).directions;
-    }
-    $id('btnDirectionsPara')?.setAttribute('aria-checked', String(dirPara));
-    // Greyed out unless the selection touches a Body Text paragraph (not re-judged while focus is in the toolbar,
-    // so pressing a button never disables it under the pointer).
-    if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.toolbar'))) {
-      const noBody = selectedBodyParagraphs().size === 0;
-      for (const id of ['btnBlockedPara', 'btnDirectionsPara']) { const bt = $id(id); if (bt) bt.disabled = noBody; }
-    }
+    // F12-12: Blocked paragraph and Directions are rows of the style menu now; it reads their state when it opens (layoutState).
+    document.body.classList.toggle('std-ukaaf', settings.mode === 'ukaaf');   // the front-matter "p" mark is BANA only (CSS)
 
     // Check if caret/selection is inside a list item to update Indent/Outdent buttons
     let activeLi = null;
@@ -2427,9 +2425,6 @@ function refreshToolbar(explicitTarget) {
   const btnFmt = $id('btnBrailleFmt');
   if (btnFmt && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.toolbar'))) {
     btnFmt.disabled = !bfHasTarget();
-    // R6: the Layout menu is greyed out when none of its three items has anything to do here.
-    const lm = $id('btnLayoutMenu');
-    if (lm) lm.disabled = ['btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt'].every((id) => $id(id)?.disabled);
   }
 }
 
@@ -2630,7 +2625,12 @@ window.__sixkeyBox = sixkeyBox;   // tests
 // speakMath: plain spoken text (fallback). mathSpeech: SumIt's engine →
 // { spokenText, atomMap, wrappedLatex } so the reader can light up each equation term.
 const speakMath = (latex) => { try { return globalThis.MathLive?.convertLatexToSpeakableText?.(latex) || 'equation'; } catch { return 'equation'; } };
-const mathSpeech = (latex) => {
+// F12-5 (Paul, 10 Dec 2026): the words are MathCAT's (the engine that brailles the equation), in the language of the voice that is speaking - `language`, else the reading voice
+// chosen in Settings, else the interface language - English where MathCAT has no speech rules for it. SumIt's engine (with its term-by-term highlight map) and MathLive's English
+// words are the fallback for an equation MathCAT cannot speak or before it has loaded. MathCAT speech has no atom map, so the equation is marked as a whole while it is read.
+const mathSpeech = (latex, language) => {
+  const said = mathCatSpeech(latex, language || pickVoice(settings.ttsVoice)?.lang || undefined);
+  if (said) return { spokenText: said, atomMap: [], wrappedLatex: '' };
   try { if (globalThis.generateMathSpeech) { const r = globalThis.generateMathSpeech(latex); if (r && r.spokenText) return r; } } catch (e) { console.warn('generateMathSpeech:', e); }
   return { spokenText: speakMath(latex), atomMap: [], wrappedLatex: '' };
 };
@@ -2899,10 +2899,10 @@ const FORMULA_TEMPLATES = [
 function getFormulaSpeech(item) {
   if (!item) return '';
   if (item.speech) return item.speech;
-  if (typeof window.generateMathSpeech === 'function' && item.latex) {
+  if (item.latex) {                                   // F12-5: MathCAT's speech first (mathSpeech falls back to SumIt's, then MathLive's)
     try {
-      const res = window.generateMathSpeech(item.latex);
-      if (res && res.spokenText) return res.spokenText;
+      const res = mathSpeech(item.latex);
+      if (res && res.spokenText && res.spokenText !== 'equation') return res.spokenText;
     } catch (_) {}
   }
   if (item.notes) return item.notes;
@@ -3028,10 +3028,10 @@ function initFormulaDialog() {
       speechText = item.speech;
     } else if (formulaSpeechCache.has(item.latex)) {
       speechText = formulaSpeechCache.get(item.latex);
-    } else if (typeof window.generateMathSpeech === 'function' && item.latex) {
+    } else if (item.latex) {                          // F12-5: MathCAT's speech first (mathSpeech falls back to SumIt's, then MathLive's)
       try {
-        const res = window.generateMathSpeech(item.latex);
-        if (res?.spokenText) {
+        const res = mathSpeech(item.latex);
+        if (res?.spokenText && res.spokenText !== 'equation') {
           speechText = res.spokenText;
           formulaSpeechCache.set(item.latex, speechText);
         }
@@ -3432,6 +3432,41 @@ function insertTnPage() {
 }
 window.insertTnPage = insertTnPage;
 
+// F12-10 (Paul, 10 Dec 2026): Insert > Footnote. A note mark (the next number) goes at the caret, a new footnote paragraph with the same note id goes after the block that holds the
+// caret, and the caret moves into it, ready for the note's text. The formatter repeats the reference mark at the head of the note (BANA 16.5.1) and the save writes <noteref>
+// and <note>. Refused (with an announcement) when the caret is not in text, or is in a note or one of the transcriber pages.
+function insertFootnote() {
+  let result = 'refused';
+  editor.update(() => {
+    const sel = $getSelection();
+    if (!$isRangeSelection(sel)) return;
+    let block = null;
+    for (let c = sel.anchor.getNode(); c && c.getParent(); c = c.getParent()) { const p = c.getParent(); if (p === $getRoot() || $isSidebarNode(p)) { block = c; break; } }
+    if (!block || $isTitlePageNode(block) || $isTnPageNode(block) || $isSymPageNode(block) || $isTableNode(block) || block instanceof DecoratorNode) return;
+    if (block instanceof ParagraphNode && ['footnote', 'note'].includes(block.getBanaStyle())) return;
+    let maxMark = 0; const ids = new Set();
+    const walk = (n) => {
+      if ($isNoteRefNode(n)) { const m = /^\d+$/.test(n.getTextContent().trim()) ? Number(n.getTextContent().trim()) : 0; if (m > maxMark) maxMark = m; if (n.getIdref()) ids.add(n.getIdref()); return; }
+      if (n instanceof ParagraphNode && n.getNote()) ids.add(n.getNote().id);
+      if (typeof n.getChildren === 'function') for (const c of n.getChildren()) walk(c);
+    };
+    walk($getRoot());
+    const mark = String(maxMark + 1);
+    let id = `fn${mark}`; for (let k = 2; ids.has(id); k++) id = `fn${mark}-${k}`;
+    sel.insertNodes([$createNoteRefNode(mark, id)]);
+    const note = $createParagraphNode();
+    note.setBanaStyle('footnote').setNote({ id, kind: null });
+    block.insertAfter(note);   // after the whole paragraph, heading or list that holds the caret (never inside a list)
+    note.select();
+    result = 'ok';
+  });
+  if (result !== 'ok') { announce(t('app.editor.footnote_refused')); return; }
+  editor.focus();
+  announce(t('app.editor.footnote_inserted'));
+  refreshToolbar();
+}
+window.insertFootnote = insertFootnote;
+
 // ---- "Suggested notes…" dialog for the Transcriber's Notes page (plan §9 row 5, Paul 23 Sep 2026) ----
 // Moved to web/editor/tn-suggest.mjs (R33 step 1; the code is unchanged). The instance is created earlier, before applyTranscriberTools() first runs (see
 // `tnSuggest` above that section); only its start-up wiring (click handlers, Tab trap, close handler, update listener, window.openTnSuggestDialog) is here,
@@ -3471,15 +3506,17 @@ function insertTable(numRows = 3, numCols = 3, format = 'spatial') {
   if ($id('blockStyle')) syncStyleOptionVisibility(styleVal);
   const si = $id('styleInspector');
   if (si) { const badge = formatStyleInspectorBadge(styleVal, settings.profile || settings.mode || 'bana', uiText); if (si.textContent !== badge) si.textContent = badge; }
-  setTimeout(() => {
-    const tables = editorEl.querySelectorAll('.doc-table-block');
-    const lastTable = tables[tables.length - 1];
-    const firstInput = lastTable?.querySelector('.table-cell-input');
-    if (firstInput) {
-      firstInput.focus();
-      refreshToolbar(firstInput);
-    }
-  }, 80);
+  // F12-11 (Paul, 10 Dec 2026): the keyboard goes to the first cell of the table just made, found by its node key. It used to take the
+  // LAST table in the document, so a table inserted above another left the cursor in the wrong one. The cells are drawn by the
+  // decorator after the update, so look for a moment rather than once after a fixed delay.
+  let tries = 0;
+  const focusNew = () => {
+    const host = createdKey ? editor.getElementByKey(createdKey) : null;
+    const firstInput = host?.querySelector('.table-cell-input');
+    if (firstInput) { firstInput.focus(); refreshToolbar(firstInput); return; }
+    if (++tries < 40) setTimeout(focusNew, 25);
+  };
+  setTimeout(focusNew, 0);
 }
 window.insertTable = insertTable;
 
@@ -3488,40 +3525,58 @@ window.insertTable = insertTable;
 // are behind the graphics switch (`when: graphicsOn`; Paul, 11 Nov 2026, R20 — Settings > User Interface > Tactile graphics, or Ctrl/Cmd+Shift+\), whether or not
 // Transcriber tools are on — see slashCommandVisible. Maths inserts stay visible (G1).
 const SLASH_FORMAT_COMMANDS = [
-  { id: 'slash', title: 'Insert "/"', desc: 'Type a literal slash character', icon: '/', keywords: ['slash', '/', 'text', 'symbol'], action: () => insertTextAtCaret('/') },
-  { id: 'bold', title: 'Bold Text', desc: 'Apply bold formatting', icon: 'B', keywords: ['bold', 'b', 'strong'], action: () => $id('btnBold')?.click() },
-  { id: 'italic', title: 'Italic Text', desc: 'Apply italic formatting', icon: 'I', keywords: ['italic', 'i', 'emphasis'], action: () => $id('btnItalic')?.click() },
-  { id: 'underline', title: 'Underline Text', desc: 'Apply underline formatting', icon: 'U', keywords: ['underline', 'u'], action: () => $id('btnUnderline')?.click() },
+  { id: 'slash', title: 'Insert "/"', icon: '/', keywords: ['slash', '/', 'text', 'symbol'], action: () => insertTextAtCaret('/') },
+  { id: 'bold', title: 'Bold Text', icon: 'B', keywords: ['bold', 'b', 'strong'], action: () => $id('btnBold')?.click() },
+  { id: 'italic', title: 'Italic Text', icon: 'I', keywords: ['italic', 'i', 'emphasis'], action: () => $id('btnItalic')?.click() },
+  { id: 'underline', title: 'Underline Text', icon: 'U', keywords: ['underline', 'u'], action: () => $id('btnUnderline')?.click() },
 ];
 const SLASH_INSERT_COMMANDS = [
-  { id: 'indent', title: 'Indent / Nest Sub-item', desc: 'Nest list item or exercise deeper (Tab)', icon: 'i:arrow-right', keywords: ['indent', 'nest', 'subitem', 'subquestion', 'sub', 'tab', 'level'], action: () => indentCurrentItem() },
-  { id: 'outdent', title: 'Outdent / Promote Item', desc: 'Promote list item or exercise higher (Shift+Tab)', icon: 'i:arrow-left', keywords: ['outdent', 'promote', 'unindent', 'unnest', 'shift-tab', 'back'], action: () => outdentCurrentItem() },
-  { id: 'continue', when: () => continueListItemAvailable(), title: 'Continue Item', desc: 'Turn this blank line into a further paragraph of the item above, or back (Ctrl/⌘+Shift+Enter)', icon: 'i:arrow-down-left', keywords: ['continue', 'paragraph', 'item', 'list', 'runover', 'blocks'], action: () => continueListItem() },
-  { id: 'matrix', title: 'Matrix (2×2 / 3×3)', desc: 'Insert 2×2 or 3×3 visual MathLive matrix', icon: 'i:calculator', keywords: ['matrix', 'pmatrix', 'bmatrix', 'linalg', 'array', 'grid', 'vector'], action: () => insertMathEquation('\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}', 'Matrix equation inserted') },
-  { id: 'math', title: 'Insert Equation', desc: 'MathLive visual equation (UEB/Nemeth)', icon: 'i:sigma-function', keywords: ['math', 'maths', 'equation', 'latex', 'formula'], action: () => $id('btnMath')?.click() },
-  { id: 'formula', title: 'Equation from a list...', desc: 'Browse 340+ equations and matrices', icon: 'i:sigma-function', keywords: ['formula', 'template', 'math', 'equation', 'matrix', 'table', 'algebra', 'calculus', 'frac', 'sqrt'], action: () => openFormulaDialog() },
-  { id: 'plot', when: () => graphicsOn(settings), title: 'Graph of an equation...', desc: 'Draw a tactile coordinate graph of one or more functions, with the range and a preview', icon: 'i:graph-up', keywords: ['plot', 'graph', 'function', 'curve', 'math', 'equation', 'parabola', 'sine', 'line', 'coordinate', 'axes', 'multi'], action: () => { openGraphDialog({ opener: $id('editor') }); }},   // R26: the Graph dialog (it was a one-line box)
-  { id: 'graphic', when: () => graphicsOn(settings), title: 'Tactile Graphic Diagram...', desc: 'Browse curated tactile diagrams or upload SVG', icon: 'i:media-image', keywords: ['graphic', 'svg', 'image', 'diagram', 'chart', 'tactile', 'picture', 'drawing', 'map'], action: () => openGraphicDialog() },
-  { id: 'drawgraphic', when: () => graphicsOn(settings), title: 'Draw a Tactile Graphic...', desc: 'Draw a tactile graphic: lines, shapes, textures and braille labels', icon: 'i:media-image', keywords: ['draw', 'drawing', 'graphic', 'tactile', 'svg', 'diagram', 'shapes'], action: () => openTactileDrawing() },
-  { id: 'brailleformat', when: () => transcriberToolsOn() && bfHasTarget(), title: 'Braille formatting…', desc: 'Optional braille formatting fields for this block (Ctrl/⌘+Alt+B)', icon: 'i:settings', keywords: ['braille', 'formatting', 'format', 'fields', 'bullet', 'columns', 'directions', 'speaker', 'stairstep', 'subdivision', 'note', 'xref', 'prefix'], action: () => openBrailleFmtDialog() },
+  { id: 'indent', title: 'Indent / Nest Sub-item', icon: 'i:arrow-right', keywords: ['indent', 'nest', 'subitem', 'subquestion', 'sub', 'tab', 'level'], action: () => indentCurrentItem() },
+  { id: 'outdent', title: 'Outdent / Promote Item', icon: 'i:arrow-left', keywords: ['outdent', 'promote', 'unindent', 'unnest', 'shift-tab', 'back'], action: () => outdentCurrentItem() },
+  { id: 'continue', when: () => continueListItemAvailable(), title: 'Continue Item', icon: 'i:arrow-down-left', keywords: ['continue', 'paragraph', 'item', 'list', 'runover', 'blocks'], action: () => continueListItem() },
+  { id: 'matrix', title: 'Matrix (2×2 / 3×3)', icon: 'i:calculator', keywords: ['matrix', 'pmatrix', 'bmatrix', 'linalg', 'array', 'grid', 'vector'], action: () => insertMathEquation('\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}', 'Matrix equation inserted') },
+  { id: 'math', title: 'Insert Equation', icon: 'i:sigma-function', keywords: ['math', 'maths', 'equation', 'latex', 'formula'], action: () => $id('btnMath')?.click() },
+  { id: 'formula', title: 'Equation from a list...', icon: 'i:sigma-function', keywords: ['formula', 'template', 'math', 'equation', 'matrix', 'table', 'algebra', 'calculus', 'frac', 'sqrt'], action: () => openFormulaDialog() },
+  { id: 'plot', when: () => graphicsOn(settings), title: 'Graph of an equation...', icon: 'i:graph-up', keywords: ['plot', 'graph', 'function', 'curve', 'math', 'equation', 'parabola', 'sine', 'line', 'coordinate', 'axes', 'multi'], action: () => { openGraphDialog({ opener: $id('editor') }); }},   // R26: the Graph dialog (it was a one-line box)
+  { id: 'graphic', when: () => graphicsOn(settings), title: 'Tactile Graphic Diagram...', icon: 'i:media-image', keywords: ['graphic', 'svg', 'image', 'diagram', 'chart', 'tactile', 'picture', 'drawing', 'map'], action: () => openGraphicDialog() },
+  { id: 'drawgraphic', when: () => graphicsOn(settings), title: 'Draw a Tactile Graphic...', icon: 'i:media-image', keywords: ['draw', 'drawing', 'graphic', 'tactile', 'svg', 'diagram', 'shapes'], action: () => openTactileDrawing() },
+  { id: 'brailleformat', when: () => transcriberToolsOn() && bfHasTarget(), title: 'Braille formatting…', icon: 'i:settings', keywords: ['braille', 'formatting', 'format', 'fields', 'bullet', 'columns', 'directions', 'speaker', 'stairstep', 'subdivision', 'note', 'xref', 'prefix'], action: () => openBrailleFmtDialog() },
   // K29 Stage 1d "Insert field": only offered with the caret inside a Title Page line, Transcriber tools on.
-  { id: 'titlepageinsertfield', when: () => transcriberToolsOn() && titlePageInsertFieldTarget(editor.getEditorState()).available, title: 'Insert field…', desc: 'Put a Title Page field (title, author, ISBN…) at the cursor (Ctrl/⌘+Shift+F)', icon: 'i:label', keywords: ['field', 'chip', 'title page', 'insert field', 'author', 'isbn', 'publisher'], action: () => openTpInsertFieldMenu() },
+  { id: 'titlepageinsertfield', when: () => transcriberToolsOn() && titlePageInsertFieldTarget(editor.getEditorState()).available, title: 'Insert field…', icon: 'i:label', keywords: ['field', 'chip', 'title page', 'insert field', 'author', 'isbn', 'publisher'], action: () => openTpInsertFieldMenu() },
   // K9: everyone's command (not a transcriber tool) — the caret must be inside a sidebar/box.
-  { id: 'unbox', when: () => unboxAvailable(), title: 'Remove box', desc: 'Replace this box with its contents as ordinary blocks — the braille then has no box lines (Ctrl/⌘+Alt+U)', icon: 'i:box', keywords: ['unbox', 'remove box', 'delete box', 'sidebar', 'box lines', 'callout', 'dissolve', 'border'], action: () => unboxAtCaret() },
-  { id: 'break', title: 'Document Break', desc: 'Divider line ( ∗ ∗ ∗ )', icon: 'i:asterisk', keywords: ['break', 'divider', 'asterisks', 'line', 'hr', 'separator'], action: () => $id('btnBreak')?.click() },
-  { id: 'page', title: 'Print Page Number', desc: 'Insert source print page break indicator', icon: 'i:page', keywords: ['page', 'printpage', 'pagenum', 'break', 'number', 'pagination'], action: () => insertPrintPage() },
+  { id: 'unbox', when: () => unboxAvailable(), title: 'Remove box', icon: 'i:box', keywords: ['unbox', 'remove box', 'delete box', 'sidebar', 'box lines', 'callout', 'dissolve', 'border'], action: () => unboxAtCaret() },
+  { id: 'break', title: 'Document Break', icon: 'i:asterisk', keywords: ['break', 'divider', 'asterisks', 'line', 'hr', 'separator'], action: () => $id('btnBreak')?.click() },
+  { id: 'page', title: 'Print Page Number', icon: 'i:page', keywords: ['page', 'printpage', 'pagenum', 'break', 'number', 'pagination'], action: () => insertPrintPage() },
 ];
 const SLASH_COMMANDS = [
   ...SLASH_FORMAT_COMMANDS,
   ...BLOCK_STYLES.map((d) => ({
-    id: d.slash, i18nId: d.slashKey || d.slash, style: d.value, audience: d.audience, title: d.title, desc: d.desc, icon: d.icon, keywords: d.keywords,
+    id: d.slash, i18nId: d.slashKey || d.slash, style: d.value, audience: d.audience, title: d.title, icon: d.icon, keywords: d.keywords,
     action: d.slashAction || (() => setBlockStyle(d.value)), when: d.when,   // UK-8: carries e.g. sympage's mode gate into the slash menu too
   })),
   ...SLASH_INSERT_COMMANDS,
 ];
 // The popover machinery (filtering, keys, positioning, ARIA, running a command; and `slashCommandVisible`) is in web/editor/slash-menu.mjs (R33 step 11; the code is unchanged).
 // The command table above stays here: its closures call insert functions that live in this file. initSlashMenu() is still called from the start-up code below.
-const { initSlashMenu } = createSlashMenu({ commands: SLASH_COMMANDS, editor, editorEl, t, announce, audienceVisible });
+// F12-4 (Paul, 10 Dec 2026): the slash menu has no grey description; a style's margin code (the bracket of its style-menu label, "Stage Direction (7-7)" -> "7-7") sits quietly beside
+// its name, as in the style menu, and only with Transcriber tools on. The old descriptions are in Help (Styles and slash commands).
+// Paul, 10 Dec 2026 ("margin codes is fine"): a style's margin code is the one its style badge shows for the document's own standard
+// (3-1, 7-5 for UKAAF displayed text, Cell 5/Cell 7, Centered, Boxlines), so the slash menu, the badge and the braille agree; the menu
+// label's own code is the fallback for a style the badge has no code for.
+const slashCommandCode = (cmd) => {
+  if (!cmd.style || !transcriberToolsOn()) return '';
+  // pages, the contents and the tables are not margin styles: they keep their own label's word (Dot Leader, Spatial, Listed) or none
+  const OWN_LABEL = new Set(['toc', 'titlepage', 'tnpage', 'sympage', 'table-spatial', 'table-listed']);
+  if (OWN_LABEL.has(cmd.style)) { const d = BLOCK_STYLES.find((x) => x.value === cmd.style); const m = d && /\(([^()]+)\)\s*$/.exec(d.full()); return m ? m[1] : ''; }
+  const badge = formatStyleInspectorBadge(cmd.style, settings.profile || settings.mode || 'bana', uiText);
+  const head = String(badge).split(' | ')[0];
+  const fromBadge = /\(([^()]+)\)\s*$/.exec(head);
+  if (fromBadge) return fromBadge[1];
+  const def = BLOCK_STYLES.find((d) => d.value === cmd.style);
+  const m = def && /\(([^()]+)\)\s*$/.exec(def.full());
+  return m ? m[1] : '';
+};
+const { initSlashMenu } = createSlashMenu({ commands: SLASH_COMMANDS, editor, editorEl, t, announce, audienceVisible, commandCode: slashCommandCode });
 
 // Continue item: turn a blank new list line into a further paragraph of the item above (and
 // back). Shift+Enter is already a line break within a paragraph and Enter on a blank item
@@ -3802,7 +3857,7 @@ function closeGraphicsDialogs() {
 function applyGraphicsSwitch(say = false) {
   const on = graphicsOn(settings);
   document.body.classList.toggle('graphics-on', on);
-  if ($id('set-graphics')) $id('set-graphics').checked = on;
+  if ($id('set-graphics')) $id('set-graphics').checked = settings.graphics === true;   // the stored choice: kept (not in force) while the tools are off (F12-13)
   if (!on) {
     closeGraphicsDialogs();
     document.querySelectorAll('.math-plot-btn').forEach((b) => { b.style.display = 'none'; });
@@ -3954,8 +4009,7 @@ function wireControls() {
     applySettingsToUI();
     translateDOM($id('settingsDialog'));
     templateUi?.refresh();   // after the words are translated: the picker's own sentences come from the same dictionary
-    // R4b (Paul, 13 Nov 2026): with Transcriber tools on, Settings opens on "This document", the first of its three places (it opened on Template).
-    if (transcriberToolsOn()) $id('settingsDialog')?.querySelector('.tab-btn[data-tab="tab-document"]')?.click();
+    // F12-7a (Paul, 10 Dec 2026): three tabs, Braille first; Settings no longer jumps to a tab with the tools on (R4b's "This document" is gone).
     $id('settingsDialog')?.showModal();
   });
   // F9 item D2 (APH feedback, 9 Oct 2026: Settings slow in Safari on a big book): closing Settings used to braille the whole document
@@ -4147,10 +4201,11 @@ function wireControls() {
     setTranscriberTools($id('set-transcriberTools').checked);
     setSettings(saveSettings({ transcriberTools }));
     applyTranscriberTools();
+    if (settings.graphics === true) applyGraphicsSwitch(false); else document.body.classList.toggle('graphics-on', false);   // F12-13 (Paul, 10 Dec 2026): graphics are in force only with the tools on, so they follow this switch
     commentsApi?.onToolsChanged();                    // X7: comments are a Transcriber tool
     if (lastModel) updateSymbolNotice(lastModel, lastFormatOpts);
     // The Advanced Production tab goes with the switch (Paul, 4 Nov 2026, section P item 2): if it was open, Settings goes back to User Interface.
-    if (!transcriberTools) { const adv = document.querySelector('#settingsDialog .tab-btn[data-tab="tab-document"]'); if (adv && adv.classList.contains('active')) document.querySelector('#settingsDialog .tab-btn[data-tab="tab-display"]')?.click(); }
+    if (!transcriberTools) { const adv = document.querySelector('#settingsDialog .tab-btn[data-tab="tab-advanced"]'); if (adv && adv.classList.contains('active')) document.querySelector('#settingsDialog .tab-btn[data-tab="tab-display"]')?.click(); }
     announce(t(transcriberTools ? 'app.settings.transcriber_tools_on' : 'app.settings.transcriber_tools_off'));
   });
   $id('set-asciiBraille')?.addEventListener('change', () => {
@@ -4933,8 +4988,9 @@ function wireControls() {
   window.addEventListener('keydown', (e) => {
     // The graphics switch: Ctrl+Shift+\ or Cmd+Shift+\
     if (isGraphicsKey(e)) {
+      if (!transcriberToolsOn()) return;   // F12-13 (Paul, 10 Dec 2026): the key works only with Transcriber tools on
       e.preventDefault();
-      setSettings(setGraphics(!graphicsOn(settings)));
+      setSettings(setGraphics(settings.graphics !== true));
       applyGraphicsSwitch(true);
       return;
     }
@@ -4994,6 +5050,13 @@ function wireControls() {
       if (!e.shiftKey && (e.key.toLowerCase() === 'g' || e.code === 'KeyG')) {
         e.preventDefault();
         goToPage.openGoTo();
+        return;
+      }
+      // F12-9: Superscript Ctrl/⌘+. and Subscript Ctrl/⌘+, (as Word has them; by the key's place, e.code, as a layout may put the full stop elsewhere). Not on Shift: Ctrl+Shift+. is
+      // another thing in some browsers. Neither pair of keys was used anywhere in Emboss before. (Safari opens its own Settings on ⌘+, before a page sees it.)
+      if (!e.shiftKey && (e.code === 'Period' || e.code === 'Comma')) {
+        e.preventDefault();
+        $id(e.code === 'Period' ? 'btnSuperscript' : 'btnSubscript')?.click();
         return;
       }
       // WL3 Grade 1: Ctrl/⌘+Shift+1 (by the key's place, e.code: Shift+1 types a different character on each keyboard layout). Live with

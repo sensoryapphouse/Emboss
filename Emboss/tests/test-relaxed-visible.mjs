@@ -20,6 +20,10 @@
 import { launchBrowser, ENGINE_LABEL } from './lib/launch-browser.mjs';
 import { seedEntries } from './lib/relaxed-seed.mjs';
 import { UEB_CONTRACTION_SIGNS } from '../format/relaxed-signs.mjs';
+// F12-7a (Paul, 10 Dec 2026): the template picker and its buttons are on the Advanced tab and the old Braille code list (#set-language) is a hidden data control;
+// tplOp does one template action on Advanced and comes back to the Braille tab; codeList sets the hidden list as the old control did (its value and its change event).
+const tplOp = async (page, fn) => { const t = '.settings-nav .tab-btn[data-tab="tab-advanced"]'; if (await page.isVisible(t)) await page.click(t); const r = await fn(); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return r; };
+const codeList = (page, v) => page.evaluate((x) => { const e = document.getElementById('set-language'); e.value = x; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 
 const PORT = Number(process.argv[2] || process.env.PORT || 8137);
 const BASE = `http://localhost:${PORT}`;
@@ -84,10 +88,9 @@ const gone = (s) => !!s && s.hidden;
 const openSettings = async (page) => {
   await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]');
   if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
-  if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
 };
 const openChoose = async (page) => { await openSettings(page); await page.click('#contractionsBtn'); await page.waitForSelector('#contractionsDialog[open]'); await page.waitForTimeout(150); };
-const pickTemplate = async (page, label) => { await page.selectOption('#tplSelect', { label: label === 'BANA' ? 'BANA (USA and Canada)' : label }); await page.waitForTimeout(500); };   // R3 (Paul, 11 Nov 2026, D-R2): the built-in is shown as "BANA (USA and Canada)"
+const pickTemplate = async (page, label) => { await tplOp(page, () => page.selectOption('#tplSelect', { label: label === 'BANA' ? 'BANA (USA and Canada)' : label })); await page.waitForTimeout(500); };   // R3 (Paul, 11 Nov 2026, D-R2): the built-in is shown as "BANA (USA and Canada)"
 
 // ---- both pages: the same story about the label ------------------------------------------------------------------------------------
 async function labelStory(kind) {
@@ -136,11 +139,11 @@ async function labelStory(kind) {
 
     // the braille code: grade 1 and other codes have no contractions to choose
     await openSettings(page);
-    await page.selectOption(codeSel, 'en-ueb-g1');
+    await codeList(page, 'en-ueb-g1');
     await page.waitForTimeout(500);
     s = await labelState(page);
     ok(`${name}: UEB grade 1 selected - the label goes at once`, gone(s), s);
-    await page.selectOption(codeSel, 'en-ueb-g2');
+    await codeList(page, 'en-ueb-g2');
     await page.waitForTimeout(700);
     s = await labelState(page);
     ok(`${name}: UEB contracted again - the label is back`, shown(s, `Template: ${SAM}`), s);
@@ -164,15 +167,15 @@ async function labelStory(kind) {
     s = await labelState(page);
     ok(`${name}: Choose contractions > Done with a changed tick - the label says "(modified)"`, shown(s, `Template: ${SAM} (modified)`), s);
     // Save as… keeps them under a new name (the template's own button), and the label names it
-    await page.click('#tplSaveAs');
-    await page.fill('#tplAskName', 'Lee');
-    await page.keyboard.press('Enter');
+    await tplOp(page, () => page.click('#tplSaveAs'));
+    await tplOp(page, () => page.fill('#tplAskName', 'Lee'));
+    await tplOp(page, () => page.click('#tplAskOk'));   // (F12-7a: the name box is on Advanced)
     await page.waitForTimeout(400);
     s = await labelState(page);
     ok(`${name}: the template's Save as… with the new ticks - the label names the new template, no longer modified`, shown(s, 'Template: Lee'), s);
     // Delete the template in use: back to the built-in of its standard, which relaxes nothing - the label is gone
-    await page.click('#tplDelete');
-    await page.click('#tplAskOk');
+    await tplOp(page, () => page.click('#tplDelete'));
+    await tplOp(page, () => page.click('#tplAskOk'));
     await page.waitForTimeout(500);
     s = await labelState(page);
     ok(`${name}: deleting the template in use goes back to the built-in (all contractions) - the label is gone`, gone(s), s);
@@ -267,13 +270,13 @@ try {
   ok('empty template: three signs still fit the two-line cap', none.teacher.h <= Math.ceil(6.8 * none.teacher.em) + 2 && none.teacher.scrollH <= none.teacher.h + 1, { h: none.teacher.h, scrollH: none.teacher.scrollH, em: none.teacher.em });
   // grade 1: no contraction, no note, whatever the ticks
   await openSettings(page);
-  await page.selectOption('#set-language', 'en-ueb-g1');
+  await codeList(page, 'en-ueb-g1');
   await page.waitForTimeout(700);
   await page.evaluate(() => document.getElementById('settingsDialog').close());
   const g1 = await explain(page, 'teacher');
   ok('UEB grade 1 with a template that relaxes in use: no spelled-out note', !/spelled out/.test(g1.text), g1.text);
   await openSettings(page);
-  await page.selectOption('#set-language', 'en-ueb-g2');
+  await codeList(page, 'en-ueb-g2');
   await page.waitForTimeout(700);
   await page.evaluate(() => document.getElementById('settingsDialog').close());
 

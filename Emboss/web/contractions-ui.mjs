@@ -200,12 +200,10 @@ function build() {
   dlg.setAttribute('aria-labelledby', 'rpTitle');
   dlg.innerHTML = `<div class="dialog-body rp-body">
     <div class="dialog-head"><h2 id="rpTitle"></h2><button type="button" id="rpClose" class="icon-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-xmark"/></svg></button></div>
-    <p id="rpIntro" class="rp-text"></p>
     <p class="rp-text rp-summary"><span id="rpCount"></span> <strong id="rpDirty" class="rp-dirty"></strong></p>
     <div class="rp-scroll" id="rpScroll">
     <div id="rpSample" class="rp-sample" role="group" aria-labelledby="rpSampleHead" hidden>
       <h3 id="rpSampleHead" class="rp-h"></h3>
-      <p id="rpSampleHint" class="rp-sample-hint"></p>
       <div class="rp-sample-row">
         <label for="rpSampleText" id="rpSampleTextLabel"></label>
         <textarea id="rpSampleText" rows="2" maxlength="160" autocomplete="off" spellcheck="true"></textarea>
@@ -233,8 +231,8 @@ function build() {
   </div>`;
   document.body.appendChild(dlg);
   const q = (id) => dlg.querySelector('#' + id);
-  ui = { title: q('rpTitle'), close: q('rpClose'), intro: q('rpIntro'), count: q('rpCount'), dirty: q('rpDirty'), table: q('rpTable'), done: q('rpDone'), cancel: q('rpCancel'),
-    sample: q('rpSample'), sampleHead: q('rpSampleHead'), sampleHint: q('rpSampleHint'), sampleLabel: q('rpSampleTextLabel'), sampleText: q('rpSampleText'),
+  ui = { title: q('rpTitle'), close: q('rpClose'), count: q('rpCount'), dirty: q('rpDirty'), table: q('rpTable'), done: q('rpDone'), cancel: q('rpCancel'),
+    sample: q('rpSample'), sampleHead: q('rpSampleHead'), sampleLabel: q('rpSampleTextLabel'), sampleText: q('rpSampleText'),
     sampleReset: q('rpSampleReset'), sampleBrlLab: q('rpSampleBrlLab'), sampleBrl: q('rpSampleBrl'),
     left: q('rpLeft'), leftSum: q('rpLeftSum'), leftNote: q('rpLeftNote'), leftWrap: q('rpLeftWrap'), leftRows: q('rpLeftRows'), leftMore: q('rpLeftMore') };
 
@@ -500,14 +498,14 @@ export function openContractionsDialog(from) {
   if (!dlg) build();
   ui.title.textContent = tr('app.relaxed.title');
   ui.close.setAttribute('aria-label', tr('app.relaxed.close'));
-  ui.intro.textContent = tr('app.relaxed.intro');
+  ui.title.title = tr('app.relaxed.intro');   // F12-4 (Paul, 10 Dec 2026): the intro paragraph is the heading's tooltip, and in Help (Contractions)
   ui.done.textContent = tr('app.relaxed.done');
   ui.cancel.textContent = tr('app.relaxed.cancel');
   ui.table.setAttribute('aria-label', tr('app.relaxed.table_label'));
   for (const g of UEB_CONTRACTION_GROUPS) toggleGroup(g.id, false);          // every group collapsed
   // Stage 4 words and starting state: the sample sentence (the teacher's own if they typed one), the list of what is left out
   ui.sampleHead.textContent = tr('app.relaxed.sample_title');
-  ui.sampleHint.textContent = tr('app.relaxed.sample_hint');
+  ui.sampleHead.title = tr('app.relaxed.sample_hint');   // F12-4: the line under the sample heading is its tooltip
   ui.sampleLabel.textContent = tr('app.relaxed.sample_label');
   ui.sampleReset.textContent = tr('app.relaxed.sample_reset');
   ui.sampleBrlLab.textContent = tr('app.relaxed.sample_braille');

@@ -30,7 +30,8 @@ const open = async (plus, saved) => {
 };
 const state = (page) => page.evaluate(() => {
   let saved = null; try { saved = JSON.parse(localStorage.getItem('emboss-settings') || 'null'); } catch {}
-  const shown = (id) => { const f = document.getElementById(id)?.closest('.field'); return !!f && getComputedStyle(f).display !== 'none'; };
+  // F12-7a (Paul, 10 Dec 2026): a setting is on offer when nothing between it and its tab's panel is hidden and the tab's own button is shown (the Advanced tab is not the open one).
+  const shown = (id) => { const e = document.getElementById(id); if (!e) return false; for (let n = e; n && !n.classList.contains('settings-panel'); n = n.parentElement) { if (n.hidden || getComputedStyle(n).display === 'none') return false; } const panel = e.closest('.settings-panel'); const btn = panel && document.querySelector('.settings-nav .tab-btn[data-tab="' + panel.id + '"]'); return !btn || getComputedStyle(btn).display !== 'none'; };
   return { tt: document.body.classList.contains('transcriber-tools'), savedTT: saved && saved.transcriberTools, title: (() => { const r = document.getElementById('docTitleRow'); return !!r && !r.hidden; })(), para: shown('set-paragraphStyle'), expert: document.body.classList.contains('expert-hardware') };
 });
 const pressHardware = (page) => page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true })));

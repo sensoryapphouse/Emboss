@@ -9,6 +9,10 @@
 //  - everyday mode (tools off) is unchanged: a short, flat style menu and no Layout button;
 //  - one menu open at a time; axe finds nothing wrong in an open menu, light or dark.
 //
+// F12-10/F12-12 (Paul, 10 Dec 2026) CHANGED this file: there is no Layout menu any more. Blocked paragraph (1-1) and Directions (5-5) are the "Margins" group at the end of the
+// style menu, Braille formatting is a gear button beside the style menu (Ctrl/Cmd+Alt+B kept), Print front matter is a tick in the dialog; and the styles that cannot be made by
+// typing (TOC Entry, Footnote, Title Page, Transcriber's Notes Page, Special Symbols Page, the two tables) are not in the style menu (their groups Pages and Tables are gone).
+// The new suite tests/test-insert-style-menus.mjs covers the new places in full.
 // Usage: node Emboss/scripts/serve.mjs 8158 &   then   node Emboss/tests/test-transcriber-toolbar.mjs 8158   (EMBOSS_ENGINE=webkit for Safari's engine)
 // run-all-tests.mjs lists this as "browser (not run)" (it imports 'playwright').
 import { fileURLToPath } from 'node:url';
@@ -28,12 +32,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const GROUPS = [
   ['Text', ['p', 'quote', 'caption', 'attribution', 'exercise']],
   ['Headings', ['h1', 'h2', 'h3']],
-  ['Lists', ['bullet', 'number', 'plain', 'index', 'toc']],
+  ['Lists', ['bullet', 'number', 'plain', 'index']],   // F12-10 (Paul, 10 Dec 2026): TOC Entry is not in the menu (the contents are made from the headings)
   ['Drama and verse', ['dialogue', 'stage', 'poem']],
-  ['Notes', ['footnote', 'note', 'sidebar']],
-  ['Pages', ['titlepage', 'tnpage', 'sympage']],
-  ['Tables', ['table-spatial', 'table-listed']],
-  ['Code', ['code']],
+  ['Notes', ['note', 'sidebar']],                      // F12-10: Footnote is an Insert item; Sidebar Box is "Box" (F12-12)
+  ['Code', ['code']],                                  // F12-10: the Pages and Tables groups are gone (nothing in them can be made by typing)
+  ['Margins', ['blocked', 'directions']],              // F12-12: Blocked paragraph and Directions, once the Layout menu's
 ];
 
 async function axeScan(page, scope) {
@@ -60,7 +63,6 @@ const visibleText = (page, id) => page.evaluate((i) => { const el = document.get
 const menuState = (page) => page.evaluate(() => ({
   insert: !document.getElementById('insertDropdown').hidden,
   style: !document.getElementById('styleDropdown').hidden,
-  layout: !!document.getElementById('layoutDropdown') && !document.getElementById('layoutDropdown').hidden,
   braille: !document.getElementById('downloadMenu').hidden,
 }));
 const xml = (page) => page.evaluate(() => window.exportCurrentDocumentXml());
@@ -73,97 +75,53 @@ try {
     const { ctx, page } = await open(browser, { tools: true });
     const labels = await page.evaluate(() => [...document.querySelectorAll('#toolbar button')].filter((b) => b.getClientRects().length).map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
     ok('1280px: Insert is shown in full, not "Ins"', (await visibleText(page, 'btnInsertMenu')) === 'Insert', await visibleText(page, 'btnInsertMenu'));
-    ok('1280px: the layout menu button reads "Layout", not "Lay"', (await visibleText(page, 'btnLayoutMenu')) === 'Layout', await visibleText(page, 'btnLayoutMenu'));
+    ok('1280px: there is no Layout menu (F12-12, Paul, 10 Dec 2026) and the Braille formatting gear is shown instead', (await page.evaluate(() => !document.getElementById('btnLayoutMenu'))) && !!(await visibleText(page, 'btnBrailleFmt') !== null) && (await page.evaluate(() => document.getElementById('btnBrailleFmt').getClientRects().length > 0)));
     ok('1280px: no toolbar button is labelled "Ins", "Lay", "1-1" or "5-5"', !labels.some((l) => ['Ins', 'Lay', '1-1', '5-5'].includes(l)), labels);
 
-    // ---- the Layout menu
+    // ---- Blocked paragraph and Directions: the "Margins" rows at the end of the style menu (F12-12, Paul, 10 Dec 2026; they were the Layout menu's items)
     await clickPara(page, 'Plain para.');
-    await page.click('#btnLayoutMenu'); await wait(200);
-    const lay = await page.evaluate(() => {
-      const dd = document.getElementById('layoutDropdown');
-      const btn = document.getElementById('btnLayoutMenu');
-      return {
-        open: !dd.hidden, role: dd.getAttribute('role'), expanded: btn.getAttribute('aria-expanded'), haspopup: btn.getAttribute('aria-haspopup'),
-        items: [...dd.querySelectorAll('[role^=menuitem]')].map((i) => ({ id: i.id, role: i.getAttribute('role'), text: i.innerText.replace(/\s+/g, ' ').trim(), checked: i.getAttribute('aria-checked'), disabled: i.disabled, visible: i.getClientRects().length > 0 })),
-      };
-    });
-    ok('the Layout menu opens (role=menu, aria-expanded true)', lay.open && lay.role === 'menu' && lay.expanded === 'true' && lay.haspopup === 'menu', lay);
-    // WL4 (4 Dec 2026): the transcriber's typeforms 3-5 follow the three layout items (UEB 9.5.1; Willow's comments via Greg); WL7 (Paul, 4 Dec
-    // 2026): Print front matter before them - seven items now.
-    ok('it has the three layout items, with words, then Print front matter and the three transcriber typeforms', lay.items.length === 7 && lay.items.map((i) => i.id).join() === 'btnBlockedPara,btnDirectionsPara,btnBrailleFmt,btnFrontMatter,btnTtf3,btnTtf4,btnTtf5'
-      && lay.items.slice(4).every((i) => i.role === 'menuitemcheckbox' && /typeform/.test(i.text)) && lay.items[3].role === 'menuitemcheckbox'
-      && /^Blocked paragraph/.test(lay.items[0].text) && /1-1/.test(lay.items[0].text) && /^Directions/.test(lay.items[1].text) && /5-5/.test(lay.items[1].text) && /^Braille formatting/.test(lay.items[2].text), lay.items);
-    ok('the two toggles are menuitemcheckbox with aria-checked=false at first; the third is a plain menuitem', lay.items[0].role === 'menuitemcheckbox' && lay.items[1].role === 'menuitemcheckbox' && lay.items[0].checked === 'false' && lay.items[1].checked === 'false' && lay.items[2].role === 'menuitem', lay.items);
-    ok('all seven are shown and enabled with the caret in a body paragraph', lay.items.every((i) => i.visible && !i.disabled), lay.items);
-
-    // Blocked paragraph: toggles the paragraph's blocked margins (1-1) -- class bana-blocked on the node, aria-checked on the item
-    await page.click('#btnBlockedPara'); await wait(300);
-    ok('Blocked paragraph: the menu closes, and the paragraph is blocked (class "blocked" in the saved document)', !(await menuState(page)).layout
+    const marginRows = () => page.evaluate(() => [...document.querySelectorAll('#styleDropdown [data-action]')].map((i) => ({ action: i.dataset.action, role: i.getAttribute('role'), text: i.innerText.replace(/\s+/g, ' ').trim(), sel: i.getAttribute('aria-selected'), dis: i.getAttribute('aria-disabled') })));
+    await page.click('#btnStyleMenu'); await wait(250);
+    const lay = await marginRows();
+    ok('the style menu ends with Blocked paragraph 1-1 and Directions 5-5, not ticked, not greyed with the caret in a body paragraph', lay.length === 2 && lay[0].action === 'blocked' && /^Blocked paragraph/.test(lay[0].text) && /1-1/.test(lay[0].text) && lay[1].action === 'directions' && /^Directions/.test(lay[1].text) && /5-5/.test(lay[1].text) && lay.every((r) => r.sel === 'false' && r.dis === null), lay);
+    await page.click('#styleDropdown [data-action=blocked]'); await wait(300);
+    ok('Blocked paragraph: the menu closes, and the paragraph is blocked (class "blocked" in the saved document)', !(await menuState(page)).style
       && /<p class="blocked">Plain para\.<\/p>/.test(await xml(page)), await xml(page));
-    await page.click('#btnLayoutMenu'); await wait(200);
-    ok('Blocked paragraph is shown ticked (aria-checked=true) while the caret is in it; Directions is not', await page.evaluate(() => document.getElementById('btnBlockedPara').getAttribute('aria-checked') === 'true' && document.getElementById('btnDirectionsPara').getAttribute('aria-checked') === 'false'));
-    await page.click('#btnBlockedPara'); await wait(300);
+    await page.click('#btnStyleMenu'); await wait(250);
+    ok('Blocked paragraph is shown ticked (aria-selected=true) while the caret is in it; Directions is not', (await marginRows()).map((r) => r.sel).join() === 'true,false');
+    await page.click('#styleDropdown [data-action=blocked]'); await wait(300);
     ok('Blocked paragraph again switches it off', /<p>Plain para\.<\/p>/.test(await xml(page)));
-
-    // Directions: bana-directions in the saved document, as the old "5-5" button
-    await page.click('#btnLayoutMenu'); await wait(200);
-    await page.click('#btnDirectionsPara'); await wait(300);
+    await page.click('#btnStyleMenu'); await wait(250);
+    await page.click('#styleDropdown [data-action=directions]'); await wait(300);
     ok('Directions: writes bana-directions on the paragraph', /<p class="bana-directions">Plain para\.<\/p>/.test(await xml(page)), await xml(page));
-    await page.click('#btnLayoutMenu'); await wait(200);
-    ok('Directions is shown ticked', await page.evaluate(() => document.getElementById('btnDirectionsPara').getAttribute('aria-checked') === 'true'));
-    await page.click('#btnDirectionsPara'); await wait(300);
+    await page.click('#btnStyleMenu'); await wait(250);
+    ok('Directions is shown ticked', (await marginRows())[1].sel === 'true');
+    await page.click('#styleDropdown [data-action=directions]'); await wait(300);
     ok('Directions again switches it off (no class left)', /<p>Plain para\.<\/p>/.test(await xml(page)), await xml(page));
 
-    // Braille formatting: the same dialog the old "Lay" button opened
-    await page.click('#btnLayoutMenu'); await wait(200);
+    // Braille formatting: the gear opens the same dialog the Layout menu's item did
     await page.click('#btnBrailleFmt'); await wait(400);
-    ok('Braille formatting for this paragraph opens the Braille formatting dialog', await page.evaluate(() => document.getElementById('brailleFmtDialog').open));
+    ok('the Braille formatting gear opens the Braille formatting dialog', await page.evaluate(() => document.getElementById('brailleFmtDialog').open));
     await page.evaluate(() => { const d = document.getElementById('brailleFmtDialog'); if (d.open) d.close(); });
     await wait(200);
     await clickPara(page, 'Plain para.');
     await page.keyboard.press('Control+Alt+KeyB'); await wait(400);
     ok('the shortcut Ctrl+Alt+B still opens the dialog', await page.evaluate(() => document.getElementById('brailleFmtDialog').open));
     await page.evaluate(() => { const d = document.getElementById('brailleFmtDialog'); if (d.open) d.close(); });
-    ok('the Braille formatting item names its shortcut (aria-keyshortcuts)', await page.evaluate(() => /Alt\+B/i.test(document.getElementById('btnBrailleFmt').getAttribute('aria-keyshortcuts') || '')));
-
-    // keyboard: arrows, Home/End, Escape, Tab
+    ok('the gear names its shortcut (aria-keyshortcuts)', await page.evaluate(() => /Alt\+B/i.test(document.getElementById('btnBrailleFmt').getAttribute('aria-keyshortcuts') || '')));
     await wait(200);
-    await page.focus('#btnLayoutMenu'); await page.keyboard.press('Enter'); await wait(200);
     const focusId = () => page.evaluate(() => document.activeElement.id);
-    ok('keyboard: Enter on the button opens the menu with the first item focused', (await menuState(page)).layout && (await focusId()) === 'btnBlockedPara', await focusId());
-    await page.keyboard.press('ArrowDown');
-    ok('keyboard: ArrowDown moves to the next item', (await focusId()) === 'btnDirectionsPara', await focusId());
-    await page.keyboard.press('End');
-    ok('keyboard: End goes to the last item', (await focusId()) === 'btnTtf5', await focusId());   // WL4: the fifth typeform is the last item now
-    await page.keyboard.press('ArrowDown');
-    ok('keyboard: ArrowDown on the last item wraps to the first', (await focusId()) === 'btnBlockedPara', await focusId());
-    await page.keyboard.press('ArrowUp');
-    ok('keyboard: ArrowUp on the first item wraps to the last', (await focusId()) === 'btnTtf5', await focusId());
-    await page.keyboard.press('Escape'); await wait(150);
-    ok('keyboard: Escape closes the menu and returns to the button', !(await menuState(page)).layout && (await focusId()) === 'btnLayoutMenu', await focusId());
-    await page.keyboard.press('Enter'); await wait(150);
-    await page.keyboard.press('Tab'); await wait(150);
-    ok('keyboard: Tab closes the menu', !(await menuState(page)).layout);
-    await page.focus('#btnLayoutMenu'); await page.keyboard.press('ArrowDown'); await wait(150);
-    ok('keyboard: ArrowDown on the button opens the menu too', (await menuState(page)).layout && (await focusId()) === 'btnBlockedPara', await focusId());
-    await page.keyboard.press('Space'); await wait(300);
-    ok('keyboard: Space on an item does it (Blocked paragraph on)', /<p class="blocked">Plain para\.<\/p>/.test(await xml(page)));
-    await page.click('#btnLayoutMenu'); await wait(200); await page.click('#btnBlockedPara'); await wait(200);   // off again
 
     // one menu open at a time
-    await page.click('#btnLayoutMenu'); await wait(150);
     await page.click('#btnInsertMenu'); await wait(150);
     let s = await menuState(page);
-    ok('opening Insert closes Layout', s.insert && !s.layout, s);
+    ok('opening Insert leaves only Insert open', s.insert && !s.style, s);
     await page.click('#btnStyleMenu'); await wait(150);
     s = await menuState(page);
-    ok('opening the style menu closes Insert', s.style && !s.insert && !s.layout, s);
-    await page.click('#btnLayoutMenu'); await wait(150);
-    s = await menuState(page);
-    ok('opening Layout closes the style menu', s.layout && !s.style && !s.insert, s);
+    ok('opening the style menu closes Insert', s.style && !s.insert, s);
     await page.click('#downloadBtn'); await wait(150);
     s = await menuState(page);
-    ok('opening the Braille menu closes Layout', s.braille && !s.layout, s);
+    ok('opening the Braille menu closes the style menu', s.braille && !s.style, s);
     await page.keyboard.press('Escape'); await wait(150);
     await ctx.close();
   }
@@ -180,12 +138,12 @@ try {
         groups: [...dd.querySelectorAll('.style-group')].map((g) => ({
           label: g.querySelector('.style-group-label')?.textContent.trim(), role: g.getAttribute('role'), name: g.getAttribute('aria-label'),
           labelFocusable: g.querySelector('.style-group-label')?.tabIndex >= 0 || g.querySelector('.style-group-label')?.getAttribute('role') === 'option',
-          values: [...g.querySelectorAll('[role=option]')].map((o) => o.dataset.value),
+          values: [...g.querySelectorAll('[role=option]')].map((o) => o.dataset.value || o.dataset.action),
         })),
         orphans: [...dd.querySelectorAll('[role=option]')].filter((o) => !o.closest('.style-group')).length,
       };
     });
-    ok('the style menu shows the eight group headings in order', menu.groups.map((g) => g.label).join('|') === GROUPS.map((g) => g[0]).join('|'), menu.groups.map((g) => g.label));
+    ok('the style menu shows the group headings in order (Pages and Tables are gone; Margins is new)', menu.groups.map((g) => g.label).join('|') === GROUPS.map((g) => g[0]).join('|'), menu.groups.map((g) => g.label));
     ok('each style sits under the right heading, in order', GROUPS.every(([name, vals], i) => menu.groups[i] && menu.groups[i].values.join() === vals.join()), menu.groups.map((g) => [g.label, g.values.join()]));
     ok('every row is under a heading, and the headings are not options or focusable', menu.orphans === 0 && menu.groups.every((g) => !g.labelFocusable && g.role === 'group' && g.name === g.label), menu);
 
@@ -201,19 +159,19 @@ try {
     ok('the margin code is muted (a different, lighter colour than the name)', body.codeColour && body.codeColour !== body.lblColour, body);
     ok('the accessible name still includes the code', body.name === 'Body Text (3-1)' && stage.name === 'Stage Direction (7-7)', [body.name, stage.name]);
     ok('a style with no margin code has no code span (Plain List)', rows.find((r) => r.value === 'plain').code === null);
-    ok('all 25 styles are listed (24, and Special Symbols Page in BANA)', rows.length === 25, rows.length);
+    ok('18 styles and the 2 Margins rows are listed (F12-10: 7 styles are not in the menu)', rows.length === 20, rows.length);
 
     // keyboard: the menu opens on the current style; arrows skip headings; Enter applies
     await page.keyboard.press('Escape'); await wait(150);
     await page.focus('#btnStyleMenu'); await page.keyboard.press('ArrowDown'); await wait(200);
-    const cur = () => page.evaluate(() => document.activeElement.dataset?.value || document.activeElement.id);
+    const cur = () => page.evaluate(() => document.activeElement.dataset?.value || document.activeElement.dataset?.action || document.activeElement.id);
     ok('keyboard: the menu opens on the current style (Body Text)', (await cur()) === 'p', await cur());
     await page.keyboard.press('ArrowDown'); ok('ArrowDown from Body Text goes to Blockquote', (await cur()) === 'quote', await cur());
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');   // caption, attribution, exercise, then over the heading to h1
     ok('ArrowDown skips the group heading (Exercise Question -> Heading 1)', (await cur()) === 'h1', await cur());
     await page.keyboard.press('ArrowUp'); ok('ArrowUp skips it back (Heading 1 -> Exercise Question)', (await cur()) === 'exercise', await cur());
     await page.keyboard.press('Home'); ok('Home goes to the first style, not a heading', (await cur()) === 'p', await cur());
-    await page.keyboard.press('End'); ok('End goes to the last style (Computer Code)', (await cur()) === 'code', await cur());
+    await page.keyboard.press('End'); ok('End goes to the last row (Directions, in the Margins group)', (await cur()) === 'directions', await cur());   // F12-12
     await page.keyboard.press('Home');
     for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');   // quote caption attribution exercise h1 h2
     await page.keyboard.press('Enter'); await wait(400);
@@ -244,7 +202,7 @@ try {
   // ================= everyday mode: unchanged =================
   {
     const { ctx, page } = await open(browser, { tools: false });
-    ok('everyday mode: no Layout button (a transcriber tool)', !(await page.evaluate(() => { const b = document.getElementById('btnLayoutMenu'); return !!b && b.getClientRects().length > 0; })));
+    ok('everyday mode: no Braille formatting gear (a transcriber tool)', !(await page.evaluate(() => { const b = document.getElementById('btnBrailleFmt'); return !!b && b.getClientRects().length > 0; })));
     await page.click('#btnStyleMenu'); await wait(250);
     const ev = await page.evaluate(() => ({
       names: [...document.querySelectorAll('#styleDropdown [role=option]')].map((o) => o.getAttribute('aria-label')),
@@ -262,7 +220,7 @@ try {
     const { ctx, page } = await open(browser, { tools: true, scheme });
     await clickPara(page, 'Plain para.');
     // (The Insert menu is not scanned: its Equation item carries aria-pressed, which axe flags -- an old fault outside R6, reported separately.)
-    for (const [name, btn, dd] of [['Layout', '#btnLayoutMenu', '#layoutDropdown'], ['style', '#btnStyleMenu', '#styleDropdown']]) {
+    for (const [name, btn, dd] of [['style', '#btnStyleMenu', '#styleDropdown']]) {
       await page.click(btn); await wait(300);
       const open = await page.evaluate((s) => !document.querySelector(s).hidden, dd);
       const v = await axeScan(page, '#editorHeader');

@@ -41,7 +41,8 @@ try {
       await page.evaluate((m) => { const s = JSON.parse(localStorage.getItem('emboss-settings') || '{}'); Object.assign(s, { simpleMode: true, mode: m, cells: 38, lines: 25 }); localStorage.setItem('emboss-settings', JSON.stringify(s)); }, mode);
       await page.reload(); await page.waitForTimeout(2500);
       await (await page.$('input[type=file]')).setInputFiles(file);
-      await page.waitForFunction(() => /ready below/i.test(document.body.innerText), null, { timeout: 120000 });
+      // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Braille ready below" line is gone; done = the result shown with its braille rows.
+      await page.waitForFunction(() => (!document.getElementById('result')?.hidden && (window.lastBrf || '').length > 0 && !!document.querySelector('#preview .brl-row')), null, { timeout: 120000 });
       const quick = await download();
       await page.goto(B + '/web/editor/index.html'); await page.waitForTimeout(2500);
       await page.evaluate(() => window.markDocumentClean?.());

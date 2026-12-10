@@ -99,10 +99,10 @@ try {
 
   // ---------------- R30: the Insert submenu ----------------
   {
-    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true });
+    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true, transcriberTools: true });
     await load(page, model());
     await page.click('#btnInsertMenu');
-    ok('Insert opens with the Graphic entry in place of three graphics items; the submenu is closed', (await texts(page, '#insertDropdown > .insert-item')).join('|') === 'Equation (Ctrl+E)|Equation from a list|Table|Graphic|Section break (* * *)|Print page break'
+    ok('Insert opens with the Graphic entry in place of three graphics items; the submenu is closed', (await texts(page, '#insertDropdown > .insert-item')).join('|') === "Equation (Ctrl+E)|Equation from a list|Table|Graphic|Footnote|Title page|Transcriber's notes page|Section break (* * *)|Print page break|Comment"   /* F12-13 (Paul, 10 Dec 2026): graphics need Transcriber tools, which add Title page, Transcriber's notes page and Comment to the menu; F12-10/F12-12 (Paul, 10 Dec 2026): Box is out of Insert, Footnote, Title page and Transcriber's notes page are in */
       && !(await state(page)).sub, await texts(page, '#insertDropdown > .insert-item'));
     ok('the entry is a menu item that says it has a menu (aria-haspopup, aria-expanded=false, aria-controls)', await page.evaluate(() => { const b = document.getElementById('btnGraphicMenu'); return b.getAttribute('role') === 'menuitem' && b.getAttribute('aria-haspopup') === 'menu' && b.getAttribute('aria-expanded') === 'false' && b.getAttribute('aria-controls') === 'graphicSubmenu'; }));
     await page.click('#btnGraphicMenu');
@@ -139,7 +139,7 @@ try {
     s = await state(page);
     ok('Escape in the submenu closes only the submenu (focus on the entry, Insert still open)', !s.sub && s.insert && s.focus === 'btnGraphicMenu', s);
     await page.keyboard.press('ArrowDown');
-    ok('Down from the entry (submenu closed) goes to the next main item (Section break; Box is a transcriber tool), skipping the closed submenu', (await state(page)).focus === 'btnBreak', await state(page));
+    ok('Down from the entry (submenu closed) goes to the next main item (Footnote since F12-10/F12-12, Paul, 10 Dec 2026: Insert > Box is gone), skipping the closed submenu', (await state(page)).focus === 'btnInsertFootnote', await state(page));
     await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     s = await state(page);
     ok('a second Escape closes the Insert menu', !s.insert && !s.sub, s);
@@ -177,9 +177,9 @@ try {
     const { ctx, page, errors } = await open({ ...BASE_SET, graphics: false });
     await page.click('#btnInsertMenu');
     ok('graphics off: no Graphic entry in Insert, and no submenu', !(await shown(page, '#btnGraphicMenu')) && !(await shown(page, '#graphicSubmenu')) && !(await shown(page, '#btnGraph')) && !(await shown(page, '#btnGraphic')));
-    ok('graphics off: the other Insert items are all there', (await texts(page, '#insertDropdown .insert-item')).join('|') === 'Equation (Ctrl+E)|Equation from a list|Table|Section break (* * *)|Print page break', await texts(page, '#insertDropdown .insert-item'));
+    ok('graphics off: the other Insert items are all there', (await texts(page, '#insertDropdown .insert-item')).join('|') === 'Equation (Ctrl+E)|Equation from a list|Table|Footnote|Section break (* * *)|Print page break', await texts(page, '#insertDropdown .insert-item'));
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
-    ok('graphics off: Down from Table goes straight to Section break', (await state(page)).focus === 'btnBreak', await state(page));
+    ok('graphics off: Down from Table goes straight to Footnote (F12-10; it was Section break)', (await state(page)).focus === 'btnInsertFootnote', await state(page));
     await page.keyboard.press('Escape');
     // and the switch turns the entry on at once
     await page.evaluate(() => document.body.classList.add('graphics-on'));
@@ -191,7 +191,7 @@ try {
 
   // ---------------- R21a: the card ----------------
   for (const width of [1280, 1024, 768]) {
-    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true }, 'light', width);
+    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true, transcriberTools: true }, 'light', width);
     await load(page, model());
     const m = await barMetrics(page);
     ok(`${width} wide: the card's bar has its controls (Size, Textures, Braille labels, + Label, Edit drawing, Delete)`, m && ['Size', 'Textures', 'Braille labels', '+ Label', 'Edit drawing', 'Delete'].every((w, i) => (m.controls[i]?.word || '').startsWith(w)), m && m.controls.map((c) => c.word));
@@ -203,7 +203,7 @@ try {
   }
   {
     // a long title still leaves the controls whole
-    const { ctx, page } = await open({ ...BASE_SET, graphics: true }, 'light', 1024);
+    const { ctx, page } = await open({ ...BASE_SET, graphics: true, transcriberTools: true }, 'light', 1024);
     await load(page, { blocks: [{ type: 'para', text: 'Before.' }, { type: 'graphic', svg: DRAW, title: 'A very long title for a picture of a pond with a lake and some reeds and a boat', alt: 'x' }] });
     const m = await barMetrics(page);
     ok('1024 wide, a long title: the controls are still whole', m && m.controls.every((c) => c.lines === 1 && c.overflow <= 1), m);
@@ -212,7 +212,7 @@ try {
 
   // the tick boxes
   {
-    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true });
+    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true, transcriberTools: true });
     await load(page, model([{ type: 'graphic', svg: PLAIN, title: 'A hill', alt: 'A hill with a name' }]));
     const cards = '#editor .doc-graphic-block';
     const svgOf = (i) => page.evaluate((n) => (document.querySelectorAll('#editor .graphic-preview-svg-wrap svg')[n] || {}).outerHTML || '', i);
@@ -280,7 +280,7 @@ try {
 
   // axe on a card, light and dark
   for (const scheme of ['light', 'dark']) {
-    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true }, scheme, 1280);
+    const { ctx, page, errors } = await open({ ...BASE_SET, graphics: true, transcriberTools: true }, scheme, 1280);
     await load(page, model());
     const v = await axeScan(page, '#editor .doc-graphic-block');
     ok(`[${scheme}] axe (WCAG 2 A/AA): nothing to fix on a graphic card`, v.length === 0, v);

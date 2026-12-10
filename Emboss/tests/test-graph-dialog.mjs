@@ -224,7 +224,7 @@ try {
   // ---------------------------------------------------------------- 5. the Monarch preview of a graph is the plotter's own 96 x 40 pins (R26; before, a narrow V with no axes)
   {
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, colorScheme: 'light', locale: 'en-US' });
-    await ctx.addInitScript((s) => { try { localStorage.setItem('emboss-settings', s); } catch {} }, JSON.stringify({ simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', graphics: true, madeFor: 'monarch' }));
+    await ctx.addInitScript((s) => { try { localStorage.setItem('emboss-settings', s); } catch {} }, JSON.stringify({ simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', graphics: true, transcriberTools: true, madeFor: 'monarch' }));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(`http://localhost:${PORT}/web/editor/index.html?tools=1`, { waitUntil: 'load' });

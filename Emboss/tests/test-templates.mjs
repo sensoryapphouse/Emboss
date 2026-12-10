@@ -28,28 +28,30 @@ const subset = (o) => Object.fromEntries(KEYS.map((k) => [k, o[k]]));
 const BANA_VALUES = { mode: 'bana', brailleCode: 'en-ueb-g2', mathCode: 'auto', cells: 38, lines: 25, quoteStyle: 'faithful', listStyle: 'compact', paragraphStyle: 'indented', tableFormat: 'auto', volumePages: 0, toc: false };
 const UKAAF_VALUES = { ...BANA_VALUES, mode: 'ukaaf', lines: 27 };
 const settle = async () => { await wait(900); };
-const setNumber = async (id, v) => { await page.fill('#' + id, String(v)); await page.press('#' + id, 'Tab'); await settle(); };
+// F12-7a (Paul, 10 Dec 2026): Cells and Lines are on the Braille tab and the template's buttons on Advanced, so a number is typed on its own tab and the Advanced tab is shown again.
+const setNumber = async (id, v) => {
+  const brl = /^set-(cells|lines)$/.test(id);
+  if (brl) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
+  await page.fill('#' + id, String(v)); await page.press('#' + id, 'Tab'); await settle();
+  if (brl) await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
+};
 
 try {
   // ---------------------------------------------------------------- the editor
   console.log('--- the editor ---');
   await openEditor(page);
   await page.click('#settingsBtn');
-  // Paul, 13 Nov 2026, R4b: with Transcriber tools on Settings opens on This document, so the Template pane is chosen here (it used to be the open one).
-  if (await page.evaluate(() => document.querySelector('#settingsDialog .settings-nav .tab-btn.active')?.getAttribute('data-tab') === 'tab-document')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
+  // F12-7a (Paul, 10 Dec 2026): Settings opens on Braille; the template picker is in Advanced (a transcriber tool), in its Template group. This replaces R4's "This document, Template, User Interface".
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
   const tabs = await page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.innerText.trim()));
-  ok('the Template tab is the second tab, after This document (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2: This document, Template, User Interface)', tabs[0] === 'This document' && tabs[1] === 'Template' && !tabs.includes('Rules & Standards'), tabs);
+  ok('the tabs are Braille, User Interface and Advanced, in that order (F12-7a, Paul, 10 Dec 2026)', tabs.join('|') === 'Braille|User Interface|Advanced', tabs);
   let p = await picker();
   ok('the picker offers BANA and UKAAF and shows BANA, not modified', p.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)' && p.shown === 'BANA (USA and Canada)', p);
   ok('Undo changes, Save, Rename and Delete are not offered on a built-in; Save as, Export and Import are', !(await shown('tplRevert')) && !(await shown('tplSave')) && !(await shown('tplRename')) && !(await shown('tplDelete')) && (await shown('tplSaveAs')) && (await shown('tplExport')) && (await shown('tplImport')));
-  // R3 (Paul, 11 Nov 2026, D-R2): Paper (page size, Cells, Lines) is an everyday question now, on the first screen; the rest is behind "Template settings"
-  ok('the detailed braille settings are behind "Template settings", closed at first; Paper is on the first screen', (await shown('set-cells')) && (await shown('set-pageSize')) && !(await shown('set-language')) && !(await shown('set-mathCode')) && !(await page.evaluate(() => document.getElementById('tplSettings').open)));
-  ok('the disclosure is a details element with a summary', await page.evaluate(() => { const d = document.getElementById('tplSettings'); return d.tagName === 'DETAILS' && d.firstElementChild.tagName === 'SUMMARY' && d.firstElementChild.textContent.trim() === 'Template settings'; }));
+  // F12-7a: no closed "Template settings" disclosure; Paper is on the Braille tab, the volume size and the layout choices are Advanced groups
+  ok('the Template group is in Advanced with the volume size and layout choices; there is no "Template settings" disclosure; Paper is on the Braille tab', (await shown('set-volumePages')) && (await shown('set-paragraphStyle')) && !(await shown('set-cells')) && (await page.evaluate(() => !document.getElementById('tplSettings') && !!document.getElementById('tab-rules').querySelector('#set-pageSize, #set-cells'))));
   ok('the picker has a real label', await page.evaluate(() => document.querySelector('label[for="tplSelect"]')?.textContent.trim() === 'Template'));
-  await page.click('#tplSettings > summary');
-  ok('opening it shows the braille code, standard, page size and volume controls', (await shown('set-language')) && (await shown('set-mode')) && (await shown('set-pageSize')) && (await shown('set-cells')));
-  // the Layout Standard etc. are still the editor's controls, with their old ids
-  ok('the This document tab (was Advanced Production) does not hold the page size', await page.evaluate(() => !document.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages')));   // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): it holds the document options now
+  ok('the Advanced tab does not hold the page size', await page.evaluate(() => !document.getElementById('tab-advanced').querySelector('#set-cells, #set-pageSize')));
   await page.click('#settingsDialog .dialog-foot button');
   await wait(300);
 
@@ -170,12 +172,12 @@ try {
   await openTemplateSettings(page);
   // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document's options are in Settings > This document, and only those for the document's standard show. The
   // template is BANA here, so this uses a BANA option (Omit even braille page numbers, was End markers - a UKAAF option that is now hidden in a BANA document).
-  ok('with Transcriber tools on, the document\'s Braille formatting options are in This document, not in the Template pane', !(await page.evaluate(() => !!document.getElementById('tab-rules').querySelector('#docOptionsGroup'))));
+  ok('with Transcriber tools on, the document\'s Braille formatting options are in Advanced (F12-7a), not on the Braille tab', !(await page.evaluate(() => !!document.getElementById('tab-rules').querySelector('#docOptionsGroup'))) && (await page.evaluate(() => !!document.getElementById('tab-advanced').querySelector('#docOptionsGroup'))));
+  await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
   await setNumber('set-cells', 36);
-  await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
   ok('... and the BANA option shows there', await shown('docInterpointOmitEven'));
   await page.check('#docInterpointOmitEven');
-  await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
   p = await picker();
   ok('a document option changes the template state', /modified/.test(p.shown) && /Omit even braille page numbers/.test(p.state), p);
   await page.click('#tplSaveAs');
@@ -234,7 +236,7 @@ try {
   console.log('--- the producer part ---');
   const bookDetails = async (fields) => {
     await page.click('#settingsBtn');
-    await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+    await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
     await page.click('#btnTitlepageDetails');
     await page.waitForSelector('#titlepageDetailsDialog[open]', { timeout: 10000 });
     for (const [id, v] of Object.entries(fields)) await page.fill('#' + id, v);
@@ -324,9 +326,8 @@ try {
       await pg.waitForFunction(ready, null, { timeout: 30000 });
       await pg.waitForTimeout(1500);
       await pg.click('#settingsBtn');
-      await pg.click('.settings-nav .tab-btn[data-tab="tab-rules"]');   // Paul, 13 Nov 2026, R4b: the editor opens on This document with Transcriber tools on; this scan is of the Template pane
-      await pg.click('#tplSettings > summary');
-      await pg.fill('#set-cells', '36'); await pg.press('#set-cells', 'Tab');   // modified: Undo changes, the sentence about what changed
+      await pg.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');   // F12-7a (Paul, 10 Dec 2026): the template picker is in Advanced
+      await pg.fill('#set-volumePages', '35'); await pg.press('#set-volumePages', 'Tab');   // modified: Undo changes, the sentence about what changed
       await pg.click('#tplSaveAs');                                              // the name box open
       const scan = async () => {
         await pg.evaluate(() => document.fonts.ready);
@@ -359,10 +360,10 @@ try {
   await p2.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 30000 });
   await p2.waitForTimeout(1500);
   await p2.click('#settingsBtn');
-  await p2.click('.settings-nav .tab-btn[data-tab="tab-rules"]');   // Paul, 13 Nov 2026, R4b: the editor opens on This document with Transcriber tools on; this reads the Template pane
+  await p2.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');   // F12-7a (Paul, 10 Dec 2026): this reads the Template group of Advanced
   const up = await p2.evaluate(() => { const sel = document.getElementById('tplSelect'); return { shown: sel.options[sel.selectedIndex]?.textContent, options: [...sel.options].map((o) => o.textContent), text: document.getElementById('settingsDialog').innerText }; });
   ok('settings that already differ from the built-in become the first own template, "My settings", active', up.shown === 'My settings' && up.options.join('|') === 'BANA (USA and Canada)|UKAAF (UK and international)|My settings', up);
-  ok('with a language that has no template words, English shows and no raw key does', !/\b(?:templates|settings|app)\.[a-z_]+/i.test(up.text) && /Template settings/.test(up.text), up.text.slice(0, 300));
+  ok('with a language that has no template words, English shows and no raw key does', !/\b(?:templates|settings|app)\.[a-z_]+/i.test(up.text) && /Template/.test(up.text), up.text.slice(0, 300));
   ok('no page errors (upgrade, French)', errs2.length === 0, errs2);
   await ctx2.close();
 

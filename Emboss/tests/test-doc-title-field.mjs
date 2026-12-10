@@ -31,7 +31,7 @@ page.on('dialog', (d) => d.accept());
 const wait = (ms) => page.waitForTimeout(ms);
 const brf = () => page.evaluate(() => window.lastBrf || '');
 const settle = async () => { let prev = null; for (let k = 0; k < 20; k++) { await wait(300); const b = await brf(); if (b === prev) return b; prev = b; } return prev; };
-const field = () => page.evaluate(() => { const f = document.getElementById('docTitleInput'); const l = f && document.querySelector(`label[for="${f.id}"]`); return f ? { value: f.value, placeholder: f.placeholder, label: l ? l.textContent : null, shown: f.getClientRects().length > 0 } : null; });
+const field = () => page.evaluate(() => { const f = document.getElementById('docTitleInput'); const l = f && document.querySelector(`label[for="${f.id}"]`); return f ? { value: f.value, placeholder: f.placeholder, label: l ? l.textContent : null, tip: f.title, shown: f.getClientRects().length > 0 } : null; });
 const clickRow = async (i) => { await page.evaluate((r) => { const row = document.querySelector(`#braille .brl-row[data-row="${r}"]`); row.scrollIntoView({ block: 'center' }); }, i); const box = await page.evaluate((r) => { const b = document.querySelector(`#braille .brl-row[data-row="${r}"]`).getBoundingClientRect(); return { x: b.left + 40, y: b.top + b.height / 2 }; }, i); await page.mouse.click(box.x, box.y); await wait(300); return page.evaluate(() => document.getElementById('statusBar').innerText); };
 try {
   await page.goto(`http://localhost:${PORT}/web/editor/index.html`, { waitUntil: 'load' });
@@ -82,7 +82,8 @@ try {
   ok('no page errors', errors.length === 0, errors);
   // UKAAF (Paul, 2 Oct): the typed title goes in the running head, which starts on braille page 2, so in a one-page document the
   // braille does not change — the label says where the title goes, and the status says why nothing shows yet.
-  ok('BANA: the label says the title is shown at the top of the braille', /shown at the top/i.test((await field()).label || ''), (await field()).label);
+  // F12-4 (Paul, 10 Dec 2026): the label is just "Title"; what the title does is the field's tooltip (and in Help), and the one-page UKAAF status line is gone.
+  ok('BANA: the label is just "Title" and the tooltip says the title is shown at the top of the braille', (await field()).label === 'Title' && /shown at the top/i.test((await field()).tip || ''), await field());
   {
     const ctx2 = await browser.newContext({ viewport: { width: 1400, height: 900 } });
     await ctx2.addInitScript(() => { try { localStorage.setItem('emboss-settings', JSON.stringify({ simpleMode: false, mode: 'ukaaf', grade: 'g2', uiLanguage: 'en', showTitleField: true })); } catch {} });
@@ -92,13 +93,14 @@ try {
     await p2.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 20000 });
     await p2.waitForTimeout(2500);
     const label = await p2.evaluate(() => document.querySelector('label[for="docTitleInput"]').textContent);
-    ok('UKAAF: the label says the title is the running head from braille page 2', /running head/i.test(label) && /page 2/.test(label), label);
+    const tip2 = await p2.evaluate(() => document.getElementById('docTitleInput').title);
+    ok('UKAAF: the label is just "Title"; the tooltip says the title is the running head from braille page 2 (F12-4, Paul, 10 Dec 2026)', label === 'Title' && /running head/i.test(tip2) && /page 2/.test(tip2), { label, tip2 });
     const pages = await p2.evaluate(() => (window.lastBrf || '').split('\f').length);
     await p2.fill('#docTitleInput', 'My Test Title');
     await p2.press('#docTitleInput', 'Enter');
     await p2.waitForTimeout(1500);
     const said = await p2.evaluate(() => `${document.getElementById('docStats')?.textContent || ''} ${document.getElementById('announce')?.textContent || ''}`);
-    ok(`UKAAF, a ${pages}-page document: after typing a title, the status says it will appear in the running head from page 2`, pages === 1 && /running head/i.test(said) && /page 2/.test(said), { pages, said });
+    ok(`UKAAF, a ${pages}-page document: after typing a title there is no status line about the running head (F12-4, Paul, 10 Dec 2026: it is in the tooltip and Help)`, pages === 1 && !/running head/i.test(said), { pages, said });
     await ctx2.close();
   }
 } finally {

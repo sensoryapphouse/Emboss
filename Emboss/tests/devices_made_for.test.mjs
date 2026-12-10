@@ -158,7 +158,8 @@ test('the Settings markup has the five answers, and the model list holds every p
   const sel = html.match(/<select id="set-madeFor"[\s\S]*?<\/select>/)[0];
   assert.deepEqual([...sel.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]), ANSWERS);
   // Paul, 4 Dec 2026: Braille device / language / Use contractions: the user chooses in #set-device (grouped); #set-madeFor and #set-embosser are hidden data controls that keep these values.
-  assert.ok(/<div hidden>\s*<select id="set-madeFor"/.test(html), 'set-madeFor is hidden data');
+  // F12-7a (Paul, 10 Dec 2026): the hidden div now also holds the Braille code list and the rules line, so #set-madeFor is not its first child.
+  assert.ok(/<div hidden>(?:(?!<\/div>)[\s\S])*<select id="set-madeFor"/.test(html), 'set-madeFor is hidden data');
   const dev = html.match(/<select id="set-device"[\s\S]*?<\/select>/)[0];
   assert.deepEqual([...dev.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]), ['generic', 'braillo', 'custom', 'aph', 'viewplus', 'index', 'romeo', 'swell', 'monarch', 'dotpad']);
   assert.equal([...dev.matchAll(/<optgroup label="([^"]+)"/g)].map((m) => m[1]).join('|'), 'Embossers, text only|Embossers, text and graphics|Swell paper and braille displays');

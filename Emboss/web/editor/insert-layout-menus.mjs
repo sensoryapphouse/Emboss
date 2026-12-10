@@ -1,4 +1,4 @@
-// ---- The Insert dropdown, the Insert > Graphic submenu (R30), the Layout menu (R6) and "close every dropdown" ----
+// ---- The Insert dropdown, the Insert > Graphic submenu (R30), the more-formatting menu (F12-9; the Layout menu of R6 is gone, F12-12) and "close every dropdown" ----
 // Moved out of editor.mjs unchanged apart from indentation (R33 step 18, docs/editor-split-plan.md section 22; Paul's decision D-R7, 28 Nov 2026): the menus' open/close
 // code, their keyboard handling, the Insert items' close-on-click, the Graphic entry, the Title page card's "Insert field" button, and the two document listeners
 // (outside click, Escape) that close every dropdown. editor.mjs calls createInsertLayoutMenus() where this code stood, so every listener is registered at the same point
@@ -70,56 +70,59 @@ export function createInsertLayoutMenus({ refreshToolbar, closeStyleMenu, closeT
     }
   }
 
-  // ---- Layout menu (R6, fable-review-11nov.md; Paul, 11 Nov 2026: stage 2) ----
-  // The three layout buttons ("1-1", "5-5", "Lay") are one menu: Blocked paragraph and Directions (toggles, role=menuitemcheckbox, aria-checked kept
-  // by refreshToolbar) and Braille formatting… (the dialog; Ctrl/Cmd+Alt+B). The items keep the old buttons' ids and handlers. Keyboard as the style
-  // menu: Down/Up on the button open it; Up/Down, Home/End move (wrapping); Enter or Space do the item; Esc closes and returns to the button; Tab closes.
-  const layoutMenuBtn = $id('btnLayoutMenu');
-  const layoutDropdown = $id('layoutDropdown');
-  const layoutMenuWrap = $id('layoutMenuWrap');
-  const layoutItems = () => [...(layoutDropdown?.querySelectorAll('[role^=menuitem]') || [])].filter((i) => !i.disabled);
-  function closeLayoutMenu(returnFocus = false) {
-    if (!layoutDropdown || layoutDropdown.hidden) return;
-    layoutDropdown.hidden = true;
-    layoutMenuBtn?.setAttribute('aria-expanded', 'false');
-    if (returnFocus) layoutMenuBtn?.focus({ preventScroll: true });
+  // ---- More-formatting menu (F12-9, Paul, 10 Dec 2026) ----
+  // The small arrow after Italic (#btnTypeformMenu) opens #typeformDropdown: Underline, Script, Strikethrough, Superscript, Subscript and, with Transcriber tools, a divider and the
+  // Third, Fourth and Fifth typeform. Its items keep the old toolbar buttons' ids and handlers (emphasis-toolbar.mjs) and are role=menuitemcheckbox, their ticks kept by
+  // refreshToolbar (aria-checked). Keyboard as the style menu: Down/Up on the arrow open it and move into it (so does Enter or Space, which click it); Up/Down, Home/End move
+  // (wrapping) over the items shown (a hidden Transcriber item is skipped); Enter or Space do the item and the menu closes; Esc closes and returns to the arrow; Tab closes.
+  // A click with the mouse opens it without moving the focus (the text keeps it and its selection).
+  const typeformBtn = $id('btnTypeformMenu');
+  const typeformDropdown = $id('typeformDropdown');
+  const typeformWrap = $id('typeformMenuWrap');
+  const typeformItems = () => [...(typeformDropdown?.querySelectorAll('[role^=menuitem]') || [])].filter((i) => !i.disabled && i.offsetParent !== null);
+  function closeTypeformMenu(returnFocus = false) {
+    if (!typeformDropdown || typeformDropdown.hidden) return;
+    typeformDropdown.hidden = true;
+    typeformBtn?.setAttribute('aria-expanded', 'false');
+    if (returnFocus) typeformBtn?.focus({ preventScroll: true });
   }
-  function openLayoutMenu() {
-    if (!layoutDropdown || !layoutMenuBtn) return;
+  function openTypeformMenu(focusFirst = true) {
+    if (!typeformDropdown || !typeformBtn) return;
     closeAllDropdownMenus();                                   // one menu open at a time
-    refreshToolbar();                                          // the ticks and the greyed items are as of now
-    layoutDropdown.hidden = false;
-    layoutMenuBtn.setAttribute('aria-expanded', 'true');
-    if (layoutMenuWrap) {
-      const rect = layoutMenuWrap.getBoundingClientRect(); const dropWidth = layoutDropdown.offsetWidth || 250;
+    refreshToolbar();                                          // the ticks are as of now
+    typeformDropdown.hidden = false;
+    typeformBtn.setAttribute('aria-expanded', 'true');
+    if (typeformWrap) {
+      const rect = typeformWrap.getBoundingClientRect(); const dropWidth = typeformDropdown.offsetWidth || 250;
       let left = 0;
       if (rect.left + dropWidth > window.innerWidth - 8) left = rect.right - dropWidth >= 8 ? rect.width - dropWidth : 8 - rect.left;
-      layoutDropdown.style.left = `${left}px`; layoutDropdown.style.right = 'auto';
+      typeformDropdown.style.left = `${left}px`; typeformDropdown.style.right = 'auto';
     }
-    layoutItems()[0]?.focus({ preventScroll: true });
+    if (focusFirst) typeformItems()[0]?.focus({ preventScroll: true });
   }
-  layoutMenuBtn?.addEventListener('click', (e) => {
+  typeformBtn?.addEventListener('mousedown', (e) => e.preventDefault());   // the text keeps the focus and its selection while the menu is opened with the mouse
+  typeformBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (layoutDropdown?.hidden === false) closeLayoutMenu(true); else openLayoutMenu();
+    if (typeformDropdown?.hidden === false) closeTypeformMenu(e.detail === 0); else openTypeformMenu(e.detail === 0);   // detail 0: from the keyboard
   });
-  layoutMenuBtn?.addEventListener('keydown', (e) => {
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); openLayoutMenu(); }
+  typeformBtn?.addEventListener('keydown', (e) => {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); openTypeformMenu(true); }
   });
-  layoutDropdown?.addEventListener('click', () => closeLayoutMenu(false));   // after the item's own handler (a dialog takes the focus; a toggle leaves it in the text)
-  layoutDropdown?.addEventListener('keydown', (e) => {
-    const k = e.key; const r = layoutItems(); const i = r.indexOf(document.activeElement);
+  typeformDropdown?.addEventListener('click', () => closeTypeformMenu(false));   // after the item's own handler (which puts the focus back in the text)
+  typeformDropdown?.addEventListener('keydown', (e) => {
+    const k = e.key; const r = typeformItems(); const i = r.indexOf(document.activeElement);
     const to = (n) => { if (r.length) r[(n + r.length) % r.length].focus({ preventScroll: true }); };
     if (k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); to(i < 0 ? 0 : i + 1); }
     else if (k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); to(i < 0 ? r.length - 1 : i - 1); }
     else if (k === 'Home') { e.preventDefault(); e.stopPropagation(); to(0); }
     else if (k === 'End') { e.preventDefault(); e.stopPropagation(); to(r.length - 1); }
-    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLayoutMenu(true); }
-    else if (k === 'Tab') { closeLayoutMenu(false); }
-    else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.stopPropagation(); }   // the toolbar's own Left/Right must not walk away from an open menu
+    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTypeformMenu(true); }
+    else if (k === 'Tab') { closeTypeformMenu(false); }
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); }   // the toolbar's own Left/Right must not walk away from an open menu (nor, in WebKit, the browser's caret move take the focus to the text)
   });
 
   function closeAllDropdownMenus() {
-    closeLayoutMenu(false);
+    closeTypeformMenu(false);
     closeInsertMenu();
     closeStyleMenu(false);      // the style menu (F9 C1)
     const dlMenu = $id('downloadMenu');
@@ -169,7 +172,7 @@ export function createInsertLayoutMenus({ refreshToolbar, closeStyleMenu, closeT
   $id('btnTpInsertField')?.addEventListener('click', (e) => { e.stopPropagation(); toggleTpInsertFieldMenu(); });
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#insertMenuWrap') && !e.target.closest('#layoutMenuWrap') && !e.target.closest('#downloadMenuWrap') && !e.target.closest('#tpInsertFieldWrap') && !e.target.closest('#styleMenuWrap')) {
+    if (!e.target.closest('#insertMenuWrap') && !e.target.closest('#typeformMenuWrap') && !e.target.closest('#downloadMenuWrap') && !e.target.closest('#tpInsertFieldWrap') && !e.target.closest('#styleMenuWrap')) {
       closeAllDropdownMenus();
     }
   });

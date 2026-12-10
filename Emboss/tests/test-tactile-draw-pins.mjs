@@ -21,7 +21,7 @@ const ok = (name, cond, detail = '') => {
   else { failures.push({ name, detail }); console.error(`  ✖ FAIL  ${name}${detail ? ': ' + JSON.stringify(detail).slice(0, 600) : ''}`); }
 };
 const browser = await launchBrowser();
-const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true };
+const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true, transcriberTools: true };
 
 const open = async (madeFor) => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 } });

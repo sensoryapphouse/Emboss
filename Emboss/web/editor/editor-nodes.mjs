@@ -18,7 +18,7 @@ import { normalizePrint } from '/input/sixkey-runs.mjs';
 import { t } from '/web/i18n.mjs';
 import { tOr } from '/web/editor/labels.mjs';
 import { settings, loadedDocInfo } from '/web/editor/editor-state.mjs';
-import { cleanFmt, installFmt } from '/web/editor/editor-node-patches.mjs';
+import { installFmt } from '/web/editor/editor-node-patches.mjs';
 
 // ---- custom nodes ----
 // An equation. The editor edits LaTeX (MathLive), but an equation loaded from a document
@@ -823,11 +823,12 @@ export class TableNode extends DecoratorNode {
         w.__subdivisionRows = sr.length ? sr : null;
       }
       // fmt row indexes (total rows, subheadings above a row) follow the rows they name.
-      if (w.__fmt && (w.__fmt.totalRows || w.__fmt.rowSubheadings)) {
-        const f = { ...w.__fmt };
+      const fmt0 = w.getFmt();
+      if (fmt0 && (fmt0.totalRows || fmt0.rowSubheadings)) {
+        const f = { ...fmt0 };
         if (Array.isArray(f.totalRows)) f.totalRows = f.totalRows.filter((i) => i !== ri).map((i) => (i > ri ? i - 1 : i));
         if (Array.isArray(f.rowSubheadings)) f.rowSubheadings = f.rowSubheadings.filter((e) => e && e.row !== ri).map((e) => (e.row > ri ? { ...e, row: e.row - 1 } : e));
-        w.__fmt = cleanFmt(f);
+        w.setFmt(f);
       }
     }
   }
@@ -1038,7 +1039,8 @@ export class SymPageNode extends ElementNode {
     aside.dataset.banaStyle = 'sympage';
     aside.dataset.heading = this.__heading || SYMPAGE_DEFAULT_HEADING_UI();
     aside.dataset.auto = this.__auto ? '1' : '';
-    aside.dataset.autoNote = tOr('app.editor.sympage_auto_note', 'Listed automatically from the document. Edit an entry to fix the list.');
+    // F12-4 (Paul, 10 Dec 2026): the note under an automatic Special Symbols page is the card's tooltip, not a line (and is in Help).
+    if (this.__auto) aside.title = tOr('app.editor.sympage_auto_note', 'Listed automatically from the document. Edit an entry to fix the list.');
     aside.setAttribute('role', 'group');
     aside.setAttribute('aria-label', aside.dataset.heading);
     return aside;

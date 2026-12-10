@@ -306,7 +306,7 @@ test('cache key: fields without a sample that the formatter reads are in the key
   assert.deepEqual(noSample, ['continuation', 'continued', 'subdivisionHeading', 'xref'].sort(), 'a new cache:key field without a sample needs a check here');
 });
 
-// R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the "This document" pane groups the document options under seven headings and shows each only for the
+// R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the "This document" pane groups the document options under headings (R4's seven; F12-7a's five since 10 Dec 2026) and shows each only for the
 // standard it applies to. Every document option has a place, in a heading that exists, and the heading words are en.json's.
 test('R4: every document option has a heading and an applicable standard; the heading words are en.json\'s', () => {
   const EN = JSON.parse(fs.readFileSync(path.join(EMBOSS, 'web', 'locales', 'en.json'), 'utf8'));
@@ -314,7 +314,8 @@ test('R4: every document option has a heading and an applicable standard; the he
   const ids = R.GROUPS.find((g) => g.id === 'docOptionsGroup').controls;
   assert.deepEqual(Object.keys(R.DOC_OPTION_PLACE).sort(), [...ids].sort(), 'DOC_OPTION_PLACE holds exactly the document options of the Settings group');
   const groups = R.DOC_OPTION_GROUPS.map((g) => g.id);
-  assert.deepEqual(R.DOC_OPTION_GROUPS.map((g) => g.text), ['Pages and volumes', 'Lists', 'Contents', 'Glossaries and indexes', 'Emphasis and marks', 'Foreign language', 'End markers']);
+  // F12-7a (Paul, 10 Dec 2026): the document options sit in five of the seven Advanced groups (Template and Book hold none); this replaces R4's seven headings
+  assert.deepEqual(R.DOC_OPTION_GROUPS.map((g) => g.text), ['Pages and volumes', 'Headings and contents', 'Text and punctuation', 'Lists and tables', 'Symbols and end markers']);
   for (const g of R.DOC_OPTION_GROUPS) assert.equal(get(g.key), g.text, `${g.key} is in en.json with the same words`);
   for (const [id, p] of Object.entries(R.DOC_OPTION_PLACE)) {
     assert.ok(groups.includes(p.group), `${id} is under a heading that exists`);

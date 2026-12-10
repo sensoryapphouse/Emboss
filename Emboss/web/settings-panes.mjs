@@ -5,11 +5,11 @@
 // no longer reads aloud), the Title field and the explanation bar (Quick Mode has neither), Book details and the document's Braille formatting
 // options (they belong to a document being edited), and the live tactile-display connection. Transcriber-only settings carry .fmt-transcriber
 // (hidden by the page's own rule unless Transcriber tools is on), on both pages alike. One Emboss (Paul, 4 Nov 2026, EMBOSS-TASKS section P): there is no
-// beta lock any more; a new user's Settings are Template and User Interface, and the "Show transcriber tools" switch (User Interface) adds the Advanced Production tab.
-// Templates (task X1; Paul, 1 Nov 2026): the first tab is the template picker (web/templates.mjs holds the store and the rules; bindTemplateUi below is the
-// one set of controls for both pages). Everything that shapes the braille - the braille code, maths code, layout standard, paragraph, quotation, list and
-// table settings, the page size, the volume size and (editor) the document's Braille formatting options - sits in the "Template settings" disclosure under it,
-// closed at first, so a user picks a template and is done. What is personal (interface language, appearance, speech, hardware) stays on its own tabs.
+// beta lock any more. F12-7a (Paul, 10 Dec 2026; docs/f12-settings-layout.md): Settings has three tabs, in this order, the same with Transcriber tools on or off: Braille
+// (everyone: language with the rules, contractions, equations code, device, paper, interpoint, acronyms), User Interface, and Advanced (Transcriber tools only: the
+// template picker and its buttons, Book, and the template's own settings and the document's options in their groups, with one "Find an option" box over the whole tab).
+// Templates (task X1; Paul, 1 Nov 2026): web/templates.mjs holds the store and the rules; bindTemplateUi below is the one set of controls for both pages.
+// What is personal (interface language, appearance, speech) stays on its own tab.
 // settings.mjs stays the single store. The editor wires these controls in editor.mjs; Quick Mode wires them with bindSettingsDialog below, which
 // is the same behaviour for the controls the two pages share (tests/settings_panes.test.mjs checks every control is wired in both).
 import { applyTheme, loadSettings, saveSettings, setGraphics, graphicsOn, MODE_GEOMETRY, MADE_FOR_PAGE, PAGE_SIZE_PRESETS, fillPageSizeSelect, relaxedEnabled, hardwareEnabled } from '/web/settings.mjs';
@@ -29,41 +29,41 @@ export const SETTINGS_DIALOG_HTML = `
       <div class="dialog-head"><h2 data-i18n="settings.title">Settings</h2><button formnovalidate value="close" aria-label="Close" data-i18n-aria="common.close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-xmark"/></svg></button></div>
       <div class="settings-layout">
         <nav class="settings-nav" role="tablist" aria-label="Settings Categories" data-i18n-aria="app.dialog.settings_nav_aria">
-          <button type="button" class="tab-btn fmt-transcriber" data-tab="tab-document" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M6.75469 17.2828L5.32612 7.28284C5.154 6.07798 6.08892 5 7.30602 5H10.694C11.9111 5 12.846 6.07797 12.6739 7.28284L11.2453 17.2828C11.1046 18.2681 10.2607 19 9.26541 19H8.73459C7.73929 19 6.89545 18.2681 6.75469 17.2828Z" stroke="currentColor" stroke-width="1.5"/><path d="M2 12L6 12M22 12L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_document">This document</span></button>
-          <button type="button" class="tab-btn active" data-tab="tab-rules" role="tab" aria-selected="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round"/><path d="M6 17L20 17" stroke="currentColor" stroke-linecap="round"/><path d="M6 21L20 21" stroke="currentColor" stroke-linecap="round"/><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7L15 7" stroke="currentColor" stroke-linecap="round"/></svg> <span class="fmt-everyday" data-i18n="settings.tab_braille">Braille</span><span class="fmt-transcriber" data-i18n="settings.tab_template">Template</span></button>
-          <button type="button" class="tab-btn hardware-expert-only" data-tab="tab-hardware" role="tab" aria-selected="false" style="display:none;"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M17 13.01L17.01 12.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 17H17M6 10V3.6C6 3.26863 6.26863 3 6.6 3H17.4C17.7314 3 18 3.26863 18 3.6V10M21 20.4V14C21 11.7909 19.2091 10 17 10H7C4.79086 10 3 11.7909 3 14V20.4C3 20.7314 3.26863 21 3.6 21H20.4C20.7314 21 21 20.7314 21 20.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_embosser">Embosser &amp; Hardware</span></button>
+          <button type="button" class="tab-btn active" data-tab="tab-rules" role="tab" aria-selected="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round"/><path d="M6 17L20 17" stroke="currentColor" stroke-linecap="round"/><path d="M6 21L20 21" stroke="currentColor" stroke-linecap="round"/><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7L15 7" stroke="currentColor" stroke-linecap="round"/></svg> <span data-i18n="settings.tab_braille">Braille</span></button>
           <button type="button" class="tab-btn" data-tab="tab-display" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M2 21L17 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L22 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 16.4V3.6C2 3.26863 2.26863 3 2.6 3H21.4C21.7314 3 22 3.26863 22 3.6V16.4C22 16.7314 21.7314 17 21.4 17H2.6C2.26863 17 2 16.7314 2 16.4Z" stroke="currentColor" stroke-width="1.5"/></svg> <span data-i18n="settings.tab_computer">User Interface</span></button>
+          <button type="button" class="tab-btn fmt-transcriber" data-tab="tab-advanced" role="tab" aria-selected="false"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M6.75469 17.2828L5.32612 7.28284C5.154 6.07798 6.08892 5 7.30602 5H10.694C11.9111 5 12.846 6.07797 12.6739 7.28284L11.2453 17.2828C11.1046 18.2681 10.2607 19 9.26541 19H8.73459C7.73929 19 6.89545 18.2681 6.75469 17.2828Z" stroke="currentColor" stroke-width="1.5"/><path d="M2 12L6 12M22 12L12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_advanced">Advanced</span></button>
+          <button type="button" class="tab-btn hardware-expert-only" data-tab="tab-hardware" role="tab" aria-selected="false" style="display:none;"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M17 13.01L17.01 12.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 17H17M6 10V3.6C6 3.26863 6.26863 3 6.6 3H17.4C17.7314 3 18 3.26863 18 3.6V10M21 20.4V14C21 11.7909 19.2091 10 17 10H7C4.79086 10 3 11.7909 3 14V20.4C3 20.7314 3.26863 21 3.6 21H20.4C20.7314 21 21 20.7314 21 20.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="settings.tab_embosser">Embosser &amp; Hardware</span></button>
         </nav>
         <div class="settings-panels">
           <div id="tab-rules" class="settings-panel active" role="tabpanel">
-            <!-- R3 (Paul, 11 Nov 2026, D-R2; the questions as Paul set them on 4 Dec 2026): with Transcriber tools off this panel is "Braille": Braille language
-                 (English UK / English USA carry the braille rules), Use contractions, Braille device and Paper - no "Template", no Save as / Export / Import, no
-                 list, table, interpoint or equation settings (they follow the rules). With tools on it is the Template panel: the picker, the actions, the device
-                 and the paper, and the detailed settings in "Template settings" (.fmt-transcriber is hidden without tools, .fmt-everyday with them). The language
-                 and contractions questions act through the Braille code control and the template machinery (bindTemplateUi); the standard is shown once with
-                 tools on: read-only in Template settings, set by the template. -->
-            <h3><span class="fmt-everyday" data-i18n="settings.tab_braille">Braille</span><span class="fmt-transcriber" data-i18n="settings.tab_template">Template</span></h3>
-            <p class="fmt-help fmt-everyday" id="evIntro" data-i18n="settings.everyday_intro_short">A few questions decide how your braille is made. Emboss remembers your answers.</p>
-            <p class="fmt-help fmt-transcriber" id="tplIntro" data-i18n="templates.intro">A template is a named set of braille settings. Choose one and you are ready to go. BANA and UKAAF are built in and cannot be changed; save your own to keep a house style or a job&#39;s settings.</p>
-            <div class="field fmt-transcriber"><label for="tplSelect" data-i18n="templates.label">Template</label>
-              <select id="tplSelect" aria-describedby="tplState"></select></div>
-            <p id="tplState" class="tpl-state fmt-transcriber"></p>
-            <!-- Paul, 4 Dec 2026: the everyday questions are Braille language (English UK / English USA carry the braille rules, which were a question of their own), a "Use
-                 contractions" tick box (hidden for a language with one braille code), the one Braille device list (it replaces "Made for" and "Embosser model"), and the
-                 paper; Cells and Lines show without Transcriber tools only for "Custom size". The stored settings are unchanged: the language drives the Braille code
-                 control (#set-language) and the built-in template of the rules, the tick box the code's other level, and the device list the two hidden controls it
-                 replaced (#set-madeFor, #set-embosser), which both pages still read and save. -->
-            <div class="field fmt-everyday"><label for="set-brailleLanguage" data-i18n="settings.braille_language_label">Braille language</label>
+            <!-- F12-7a (Paul, 10 Dec 2026; docs/f12-settings-layout.md): the Braille tab is ONE form for everyone, with Transcriber tools on or off: Braille language (English UK /
+                 English USA carry the braille rules), Use contractions and Choose contractions, Braille code for equations, Braille device, Paper with Cells and Lines, Interpoint or
+                 single-sided beside Paper, and the acronym list. The language and contractions questions act through the Braille code control (#set-language) and the template
+                 machinery (bindTemplateUi); the standard is #set-mode. Both controls are kept, hidden, as the values both pages read and save (the Braille code list and the
+                 read-only "Braille rules" line are no longer shown). The template picker and its buttons are on the Advanced tab. No intro paragraph and no grey help lines (F12-4):
+                 each explanation is the control's tooltip, and is in Help. -->
+            <h3 data-i18n="settings.tab_braille">Braille</h3>
+            <!-- Paul, 4 Dec 2026: the questions are Braille language (English UK / English USA carry the braille rules), a "Use contractions" tick box (hidden for a language with one
+                 braille code), the one Braille device list (it replaces "Made for" and "Embosser model"), and the paper; Cells and Lines show without Transcriber tools only for
+                 "Custom size". The stored settings are unchanged: the language drives the Braille code control (#set-language) and the built-in template of the rules, the tick box
+                 the code's other level, and the device list the two hidden controls it replaced (#set-madeFor, #set-embosser), which both pages still read and save. -->
+            <div class="field"><label for="set-brailleLanguage" data-i18n="settings.braille_language_label">Braille language</label>
               <select id="set-brailleLanguage" aria-describedby="set-brailleLanguageHelp"></select>
-              <small id="set-brailleLanguageHelp" class="fmt-help">Both English choices are Unified English Braille. UK or USA decides the page, the lists, the tables and the maths braille.</small></div>
-            <div class="field field-check fmt-everyday" id="useContractionsField"><label class="check-label" for="set-useContractions"><input type="checkbox" id="set-useContractions" /> <span data-i18n="settings.use_contractions">Use contractions</span></label></div>
+              <small id="set-brailleLanguageHelp" class="fmt-help" hidden></small></div>
+            <div class="field field-check" id="useContractionsField"><label class="check-label" for="set-useContractions"><input type="checkbox" id="set-useContractions" /> <span data-i18n="settings.use_contractions">Use contractions</span></label></div>
             <div class="field rp-field" id="contractionsField" hidden>
               <!-- Relaxed braille (A91; Paul, 2 Nov 2026: part of the template): one line and a button; the contractions are chosen in a dialog (web/contractions-ui.mjs).
                      Shown with a UEB contracted braille code (no ?relaxed= switch since Paul, 19 Nov 2026). -->
               <div class="rp-line"><span id="contractionsLine">Contractions: All</span> <button type="button" id="contractionsBtn" class="rp-btn" aria-haspopup="dialog" aria-labelledby="contractionsBtn contractionsLine">Choose…</button></div>
             </div>
+            <div class="field"><label for="set-mathCode" data-i18n="settings.math_code_label">Braille code for equations</label>
+              <select id="set-mathCode">
+                <option value="auto" data-i18n="settings.math_auto">Follow the braille rules (Nemeth for BANA, UEB for UKAAF)</option>
+                <option value="ueb" data-i18n="settings.math_ueb">UEB Math (Unified English Braille - UK / AU / NZ / US)</option>
+                <option value="nemeth" data-i18n="settings.math_nemeth">Nemeth Code (US STEM Standard)</option>
+              </select></div>
             <div class="field" id="deviceField"><label for="set-device" data-i18n="settings.device_label">Braille device</label>
-                <select id="set-device" aria-describedby="set-deviceHelp set-deviceNoGraphics">
+                <select id="set-device" aria-describedby="set-deviceNoGraphics" data-i18n-title="settings.device_help" title="The embosser or display this braille is for. It decides which graphics can be made; it never changes the text.">
                   <optgroup label="Embossers, text only" data-i18n-label="settings.device_group_text">
                     <option value="generic" data-i18n="app.settings.embosser_generic">Any braille embosser (text only)</option>
                     <option value="braillo" data-i18n="app.settings.embosser_braillo">Braillo 300 / 600</option>
@@ -81,62 +81,11 @@ export const SETTINGS_DIALOG_HTML = `
                     <option value="dotpad" data-i18n="settings.made_for_dotpad">DotPad (20 × 10)</option>
                   </optgroup>
                 </select>
-                <small id="set-deviceHelp" class="fmt-help" data-i18n="settings.device_help">The embosser or display this braille is for. It decides which graphics can be made; it never changes the text.</small>
                 <small id="set-deviceNoGraphics" class="fmt-help device-no-graphics" data-i18n="settings.device_no_graphics" hidden>This device cannot make graphics, so a graphic becomes a note in the braille. For graphics, choose an embosser that embosses graphics, swell paper, a Monarch or a DotPad.</small></div>
-            <!-- The two controls the device list replaced (Paul, 4 Dec 2026): kept, hidden, as the values both pages save (madeFor and embosser are unchanged in settings,
-                 templates and documents). -->
+            <!-- The controls the new lists replaced, kept hidden as the values both pages read and save: the Braille code list (#set-language: every code, as before), the read-only
+                 Braille rules (#set-mode: set by the template or the language choice), and the two the device list replaced (#set-madeFor, #set-embosser; Paul, 4 Dec 2026). -->
             <div hidden>
-              <select id="set-madeFor" tabindex="-1" aria-hidden="true">
-                <option value="paper"></option><option value="paper-graphics"></option><option value="paper-swell"></option>
-                <option value="monarch"></option><option value="dotpad"></option>
-              </select>
-              <select id="set-embosser" tabindex="-1" aria-hidden="true">
-                <option value="generic"></option><option value="aph"></option><option value="viewplus"></option><option value="braillo"></option>
-                <option value="index"></option><option value="romeo"></option><option value="custom"></option>
-              </select>
-            </div>
-            <div class="field" id="pageSizeField" style="margin-bottom:12px;">
-              <label for="set-pageSize" data-i18n="settings.paper_label">Paper</label>
-              <select id="set-pageSize">
-                  <option value="" data-i18n="settings.page_size_custom">Custom size</option>
-                  <option value="us-38x25" data-i18n="settings.page_size_us_38x25">US braille paper 11 × 11½ in (38 × 25)</option>
-                  <option value="us-40x25" data-i18n="settings.page_size_us_40x25">US braille paper 11 × 11½ in (40 × 25)</option>
-                  <option value="uk-38x27" data-i18n="settings.page_size_uk_38x27">UK 12in paper (38 × 27)</option>
-                  <option value="uk-40x27" data-i18n="settings.page_size_uk_40x27">UK 12in paper (40 × 27)</option>
-                  <option value="uk-28x27" data-i18n="settings.page_size_uk_28x27">UK A4 (28 × 27)</option>
-                  <option value="uk-30x27" data-i18n="settings.page_size_uk_30x27">UK A4 (30 × 27)</option>
-                </select>
-            </div>
-            <p class="fmt-help" id="pageSizeFixed" hidden></p>
-            <div class="field-row" id="cellsLinesRow" style="margin-bottom:12px;">
-              <div class="field"><label for="set-cells" data-i18n="settings.geometry_cells">Cells / Line</label><input id="set-cells" type="number" min="10" max="60" value="38" /></div>
-              <div class="field"><label for="set-lines" data-i18n="settings.geometry_lines">Lines / Page</label><input id="set-lines" type="number" min="10" max="45" value="25" /></div>
-            </div>
-            <div class="tpl-actions fmt-transcriber" role="group" aria-label="Template actions" data-i18n-aria="templates.actions_aria">
-              <button type="button" id="tplRevert" class="pill-btn" data-i18n="templates.revert">Undo changes</button>
-              <button type="button" id="tplSave" class="pill-btn" data-i18n="templates.save">Save</button>
-              <button type="button" id="tplSaveAs" class="pill-btn" data-i18n="templates.save_as">Save as…</button>
-              <button type="button" id="tplRename" class="pill-btn" data-i18n="templates.rename">Rename…</button>
-              <button type="button" id="tplDelete" class="pill-btn danger" data-i18n="templates.delete">Delete…</button>
-              <button type="button" id="tplExport" class="pill-btn" data-i18n="templates.export">Export…</button>
-              <button type="button" id="tplImport" class="pill-btn" data-i18n="templates.import">Import…</button>
-            </div>
-            <input type="file" id="tplImportFile" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true" />
-            <div id="tplAsk" class="tpl-ask fmt-transcriber" role="group" aria-labelledby="tplAskLabel" hidden>
-              <label id="tplAskLabel" for="tplAskName"></label>
-              <input type="text" id="tplAskName" maxlength="60" autocomplete="off" aria-describedby="tplAskError" />
-              <p id="tplAskError" class="tpl-error" role="alert"></p>
-              <div class="tpl-ask-buttons">
-                <button type="button" id="tplAskOk" class="pill-btn" data-i18n="templates.ok">OK</button>
-                <button type="button" id="tplAskCancel" class="pill-btn" data-i18n="templates.cancel">Cancel</button>
-              </div>
-            </div>
-            <p id="tplStatus" class="tpl-status" role="status" aria-live="polite"></p>
-            <details id="tplSettings" class="tpl-details fmt-transcriber">
-              <summary data-i18n="templates.details">Template settings</summary>
-              <p class="fmt-help" data-i18n="templates.details_help">The braille code, page size and layout choices that make up the template. Changing one here changes the template you are using; it shows as modified until you save it.</p>
-              <div class="field"><label for="set-language" data-i18n="settings.braille_code_label">Braille code</label>
-                <select id="set-language">
+              <select id="set-language" tabindex="-1" aria-hidden="true">
                   <option value="ueb_g2">English UEB (Grade 2 - Contracted)</option>
                   <option value="ueb_g1">English UEB (Grade 1 - Uncontracted)</option>
                   <option value="welsh_g2">Welsh (Grade 2 - Contracted)</option>
@@ -151,52 +100,50 @@ export const SETTINGS_DIALOG_HTML = `
                   <option value="italian_g2">Italian (Grade 2)</option>
                   <option value="gaelic_g1">Gaelic (Grade 1)</option>
                   <option value="gaelic_g2">Gaelic (Grade 2)</option>
-                </select></div>
-              <div class="field"><label for="set-mathCode" data-i18n="settings.math_code_label">Braille code for equations</label>
-                <select id="set-mathCode">
-                  <option value="auto" data-i18n="settings.math_auto">Follow the braille rules (Nemeth for BANA, UEB for UKAAF)</option>
-                  <option value="ueb" data-i18n="settings.math_ueb">UEB Math (Unified English Braille - UK / AU / NZ / US)</option>
-                  <option value="nemeth" data-i18n="settings.math_nemeth">Nemeth Code (US STEM Standard)</option>
-                </select></div>
-              <div class="field"><label for="set-mode" data-i18n="settings.standard_label">Braille rules (set by the template)</label>
-                <select id="set-mode" disabled aria-describedby="set-modeHelp">
-                  <option value="ukaaf" data-i18n="settings.standard_ukaaf">UKAAF (UK and international)</option>
-                  <option value="bana" data-i18n="settings.standard_bana">BANA (USA and Canada)</option>
                 </select>
-                <small id="set-modeHelp" class="fmt-help" data-i18n="settings.standard_help">Each template has its own rules. To use the other rules, choose the other built-in template above, or start from it and save your own.</small></div>
-              <div class="field fmt-transcriber"><label for="set-paragraphStyle" data-i18n="settings.paragraph_style_label">Paragraph Style</label>
-                <select id="set-paragraphStyle"><option value="indented" data-i18n="settings.paragraph_indented">Indented (3-1, standard)</option><option value="block" data-i18n="settings.paragraph_block">Block (1-1, blank lines)</option><option value="indented-spaced" data-i18n="settings.paragraph_indented_spaced">Indented, blank line before each paragraph (UKAAF, young readers)</option></select></div>
-              <div class="field fmt-transcriber"><label for="set-quoteStyle" data-i18n="settings.quote_style_label">Quotation Marks</label>
-                <select id="set-quoteStyle"><option value="faithful" data-i18n="settings.quote_faithful">Faithful to print</option><option value="exchange" data-i18n="settings.quote_exchange">Exchange single → double</option></select></div>
-              <div class="field"><label for="set-listStyle" data-i18n="settings.list_style_label">List Format</label>
-                <select id="set-listStyle"><option value="spaced" data-i18n="app.settings.list_spaced">Blank-line list (1-3)</option><option value="compact" data-i18n="app.settings.list_compact">Compact list (5-1)</option></select></div>
-              <div class="field"><label for="set-tableFormat" data-i18n="settings.table_format_label">Table Layout</label>
-                <select id="set-tableFormat">
-                  <option value="auto" data-i18n="settings.table_auto">Auto (Listed if wide, Columnar if small)</option>
-                  <option value="listed" data-i18n="settings.table_listed">Listed Table Format (UKAAF §8 / BANA §11)</option>
-                  <option value="columnar" data-i18n="settings.table_columnar">Columnar Table Format</option>
-                  <option value="vertical" data-i18n="settings.table_vertical">Vertical Division (BANA §11.14, sections side by side)</option>
-                  <option value="facing" data-i18n="settings.table_facing">Facing Pages (BANA §11.13, read across a left and right page)</option>
-                  <option value="interchange" data-i18n="settings.table_interchange">Interchanged Columns and Rows (BANA §11.15, transposed to fit)</option>
-                  <option value="stairstep" data-i18n="settings.table_stairstep">Stairstep (BANA §11.18, four columns or fewer)</option>
-                  <option value="linear" data-i18n="settings.table_linear">Linear (BANA §11.17, one line per row)</option>
-                </select></div>
+              <select id="set-mode" disabled tabindex="-1" aria-hidden="true">
+                <option value="ukaaf" data-i18n="settings.standard_ukaaf">UKAAF (UK and international)</option>
+                <option value="bana" data-i18n="settings.standard_bana">BANA (USA and Canada)</option>
+              </select>
+              <select id="set-madeFor" tabindex="-1" aria-hidden="true">
+                <option value="paper"></option><option value="paper-graphics"></option><option value="paper-swell"></option>
+                <option value="monarch"></option><option value="dotpad"></option>
+              </select>
+              <select id="set-embosser" tabindex="-1" aria-hidden="true">
+                <option value="generic"></option><option value="aph"></option><option value="viewplus"></option><option value="braillo"></option>
+                <option value="index"></option><option value="romeo"></option><option value="custom"></option>
+              </select>
+            </div>
+            <!-- Paper, and Interpoint or single-sided beside it, for everyone (Paul, 10 Dec 2026, Q1); a Monarch or DotPad fixes the page and has no interpoint (syncMadeForControls) -->
+            <div class="field-row" id="paperRow">
+              <div class="field" id="pageSizeField">
+              <label for="set-pageSize" data-i18n="settings.paper_label">Paper</label>
+              <select id="set-pageSize">
+                  <option value="" data-i18n="settings.page_size_custom">Custom size</option>
+                  <option value="us-38x25" data-i18n="settings.page_size_us_38x25">US braille paper 11 × 11½ in (38 × 25)</option>
+                  <option value="us-40x25" data-i18n="settings.page_size_us_40x25">US braille paper 11 × 11½ in (40 × 25)</option>
+                  <option value="uk-38x27" data-i18n="settings.page_size_uk_38x27">UK 12in paper (38 × 27)</option>
+                  <option value="uk-40x27" data-i18n="settings.page_size_uk_40x27">UK 12in paper (40 × 27)</option>
+                  <option value="uk-28x27" data-i18n="settings.page_size_uk_28x27">UK A4 (28 × 27)</option>
+                  <option value="uk-30x27" data-i18n="settings.page_size_uk_30x27">UK A4 (30 × 27)</option>
+                </select>
+            </div>
               <div class="field" id="duplexField"><label for="set-embosserDuplex" data-i18n="settings.duplex_label">Interpoint or single-sided</label>
                 <select id="set-embosserDuplex">
                   <option value="double" data-i18n="settings.duplex_double">Interpoint (both sides of the paper)</option>
                   <option value="single" data-i18n="settings.duplex_single">Single-sided</option>
                 </select></div>
-              <div class="field fmt-transcriber"><label for="set-volumePages" data-i18n="settings.volume_pages_label">Volume Split Interval (0 = single volume)</label>
-                <input id="set-volumePages" type="number" min="0" max="500" value="0" /></div>
-            </details>
-            <!-- X8 (Paul, 5 Dec 2026): the acronym list, kept on this computer (not in a template or a document); on the Braille page with the other braille
-                 choices (Paul, 9 Dec 2026), after the template's own settings, with a note when the page shows as Template. Each acronym, as it is written, is brailled
-                 uncontracted wherever it stands as a word, in every document, with UEB contracted braille. -->
+            </div>
+            <p class="fmt-help" id="pageSizeFixed" hidden></p>
+            <div class="field-row" id="cellsLinesRow" style="margin-bottom:12px;">
+              <div class="field"><label for="set-cells" data-i18n="settings.geometry_cells">Cells per line</label><input id="set-cells" type="number" min="10" max="60" value="38" /></div>
+              <div class="field"><label for="set-lines" data-i18n="settings.geometry_lines">Lines per page</label><input id="set-lines" type="number" min="10" max="45" value="25" /></div>
+            </div>
+            <!-- X8 (Paul, 5 Dec 2026): the acronym list, kept on this computer (not in a template or a document); on the Braille tab with the other braille choices (Paul, 9 Dec 2026).
+                 Each acronym, as it is written, is brailled uncontracted wherever it stands as a word, in every document, with UEB contracted braille. -->
             <div class="field" id="acronymsField" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
               <label for="set-acronyms" data-i18n="app.settings.acronyms_label">Acronyms brailled uncontracted</label>
-              <textarea id="set-acronyms" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="set-acronymsHelp" style="width:100%; box-sizing:border-box; font:inherit; resize:vertical;"></textarea>
-              <small id="set-acronymsHelp" data-i18n="app.settings.acronyms_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">One per line, written as in the text (capitals count), for example NASA or WHO. Each is brailled without contractions wherever it stands as a word, in every document on this computer. UEB contracted braille only.</small>
-              <small class="fmt-transcriber" data-i18n="app.settings.acronyms_not_template" style="color:var(--muted); font-size:.78rem; display:block; margin-top:2px;">Kept on this computer: not part of the template.</small>
+              <textarea id="set-acronyms" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" data-i18n-title="app.settings.acronyms_help" title="One per line, written as in the text (capitals count), for example NASA or WHO. Each is brailled without contractions wherever it stands as a word, in every document on this computer. UEB contracted braille only." style="width:100%; box-sizing:border-box; font:inherit; resize:vertical;"></textarea>
             </div>
           </div>
 
@@ -261,7 +208,7 @@ export const SETTINGS_DIALOG_HTML = `
             </div>
             <div class="field" style="margin-bottom:14px;">
               <label for="set-uiLanguage" data-i18n="settings.language_label">Interface Language</label>
-              <select id="set-uiLanguage">
+              <select id="set-uiLanguage" data-i18n-title="settings.language_help" title="Select the language used for buttons, menus, dialogs, and screen reader announcements.">
                 <option value="en">English (English)</option>
                 <option value="es">Español (Spanish)</option>
                 <option value="fr">Français (French)</option>
@@ -272,24 +219,23 @@ export const SETTINGS_DIALOG_HTML = `
                 <option value="ar">العربية (Arabic)</option>
                 <option value="he">עברית (Hebrew)</option>
               </select>
-              <small data-i18n="settings.language_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">Select the language used for buttons, menus, dialogs, and screen reader announcements.</small>
             </div>
             <div class="field field-check">
-              <label class="check-label" for="set-asciiBraille">
+              <label class="check-label" for="set-asciiBraille" data-i18n-title="settings.tip_ascii" title="Useful for checking a BRF file.">
                 <input type="checkbox" id="set-asciiBraille" />
-                <span><strong data-i18n="toolbar.toggle_brf">Show braille as BRF letters instead of dots</strong> <span data-i18n="app.settings.ascii_hint">— useful for checking a BRF file</span></span>
+                <span><strong data-i18n="toolbar.toggle_brf">Show braille as BRF letters instead of dots</strong></span>
               </label>
             </div>
             <div class="field field-check" data-scope="editor">
-              <label class="check-label" for="set-showTitleField">
+              <label class="check-label" for="set-showTitleField" data-i18n-title="settings.tip_title_field" title="The document's title, which Emboss puts at the top of the braille.">
                 <input type="checkbox" id="set-showTitleField" />
-                <span><strong data-i18n="app.settings.show_title_field">Show the Title field above the text</strong> <span data-i18n="app.settings.show_title_field_hint">— the document's title, which Emboss puts at the top of the braille</span></span>
+                <span><strong data-i18n="app.settings.show_title_field">Show the Title field above the text</strong></span>
               </label>
             </div>
             <div class="field field-check" data-scope="editor">
-              <label class="check-label" for="set-showExplanationBar">
+              <label class="check-label" for="set-showExplanationBar" data-i18n-title="settings.tip_explanation_bar" title="The strip under the text and braille that explains the braille for the word you are on.">
                 <input type="checkbox" id="set-showExplanationBar" />
-                <span><strong data-i18n="app.settings.show_explanation_bar">Show the explanation bar</strong> <span data-i18n="app.settings.show_explanation_bar_hint">— the strip under the text and braille that explains the braille for the word you are on</span></span>
+                <span><strong data-i18n="app.settings.show_explanation_bar">Show the explanation bar</strong></span>
               </label>
             </div>
             <div class="field-row" data-scope="editor" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
@@ -297,56 +243,119 @@ export const SETTINGS_DIALOG_HTML = `
               <div class="field"><label for="set-rate"><span data-i18n="settings.speed_label">Reading Speed</span> <span id="rateVal" class="rate-val"></span></label>
                 <input id="set-rate" type="range" min="0.5" max="2" step="0.1" value="1" /></div>
             </div>
+            <!-- One Emboss (Paul, 4 Nov 2026, section P item 2): the Transcriber tools switch is here, for everyone, off at first. With it on, the Advanced tab and the transcriber controls show.
+                 It shows and hides tools only; it never changes the braille. -->
+            <div class="field field-check" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+              <label class="check-label" for="set-transcriberTools" data-i18n-title="app.settings.transcriber_tools_help" title="Adds the tools for formal braille books: title and notes pages, special symbols, volumes and advanced formatting.">
+                <input type="checkbox" id="set-transcriberTools" />
+                <span><strong data-i18n="app.settings.transcriber_tools">Show transcriber tools</strong></span>
+              </label>
+            </div>
+            <!-- The graphics switch (Paul, 11 Nov 2026, D-R1 / R20; F12-13, Paul, 10 Dec 2026: only with Transcriber tools on): tactile graphics in every form under one tick box, off at first,
+                 directly under the Show transcriber tools switch; Ctrl/Cmd+Shift+\ toggles it, also only with the tools on. -->
+            <div class="field field-check fmt-transcriber">
+              <label class="check-label" for="set-graphics" data-i18n-title="app.settings.graphics_help" title="Pictures for touch: the tactile graphics library, drawing and graphs of equations. Ctrl/Cmd+Shift+\\ turns them on and off.">
+                <input type="checkbox" id="set-graphics" />
+                <span><strong data-i18n="app.settings.graphics_label">Tactile graphics</strong></span>
+              </label>
+            </div>
             <!-- X7 (Paul, 5 Dec 2026): the name proofreader comments are signed with; the editor only, a Transcriber tool -->
             <div class="field fmt-transcriber" id="commentAuthorField" data-scope="editor" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
               <label for="set-commentAuthor" data-i18n="app.settings.comment_author_label">Your name for comments</label>
-              <input type="text" id="set-commentAuthor" maxlength="100" autocomplete="name" aria-describedby="set-commentAuthorHelp" style="width:100%; box-sizing:border-box;" />
-              <small id="set-commentAuthorHelp" data-i18n="app.settings.comment_author_help" style="color:var(--muted); font-size:.78rem; display:block; margin-top:4px;">Comments you add are signed with this name. Left empty, they are signed "Proofreader". Kept on this computer.</small>
-            </div>
-            <!-- The graphics switch (Paul, 11 Nov 2026, D-R1 / R20): tactile graphics in every form under one tick box, off at first; Ctrl/Cmd+Shift+\ toggles it. It stands on its own (Transcriber tools need not be on). -->
-            <div class="field field-check" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
-              <label class="check-label" for="set-graphics">
-                <input type="checkbox" id="set-graphics" aria-describedby="set-graphicsHelp" />
-                <span><strong data-i18n="app.settings.graphics_label">Tactile graphics</strong><br><span id="set-graphicsHelp" data-i18n="app.settings.graphics_help" style="color:var(--muted); font-size:.78rem;">Pictures for touch: the tactile graphics library, drawing and graphs of equations. Ctrl/Cmd+Shift+\ turns them on and off.</span></span>
-              </label>
-            </div>
-            <!-- One Emboss (Paul, 4 Nov 2026, section P item 2): the Transcriber tools switch is here, for everyone, off at first. With it on, the Advanced Production tab
-                 (Book details, covers) and the transcriber controls show. It shows and hides tools only; it never changes the braille. -->
-            <div class="field field-check" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
-              <label class="check-label" for="set-transcriberTools">
-                <input type="checkbox" id="set-transcriberTools" aria-describedby="set-transcriberToolsHelp" />
-                <span><strong data-i18n="app.settings.transcriber_tools">Show transcriber tools</strong><br><span id="set-transcriberToolsHelp" data-i18n="app.settings.transcriber_tools_help" style="color:var(--muted); font-size:.78rem;">Adds the tools for formal braille books: title and notes pages, special symbols, volumes and advanced formatting.</span></span>
-              </label>
+              <input type="text" id="set-commentAuthor" maxlength="100" autocomplete="name" data-i18n-title="app.settings.comment_author_help" title="Comments you add are signed with this name. Left empty, they are signed &quot;Proofreader&quot;. Kept on this computer." style="width:100%; box-sizing:border-box;" />
             </div>
           </div>
 
-          <div id="tab-document" class="settings-panel" role="tabpanel">
-            <!-- R4 (three places for three kinds of setting; fable-review-11nov.md, Paul, 11 Nov 2026: stage 2). This document: the choices that belong to one document - the options saved in it
-                 (the doc* controls, built by editor.mjs from format/field-registry.mjs and put under their headings, and shown only for the document's standard, by bindDocumentPane below),
-                 Book details and the volume covers. "Advanced Production" is folded into it. Quick Mode has no document, so it keeps only the covers here (as before). -->
-            <h3 data-i18n="settings.tab_document">This document</h3>
-            <p class="fmt-help" data-scope="editor" data-i18n="settings.document_intro">Choices that belong to this document. They are saved in the document and come back when you open it again. Only the options for the document's braille rules are listed.</p>
-            <div class="field doc-filter" data-scope="editor">
+          <div id="tab-advanced" class="settings-panel fmt-transcriber" role="tabpanel">
+            <!-- F12-7a (Paul, 10 Dec 2026; docs/f12-settings-layout.md): Advanced is for Transcriber tools only. One "Find an option" box filters the whole tab (bindDocumentPane, below). The groups
+                 are Template, Book, Pages and volumes, Headings and contents, Text and punctuation, Lists and tables, Symbols and end markers. The template's own settings (paragraph style,
+                 quotation marks, volume split, list format, table layout) are written here in their groups; the document options (the doc* controls, built by the editor from
+                 format/field-registry.mjs, saved with the document) are put into the same groups by bindDocumentPane and carry a small "This document" tag. In Quick Mode there is no document:
+                 only the template's own settings and the covers show. An .adv-item is one thing the filter shows or hides. -->
+            <h3 data-i18n="settings.tab_advanced">Advanced</h3>
+            <div class="field doc-filter">
               <label for="docFilter" data-i18n="settings.doc_filter_label">Find an option</label>
               <input id="docFilter" type="search" autocomplete="off" aria-describedby="docFilterCount" data-i18n-placeholder="settings.doc_filter_placeholder" placeholder="Type a word, for example bullets" />
               <p id="docFilterCount" class="fmt-help" role="status" aria-live="polite"></p>
             </div>
-            <p id="docFilterNone" class="fmt-help doc-filter-none" data-scope="editor" data-i18n="settings.doc_filter_none" hidden>No options match. Clear the box to see them all.</p>
-            <div class="doc-book fmt-transcriber">
-              <h4 data-i18n="settings.book_heading">Book</h4>
-              <div class="field fmt-transcriber">
-                <label class="check-label" for="set-includeCovers">
+            <p id="docFilterNone" class="fmt-help doc-filter-none" data-i18n="settings.doc_filter_none" hidden>No options match. Clear the box to see them all.</p>
+            <div class="doc-group" role="group" data-doc-group="template" aria-labelledby="docGroup-template">
+              <h4 id="docGroup-template" data-i18n="settings.group_template">Template</h4>
+              <div class="adv-item">
+                <div class="field"><label for="tplSelect" data-i18n="templates.label">Template</label>
+                  <select id="tplSelect" aria-describedby="tplState"></select></div>
+                <p id="tplState" class="tpl-state"></p>
+                <div class="tpl-actions" role="group" aria-label="Template actions" data-i18n-aria="templates.actions_aria">
+                  <button type="button" id="tplRevert" class="pill-btn" data-i18n="templates.revert">Undo changes</button>
+                  <button type="button" id="tplSave" class="pill-btn" data-i18n="templates.save">Save</button>
+                  <button type="button" id="tplSaveAs" class="pill-btn" data-i18n="templates.save_as">Save as…</button>
+                  <button type="button" id="tplRename" class="pill-btn" data-i18n="templates.rename">Rename…</button>
+                  <button type="button" id="tplDelete" class="pill-btn danger" data-i18n="templates.delete">Delete…</button>
+                  <button type="button" id="tplExport" class="pill-btn" data-i18n="templates.export">Export…</button>
+                  <button type="button" id="tplImport" class="pill-btn" data-i18n="templates.import">Import…</button>
+                </div>
+                <input type="file" id="tplImportFile" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true" />
+                <div id="tplAsk" class="tpl-ask" role="group" aria-labelledby="tplAskLabel" hidden>
+                  <label id="tplAskLabel" for="tplAskName"></label>
+                  <input type="text" id="tplAskName" maxlength="60" autocomplete="off" aria-describedby="tplAskError" />
+                  <p id="tplAskError" class="tpl-error" role="alert"></p>
+                  <div class="tpl-ask-buttons">
+                    <button type="button" id="tplAskOk" class="pill-btn" data-i18n="templates.ok">OK</button>
+                    <button type="button" id="tplAskCancel" class="pill-btn" data-i18n="templates.cancel">Cancel</button>
+                  </div>
+                </div>
+                <p id="tplStatus" class="tpl-status" role="status" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="doc-group" role="group" data-doc-group="book" aria-labelledby="docGroup-book">
+              <h4 id="docGroup-book" data-i18n="settings.book_heading">Book</h4>
+              <div class="field adv-item">
+                <label class="check-label" for="set-includeCovers" data-i18n-title="settings.tip_covers" title="Embossed title covers when splitting books.">
                   <input type="checkbox" id="set-includeCovers" />
-                  <span><strong data-i18n="settings.include_covers">Tactile Volume Covers</strong> <span data-i18n="app.settings.covers_hint">— embossed title covers when splitting books</span></span>
+                  <span><strong data-i18n="settings.include_covers">Tactile Volume Covers</strong></span>
                 </label>
               </div>
-              <div class="field fmt-transcriber" data-scope="editor">
+              <div class="field adv-item" data-scope="editor">
                 <button type="button" id="btnTitlepageDetails" data-i18n="app.titlepage_details.menu_item" data-i18n-title="app.titlepage_details.menu_item_title" title="The book's title, authors, publisher, ISBN, transcriber and other Title Page facts (K29)">Book details…</button>
               </div>
             </div>
+            <div class="doc-group" role="group" data-doc-group="pages" aria-labelledby="docGroup-pages">
+              <h4 id="docGroup-pages" data-i18n="app.braille_fmt.doc_group_pages">Pages and volumes</h4>
+              <div class="field adv-item"><label for="set-volumePages" data-i18n="settings.volume_pages_label">Volume Split Interval (0 = single volume)</label>
+                <input id="set-volumePages" type="number" min="0" max="500" value="0" /></div>
+            </div>
+            <div class="doc-group" role="group" data-doc-group="contents" aria-labelledby="docGroup-contents">
+              <h4 id="docGroup-contents" data-i18n="app.braille_fmt.doc_group_headings">Headings and contents</h4>
+            </div>
+            <div class="doc-group" role="group" data-doc-group="text" aria-labelledby="docGroup-text">
+              <h4 id="docGroup-text" data-i18n="app.braille_fmt.doc_group_text">Text and punctuation</h4>
+              <div class="field adv-item"><label for="set-paragraphStyle" data-i18n="settings.paragraph_style_label">Paragraph Style</label>
+                <select id="set-paragraphStyle"><option value="indented" data-i18n="settings.paragraph_indented">Indented (3-1, standard)</option><option value="block" data-i18n="settings.paragraph_block">Block (1-1, blank lines)</option><option value="indented-spaced" data-i18n="settings.paragraph_indented_spaced">Indented, blank line before each paragraph (UKAAF)</option></select></div>
+              <div class="field adv-item"><label for="set-quoteStyle" data-i18n="settings.quote_style_label">Quotation Marks</label>
+                <select id="set-quoteStyle"><option value="faithful" data-i18n="settings.quote_faithful">Faithful</option><option value="exchange" data-i18n="settings.quote_exchange">Exchange</option></select></div>
+            </div>
+            <div class="doc-group" role="group" data-doc-group="lists" aria-labelledby="docGroup-lists">
+              <h4 id="docGroup-lists" data-i18n="app.braille_fmt.doc_group_listtables">Lists and tables</h4>
+              <div class="field adv-item"><label for="set-listStyle" data-i18n="settings.list_style_label">List Format</label>
+                <select id="set-listStyle"><option value="spaced" data-i18n="app.settings.list_spaced">Blank-line list (1-3)</option><option value="compact" data-i18n="app.settings.list_compact">Compact list (5-1)</option></select></div>
+              <div class="field adv-item"><label for="set-tableFormat" data-i18n="settings.table_format_label">Table Layout</label>
+                <select id="set-tableFormat" data-i18n-title="settings.table_format_help" title="Auto: Listed if wide, Columnar if small. Vertical Division: sections side by side. Facing Pages: read across a left and right page. Interchanged Columns and Rows: transposed to fit. Stairstep: four columns or fewer. Linear: one line per row.">
+                  <option value="auto" data-i18n="settings.table_auto">Auto</option>
+                  <option value="listed" data-i18n="settings.table_listed">Listed Table Format (UKAAF §8 / BANA §11)</option>
+                  <option value="columnar" data-i18n="settings.table_columnar">Columnar Table Format</option>
+                  <option value="vertical" data-i18n="settings.table_vertical">Vertical Division (BANA §11.14)</option>
+                  <option value="facing" data-i18n="settings.table_facing">Facing Pages (BANA §11.13)</option>
+                  <option value="interchange" data-i18n="settings.table_interchange">Interchanged Columns and Rows (BANA §11.15)</option>
+                  <option value="stairstep" data-i18n="settings.table_stairstep">Stairstep (BANA §11.18)</option>
+                  <option value="linear" data-i18n="settings.table_linear">Linear (BANA §11.17)</option>
+                </select></div>
+            </div>
+            <div class="doc-group" role="group" data-doc-group="symbols" aria-labelledby="docGroup-symbols">
+              <h4 id="docGroup-symbols" data-i18n="app.braille_fmt.doc_group_symbols">Symbols and end markers</h4>
+            </div>
             <fieldset id="docOptionsGroup" class="doc-options" data-scope="editor">
               <legend class="sr-only" data-i18n="app.braille_fmt.doc_title">Braille formatting options</legend>
-              <!-- The option controls are built by editor.mjs from Emboss/format/field-registry.mjs (doc options), then grouped by bindDocumentPane (DOC_OPTION_GROUPS / DOC_OPTION_PLACE). -->
+              <!-- The option controls are built by editor.mjs from Emboss/format/field-registry.mjs (doc options), then put into the groups above by bindDocumentPane (DOC_OPTION_GROUPS / DOC_OPTION_PLACE). -->
             </fieldset>
           </div>
         </div>
@@ -356,7 +365,7 @@ export const SETTINGS_DIALOG_HTML = `
   `;
 
 // Controls that only the editor has (data-scope="editor"), by id: Quick Mode leaves these out, and a test pins the list.
-export const EDITOR_ONLY_IDS = ['set-voice', 'set-rate', 'set-showTitleField', 'set-showExplanationBar', 'btnTitlepageDetails', 'docOptionsGroup', 'docFilter', 'docFilterCount', 'docFilterNone', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad', 'set-commentAuthor', 'set-commentAuthorHelp'];   // set-commentAuthor: X7
+export const EDITOR_ONLY_IDS = ['set-voice', 'set-rate', 'set-showTitleField', 'set-showExplanationBar', 'btnTitlepageDetails', 'docOptionsGroup', 'btnConnectTactile', 'btnConnectHid', 'btnDisconnectTactile', 'btnSimulateTactile', 'btnSimulateDotPad', 'set-commentAuthor'];   // set-commentAuthor: X7; the filter box (#docFilter) is on both pages since F12-7a (10 Dec 2026)
 
 export function mountSettingsDialog(dialog, { page = 'editor' } = {}) {
   if (!dialog) return null;
@@ -454,55 +463,57 @@ export function wireSettingsTabs(dialog) {
   });
 }
 
-// ---- This document (R4; fable-review-11nov.md, Paul, 11 Nov 2026: stage 2) ----
-// The document options (the doc* controls editor.mjs builds into #docOptionsGroup from format/field-registry.mjs) are put under their headings, and shown only when they
-// apply to the document's standard (DOC_OPTION_PLACE; the standard is the one in force, #set-mode). The filter box narrows what is left by the words in a label or its help
-// text (every word must be there, any case); the count under it is a polite live region and says "No options match" when nothing is left. Options that do not show are only
-// hidden: they stay in the page with their values, so a document's saved choices are never lost by looking at the other standard. Returns { apply }, or null where there is
-// no such pane (Quick Mode) or it is already organised.
+// ---- Advanced (F12-7a; Paul, 10 Dec 2026; was R4's "This document", 11 Nov 2026) ----
+// One filter box over the whole Advanced tab. What it shows and hides are the items: each template setting written in the tab (.adv-item: the template block, the covers, Book
+// details, the volume split, paragraph style, quotation marks, list format, table layout) and each document option (the doc* controls editor.mjs builds into #docOptionsGroup from
+// format/field-registry.mjs, saved with the document). The document options are put into their groups (DOC_OPTION_PLACE) among the template's own settings, each with a small
+// "This document" tag, and are shown only when they apply to the document's standard (the one in force, #set-mode). The filter narrows what is left by the words in an item's text
+// or tooltip (every word must be there, any case); the count under it is a polite live region and says "No options match" when nothing is left. A group with nothing left is hidden.
+// Items that do not show are only hidden: they stay in the page with their values, so a document's saved choices are never lost by looking at the other standard. Both pages
+// call it (Quick Mode has no document options: only the template's own settings, and it still filters them). Returns { apply }, or null if already organised or there is no such tab.
 export function bindDocumentPane(dialog) {
-  const box = dialog?.querySelector('#docOptionsGroup'), filter = dialog?.querySelector('#docFilter');
-  if (!box || !filter || box.dataset.organised) return null;
-  box.dataset.organised = '1';
+  const panel = dialog?.querySelector('#tab-advanced'), filter = dialog?.querySelector('#docFilter');
+  if (!panel || !filter || panel.dataset.organised) return null;
+  panel.dataset.organised = '1';
   const sections = {};
-  for (const g of DOC_OPTION_GROUPS) {
-    const sec = document.createElement('div');
-    sec.className = 'doc-group'; sec.setAttribute('role', 'group'); sec.dataset.docGroup = g.id;
-    const h = document.createElement('h4');
-    h.id = 'docGroup-' + g.id; h.dataset.i18n = g.key; h.textContent = g.text;
-    sec.setAttribute('aria-labelledby', h.id);
-    sec.append(h);
-    box.append(sec);
-    sections[g.id] = sec;
-  }
-  const wraps = [...box.querySelectorAll(':scope > [data-field]')];
+  for (const sec of panel.querySelectorAll('[data-doc-group]')) sections[sec.dataset.docGroup] = sec;
+  const box = panel.querySelector('#docOptionsGroup');
+  const wraps = box ? [...box.querySelectorAll(':scope > [data-field]')] : [];
   for (const w of wraps) {
     const id = w.querySelector('input, select, textarea')?.id;
-    const place = DOC_OPTION_PLACE[id] || { group: DOC_OPTION_GROUPS[DOC_OPTION_GROUPS.length - 1].id };   // an option with no place yet still shows, under the last heading
-    (sections[place.group] || Object.values(sections).pop()).append(w);
+    const place = DOC_OPTION_PLACE[id] || { group: DOC_OPTION_GROUPS[DOC_OPTION_GROUPS.length - 1].id };   // an option with no place yet still shows, under the last group
+    (sections[place.group] || sections[DOC_OPTION_GROUPS[DOC_OPTION_GROUPS.length - 1].id]).append(w);
     if (place.standard) w.dataset.standard = place.standard;
+    w.classList.add('adv-item');
+    // the small tag: this one is saved with the document, not with the template. A sibling of the label (a label's own words are replaced when the page is translated).
+    const tag = document.createElement('span');
+    tag.className = 'doc-tag'; tag.dataset.i18n = 'settings.this_document_tag'; tag.textContent = 'This document';
+    const label = w.querySelector('label');
+    if (label) label.after(tag); else w.append(tag);
   }
+  const items = [...panel.querySelectorAll('.adv-item')];
   const count = dialog.querySelector('#docFilterCount'), none = dialog.querySelector('#docFilterNone');
+  const hay = (w) => [w.textContent, ...[w, ...w.querySelectorAll('[title]')].map((e) => e.getAttribute('title') || '')].join(' ').toLowerCase();
   const apply = () => {
     const std = dialog.querySelector('#set-mode')?.value === 'bana' ? 'bana' : 'ukaaf';
     const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
     let n = 0;
-    for (const w of wraps) {
-      const text = w.textContent.toLowerCase();
+    for (const w of items) {
+      const text = words.length ? hay(w) : '';
       const show = (!w.dataset.standard || w.dataset.standard === std) && words.every((x) => text.includes(x));
       w.hidden = !show;
       if (show) n++;
     }
-    for (const sec of Object.values(sections)) sec.hidden = !sec.querySelector('[data-field]:not([hidden])');
+    for (const sec of Object.values(sections)) sec.hidden = !sec.querySelector('.adv-item:not([hidden])');
     if (none) none.hidden = n > 0;
     if (count) count.textContent = n === 0 ? tOr('settings.doc_filter_none', 'No options match. Clear the box to see them all.')
-      : !words.length ? tOr('settings.doc_filter_count_all', '{n} options for this document', { n })
+      : !words.length ? tOr('settings.filter_count_all', '{n} options', { n })
       : n === 1 ? tOr('settings.doc_filter_count_one', '1 option shown') : tOr('settings.doc_filter_count_n', '{n} options shown', { n });
   };
   filter.addEventListener('input', apply);
   window.addEventListener('i18n:localechange', apply);   // the count line is worded again when the interface language is loaded or changed
-  // The standard can change while the dialog is shut (a template, the everyday question, a document that records its own): look again whenever Settings opens or this tab is chosen.
-  dialog.querySelector('.tab-btn[data-tab="tab-document"]')?.addEventListener('click', apply);
+  // The standard can change while the dialog is shut (a template, the Braille language, a document that records its own): look again whenever Settings opens or this tab is chosen.
+  dialog.querySelector('.tab-btn[data-tab="tab-advanced"]')?.addEventListener('click', apply);
   new MutationObserver(apply).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   dialog.addEventListener('change', apply);
   apply();
@@ -618,16 +629,20 @@ export function bindTemplateUi(dialog, host) {
       if (help) {
         const fetched = lang !== 'en' && !CODES.some((c) => languageOfCode(c) === lang && c.shipped !== false);
         const language = languageName(lang, namesNow);
-        const first = lang === 'en' ? tOr('settings.braille_language_help_en', 'Both English choices are Unified English Braille. UK or USA decides the page, the lists, the tables and the maths braille.')
-          : fetched ? tOr('settings.braille_language_fetched', '{language} braille is fetched from the internet the first time you choose it. After that it works offline.', { language })
+        // F12-4 (Paul, 10 Dec 2026): what the language is ("Both English choices are Unified English Braille...", "{language} uses its own braille code.") is the list's tooltip, not a line;
+        // the lines that stay are the short situational notes: fetched from the internet the first time, and one braille code only.
+        const tip = lang === 'en' ? tOr('settings.braille_language_help_en', 'Both English choices are Unified English Braille. UK or USA decides the page, the lists, the tables and the maths braille.')
           : tOr('settings.braille_language_other', '{language} uses its own braille code.', { language });
+        langPick.title = tip;
+        const first = fetched ? tOr('settings.braille_language_fetched', '{language} braille is fetched from the internet the first time you choose it. After that it works offline.', { language }) : '';
         // the Contractions tick box is hidden for a language with one code; this line says what that code is instead
         const second = !only ? ''
           : kind === 'full' ? tOr('settings.contractions_only_full', '{language} has one braille code only, and it is contracted.', { language })
           : kind === 'partial' ? tOr('settings.contractions_only_partial', '{language} has one braille code only, and it is partly contracted.', { language })
           : kind === 'no' ? tOr('settings.contractions_only_none', '{language} has one braille code only, and it is uncontracted.', { language })
           : tOr('settings.contractions_only', '{language} has one braille code only, so there is no choice of contractions.', { language });
-        help.textContent = second ? `${first} ${second}` : first;
+        help.textContent = [first, second].filter(Boolean).join(' ');
+        help.hidden = !help.textContent;
       }
     }
     if (contrBox) {
@@ -933,7 +948,7 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     val('set-cells', s.cells); val('set-lines', s.lines); syncPageSize(); syncMadeForControls(dialog, s.madeFor);
     val('set-volumePages', s.volumePages || 0);
     chk('set-includeCovers', s.includeCovers); chk('set-asciiBraille', s.asciiBraille);
-    chk('set-graphics', graphicsOn(s));
+    chk('set-graphics', s.graphics === true);   // the stored choice: with the tools off it is kept but not shown or in force (F12-13)
     if ($('set-acronyms') && document.activeElement !== $('set-acronyms')) $('set-acronyms').value = (s.acronyms || []).join('\n');   // X8
     chk('set-transcriberTools', s.transcriberTools === true);
     syncConnection(s.connectionType);
@@ -1000,8 +1015,10 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
     const on = $('set-transcriberTools').checked;
     saveSettings({ transcriberTools: on });
     document.body.classList.toggle('transcriber-tools', on);
-    // The Advanced Production tab goes with the switch; if it was the open one, Settings goes back to User Interface (where the switch is).
-    if (!on) { const tab = dialog.querySelector('.tab-btn[data-tab="tab-document"]'); if (tab && tab.classList.contains('active')) dialog.querySelector('.tab-btn[data-tab="tab-display"]')?.click(); }
+    // The Advanced tab goes with the switch; if it was the open one, Settings goes back to User Interface (where the switch is).
+    if (!on) { const tab = dialog.querySelector('.tab-btn[data-tab="tab-advanced"]'); if (tab && tab.classList.contains('active')) dialog.querySelector('.tab-btn[data-tab="tab-display"]')?.click(); }
+    // F12-13 (Paul, 10 Dec 2026): graphics are in force only with the tools on, so the page's graphics class follows this switch too (the stored graphics choice is kept).
+    document.body.classList.toggle('graphics-on', graphicsOn(loadSettings()));
     onChange({ transcriber: true });
   });
   // The graphics switch (R20): saved at once, the page follows (the class the CSS hides things by), and the page is told so it can close dialogs.
@@ -1035,5 +1052,6 @@ export function bindSettingsDialog(dialog, { onChange = () => {}, say = null } =
   });
   apply();
   templates?.refresh();
+  bindDocumentPane(dialog);   // F12-7a: the filter box over Advanced (Quick Mode has no document options, so it filters the template's own settings)
   return { apply, populateLanguage, populateUiLanguage, syncPageSize, syncConnection, templates };
 }

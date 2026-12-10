@@ -39,9 +39,11 @@ test('Interline Print View is gone from Quick Mode (it was removed from the edit
 });
 
 test('the markup keeps the editor\'s sections, in the editor\'s order, and adds "Show the explanation bar" (no "Start in Quick Mode": Paul, 4 Dec 2026, Emboss opens where last used)', () => {
-  assert.deepEqual([...html.matchAll(/id="(tab-[\w]+)" class="settings-panel/g)].map((m) => m[1]), ['tab-rules', 'tab-hardware', 'tab-display', 'tab-document']);
+  // F12-7a (Paul, 10 Dec 2026): the panes are Braille (tab-rules), the hidden hardware tab, User Interface and Advanced (was "This document", tab-document)
+  assert.deepEqual([...html.matchAll(/id="(tab-[\w]+)" class="settings-panel/g)].map((m) => m[1]), ['tab-rules', 'tab-hardware', 'tab-display', 'tab-advanced']);
   assert.ok(!controls.includes('set-simpleMode') && controls.includes('set-showExplanationBar'));
-  const order = ['set-language', 'set-mathCode', 'set-mode', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat'];
+  // F12-7a: the Braille code list and the Braille rules line are hidden data controls now, written after the visible Braille form; the equations code is on the Braille tab
+  const order = ['set-mathCode', 'set-language', 'set-mode', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat'];
   const at = order.map((id) => ids.indexOf(id));
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'Rules & Translation Standards in the editor\'s order');
 });
@@ -85,62 +87,70 @@ test('settings.mjs stays the single store: the new setting has its default and i
   assert.match(S, /simpleMode: true,/);
 });
 
-// ---- Templates (X1; Paul, 1 Nov 2026, decision 1: the first view is the template picker plus the personal settings) ----
-test('the first tab is the Template tab: the picker, its buttons, a name form in the page, and the braille settings in a closed "Template settings" disclosure', async () => {
+// ---- Templates (X1; Paul, 1 Nov 2026, decision 1) ----
+// F12-7a (Paul, 10 Dec 2026): the template picker and its buttons moved from the first tab to the Advanced tab's "Template" group; the Braille tab is one form for everyone
+// (language with the rules, contractions, equations code, device, paper, interpoint, acronyms); the closed "Template settings" disclosure is gone; the Braille code list
+// and the read-only Braille rules line stay as hidden data controls. This replaces R3/R4's "the first tab is the Template tab ... in a closed disclosure" checks.
+test('Advanced holds the template picker, its buttons, the name form, Book and the template\'s own settings in groups; Braille is one form for everyone', async () => {
   const { JSDOM } = await import('jsdom');
   const doc = new JSDOM(`<body>${html}</body>`).window.document;
+  const adv = doc.getElementById('tab-advanced');
   const rules = doc.getElementById('tab-rules');
-  for (const id of ['tplSelect', 'tplState', 'tplStatus', 'tplRevert', 'tplSave', 'tplSaveAs', 'tplRename', 'tplDelete', 'tplExport', 'tplImport', 'tplImportFile', 'tplAsk', 'tplAskName', 'tplAskError', 'tplAskOk', 'tplAskCancel']) assert.ok(rules.querySelector('#' + id), id);
+  for (const id of ['tplSelect', 'tplState', 'tplStatus', 'tplRevert', 'tplSave', 'tplSaveAs', 'tplRename', 'tplDelete', 'tplExport', 'tplImport', 'tplImportFile', 'tplAsk', 'tplAskName', 'tplAskError', 'tplAskOk', 'tplAskCancel']) assert.ok(adv.querySelector('#' + id), `${id} is in Advanced`);
   assert.ok(doc.querySelector('label[for="tplSelect"]'), 'the picker has a label');
   assert.equal(doc.getElementById('tplStatus').getAttribute('role'), 'status', 'messages are in a live region');
   assert.ok(doc.getElementById('tplAsk').hidden, 'the name form starts closed');
-  const details = doc.getElementById('tplSettings');
-  assert.equal(details.tagName, 'DETAILS');
-  assert.equal(details.hasAttribute('open'), false, 'closed by default');
-  assert.equal(details.firstElementChild.tagName, 'SUMMARY');
-  // everything that shapes the braille is inside it; nothing of it is left on the other tabs
-  // Paul, 4 Nov 2026: one Emboss (EMBOSS-TASKS section P): "Made for" (P-J), the embosser model (P-K) and interpoint / single-sided (P-L) are template settings now.
-  // R3 (Paul, 11 Nov 2026, D-R2): Paper (the page size list, Cells, Lines) and Made for are two of the four everyday questions: on the first screen of the pane, outside the disclosure and not marked transcriber-only.
-  for (const id of ['set-language', 'set-mathCode', 'set-mode', 'set-embosserDuplex', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat', 'set-volumePages']) {
-    assert.ok(details.querySelector('#' + id), `${id} is in Template settings`);
+  assert.equal(doc.getElementById('tplSettings'), null, 'no closed "Template settings" disclosure any more');
+  assert.equal(doc.getElementById('tplIntro'), null, 'no intro paragraph under the template heading (F12-4)');
+  assert.equal(doc.getElementById('evIntro'), null, 'no intro paragraph under the Braille heading (F12-4)');
+  // the groups, in order, and what each holds (the document options are added to them by bindDocumentPane; docs/f12-settings-layout.md)
+  assert.deepEqual([...adv.querySelectorAll('[data-doc-group]')].map((g) => g.dataset.docGroup), ['template', 'book', 'pages', 'contents', 'text', 'lists', 'symbols']);
+  const inGroup = (id) => doc.getElementById(id)?.closest('[data-doc-group]')?.dataset.docGroup;
+  assert.deepEqual(Object.fromEntries(['tplSelect', 'set-includeCovers', 'btnTitlepageDetails', 'set-volumePages', 'set-paragraphStyle', 'set-quoteStyle', 'set-listStyle', 'set-tableFormat'].map((id) => [id, inGroup(id)])),
+    { tplSelect: 'template', 'set-includeCovers': 'book', btnTitlepageDetails: 'book', 'set-volumePages': 'pages', 'set-paragraphStyle': 'text', 'set-quoteStyle': 'text', 'set-listStyle': 'lists', 'set-tableFormat': 'lists' });
+  assert.ok(adv.querySelector('#docOptionsGroup') && adv.querySelector('#docFilter') && adv.querySelector('#docFilterCount') && adv.querySelector('#docFilterNone'), 'the document options and the filter box are in Advanced');
+  // the filter is above the groups
+  assert.ok(adv.querySelector('#docFilter').compareDocumentPosition(adv.querySelector('[data-doc-group]')) & 4, 'the filter box comes first');
+  // the Braille tab: one form for everyone, nothing marked transcriber-only or everyday-only
+  for (const id of ['set-brailleLanguage', 'set-useContractions', 'contractionsField', 'set-mathCode', 'set-device', 'set-pageSize', 'set-cells', 'set-lines', 'set-embosserDuplex', 'set-acronyms']) {
+    const e = doc.getElementById(id);
+    assert.ok(e && rules.contains(e), `${id} is on the Braille tab`);
+    assert.ok(!e.closest('.fmt-transcriber') && !e.closest('.fmt-everyday'), `${id} is for everyone, with the tools on or off`);
   }
-  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document's own options moved out of Template settings to the "This document" tab (the template still carries their values)
-  assert.ok(!details.querySelector('#docOptionsGroup'), 'the document options are not in Template settings any more');
-  assert.ok(doc.getElementById('tab-document').querySelector('#docOptionsGroup, #docFilter, #docFilterCount, #docFilterNone'), 'they are in This document, with the filter box');
-  // Paul, 4 Dec 2026: Braille device / language / Use contractions: the everyday questions are language, contractions, device, paper (Cells/Lines show with Custom size); set-madeFor and set-embosser are hidden data controls.
-  for (const id of ['set-brailleLanguage', 'set-useContractions', 'set-device', 'set-pageSize', 'set-cells', 'set-lines']) {
-    assert.ok(doc.getElementById(id) && !details.querySelector('#' + id) && !doc.getElementById(id).closest('.fmt-transcriber'), `${id} is an everyday question: on the first screen, outside Template settings`);
-  }
-  for (const id of ['set-brailleLanguage', 'set-useContractions']) assert.ok(doc.getElementById(id).closest('.fmt-everyday'), `${id} is hidden when Transcriber tools are on (the Template pane shows instead)`);
-  assert.equal(doc.getElementById('set-mode').disabled, true, 'the standard is shown once with tools on: read-only in Template settings, set by the template');
-  for (const id of ['tplSelect', 'tplSaveAs', 'tplExport', 'tplImport', 'tplSettings', 'tplIntro']) assert.ok(doc.getElementById(id).closest('.fmt-transcriber'), `${id} is a transcriber-tools control (no "Template" for everyday use)`);
-  for (const id of ['set-uiLanguage', 'set-asciiBraille', 'set-simpleMode', 'set-voice', 'set-connectionType', 'set-transcriberTools']) assert.ok(!details.querySelector('#' + id), `${id} is personal: not in the template`);
-  // Paul, 4 Nov 2026: one Emboss: the Transcriber tools switch is in the personal pane and the document tab shows only while it is on (it was .beta-hide); List Format and Table Layout show for everyone
-  // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the tabs are renamed This document (was Advanced Production, now first) and User Interface (was User Interface)
-  assert.equal(doc.querySelector('.tab-btn[data-tab="tab-document"]').classList.contains('fmt-transcriber'), true, 'the This document tab shows only while Transcriber tools is on');
-  assert.deepEqual([...doc.querySelectorAll('.settings-nav .tab-btn')].map((b) => b.getAttribute('data-tab')), ['tab-document', 'tab-rules', 'tab-hardware', 'tab-display'], 'the three places in order: This document, Template, User Interface');
+  // the order of the form (F12-7a, docs/f12-settings-layout.md): language, contractions, equations code, device, paper with interpoint beside it, cells and lines, acronyms
+  const at = (id) => [...rules.querySelectorAll('[id]')].findIndex((e) => e.id === id);
+  const form = ['set-brailleLanguage', 'set-useContractions', 'contractionsField', 'set-mathCode', 'set-device', 'set-pageSize', 'set-embosserDuplex', 'set-cells', 'set-lines', 'set-acronyms'].map(at);
+  assert.deepEqual([...form].sort((a, b) => a - b), form, 'the Braille form is in the agreed order');
+  assert.equal(doc.getElementById('set-pageSize').closest('.field-row'), doc.getElementById('set-embosserDuplex').closest('.field-row'), 'Interpoint or single-sided stands beside Paper');
+  // the hidden data controls other code reads (the Braille code list and rules; the two the device list replaced)
+  for (const id of ['set-language', 'set-mode', 'set-madeFor', 'set-embosser']) assert.ok(doc.getElementById(id).closest('[hidden]') && rules.contains(doc.getElementById(id)), `${id} is a hidden data control now`);
+  assert.equal(doc.getElementById('set-mode').disabled, true, 'the rules are set by the template or the language choice, never by hand');
+  assert.equal(doc.getElementById('set-brailleLanguageHelp').hidden, true, 'the note under the language list is empty until a short situational note is needed');
+  // no grey help lines under the settings (F12-4: each is a tooltip now)
+  assert.equal(doc.getElementById('set-deviceHelp'), null);
+  assert.equal(doc.getElementById('set-acronymsHelp'), null);
+  assert.equal(doc.getElementById('set-modeHelp'), null);
+  for (const id of ['set-device', 'set-acronyms', 'set-uiLanguage', 'set-asciiBraille', 'set-transcriberTools', 'set-graphics']) assert.ok((doc.getElementById(id).getAttribute('title') || doc.getElementById(id).closest('label')?.getAttribute('title') || doc.querySelector(`label[for="${id}"]`)?.getAttribute('title')), `${id} has its explanation as a tooltip`);
+  // the Advanced tab and the graphics tick box only show with Transcriber tools on (F12-13: graphics are a Transcriber tool)
+  assert.equal(doc.querySelector('.tab-btn[data-tab="tab-advanced"]').classList.contains('fmt-transcriber'), true, 'the Advanced tab shows only while Transcriber tools is on');
+  assert.deepEqual([...doc.querySelectorAll('.settings-nav .tab-btn')].map((b) => b.getAttribute('data-tab')), ['tab-rules', 'tab-display', 'tab-advanced', 'tab-hardware'], 'the three tabs in order: Braille, User Interface, Advanced (the hardware tab is never shown)');
+  assert.ok(doc.getElementById('set-graphics').closest('.fmt-transcriber'), 'the Tactile graphics tick box is a transcriber-tools control');
+  const ui = [...doc.getElementById('tab-display').querySelectorAll('#set-transcriberTools, #set-graphics')].map((e) => e.id);
+  assert.deepEqual(ui, ['set-transcriberTools', 'set-graphics'], 'Tactile graphics is directly under Show transcriber tools');
   assert.ok(doc.getElementById('tab-display').querySelector('#set-transcriberTools'), 'the switch is in User Interface');
-  assert.ok(!doc.getElementById('tab-document').querySelector('#set-transcriberTools'));
+  assert.ok(!adv.querySelector('#set-transcriberTools'));
+  for (const id of ['set-uiLanguage', 'set-asciiBraille', 'set-simpleMode', 'set-voice', 'set-connectionType', 'set-transcriberTools']) assert.ok(!adv.querySelector('#' + id), `${id} is personal: not in the template`);
   assert.equal(doc.querySelector('.beta-hide'), null, 'no beta-hidden settings are left');
-  assert.ok(!doc.getElementById('set-listStyle').closest('.field').classList.contains('fmt-transcriber') && !doc.getElementById('set-tableFormat').closest('.field').classList.contains('fmt-transcriber'));
-  // Paul, 4 Dec 2026: Braille device / language / Use contractions: the embosser model and "Made for" are the one Braille device list (#set-device, for everyone, straight after Use contractions);
-  // the old selects are kept hidden as data. (Replaces the 4 Nov and 11 Nov checks that the model list followed the Made for question, and Made for followed Paper.)
-  const madeFor = doc.getElementById('set-madeFor');
-  assert.ok(!details.contains(madeFor) && !details.contains(doc.getElementById('set-embosser')), 'the hidden data controls are not in Template settings');
-  assert.equal(doc.getElementById('embosserField'), null, 'no separate embosser model question');
-  assert.ok(!doc.getElementById('duplexField').classList.contains('fmt-transcriber'), 'interpoint is for everyone');
+  assert.ok(!doc.getElementById('duplexField').closest('.fmt-transcriber'), 'interpoint is for everyone');
   assert.equal(doc.getElementById('useContractionsField').nextElementSibling.id, 'contractionsField', 'the contractions field is followed by the (hidden) contractions chooser');
   assert.equal(doc.getElementById('tab-hardware').querySelector('#set-embosser, #set-embosserDuplex, #set-tactileRip'), null, 'the hardware tab no longer holds them (and the RIP setting is gone)');
-  // Paul, 4 Dec 2026: Braille device / language / Use contractions: one Braille device list replaces the Made for and Embosser model questions; the two old selects stay as hidden data controls.
+  assert.equal(doc.getElementById('embosserField'), null, 'no separate embosser model question');
   assert.equal(doc.getElementById('set-rules'), null, 'no Braille rules list: the rules are chosen in Braille language');
   assert.equal(doc.getElementById('set-contractions'), null, 'no Contractions list: Use contractions is a tick box');
-  assert.equal(doc.getElementById('set-contractionsNote'), null, 'the one-code note is appended to the language help line');
   const dev = doc.getElementById('set-device');
-  assert.ok(dev && !details.contains(dev) && dev.closest('.field') && !dev.closest('.field').classList.contains('fmt-transcriber'), 'the Braille device list is for everyone, outside Template settings');
+  assert.ok(dev && dev.closest('.field') && !dev.closest('.field').classList.contains('fmt-transcriber'), 'the Braille device list is for everyone');
   assert.deepEqual([...dev.querySelectorAll('optgroup')].map((g) => g.getAttribute('label')), ['Embossers, text only', 'Embossers, text and graphics', 'Swell paper and braille displays']);
   assert.equal(doc.querySelector('label[for="set-device"]').textContent.trim(), 'Braille device');
-  for (const id of ['set-madeFor', 'set-embosser']) assert.ok(doc.getElementById(id).closest('[hidden]'), `${id} is a hidden data control now`);
-  assert.ok(!doc.getElementById('tab-document').querySelector('#set-cells, #set-pageSize, #set-volumePages'));   // R4: #docOptionsGroup is here now, see above
 });
 
 test('every English word the template code asks for is in en.json, and the new module is in the offline build', () => {
@@ -153,7 +163,7 @@ test('every English word the template code asks for is in en.json, and the new m
   for (const k of ['mode', 'brailleCode', 'mathCode', 'cells', 'lines', 'quoteStyle', 'listStyle', 'paragraphStyle', 'tableFormat', 'volumePages', 'toc']) used.add(`templates.field_${k}`);
   assert.ok(used.size > 30, `${used.size} keys`);
   assert.deepEqual([...used].filter((k) => typeof get(k) !== 'string'), []);
-  assert.ok(typeof get('settings.tab_template') === 'string');
+  assert.ok(typeof get('settings.tab_advanced') === 'string' && typeof get('settings.group_template') === 'string' && typeof get('settings.this_document_tag') === 'string');   // F12-7a
   assert.match(read('web/sw.js'), /'\/web\/templates\.mjs'/, 'the service worker precaches it');
   assert.match(read('scripts/build-dist.mjs'), /\['web\/templates\.mjs', 'templates\.mjs'\]/, 'the build copies it');
 });

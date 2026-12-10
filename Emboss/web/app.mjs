@@ -85,7 +85,7 @@ function onSettingsChange(info = {}) {
   if (info.graphics) return;                        // the graphics switch (R20): Quick Mode has no graphics to show or hide, and the braille is unchanged
   transcribe();
 }
-const i18nStarted = (async () => {   // the hand-over below waits for this, so its words are never shown as raw keys (29 Nov 2026: Firefox showed "quick.braille_ready")
+const i18nStarted = (async () => {   // the hand-over below waits for this, so its words are never shown as raw keys (29 Nov 2026: Firefox showed a raw key instead of its words)
   try { await initI18n(loadSettings().uiLanguage || 'en'); } catch (_) {}
   watchOfflineReady({ text: (k, f) => { const v = t(k); return v && v !== k ? v : f; }, say: (m) => { offlineSay = m; sayOfflineWhenFree(); } });   // S4-Q2
   // Feedback item 6 (Paul, 1 Oct): the header and the preset list describe the settings just loaded (the header was worked out before they were).
@@ -137,7 +137,7 @@ getBuildInfo().then((info) => {
     el.engineVer.textContent = ver;
     engineReady = true;
     if (currentDoc && lastBrf == null) transcribe();  // a file dropped before the engine was ready (braille that came with the document is already shown)
-    else if (!currentDoc) setStatus(tQ('quick.ready', {}, 'Ready. Drop or choose a document to begin.'), 'ok');
+    else if (!currentDoc) setStatus('', 'ok');   // F12-4 (Paul, 10 Dec 2026): no "Ready. Drop or choose..." line; the drop box says it
     sayOfflineWhenFree();   // S4-Q2: held back while the engine loaded
     // Maths engine (MathCAT) loads in the background; non-fatal if it fails.
     // When it arrives, re-transcribe so any equations appear.
@@ -242,7 +242,7 @@ async function acceptFile(file) {
     currentDoc = doc;
     adoptTemplateOf(doc);                                          // X1: a document saved under a template reopens with its settings
     currentName = file.name.replace(/\.[^.]+$/, '') || 'document';   // set the download name only after a good parse
-    el.fileName.textContent = shownFileName(file.name);
+    el.fileName.textContent = file.name;
     unsavedFromEditor = false;
     selectionPending = false;
     lastBrf = null;                                                // the old document's braille is not downloadable while this one is brailled
@@ -261,7 +261,7 @@ async function acceptFile(file) {
       if (b) { el.fileName.textContent = b.name; el.result.hidden = b.resultHidden; el.downloadBtn.disabled = b.resultHidden || lastBrf == null; if (b.notice) showImportNotice([b.notice], true); }
       setStatus(e.message, 'err');
     } else {
-      el.fileName.textContent = shownFileName(file.name);
+      el.fileName.textContent = file.name;
       currentDoc = null; lastBrf = null; lastOpts = null; el.result.hidden = true; el.downloadBtn.disabled = true;
       setStatus(t('quick.could_not_read', { message: e.message }), 'err');
     }
@@ -272,62 +272,13 @@ async function acceptFile(file) {
 el.chooseBtn.addEventListener('click', () => el.fileInput.click());
 // No Load button in Quick Mode's header (Paul, 18 Oct 2026): a document comes in by dragging it on, or the drop zone's Choose file.
 el.dropzone.addEventListener('click', (e) => { if (e.target === el.dropzone || e.target.closest('.dz-inner') && e.target.tagName !== 'BUTTON') el.fileInput.click(); });
-el.dropzone.addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('button')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.fileInput.click(); } });   // a button inside (Type or paste text) keeps its own keys; Choose file clicks the chooser itself
+el.dropzone.addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('button')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.fileInput.click(); } });   // a button inside (Choose file) keeps its own keys
 el.fileInput.addEventListener('change', () => { if (el.fileInput.files[0]) acceptFile(el.fileInput.files[0]); });
 
-// ---- Type or paste text (R7; Paul, 11 Nov 2026, D-R4) ----
-// The text is made into a File named "Typed text.txt" and goes through acceptFile, the very route a dropped .txt takes (parseFile -> the model ->
-// transcribe), so paragraphs, line breaks, blank lines and $maths$ behave exactly as in a .txt file, Export names it "Typed text", and Report a
-// problem (lastFile) includes it as original/Typed text.txt. The box keeps its text for another go, and the tab's session remembers it (sessionStorage only).
-const TYPED_KEY = 'emboss-typed-text';
-const typeEl = { btn: $('typeBtn'), panel: $('typePanel'), text: $('typeText'), go: $('typeGoBtn'), clear: $('typeClearBtn') };
-let focusResultNext = false;   // set by "Braille it": showBraille moves the keyboard focus to the braille once it is drawn
-function setTypePanel(open) {
-  typeEl.panel.hidden = !open;
-  typeEl.btn.setAttribute('aria-expanded', String(open));
-  // Walk-through, 14 Nov 2026: under the full-height drop zone the box's "Braille it" button sat below the fold of a 1280 x 800 window (and far below on a
-  // phone). While the box is open the drop zone is a short strip: its two buttons only.
-  el.dropzone.classList.toggle('dz-compact', open);
-}
-const TYPED_FILE = 'Typed text.txt';
+// F12-2 (Paul, 10 Dec 2026): Quick Mode's "Type or paste text" box (R7) is removed everywhere, phones included; a document is opened from a file.
 const tOrQ = (key, fallback) => { const v = t(key); return v && v !== key ? v : fallback; };
 // The words of the status line and its questions (keys quick.*). Messages that can appear before the dictionary has loaded keep their English as the fallback.
 const tQ = (key, params, fallback) => { const v = t(key, params); return v && v !== key ? v : fallback; };
-// What the page shows as the document's name: a typed text is not a file the person chose, so it is not shown as "Typed text.txt".
-const shownFileName = (name) => (name === TYPED_FILE ? tOrQ('typetext.typed_name', 'Your typed text') : name);
-function saveTyped() { try { if (typeEl.text.value) sessionStorage.setItem(TYPED_KEY, typeEl.text.value); else sessionStorage.removeItem(TYPED_KEY); } catch { /* private mode */ } }
-async function typedTextToBraille() {
-  const text = typeEl.text.value;
-  saveTyped();
-  if (!text.trim()) { setStatus(t('typetext.empty'), 'err'); typeEl.text.focus(); return; }
-  focusResultNext = true;
-  await acceptFile(new File([text], TYPED_FILE, { type: 'text/plain' }));
-  if (el.status.classList.contains('err')) focusResultNext = false;   // it could not be read: nothing to move to
-}
-typeEl.btn.addEventListener('click', () => {
-  if (typeEl.panel.hidden) { setTypePanel(true); typeEl.text.focus(); } else { setTypePanel(false); }
-});
-typeEl.go.addEventListener('click', typedTextToBraille);
-typeEl.clear.addEventListener('click', () => { typeEl.text.value = ''; saveTyped(); typeEl.text.focus(); });
-typeEl.text.addEventListener('input', saveTyped);
-typeEl.text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); typedTextToBraille(); } });
-// Pasted rich text is taken as plain text: the text/plain flavour, or the text of the HTML when there is none.
-typeEl.text.addEventListener('paste', (e) => {
-  const cd = e.clipboardData;
-  if (!cd) return;
-  let plain = cd.getData('text/plain');
-  if (!plain) {
-    const html = cd.getData('text/html');
-    if (!html) return;
-    const d = new DOMParser().parseFromString(html.replace(/<\/(p|div|h[1-6]|li|tr|br)>|<br\s*\/?>/gi, '$&\n'), 'text/html');
-    plain = (d.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
-  }
-  e.preventDefault();
-  const ta = typeEl.text;
-  ta.setRangeText(plain.replace(/\r\n?/g, '\n'), ta.selectionStart, ta.selectionEnd, 'end');
-  saveTyped();
-});
-try { const kept = sessionStorage.getItem(TYPED_KEY); if (kept) { typeEl.text.value = kept; setTypePanel(true); } } catch { /* private mode */ }
 
 ['dragenter', 'dragover'].forEach((ev) => el.dropzone.addEventListener(ev, (e) => { e.preventDefault(); el.dropzone.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach((ev) => el.dropzone.addEventListener(ev, (e) => { e.preventDefault(); el.dropzone.classList.remove('drag'); }));
@@ -412,9 +363,7 @@ const syncPhoneClass = () => document.documentElement.classList.toggle('is-phone
 window.addEventListener('resize', () => { syncPhoneClass(); setTimeout(syncPhoneClass, 50); });
 el.settingsBtn.addEventListener('click', () => {
   settingsUi?.templates?.refresh();
-  // R4b (Paul, 13 Nov 2026): Settings opens on "This document" with Transcriber tools on - in the editor. Quick Mode's "This document" holds only the volume covers (no document is
-  // being edited), so there it opens on Template, the pane that holds the braille choices.
-  if (loadSettings().transcriberTools === true) el.settingsDialog.querySelector('.tab-btn[data-tab="tab-rules"]')?.click();
+  // F12-7a (Paul, 10 Dec 2026): three tabs, Braille first; Settings no longer jumps to a tab with the tools on (R4b's "This document" is gone).
   el.settingsDialog.showModal();
 });   // the template picker shows what is in force now (X1)
 $('settingsSummaryBtn')?.addEventListener('click', () => el.settingsBtn.click());   // the header line under the name opens Settings too (R5)
@@ -525,8 +474,7 @@ function showBraille(brf, warnings, opts, s = loadSettings()) {
   el.resultMeta.textContent = pages === 1 ? tOrQ('typetext.pages_one', '1 braille page') : tOrQ('typetext.pages_many', '{n} braille pages').replace('{n}', String(pages));
   el.downloadBtn.disabled = false;                   // there is braille to export
   if (graphicsTargetOf(s) === 'monarch') onHardware(({ tactileDisplay }) => { if (tactileDisplay.isConnected()) tactileDisplay.updateBraille(brf); });   // a live display: hardware only (R34)
-  setStatus(t('quick.braille_ready'), 'ok');
-  if (focusResultNext) { focusResultNext = false; el.preview.focus({ preventScroll: false }); }   // R7: after "Braille it" the keyboard is on the braille (the status line announces it)
+  setStatus('', 'ok');   // F12-4 (Paul, 10 Dec 2026): no "Braille ready below..." line; the braille below is the report (Help: How to Use Quick Mode)
 }
 // M6 (random-action testing, 14 Nov 2026): the whole book used to be brailled in one synchronous call, which froze the page for about 6 s in Firefox
 // (liblouis's WebAssembly is about 13 times slower there; Alice in Wonderland: 4.9 s of it inside the translator). formatDocumentAsync, which the editor
@@ -785,8 +733,9 @@ document.body.classList.toggle('transcriber-tools', loadSettings().transcriberTo
 document.body.classList.toggle('graphics-on', graphicsOn(loadSettings()));
 window.addEventListener('keydown', (e) => {
   if (!isGraphicsKey(e)) return;
+  if (loadSettings().transcriberTools !== true) return;   // F12-13 (Paul, 10 Dec 2026): the key works only with Transcriber tools on
   e.preventDefault();
-  const on = !graphicsOn(loadSettings());
+  const on = loadSettings().graphics !== true;
   setGraphics(on);
   settingsUi?.apply?.();   // an open Settings shows the box as it now is
   setStatus(t(on ? 'app.settings.graphics_on' : 'app.settings.graphics_off'), 'ok');

@@ -52,7 +52,7 @@ async function seedBookDetails(page) {
   await page.evaluate(() => window.render());
   await page.click('#settingsBtn');
   await page.waitForSelector('#settingsDialog[open]');
-  await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
   await page.click('#btnTitlepageDetails');
   await page.waitForSelector('#titlepageDetailsDialog[open]');
   // title/authors go through the SAME dialog (loadedDocInfo.title/.metadata) — modelToLexical alone
@@ -82,7 +82,7 @@ async function seedFullBookWithPages(page) {
   await page.evaluate(() => window.render());
   await page.click('#settingsBtn');
   await page.waitForSelector('#settingsDialog[open]');
-  await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
   await page.click('#btnTitlepageDetails');
   await page.waitForSelector('#titlepageDetailsDialog[open]');
   await page.fill('#tpTitle', 'Prentice Hall Literature');
@@ -160,9 +160,9 @@ console.log('--- Insert via the style menu ---');
   const { page, errors } = await openEditor(ctx);
   await seedBookDetails(page);
   await page.evaluate(() => { window.editor.update(() => { window.editor.getEditorState()._nodeMap.get('root').getFirstChild().selectStart(); }); window.editor.focus(); });
-  await page.selectOption('#blockStyle', 'titlepage');
+  await page.click('#btnInsertMenu'); await page.click('#btnInsertTitlePage');   // F12-10 (Paul, 10 Dec 2026): Title Page is not in the style menu any more; Insert > Title page makes it
   await page.waitForSelector('#editor .emboss-titlepage-card', { timeout: 10000 });
-  ok('the style menu inserts the Title Page too', true);
+  ok('Insert > Title page inserts the Title Page too', true);
   await page.click('#titlepageDetailsClose').catch(() => {});
   ok('no console/page errors', !errors.length, errors);
   await ctx.close();
@@ -272,7 +272,7 @@ console.log('--- Live field update (TP-6) ---');
 
   await page.click('#settingsBtn');
   await page.waitForSelector('#settingsDialog[open]');
-  await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
   await page.click('#btnTitlepageDetails');
   await page.waitForSelector('#titlepageDetailsDialog[open]');
   await page.fill('#tpTranscriber', 'A Different Transcriber');

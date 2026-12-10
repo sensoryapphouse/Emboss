@@ -6,6 +6,7 @@
 //   editor, editorEl  the Lexical editor and its element (constants, defined before the call)
 //   t, announce       the editor's text and screen-reader helpers
 //   audienceVisible   the Transcriber-tools test for a command's `audience` (a const arrow function that reads the live `transcriberTools`)
+//   commandCode       F12-4 (Paul, 10 Dec 2026): a command's margin code, shown quietly beside its name as in the style menu ("" for none, and in everyday mode); the grey description line is gone
 // (`iconEl` is imported from /web/icons.mjs; the Lexical selection helpers come from vendor-lexical.mjs.)
 // createSlashMenu is called once, where this code used to sit in editor.mjs; it returns initSlashMenu, which editor.mjs still calls from its start-up
 // (after the engine has loaded), so the update listener and the capture-phase keydown handler register in the same order as before.
@@ -14,7 +15,7 @@ import { iconEl } from '/web/icons.mjs';
 
 const $id = (id) => document.getElementById(id);
 
-export function createSlashMenu({ commands, editor, editorEl, t, announce, audienceVisible }) {
+export function createSlashMenu({ commands, editor, editorEl, t, announce, audienceVisible, commandCode = () => '' }) {
   // The tactile graphic commands show only while the graphics switch is on (their `when`, in the command table in editor.mjs).
   const slashCommandVisible = (cmd) => audienceVisible(cmd.audience) && (!cmd.when || cmd.when());   // audience: a transcriber page style needs Transcriber tools   // `when`: only offered where it applies (the Braille formatting command needs a block that has fields)
 
@@ -64,12 +65,14 @@ export function createSlashMenu({ commands, editor, editorEl, t, announce, audie
         title.className = 'slash-title';
         title.textContent = slashText(cmd, 'title');
 
-        const desc = document.createElement('span');
-        desc.className = 'slash-desc';
-        desc.textContent = slashText(cmd, 'desc');
-
         info.appendChild(title);
-        info.appendChild(desc);
+        const code = commandCode(cmd);
+        if (code) {
+          const c = document.createElement('span');
+          c.className = 'slash-code';
+          c.textContent = code;
+          info.appendChild(c);
+        }
         item.appendChild(ico);
         item.appendChild(info);
 
@@ -107,7 +110,7 @@ export function createSlashMenu({ commands, editor, editorEl, t, announce, audie
       renderSlashList();
       showSlashMenu();
       const cur = filteredCommands[0];
-      if (cur) announce(t('app.slash.option', { title: slashText(cur, 'title'), desc: slashText(cur, 'desc'), n: 1, total: filteredCommands.length }));
+      if (cur) announce(t('app.slash.option', { title: slashText(cur, 'title'), n: 1, total: filteredCommands.length }));
     }
 
     function positionSlashMenu() {
@@ -152,7 +155,7 @@ export function createSlashMenu({ commands, editor, editorEl, t, announce, audie
       }
     }
 
-    // A slash command's title / description in the interface language (slash.<id>_title / _desc).
+    // A slash command's title in the interface language (slash.<id>_title).
   function slashText(cmd, part) {
     const key = `slash.${cmd.i18nId || cmd.id}_${part}`;
     const v = t(key);
@@ -206,7 +209,7 @@ export function createSlashMenu({ commands, editor, editorEl, t, announce, audie
         selectedIndex = (selectedIndex + 1) % filteredCommands.length;
         renderSlashList();
         const cur = filteredCommands[selectedIndex];
-        if (cur) announce(t('app.slash.option', { title: slashText(cur, 'title'), desc: slashText(cur, 'desc'), n: selectedIndex + 1, total: filteredCommands.length }));
+        if (cur) announce(t('app.slash.option', { title: slashText(cur, 'title'), n: selectedIndex + 1, total: filteredCommands.length }));
         return;
       }
 
@@ -215,7 +218,7 @@ export function createSlashMenu({ commands, editor, editorEl, t, announce, audie
         selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
         renderSlashList();
         const cur = filteredCommands[selectedIndex];
-        if (cur) announce(t('app.slash.option', { title: slashText(cur, 'title'), desc: slashText(cur, 'desc'), n: selectedIndex + 1, total: filteredCommands.length }));
+        if (cur) announce(t('app.slash.option', { title: slashText(cur, 'title'), n: selectedIndex + 1, total: filteredCommands.length }));
         return;
       }
 

@@ -48,6 +48,6 @@ export async function loadIntoEditor(page, name, body, mimeType = 'text/html') {
 // "Template settings" disclosure of Settings' first tab, closed at first. Opens Settings if it is closed, goes to the Template tab, and opens the disclosure.
 export async function openTemplateSettings(page) {
   if (!(await page.evaluate(() => document.getElementById('settingsDialog')?.open))) await page.click('#settingsBtn');
-  await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
-  if (!(await page.evaluate(() => document.getElementById('tplSettings')?.open))) await page.click('#tplSettings > summary');
+  // F12-7a (Paul, 10 Dec 2026): the template picker is in Settings > Advanced > Template (Transcriber tools on); there is no "Template settings" disclosure to open
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
 }

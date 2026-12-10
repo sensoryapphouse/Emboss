@@ -30,6 +30,8 @@ const MATHCAT_SHIM = 'data:text/javascript,' + encodeURIComponent(`
   const mc = require(${JSON.stringify(path.join(EMB, 'engine', 'mathcat', 'pkg-nodejs', 'emboss_mathcat.js'))});
   export default async function init() {}
   export const mathml_to_braille = mc.mathml_to_braille;
+  export const mathml_to_speech = mc.mathml_to_speech;          // F12-5: engine/maths.mjs imports the speech calls too
+  export const speak_set_preference = mc.speak_set_preference;
 `);
 registerHooks({
   resolve(specifier, context, next) {

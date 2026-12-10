@@ -105,10 +105,11 @@ async function runBrowserTests(engine, browserName) {
     await page.waitForSelector('#settingsDialog[open]');
     recordTest('Settings dialog opened in Quick Mode', true);
 
-    // Verify the document tab. R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): "Advanced Production" is now "This document" (it holds the covers, and in the editor the document's options)
-    const advTabBtn = await page.$('.tab-btn[data-tab="tab-document"]');
-    const advTabText = await advTabBtn.textContent();
-    recordTest('This document tab (was Advanced Production) named properly', advTabText.includes('This document') && !advTabText.includes('Advanced Production'), advTabText);
+    // Verify the third tab. Changed by F12-7a (Paul, 10 Dec 2026; docs/f12-settings-layout.md): the tabs are Braille, User Interface and
+    // Advanced (Transcriber tools only); "This document" (R4, 11 Nov) is now a tag on the options saved with the document, inside Advanced.
+    const advTabBtn = await page.$('.tab-btn[data-tab="tab-advanced"]');
+    const advTabText = (await advTabBtn.textContent()).trim();
+    recordTest('Advanced tab (was This document) named properly', advTabText === 'Advanced', advTabText);
 
     // Close Settings
     await page.click('#settingsDialog .dialog-head button');   // 17 Oct 2026: the Settings dialog is one shared markup (web/settings-panes.mjs); its close button is the dialog head's, with no icon-btn class
@@ -271,7 +272,17 @@ async function runBrowserTests(engine, browserName) {
     // TEST 9: Tactile Symbol Library Modal, Search & Target Display Matrix
     // -------------------------------------------------------------------------
     console.log(`\n--- [9] Testing Tactile Symbol Library Modal & Target Modes ---`);
-    // Changed (Paul, 11 Nov 2026, D-R1/R20): tactile graphics are behind the graphics switch (Ctrl/Cmd+Shift+\\), not Transcriber tools: switch it on with its key.
+    // Changed (Paul, 11 Nov 2026, D-R1/R20): tactile graphics are behind the graphics switch (Ctrl/Cmd+Shift+\\): switch it on with its key.
+    // Changed by F12-13 (Paul, 10 Dec 2026): graphics are in force, and the key works, only with Transcriber tools on, so turn the tools on first.
+    if (!(await page.evaluate(() => document.getElementById('set-transcriberTools')?.checked))) {
+      await page.click('#settingsBtn');
+      await page.waitForSelector('#settingsDialog[open]');
+      await page.click('button[data-tab="tab-display"]');
+      await page.click('label[for="set-transcriberTools"]');
+      await page.waitForTimeout(300);
+      await page.click('#settingsDialog button[value="close"]');
+      await page.waitForFunction(() => !document.getElementById('settingsDialog')?.open);
+    }
     await page.evaluate(() => { if (!document.body.classList.contains('graphics-on')) window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true })); });
     await page.click('#btnInsertMenu');
     await page.click('#btnGraphicMenu');   // R30/R21a (fable-review-11nov.md): From the library is in the Graphic submenu of Insert
@@ -426,7 +437,6 @@ async function runBrowserTests(engine, browserName) {
     await page.waitForSelector('#settingsDialog[open]');
     recordTest('No Embosser & Hardware tab', await page.$$eval('button[data-tab="tab-hardware"]', (bs) => bs.every((b) => !b.offsetParent)));
     await page.click('button[data-tab="tab-rules"]');
-    await page.evaluate(() => { document.getElementById('tplSettings').open = true; });
     await page.waitForTimeout(300);
     // Changed (Paul, 28 Nov 2026, replacing D-R3 of 11 Nov): the Embosser model list is always shown, with every paper model (seven);
     // with embossed graphics only the four graphics models can be chosen (the others stay listed, disabled). tests/test-made-for.mjs checks the same in detail.
@@ -459,7 +469,6 @@ async function runBrowserTests(engine, browserName) {
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
     await page.click('button[data-tab="tab-rules"]');
-    await page.evaluate(() => { document.getElementById('tplSettings').open = true; });
     await page.selectOption('#set-device', 'generic');
     await page.waitForTimeout(300);
     await page.click('#settingsDialog button[value="close"]');

@@ -52,7 +52,8 @@ try {
     await page.click('#backToSimple');
     const left = await page.waitForURL(/\/web\/index\.html/, { timeout: 15000 }).then(() => true, () => false);
     ok('IndexedDB not answering: the Quick Mode button still goes to Quick Mode (within 8 s)', left && Date.now() - t0 < 8000, { left, ms: Date.now() - t0, url: page.url() });
-    const arrived = await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && /ready below/i.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Braille ready below" line is gone; done = the result shown with its braille rows.
+    const arrived = await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && (!document.getElementById('result')?.hidden && (window.lastBrf || '').length > 0 && !!document.querySelector('#preview .brl-row')), null, { timeout: 60000 }).then(() => true, () => false);
     ok('… and the document arrives there, brailled (the tab\'s own copy)', arrived, await page.evaluate(() => document.getElementById('status')?.textContent));
     // a reload of the editor while IndexedDB does not answer
     await page.evaluate(() => { sessionStorage.setItem('hang-idb', '1'); });
@@ -75,7 +76,8 @@ try {
     await page.evaluate(() => sessionStorage.setItem('hang-idb-quick', '1'));
     await page.click('#backToSimple');
     await page.waitForURL(/\/web\/index\.html/, { timeout: 15000 });
-    const arrived = await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && /ready below/i.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Braille ready below" line is gone; done = the result shown with its braille rows.
+    const arrived = await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && (!document.getElementById('result')?.hidden && (window.lastBrf || '').length > 0 && !!document.querySelector('#preview .brl-row')), null, { timeout: 60000 }).then(() => true, () => false);
     ok('IndexedDB not answering in Quick Mode only: the document still arrives (the tab\'s own copy)', arrived);
     ok('… and the copy is gone once Quick Mode has it', await page.evaluate(() => !Object.keys(sessionStorage).some((k) => k.startsWith('emboss-editor-doc:'))));
     await ctx.close();
@@ -93,7 +95,8 @@ try {
     ok('the editor loads', await editorReady(page, 30000));
     await page.click('#backToSimple');
     await page.waitForURL(/\/web\/index\.html/, { timeout: 15000 });
-    const inQuick = await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && /ready below/i.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Braille ready below" line is gone; done = the result shown with its braille rows.
+    const inQuick = await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && (!document.getElementById('result')?.hidden && (window.lastBrf || '').length > 0 && !!document.querySelector('#preview .brl-row')), null, { timeout: 60000 }).then(() => true, () => false);
     ok('the document is in Quick Mode', inQuick);
     await page.evaluate(() => sessionStorage.setItem('hang-idb', '1'));
     await page.click('#advancedBtn');
@@ -103,7 +106,8 @@ try {
     // pressed and read in one step (the button's first, synchronous part sets the status), so the load cannot finish in between
     const press = await page.evaluate(() => { const loading = window.__editorStartupLoaded !== true; document.getElementById('backToSimple').click(); return { loading, said: document.getElementById('docStats')?.textContent || '' }; });   // the editor's status text shows in the status bar's docStats
     const back = await page.waitForURL(/\/web\/index\.html/, { timeout: 20000 }).then(() => true, () => false);
-    const arrived = back && await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && /ready below/i.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Braille ready below" line is gone; done = the result shown with its braille rows.
+    const arrived = back && await page.waitForFunction(() => /\S/.test(document.getElementById('fileName')?.textContent || '') && (!document.getElementById('result')?.hidden && (window.lastBrf || '').length > 0 && !!document.querySelector('#preview .brl-row')), null, { timeout: 60000 }).then(() => true, () => false);
     ok('Quick Mode pressed during the load waits, then the document comes back to Quick Mode', back && arrived, { back, arrived, url: page.url() });
     ok('… and the status line said it was waiting for the document', press.loading && /as soon as the document has loaded/i.test(press.said), press);
     await ctx.close();

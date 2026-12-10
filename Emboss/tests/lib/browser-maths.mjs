@@ -15,10 +15,10 @@ export async function loadBrowserWrapper() {
   const pkg = path.join(EMBOSS, 'engine', 'mathcat', 'pkg-nodejs', 'emboss_mathcat.js');
   const url = (...p) => pathToFileURL(path.join(EMBOSS, ...p)).href;
   const adapted = src
-    .replace(/import init, \{ mathml_to_braille \} from '[^']+';/, `import { createRequire as __cr } from 'node:module'; const __m = __cr(${JSON.stringify(pathToFileURL(pkg).href)})(${JSON.stringify(pkg)}); const mathml_to_braille = __m.mathml_to_braille; const init = async () => {};`)
+    .replace(/import init, \{ mathml_to_braille(?:, mathml_to_speech, speak_set_preference)? \} from '[^']+';/, `import { createRequire as __cr } from 'node:module'; const __m = __cr(${JSON.stringify(pathToFileURL(pkg).href)})(${JSON.stringify(pkg)}); const mathml_to_braille = __m.mathml_to_braille; const mathml_to_speech = __m.mathml_to_speech; const speak_set_preference = __m.speak_set_preference; const init = async () => {};`)
     .replace(/from '\/engine\/brf-ascii\.mjs'/, `from '${url('engine', 'brf-ascii.mjs')}'`)
     .replace(/from '\.\.\/input\/omml\.mjs'/, `from '${url('input', 'omml.mjs')}'`)
-    .replace(/from '\.\/maths-core\.mjs'/, `from '${url('engine', 'maths-core.mjs')}'`);   // present since S5b
+    .replace(/from '\.\/maths-core\.mjs'/g,`from '${url('engine', 'maths-core.mjs')}'`);   // present since S5b
   assert.notEqual(adapted, src, 'the bootstrap imports were found');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emboss-browser-maths-'));
   const file = path.join(dir, 'maths-node.mjs');

@@ -1,5 +1,6 @@
 // WL4 (Willow, via Greg; Paul, 4 Dec 2026): the transcriber's own transcriber-defined typeforms (UEB 9.5.1). With Transcriber tools on, the
-// Layout menu has Third, Fourth and Fifth typeform (slots 1 and 2 are Emboss's: hyperlink and crossed-out text). The first use of a slot asks
+// (F12-9, Paul's decision of 10 Dec 2026: the typeform items moved from the Layout menu to the more-formatting menu, the arrow after Italic, #btnTypeformMenu)
+// more-formatting menu has Third, Fourth and Fifth typeform (slots 1 and 2 are Emboss's: hyperlink and crossed-out text). The first use of a slot asks
 // what it shows in print; that meaning is the document's (Settings > This document) and goes on the Special Symbols page. Checks: the question,
 // the mark and its braille indicator, the menu's words and tick, a second choice taking it off, the Settings field, the keyboard (arrow keys
 // reach the items), and a save and reopen keeping marks and meanings. Chrome by default (EMBOSS_ENGINE=webkit|firefox).
@@ -40,9 +41,9 @@ try {
 
   // 1. first use of the third slot: asked what it shows, then the word is marked
   await select('red');
-  await page.click('#btnLayoutMenu'); await page.waitForTimeout(200);
+  await page.click('#btnTypeformMenu'); await page.waitForTimeout(200);
   const before = await item(3);
-  ok(`${engine}: the Layout menu offers the third typeform, not yet named`, /Third typeform/.test(before.label || '') && !/:/.test(before.label || ''), before);
+  ok(`${engine}: the more-formatting menu offers the third typeform (F12-9: moved from the Layout menu), not yet named`, /Third typeform/.test(before.label || '') && !/:/.test(before.label || ''), before);
   await page.click('#btnTtf3');
   await page.waitForSelector('#askTextDialog[open]', { timeout: 3000 }).catch(() => {});
   const asked = await page.evaluate(() => ({ open: document.getElementById('askTextDialog').open, title: document.getElementById('askTextTitle').textContent, focus: document.activeElement?.id }));
@@ -58,20 +59,20 @@ try {
   ok(`${engine}: Settings > This document shows the meaning`, field === 'red text', field);
   // 2. the menu now names it and ticks it for the marked word
   await select('red');
-  await page.click('#btnLayoutMenu'); await page.waitForTimeout(200);
+  await page.click('#btnTypeformMenu'); await page.waitForTimeout(200);
   const after = await item(3);
   ok(`${engine}: the menu names the slot and ticks it for the marked word`, after.label === 'Third typeform: red text' && after.checked === 'true', after);
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   // 3. the keyboard reaches the items
-  await page.focus('#btnLayoutMenu'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150);
+  await page.focus('#btnTypeformMenu'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150);
   const ids = [];
-  for (let k = 0; k < 8; k++) { ids.push(await page.evaluate(() => document.activeElement?.id)); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(60); }
-  ok(`${engine}: the arrow keys go through the Layout menu to the three typeforms`, ['btnTtf3', 'btnTtf4', 'btnTtf5'].every((x) => ids.includes(x)), ids);
+  for (let k = 0; k < 10; k++) { ids.push(await page.evaluate(() => document.activeElement?.id)); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(60); }
+  ok(`${engine}: the arrow keys go through the more-formatting menu to the three typeforms (F12-9)`, ['btnTtf3', 'btnTtf4', 'btnTtf5'].every((x) => ids.includes(x)), ids);
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   // 4. a second slot, already named in Settings: no question
   await page.evaluate(() => { const el = document.getElementById('docTtf5Meaning'); el.value = 'small capitals'; el.dispatchEvent(new Event('change', { bubbles: true })); });
   await select('small capitals');
-  await page.click('#btnLayoutMenu'); await page.waitForTimeout(200);
+  await page.click('#btnTypeformMenu'); await page.waitForTimeout(200);
   await page.click('#btnTtf5'); await page.waitForTimeout(500);
   const askedAgain = await page.evaluate(() => document.getElementById('askTextDialog').open);
   s = await state();
@@ -82,7 +83,7 @@ try {
   ok(`${engine}: a save and reopen keeps the marks, the meanings and the braille`, back.xml && back.m3 === 'red text' && back.m5 === 'small capitals' && body(back.brf) === body(back.back), { xml: back.xml, m3: back.m3, m5: back.m5, a: body(back.brf).slice(0, 160), b: body(back.back).slice(0, 160) });
   // 6. choosing it again takes it off
   await select('red');
-  await page.click('#btnLayoutMenu'); await page.waitForTimeout(200);
+  await page.click('#btnTypeformMenu'); await page.waitForTimeout(200);
   await page.click('#btnTtf3'); await page.waitForTimeout(500);
   s = await state();
   ok(`${engine}: choosing the typeform again takes it off`, !s.segs.some(([t]) => t === 'red') && !s.brf.includes('_#1'), s);

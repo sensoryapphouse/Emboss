@@ -65,7 +65,8 @@ console.log('--- #1 Quick Mode: a second file chosen while the first is loading 
     // the editor test above left "Simple mode" off in this profile's settings: turn it back on before opening Quick Mode
     await page.evaluate(() => { try { window.markDocumentClean?.(); const s = JSON.parse(localStorage.getItem('emboss-settings') || '{}'); s.simpleMode = true; localStorage.setItem('emboss-settings', JSON.stringify(s)); } catch {} }).catch(() => {});
     await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => /^Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" line is gone; ready = the braille engine no longer loading.
+    await page.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
     // reading a file whose name starts "slow-" takes 1.5 s longer: the order the reads finish in is the test's to choose
     await page.evaluate(() => {
       for (const m of ['text', 'arrayBuffer']) {
@@ -356,7 +357,8 @@ console.log('--- #4 two tabs switching mode at the same moment ---');
   for (const [label, body, marker] of [['A', 'Quick alpha paragraph.', 'alpha'], ['B', 'Quick beta paragraph.', 'beta']]) {
     const page = watch(await ctx.newPage(), `quick${label}`);
     await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => /^Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" line is gone; ready = the braille engine no longer loading.
+    await page.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
     await page.setInputFiles('#fileInput', { name: `quick-${marker}.txt`, mimeType: 'text/plain', buffer: Buffer.from(body) });
     await page.waitForFunction((n) => document.getElementById('fileName').textContent === n && !document.getElementById('result').hidden, `quick-${marker}.txt`, { timeout: 30000 });
     pages.push({ page, marker });

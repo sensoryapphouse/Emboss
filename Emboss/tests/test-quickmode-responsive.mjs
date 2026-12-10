@@ -51,7 +51,8 @@ try {
   });
   const t0 = Date.now();
   await page.setInputFiles('#fileInput', BOOK);
-  await page.waitForFunction(() => !document.getElementById('result').hidden && /Braille ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 120000 });
+  // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Braille ready below" line is gone; done = the result shown with its braille rows.
+  await page.waitForFunction(() => !document.getElementById('result').hidden && (window.lastBrf || '').length > 0 && !!document.querySelector('#preview .brl-row'), null, { timeout: 120000 });
   const took = Date.now() - t0;
   const stall = await page.evaluate(() => window.__maxStall);
   console.log(`  (${ENGINE_LABEL}: the book took ${took} ms to braille; the page's longest stall was ${Math.round(stall)} ms)`);

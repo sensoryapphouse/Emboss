@@ -257,13 +257,9 @@ export function createRender({
       const { brf, failed: failedBlocks } = await formatForRender(model, fo);
       perfMark('render:formatDocument');
       if (gen !== renderGen) return;                  // superseded by a newer render
-      if (getTitleHintPending()) {
-        setTitleHintPending(false);
-        if (settings?.mode === 'ukaaf' && brf.split('\f').length < 2) {
-          const hint = tOr('app.editor.doc_title_hint_ukaaf', 'The title will appear in the running head from braille page 2.');
-          setStatus(hint); announce(hint);
-        }
-      }
+      // F12-4 (Paul, 10 Dec 2026): no "The title will appear in the running head from braille page 2." line after a title is typed in a one-page UKAAF
+      // document; it is in the Title field's tooltip and in Help.
+      if (getTitleHintPending()) setTitleHintPending(false);
       if (failedBlocks.length) {
         const msg = failedBlocks.length === 1 ? tOr('app.render.blocks_failed_one', 'Emboss could not braille 1 paragraph; it is marked in the braille.')
           : tOr('app.render.blocks_failed', 'Emboss could not braille {count} paragraphs; each is marked in the braille.').replace('{count}', failedBlocks.length);

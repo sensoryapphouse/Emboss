@@ -569,8 +569,9 @@ try {
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
   await settleCaret();
   const hasOpt = await page.evaluate(() => [...document.querySelectorAll('#blockStyle option')].some((o) => o.value === 'tnpage'));
-  ok("tnpage: the style dropdown offers \"Transcriber's Notes Page\" (same registry as the slash menu)", hasOpt);
-  await page.selectOption('#blockStyle', 'tnpage');
+  // F12-10 (Paul, 10 Dec 2026): the Transcriber's Notes Page is no longer in the style dropdown (it cannot be made by typing); Insert > Transcriber's notes page makes it.
+  ok("tnpage: the style dropdown no longer offers \"Transcriber's Notes Page\" (F12-10); Insert has it", !hasOpt && await page.evaluate(() => !!document.getElementById('btnInsertTnPage')));
+  await page.click('#btnInsertMenu'); await page.click('#btnInsertTnPage');
   await page.waitForSelector('#editor .emboss-tnpage-card', { timeout: 5000 });
   await page.waitForTimeout(400);   // the suggestions dialog opens only when something is detected: nothing here, so it must stay shut and the caret stay in the new entry
   ok('tnpage: creating a page with no detected suggestions opens no dialog (style dropdown)', !(await page.evaluate(() => document.getElementById('tnsDialog').open)));
@@ -671,8 +672,9 @@ try {
   await page.locator('#editor').getByText('Chapter', { exact: true }).click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
   await settleCaret();
-  ok('sympage: the style dropdown offers "Special Symbols Page" (same registry as the slash menu)', await page.evaluate(() => [...document.querySelectorAll('#blockStyle option')].some((o) => o.value === 'sympage')));
-  await page.selectOption('#blockStyle', 'sympage');
+  // F12-10 (Paul, 10 Dec 2026): the Special Symbols page stays automatic and is no longer in the style dropdown; the slash menu (/sympage) still makes one (window.insertSymPage is its action).
+  ok('sympage: the style dropdown no longer offers "Special Symbols Page" (F12-10)', await page.evaluate(() => ![...document.querySelectorAll('#blockStyle option')].some((o) => o.value === 'sympage')));
+  await page.evaluate(() => window.insertSymPage());
   await page.waitForTimeout(700);
   const spMade = await page.evaluate(() => ({ xml: window.exportCurrentDocumentXml(), n: document.querySelectorAll('#editor .emboss-sympage-card > p').length }));
   ok('sympage: created from the menu as an automatic page in <frontmatter>, filled from the document\'s symbols',
@@ -1002,9 +1004,9 @@ try {
   // the "5-5" toolbar toggle sets directions on the paragraph under the caret, and saves
   await page.evaluate(async () => { window.markDocumentClean(); window.modelToLexical({ blocks: [{ type: 'para', text: 'Plain para.' }] }); });
   await page.locator('#editor').getByText('Plain para.', { exact: true }).click();
-  await page.click('#btnLayoutMenu'); await page.click('#btnDirectionsPara');   // R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the 5-5 button is now an item of the Layout menu
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-action=directions]');   // F12-12 (Paul, 10 Dec 2026): the Layout menu is gone; Directions (5-5) is a row of the style menu (Margins)
   ok('formatter fields: the 5-5 toggle writes bana-directions', /<p class="bana-directions">Plain para\.<\/p>/.test(await page.evaluate(() => window.exportCurrentDocumentXml())));
-  await page.click('#btnLayoutMenu'); await page.click('#btnDirectionsPara');   // R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the 5-5 button is now an item of the Layout menu
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-action=directions]');   // F12-12 (Paul, 10 Dec 2026): the Layout menu is gone; Directions (5-5) is a row of the style menu (Margins)
   ok('formatter fields: the 5-5 toggle switches it off again (no class left)', /<p>Plain para\.<\/p>/.test(await page.evaluate(() => window.exportCurrentDocumentXml())));
 
   // ---- "Braille formatting…" dialog: one dialog, only the fields the focused block has ----
@@ -1056,7 +1058,8 @@ try {
     const brf0 = await brfNow();
     await openKb();
     ok('braille fmt: heading shows only the heading group', JSON.stringify(await visibleGroups()) === '["fmtGroupHeading","fmtGroupFonts"]', await visibleGroups());
-    ok('braille fmt: dialog is named and described', await page.evaluate(() => { const d = document.getElementById('brailleFmtDialog'); return !!document.getElementById(d.getAttribute('aria-labelledby'))?.textContent && !!d.getAttribute('aria-describedby'); }));
+    // F12-4 (Paul, 10 Dec 2026): the dialog's grey hint line is gone (it is the title's tooltip), so the dialog is named but has no aria-describedby
+    ok('braille fmt: dialog is named (its hint is the title\'s tooltip, F12-4)', await page.evaluate(() => { const d = document.getElementById('brailleFmtDialog'); return !!document.getElementById(d.getAttribute('aria-labelledby'))?.textContent && !d.getAttribute('aria-describedby') && !!document.getElementById('brailleFmtTitle').title; }));
     ok('braille fmt: every visible control has a visible label', await page.evaluate(() => [...document.querySelectorAll('#brailleFmtDialog fieldset:not([hidden]) input, #brailleFmtDialog fieldset:not([hidden]) select')].every((c) => c.id && document.querySelector(`label[for="${c.id}"]`)?.textContent.trim())));
     ok('braille fmt: focus starts on the first field', await page.evaluate(() => document.activeElement.id) === 'fmtNotConnected');
     // keyboard only: Tab order stays in the dialog and reaches Apply; Space ticks the box
@@ -1080,7 +1083,7 @@ try {
     }
     // WL6 (4 Dec 2026): a heading's "Inside displayed material" (fmtDisplayedHeading, BANA 3-5 displayed material) is a field of the dialog now, after End marker before.
     ok('braille fmt: Tab order fields (including the shared fonts/page-break group) -> Cancel/Apply/Close and wraps inside the dialog',
-      order.join(',') === 'fmtNotConnected,fmtAccompaniesBox,fmtEntryWord,fmtEndMarkerBefore,fmtDisplayedHeading,fmtIgnoreFont,fmtDiacriticNotation,fmtOmitFullEmphasis,fmtOmitEmphasis,fmtPageBreakBefore,brailleFmtCancel,brailleFmtApply,brailleFmtClose,fmtNotConnected', order);
+      order.join(',') === 'fmtNotConnected,fmtAccompaniesBox,fmtEntryWord,fmtEndMarkerBefore,fmtDisplayedHeading,fmtIgnoreFont,fmtDiacriticNotation,fmtOmitFullEmphasis,fmtOmitEmphasis,fmtPageBreakBefore,brailleFmtCancel,brailleFmtApply,brailleFmtClose,fmtFrontMatter,fmtNotConnected', order);   // F12-12: the Print front matter tick (BANA) comes after Close and before the fields
     await page.keyboard.press('Shift+Tab');                // back one: on the first field again
     await page.keyboard.press('Space');
     ok('braille fmt: Space ticks the focused checkbox', await page.evaluate(() => document.getElementById('fmtNotConnected').checked));
@@ -1379,17 +1382,17 @@ try {
     // R4, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document now (not Template settings), and only the ones for the
     // document's standard show. This test saves ALL of them (BANA-only and UKAAF-only together), so it sets the options directly (value + change event, the way the
     // controls do) instead of clicking: the hidden ones cannot be clicked.
-    const openTemplateSettings = async () => { await page.click('.tab-btn[data-tab="tab-document"]'); };
+    const openTemplateSettings = async () => { await page.click('.tab-btn[data-tab="tab-advanced"]'); };
     const docSet = (id, v) => page.evaluate(([i, val]) => { const e = document.getElementById(i); if (e.type === 'checkbox') e.checked = !!val; else e.value = val; e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
     await page.evaluate(() => { window.markDocumentClean(); window.modelToLexical({ blocks: [{ type: 'heading', level: 1, text: 'Doc' }, { type: 'para', text: 'Body text.' }] }); });
     await wait(600);
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
     await openTemplateSettings();   // R4 (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document
-    await page.waitForSelector('#docOptionsGroup');
+    await page.waitForSelector('#docOptionsGroup', { state: 'attached' });   // F12-7a (Paul, 10 Dec 2026): its options are moved into the Advanced groups, so the emptied fieldset itself is not drawn
     ok('doc options: the group is in Settings > This document (R4), labelled and described', await page.evaluate(() => {
-      const fs = document.getElementById('docOptionsGroup');
-      return !!fs && fs.querySelector('legend')?.textContent.trim().length > 0 && [...fs.querySelectorAll('input')].every((c) => c.id && document.querySelector(`label[for="${c.id}"], label ~ #${c.id}`) || document.querySelector(`label[for="${c.id}"]`));
+      const fs = document.getElementById('tab-advanced');   // F12-7a: the options are in the Advanced groups (the fieldset keeps only the legend)
+      return !!fs && document.querySelector('#docOptionsGroup > legend')?.textContent.trim().length > 0 && [...fs.querySelectorAll('.doc-group input[id^="doc"]')].every((c) => c.id && document.querySelector(`label[for="${c.id}"], label ~ #${c.id}`) || document.querySelector(`label[for="${c.id}"]`));
     }));
     // defaults: the "off"-style options (verseKeep/listPageRules) start checked (default on); the plain booleans start unchecked
     ok('doc options: verseKeep/listPageRules default to checked (on)', await page.evaluate(() => document.getElementById('docVerseKeep').checked && document.getElementById('docListPageRules').checked));
@@ -1424,7 +1427,7 @@ try {
     await page.click('#settingsBtn');
     await page.waitForSelector('#settingsDialog[open]');
     await openTemplateSettings();   // R4 (Paul, 11 Nov 2026: stage 2): the document options are in Settings > This document
-    await page.waitForSelector('#docOptionsGroup');
+    await page.waitForSelector('#docOptionsGroup', { state: 'attached' });   // F12-7a (Paul, 10 Dec 2026): its options are moved into the Advanced groups, so the emptied fieldset itself is not drawn
     ok('doc options: save -> reload keeps the settings group in sync with the reloaded document', await page.evaluate(() =>
       !document.getElementById('docVerseKeep').checked && document.getElementById('docInterpointOmitEven').checked
       && document.getElementById('docTocHeading').value === 'Table of Contents' && document.getElementById('docLineIndicator').value === '_'));
@@ -1659,7 +1662,8 @@ try {
     await openKb();
     ok('g8 chooser: focus starts on the numbering select', await page.evaluate(() => document.activeElement.id) === 'fmtEnum');
     ok('g8 chooser: it shows the level\'s current style and start', await page.evaluate(() => [document.getElementById('fmtEnum').value, document.getElementById('fmtStart').value, document.getElementById('fmtEnumLevel').textContent].join('|')) === 'i||(level 2)');
-    ok('g8 chooser: every visible list control has a label and a help line', await page.evaluate(() => [...document.querySelectorAll('#fmtGroupList input, #fmtGroupList select')].every((c) => c.id && document.querySelector(`label[for="${c.id}"]`)?.textContent.trim() && document.getElementById((c.getAttribute('aria-describedby') || '').split(' ')[0])?.textContent.trim())));
+    // F12-4 (Paul, 10 Dec 2026): the Braille formatting dialog has no grey help lines; each explanation is the control's tooltip (title), which is also its accessible description
+    ok('g8 chooser: every visible list control has a label and a tooltip (F12-4: no grey help line)', await page.evaluate(() => [...document.querySelectorAll('#fmtGroupList input, #fmtGroupList select')].every((c) => c.id && document.querySelector(`label[for="${c.id}"]`)?.textContent.trim() && (c.closest('[title]')?.getAttribute('title') || c.title || '').trim())));
     await page.selectOption('#fmtEnum', 'A'); await page.fill('#fmtStart', '2');
     await applyDlg();
     ok('g8 chooser: enum A start 2 applies to that level only', await markers() === 'c. d. B. C. e.', await markers());
@@ -1871,7 +1875,8 @@ try {
     await load();
     const r0 = await rows();
     ok('suggested notes: creating a page opens the dialog with the detected suggestions (blocked paragraph, listed table)', r0.map((r) => r.id).sort().join() === 'blocked-paragraphs,table-listed', r0);
-    ok('suggested notes: dialog is named, described, and nothing is on the page yet', await page.evaluate(() => { const d = document.getElementById('tnsDialog'); return !!document.getElementById(d.getAttribute('aria-labelledby'))?.textContent && !!document.getElementById(d.getAttribute('aria-describedby'))?.textContent; }) && (await entries()).every((t) => t === ''), await entries());
+    // Changed by F12-4 (Paul, 10 Dec 2026): the dialog's description line became its heading's tooltip, so it is named, not described.
+    ok('suggested notes: dialog is named, and nothing is on the page yet', await page.evaluate(() => { const d = document.getElementById('tnsDialog'); return !!document.getElementById(d.getAttribute('aria-labelledby'))?.textContent; }) && (await entries()).every((t) => t === ''), await entries());
     ok('suggested notes: each row shows its reason', await page.$$eval('#tnsList .tns-row p', (ps) => ps.length === 2 && ps.every((p) => /^Why:/.test(p.textContent))));
     ok('suggested notes: focus is on the first row text', await page.evaluate(() => document.activeElement === document.querySelector('#tnsList input')));
     await closeDlg();

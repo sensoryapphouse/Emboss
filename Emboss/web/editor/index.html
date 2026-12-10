@@ -356,7 +356,9 @@
     [role=menuitemcheckbox][aria-checked="true"] .style-tick { visibility:visible; }
     [role=menuitemcheckbox] .style-tick { margin-left:auto; padding-left:8px; visibility:hidden; font-weight:700; color:var(--accent-text, var(--ink)); }
     [role=menuitemcheckbox][aria-checked="true"] .insert-lbl { font-weight:700; }
-    .layout-dropdown { min-width:250px; }
+    .typeform-dropdown { min-width:250px; }   /* F12-9: the more-formatting menu */
+    .tb-btn.typeform-btn { width:20px; min-width:20px; padding:0; margin-left:-4px; }   /* the arrow sits against Italic, as in a word processor */
+    .tb-btn.typeform-btn .icon-caret { margin:0; }
     .insert-item:disabled { opacity:.5 !important; cursor:default; }
 
     /* Responsive container query & fallback styles for narrow text editor panes */
@@ -369,7 +371,6 @@
       .style-btn-lbl { max-width: 88px; }
       .toolbar .sep { height: 16px; margin: 0 1px; }
       .insert-btn .btn-lbl-full, .insert-btn .btn-lbl-short { display: none !important; }   /* R6: icon and caret only (the button keeps its aria-label), never "Ins" */
-      .layout-btn .btn-lbl { display: none; }
     }
     @container editorPane (max-width: 390px) {
       .pane-h-editor { padding: 3px 4px; gap: 2px; }
@@ -412,7 +413,6 @@
     .pane-ultra-compact .insert-btn .btn-lbl-full,
     .pane-ultra-compact .insert-btn .btn-lbl-short { display: none !important; }
     .pane-ultra-compact .insert-btn { padding: 0 5px; }
-    .pane-ultra-compact .layout-btn .btn-lbl { display: none; }
     #btnMath[data-in-math="true"], #btnSixKey[aria-pressed="true"], #btnBrlSixKey[aria-pressed="true"], #btnBrlAscii[aria-pressed="true"], #btnBrlInsertMode[aria-pressed="true"] { background:var(--sel); color:var(--accent-text); border-color:var(--accent); }
     #btnRead[aria-pressed="true"] { background:var(--sel); color:var(--accent-text); border-color:var(--accent); }
     #btnProofread[aria-pressed="true"] { background:var(--sel); color:var(--accent-text); border-color:var(--accent); }
@@ -427,8 +427,6 @@
     /* The buttons that carry a word, not an icon, size to it (F9 item J: Unbox was a 30px square with its word spilling into the next button; Notes… and Field… had the same fault). */
     #btnUnbox, #btnTnSuggest, #btnTpInsertField { width:auto; padding:0 7px; white-space:nowrap; }
     .pane-compact :is(#btnUnbox, #btnTnSuggest, #btnTpInsertField), .pane-ultra-compact :is(#btnUnbox, #btnTnSuggest, #btnTpInsertField) { padding:0 4px; }
-    .layout-btn { width:auto; padding:0 9px; white-space:nowrap; }   /* the weight of the other text buttons (Unbox, Notes…), as "Layout" was */
-    .pane-ultra-compact .layout-btn { padding:0 5px; }
     .tb-b { font-weight:800; font-family:Georgia,serif; } .tb-i { font-style:italic; font-family:Georgia,serif; font-weight:600; }
     .tb-u { text-decoration:underline; font-family:Georgia,serif; font-weight:600; }
     .tb-s { text-decoration:line-through; font-family:Georgia,serif; font-weight:600; }
@@ -585,6 +583,7 @@
       outline: none;
     }
     .insert-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .insert-item:hover .style-code, .insert-item:focus-visible .style-code { color: var(--ink); }   /* F12-9: the muted shortcut was below 4.5:1 on the highlighted row (axe color-contrast) */
     body:not(.expert-hardware) .insert-item.hardware-expert-only {
       display: none !important;
     }
@@ -769,7 +768,6 @@
       content: attr(data-heading); display: block; text-align: center; font-weight: 700; color: var(--accent-text, var(--accent-text));
       border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.95rem;
     }
-    .editor .emboss-sympage-card[data-auto="1"]::after { content: attr(data-auto-note); display: block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted, var(--muted)); font-style: italic; }
     .editor .emboss-sympage-card[data-stale="1"]::after { content: attr(data-stale-note); display: block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--warn-text); font-style: italic; }
     /* K29 Stage 1c: the Title Page card (design §4's mock-up) — TitlePageNode's heading now shares the
        .emboss-tnpage-card/.emboss-sympage-card ::before rule above; each TpSegmentNode is a labelled
@@ -907,7 +905,7 @@
     .tb-btn.tb-g1 { font-size:.8rem; font-weight:700; letter-spacing:.02em; }
     /* WL3: the G1 button made the transcriber toolbar 9 px too wide for one row at a 1280-pixel window (Insert and Layout fell back to "Ins" and "Lay",
        test-transcriber-toolbar). In the compact sizes the three one-letter transcriber buttons are 24 px wide - still the 24 px target of WCAG 2.2, 2.5.8. */
-    :is(.pane-compact, .pane-ultra-compact) :is(#btnStrike, #btnScript, #btnGrade1) { width:24px; min-width:24px; padding:0; }
+    :is(.pane-compact, .pane-ultra-compact) :is(#btnTypeformMenu, #btnGrade1) { width:24px; min-width:24px; padding:0; }   /* F12-9: the more-formatting arrow replaced Strike and Script */
     /* K5 / UEB §9: the script typeform has no Lexical format bit (carried as a CSS custom
        property on the text node, editor.mjs's SCRIPT_STYLE/hasScript) — shown here in a
        script/handwriting-style font so the print pane looks like the print it stands for. */
@@ -1396,6 +1394,9 @@
     #tnsDialog .tns-actions { display:flex; gap:8px; }
     #tnsDialog .fmt-help { color:var(--muted); font-size:.82rem; margin:0; }
     #brailleFmtDialog .fmt-help { color:var(--muted); font-size:.82rem; }
+    /* F12-12: a block marked as print front matter shows a quiet "p" in the margin (BANA only: UKAAF has no p-pages), like the other margin codes. Transcriber tools only. The empty alternative text keeps it from being read out. */
+    body.transcriber-tools:not(.std-ukaaf) .editor [data-bana-fmt~="frontMatter"] { position:relative; }
+    body.transcriber-tools:not(.std-ukaaf) .editor [data-bana-fmt~="frontMatter"]::before { content:"p"; content:"p" / ""; position:absolute; left:-1.1em; top:.1em; font-size:.75rem; font-style:italic; color:var(--muted); pointer-events:none; }
     #brailleFmtDialog input[type=text], #brailleFmtDialog input[type=number], #brailleFmtDialog select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--btn-bg); color:var(--ink); font:inherit; }
     #brailleFmtStatus { color:var(--danger); min-height:1.2em; font-size:.9rem; }
     /* Book details… dialog (K29 Stage 1a: document-level Title Page fields) */
@@ -1464,11 +1465,11 @@
     .slash-item { display:flex; align-items:center; gap:10px; padding:7px 9px; border-radius:7px;
                   cursor:pointer; color:var(--ink); user-select:none; }
     .slash-item:hover, .slash-item[aria-selected="true"] { background:var(--sel); color:var(--ink); }
-    .slash-item:hover .slash-desc, .slash-item[aria-selected="true"] .slash-desc { color:var(--muted); }
+    .slash-item:hover .slash-code, .slash-item[aria-selected="true"] .slash-code { color:var(--muted); }
     .slash-ico { font-size:1.1rem; min-width:24px; text-align:center; flex-shrink:0; font-family:Georgia,serif; }
-    .slash-info { display:flex; flex-direction:column; min-width:0; }
+    .slash-info { display:flex; flex-direction:row; align-items:baseline; gap:8px; min-width:0; }
     .slash-title { font-weight:600; font-size:.88rem; line-height:1.2; }
-    .slash-desc { font-size:.75rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .slash-code { font-size:.75rem; color:var(--muted); white-space:nowrap; }
 
     /* Dialog flex structure to pin footer */
     .dialog { max-height: 85vh; overflow: hidden; }
@@ -1712,8 +1713,6 @@
     .parse-warning-banner.is-error .error-label { display:inline; }
     /* "Transcriber tools" setting (off by default): controls tagged audience 'transcriber' in field-registry.mjs are hidden, not removed. */
     body:not(.transcriber-tools) .fmt-transcriber { display:none !important; }
-    /* R3 (Paul, 11 Nov 2026, D-R2): the everyday Settings questions are for everyone without Transcriber tools; with them on, the Template pane shows instead. */
-    body.transcriber-tools .fmt-everyday { display:none !important; }
     #settingsDialog [hidden] { display:none !important; }   /* a .field's own display (flex) must not override hidden (Paul, 4 Dec 2026: the contractions tick box, the Paper list) */
     body:not(.transcriber-tools) .ev-collapsed { display:none !important; }
     body:not(.graphics-on) #set-deviceNoGraphics { display:none !important; }   /* the device's no-graphics line only matters with the graphics switch on */   /* Cells and Lines without Transcriber tools: only for "Custom size" (Paul, 4 Dec 2026) */
@@ -1834,7 +1833,7 @@
           <button type="button" id="btnRead" class="pill-btn" data-i18n-title="toolbar.read_aloud" title="Read document aloud (Ctrl/⌘ ⇧ Space)"><svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-play"/></svg> <span class="btn-lbl" data-i18n="toolbar.read_aloud">Read</span></button>
           <button type="button" id="btnProofread" class="pill-btn fmt-transcriber" aria-pressed="false" aria-keyshortcuts="Control+Shift+L Meta+Shift+L" data-i18n-title="toolbar.proofread_braille_title" title="Proofread the braille aloud from the cursor: each braille word is read back with its capitals and punctuation spoken (Ctrl/⌘ ⇧ L)"><svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-page-search"/></svg> <span class="btn-lbl" data-i18n="toolbar.proofread_braille">Proofread braille</span></button>
           <button type="button" id="loadFileBtn" class="pill-btn"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M2 11V4.6C2 4.26863 2.26863 4 2.6 4H8.77805C8.92127 4 9.05977 4.05124 9.16852 4.14445L12.3315 6.85555C12.4402 6.94876 12.5787 7 12.722 7H21.4C21.7314 7 22 7.26863 22 7.6V11M2 11V19.4C2 19.7314 2.26863 20 2.6 20H21.4C21.7314 20 22 19.7314 22 19.4V11M2 11H22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-lbl" data-i18n="common.load">Open</span></button>
-          <input type="file" id="loadFileInput" aria-label="Load document file" data-i18n-aria="app.header.load_file_aria" accept=".brf,.brl,.txt,.md,.markdown,.html,.htm,.docx,.docm,.dotx,.dotm,.doc,.dot,.odt,.ott,.fodt,.rtf,.xml,.xhtml,.epub,.zip,.nimas,.dtbook" style="display:none;" />
+          <input type="file" id="loadFileInput" aria-label="Open document file" data-i18n-aria="app.header.load_file_aria" accept=".brf,.brl,.txt,.md,.markdown,.html,.htm,.docx,.docm,.dotx,.dotm,.doc,.dot,.odt,.ott,.fodt,.rtf,.xml,.xhtml,.epub,.zip,.nimas,.dtbook" style="display:none;" />
           <button type="button" class="pill-btn" id="saveDocBtn" data-i18n-title="app.save.button_title" title="Save your document, to open again in Emboss (Ctrl/⌘ S)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span class="btn-lbl" data-i18n="common.save">Save</span>
@@ -1857,20 +1856,20 @@
               <span class="btn-lbl" data-i18n="toolbar.export">Export</span> <svg class="icon icon-caret dropdown-caret" aria-hidden="true" focusable="false"><use href="#icon-nav-arrow-down"/></svg>
             </button>
             <div class="menu-dropdown align-right" id="downloadMenu" role="menu" hidden>
-              <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadBrfItem"><span class="menu-item-icon">⠿</span> <span class="menu-item-lbl" data-i18n="toolbar.download_brf">Braille (BRF)</span><span class="menu-item-hint" data-i18n="toolbar.export_brf_hint">Braille for an embosser or braille display. Pictures become notes.</span></button>
+              <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadBrfItem" data-i18n-title="toolbar.export_brf_hint" title="Braille for an embosser or braille display. Pictures become notes."><span class="menu-item-icon">⠿</span> <span class="menu-item-lbl" data-i18n="toolbar.download_brf">Braille (BRF)</span></button>
               <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadPefItem" hidden><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10L16 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18L16 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L12 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.download_pef">PEF 1.0 (.pef)</span></button>
-              <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadEbrlItem"><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M12 16.01L12.01 15.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 19.4V4.6C7 4.26863 7.26863 4 7.6 4H16.4C16.7314 4 17 4.26863 17 4.6V19.4C17 19.7314 16.7314 20 16.4 20H7.6C7.26863 20 7 19.7314 7 19.4Z" stroke="currentColor" stroke-width="1.5"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.download_ebrl">eBraille (.ebrl)</span><span class="menu-item-hint" data-i18n="toolbar.export_ebrl_hint">Braille with pictures, for an eBraille reader.</span></button>
+              <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadEbrlItem" data-i18n-title="toolbar.export_ebrl_hint" title="Braille with pictures, for an eBraille reader."><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M12 16.01L12.01 15.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 19.4V4.6C7 4.26863 7.26863 4 7.6 4H16.4C16.7314 4 17 4.26863 17 4.6V19.4C17 19.7314 16.7314 20 16.4 20H7.6C7.26863 20 7 19.7314 7 19.4Z" stroke="currentColor" stroke-width="1.5"/></svg></span> <span class="menu-item-lbl" data-i18n="toolbar.download_ebrl">eBraille (.ebrl)</span></button>
               <!-- NIMAS package: not offered in any build, Plus included (Paul, 18 Oct 2026: "it should be hidden"). Save makes the document's NIMAS file; the
                    package code stays (tests reach it by this hidden item). -->
               <button type="button" role="menuitem" class="menu-dropdown-item" id="downloadPackageItem" hidden><span class="menu-item-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M20 5.99999L20 18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V6C4 4.89543 4.89543 4 6 4H18C19.1045 4 19.9999 4.89543 20 5.99999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9V4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="menu-item-lbl" data-i18n="app.save.package_item">NIMAS package (.zip)</span></button>
               <!-- K29 Stage 1d: "Print title page…", a menu item next to Export (design §4). Shown only when the document has a Title Page (updatePrintTitlepageMenuItem, editor.mjs). -->
               <!-- X6 (Paul, 5 Dec 2026): the braille printed in ink for a sighted reader, with the print above each line if wanted (web/editor/print-pages.mjs, format/braille-print.mjs) -->
-              <button type="button" role="menuitem" class="menu-dropdown-item" id="printBrailleItem" aria-haspopup="dialog"><span class="menu-item-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-printer"/></svg></span> <span class="menu-item-lbl" data-i18n="app.print_braille.menu_item">Print braille…</span><span class="menu-item-hint" data-i18n="app.print_braille.menu_hint">The braille as dots on paper, for a sighted reader, with the print above each line if you want it. Not for embossing.</span></button>
+              <button type="button" role="menuitem" class="menu-dropdown-item" id="printBrailleItem" aria-haspopup="dialog" data-i18n-title="app.print_braille.menu_hint" title="The braille as dots on paper, for a sighted reader, with the print above each line if you want it. Not for embossing."><span class="menu-item-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-printer"/></svg></span> <span class="menu-item-lbl" data-i18n="app.print_braille.menu_item">Print braille…</span></button>
               <div class="menu-divider" role="separator" id="printTitlepageDivider" hidden style="height:1px; margin:4px 6px; background:var(--line);"></div>
               <button type="button" role="menuitem" class="menu-dropdown-item" id="printTitlepageItem" hidden><span class="menu-item-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-printer"/></svg></span> <span class="menu-item-lbl" data-i18n="app.titlepage_print.menu_item">Print title page…</span></button>
               <!-- R23: "Print graphic pages for swell paper…": shown only when the document is made for swell paper, the graphics switch is on and there is a tactile graphic (updateSwellPagesMenuItem, editor.mjs). -->
               <div class="menu-divider" role="separator" id="printSwellPagesDivider" hidden style="height:1px; margin:4px 6px; background:var(--line);"></div>
-              <button type="button" role="menuitem" class="menu-dropdown-item" id="printSwellPagesItem" hidden><span class="menu-item-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-printer"/></svg></span> <span class="menu-item-lbl" data-i18n="app.swell_pages.menu_item">Print graphic pages for swell paper…</span><span class="menu-item-hint" data-i18n="app.swell_pages.menu_hint">One page per graphic, at true size, black on white. Print at 100%.</span></button>
+              <button type="button" role="menuitem" class="menu-dropdown-item" id="printSwellPagesItem" hidden data-i18n-title="app.swell_pages.menu_hint" title="One page per graphic, at true size, black on white. Print at 100%."><span class="menu-item-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-printer"/></svg></span> <span class="menu-item-lbl" data-i18n="app.swell_pages.menu_item">Print graphic pages for swell paper…</span><span class="menu-item-hint" hidden></span></button>
             </div>
           </div>
         </div>
@@ -1917,6 +1916,8 @@
               <!-- Options are generated at start-up from BLOCK_STYLES in editor.mjs — the same registry that builds the slash menu (G1), so the two always list the same styles. -->
               <option value="p">Body Text</option>
             </select>
+            <!-- F12-12 (Paul, 10 Dec 2026): the Layout menu is gone. Braille formatting is this gear beside the paragraph-style menu (Transcriber tools only; Ctrl/⌘+Alt+B): it opens the dialog with only the options of the block the caret is in. Blocked paragraph and Directions are in the style menu's Transcriber-tools part; Print front matter is a tick in the dialog. -->
+            <button type="button" id="btnBrailleFmt" class="tb-btn fmt-transcriber" aria-haspopup="dialog" aria-keyshortcuts="Control+Alt+B Meta+Alt+B" data-i18n-title="app.braille_fmt.button_title" data-i18n-aria="app.braille_fmt.button_aria" title="Braille layout for this paragraph, list or table (Ctrl/⌘+Alt+B)" aria-label="Braille layout" data-tb><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg></button>
             <div class="insert-menu-wrap" id="insertMenuWrap">
               <button type="button" id="btnInsertMenu" class="tb-btn insert-btn" data-i18n-title="toolbar.insert" data-i18n-aria="toolbar.insert" title="Insert an equation, table, picture or break" aria-label="Insert" aria-haspopup="menu" aria-expanded="false" data-tb>
                 <span aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="btn-lbl btn-lbl-full" data-i18n="toolbar.insert">Insert</span> <svg class="icon icon-caret dropdown-caret" aria-hidden="true" focusable="false"><use href="#icon-nav-arrow-down"/></svg>
@@ -1931,27 +1932,14 @@
                   <button type="button" id="btnGraphic" class="insert-item fmt-graphics" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16L10 13L21 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 10C14.8954 10 14 9.10457 14 8C14 6.89543 14.8954 6 16 6C17.1046 6 18 6.89543 18 8C18 9.10457 17.1046 10 16 10Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_graphic_library">From the library</span></button>
                   <button type="button" id="btnGraph" class="insert-item fmt-graphics" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-graph-up"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_graph">Graph of an equation</span></button>
                 </div>
-                <button type="button" id="btnSidebar" class="insert-item" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M20 5.99999L20 18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V6C4 4.89543 4.89543 4 6 4H18C19.1045 4 19.9999 4.89543 20 5.99999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9V4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_sidebar">Sidebar Box</span></button>
+                <!-- F12-10 (Paul, 10 Dec 2026): a footnote, the Title page and the Transcriber's notes page cannot be made by typing, so they are Insert items and no longer styles in the paragraph-style menu (an imported one keeps its style). Footnote puts a note mark at the caret and opens the new note for typing; the other two are Transcriber tools. -->
+                <button type="button" id="btnInsertFootnote" class="insert-item" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7H12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13H12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_footnote">Footnote</span></button>
+                <button type="button" id="btnInsertTitlePage" class="insert-item fmt-transcriber" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-open-book"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_title_page">Title page</span></button>
+                <button type="button" id="btnInsertTnPage" class="insert-item fmt-transcriber" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-multiple-pages-empty"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_tn_page">Transcriber's notes page</span></button>
                 <button type="button" id="btnBreak" class="insert-item" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-asterisk"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_divider">Break</span></button>
                 <button type="button" id="btnInsertPrintPage" class="insert-item" role="menuitem"><span class="insert-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10L16 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18L16 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L12 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="insert-lbl" data-i18n="toolbar.insert_page_break">Print Page</span></button>
                 <!-- X7 (Paul, 5 Dec 2026): a proofreader comment on the selected words (or the word at the cursor, or the print word of the braille cell clicked); a Transcriber tool. web/editor/comments.mjs -->
                 <button type="button" id="btnComment" class="insert-item fmt-transcriber" role="menuitem" aria-keyshortcuts="Control+Alt+M Meta+Alt+M" data-i18n-title="app.comments.insert_title" title="Add a proofreader comment on the selected words (Ctrl/Cmd+Alt+M). Comments are never part of the braille."><span class="insert-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-0.125em"><path d="M4 4.6C4 4.26863 4.26863 4 4.6 4H19.4C19.7314 4 20 4.26863 20 4.6V15.4C20 15.7314 19.7314 16 19.4 16H9.5L5.5 19.5V16H4.6C4.26863 16 4 15.7314 4 15.4V4.6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8.5H16M8 11.5H13" stroke="currentColor" stroke-linecap="round"/></svg></span> <span class="insert-lbl" data-i18n="app.comments.insert">Comment</span></button>
-              </div>
-            </div>
-            <!-- R6 (fable-review-11nov.md; Paul, 11 Nov 2026: stage 2): the three layout buttons ("1-1", "5-5", "Lay") are one Layout menu with words. The items keep the old buttons' ids, handlers and toggle states (aria-checked); a transcriber tool, like the buttons were. -->
-            <div class="insert-menu-wrap fmt-transcriber" id="layoutMenuWrap">
-              <button type="button" id="btnLayoutMenu" class="tb-btn layout-btn" data-i18n-title="app.layout_menu.button_title" data-i18n-aria="app.layout_menu.button_aria" title="Braille layout of this paragraph: blocked paragraph, directions, braille formatting" aria-label="Layout" aria-haspopup="menu" aria-expanded="false" data-tb><span class="btn-lbl" data-i18n="app.layout_menu.button">Layout</span> <svg class="icon icon-caret dropdown-caret" aria-hidden="true" focusable="false"><use href="#icon-nav-arrow-down"/></svg></button>
-              <div class="insert-dropdown layout-dropdown" id="layoutDropdown" role="menu" aria-label="Layout" data-i18n-aria="app.layout_menu.button_aria" hidden>
-                <button type="button" id="btnBlockedPara" class="insert-item" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.blocked_title" title="Blocked paragraph (BANA §1.9.3: 1-1 margins)" data-i18n-aria="app.layout_menu.blocked_aria" aria-label="Blocked paragraph, 1-1 margins"><span class="insert-lbl"><span data-i18n="app.layout_menu.blocked">Blocked paragraph</span> <span class="style-code" aria-hidden="true">1-1</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
-                <button type="button" id="btnDirectionsPara" class="insert-item" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.directions_title" title="Directions (BANA §10.3.2: 5-5 margins)" data-i18n-aria="app.layout_menu.directions_aria" aria-label="Directions, 5-5 margins"><span class="insert-lbl"><span data-i18n="app.layout_menu.directions">Directions</span> <span class="style-code" aria-hidden="true">5-5</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
-                <button type="button" id="btnBrailleFmt" class="insert-item" role="menuitem" aria-haspopup="dialog" aria-keyshortcuts="Control+Alt+B Meta+Alt+B" data-i18n-title="app.braille_fmt.button_title" title="Braille layout for this paragraph, list or table (Ctrl/⌘+Alt+B)" data-i18n-aria="app.layout_menu.formatting_aria" aria-label="Braille formatting for this paragraph"><span class="insert-lbl"><span data-i18n="app.layout_menu.formatting">Braille formatting for this paragraph…</span></span><span class="style-code" aria-hidden="true">Ctrl/⌘+Alt+B</span></button>
-                <!-- WL7 / A10: print front matter, numbered p1, p2 ... (BANA 2.7); editor.mjs toggleFrontMatter -->
-                <button type="button" id="btnFrontMatter" class="insert-item" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.front_title" title="The selected paragraphs, headings and lists are print front matter (a dedication, a preface): BANA numbers their braille pages p1, p2 ... after the contents, each item on a new page" data-i18n-aria="app.layout_menu.front" aria-label="Print front matter (p-pages)"><span class="insert-lbl"><span data-i18n="app.layout_menu.front">Print front matter (p-pages)</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
-                <!-- WL4: the transcriber's own transcriber-defined typeforms (UEB 9.5.1), slots 3-5 (1 and 2 are Emboss's: hyperlink, crossed-out text); emphasis-toolbar.mjs -->
-                <div class="menu-divider" role="separator" style="height:1px; margin:4px 6px; background:var(--line);"></div>
-                <button type="button" id="btnTtf3" class="insert-item" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.ttf_title" title="Mark the selected words with this transcriber-defined typeform (UEB 9.5.1); choose again to take it off" aria-label="Third typeform"><span class="insert-lbl"><span class="ttf-lbl">Third typeform</span> <span class="style-code" aria-hidden="true">⠸⠼</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
-                <button type="button" id="btnTtf4" class="insert-item" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.ttf_title" title="Mark the selected words with this transcriber-defined typeform (UEB 9.5.1); choose again to take it off" aria-label="Fourth typeform"><span class="insert-lbl"><span class="ttf-lbl">Fourth typeform</span> <span class="style-code" aria-hidden="true">⠐⠼</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
-                <button type="button" id="btnTtf5" class="insert-item" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.ttf_title" title="Mark the selected words with this transcriber-defined typeform (UEB 9.5.1); choose again to take it off" aria-label="Fifth typeform"><span class="insert-lbl"><span class="ttf-lbl">Fifth typeform</span> <span class="style-code" aria-hidden="true">⠨⠼</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
               </div>
             </div>
             <!-- X7: the Comments panel; shown while the document has comments and Transcriber tools are on. The number is the comments not done. -->
@@ -1968,9 +1956,22 @@
             <span class="sep" aria-hidden="true"></span>
             <button type="button" id="btnBold" class="tb-btn tb-b tb-fmt" data-i18n-title="toolbar.bold" data-i18n-aria="toolbar.bold" title="Bold (Ctrl/⌘ B)" aria-label="Bold" data-tb>B</button>
             <button type="button" id="btnItalic" class="tb-btn tb-i tb-fmt" data-i18n-title="toolbar.italic" data-i18n-aria="toolbar.italic" title="Italic (Ctrl/⌘ I)" aria-label="Italic" data-tb>I</button>
-            <button type="button" id="btnUnderline" class="tb-btn tb-u tb-fmt" data-i18n-title="toolbar.underline" data-i18n-aria="toolbar.underline" title="Underline (Ctrl/⌘ U)" aria-label="Underline" data-tb>U</button>
-            <button type="button" id="btnStrike" class="tb-btn tb-s tb-fmt" data-i18n-title="toolbar.strikethrough" data-i18n-aria="toolbar.strikethrough" title="Strikethrough (Ctrl/⌘+Shift+X)" aria-label="Strikethrough" data-tb>S</button>
-            <button type="button" id="btnScript" class="tb-btn tb-script tb-fmt" data-i18n-title="toolbar.script" data-i18n-aria="toolbar.script" title="Script (Ctrl/⌘+Shift+S)" aria-label="Script" aria-pressed="false" data-tb>𝒮</button>
+            <!-- F12-9 (Paul, 10 Dec 2026): Bold and Italic stay buttons; Underline, Script, Strikethrough, Superscript and Subscript, and (Transcriber tools) the Third, Fourth and Fifth typeform, are one "more formatting" menu (a small arrow after Italic, as in Word and Google Docs). The items keep the old buttons' ids and handlers; keys in insert-layout-menus.mjs, the typeform items in emphasis-toolbar.mjs. -->
+            <div class="insert-menu-wrap" id="typeformMenuWrap">
+              <button type="button" id="btnTypeformMenu" class="tb-btn tb-fmt typeform-btn" data-i18n-title="toolbar.more_formatting_title" data-i18n-aria="toolbar.more_formatting" title="More formatting: underline, script, strikethrough, superscript, subscript" aria-label="More formatting" aria-haspopup="menu" aria-expanded="false" aria-controls="typeformDropdown" data-tb><svg class="icon icon-caret dropdown-caret" aria-hidden="true" focusable="false"><use href="#icon-nav-arrow-down"/></svg></button>
+              <div class="insert-dropdown typeform-dropdown" id="typeformDropdown" role="menu" aria-label="More formatting" data-i18n-aria="toolbar.more_formatting" hidden>
+                <button type="button" id="btnUnderline" class="insert-item" role="menuitemcheckbox" aria-checked="false" aria-keyshortcuts="Control+U Meta+U"><span class="insert-lbl" data-i18n="toolbar.menu_underline">Underline</span><span class="style-code" aria-hidden="true">Ctrl/⌘+U</span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <button type="button" id="btnScript" class="insert-item" role="menuitemcheckbox" aria-checked="false" aria-keyshortcuts="Control+Shift+S Meta+Shift+S"><span class="insert-lbl" data-i18n="toolbar.menu_script">Script</span><span class="style-code" aria-hidden="true">Ctrl/⌘+Shift+S</span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <button type="button" id="btnStrike" class="insert-item" role="menuitemcheckbox" aria-checked="false" aria-keyshortcuts="Control+Shift+X Meta+Shift+X"><span class="insert-lbl" data-i18n="toolbar.menu_strikethrough">Strikethrough</span><span class="style-code" aria-hidden="true">Ctrl/⌘+Shift+X</span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <button type="button" id="btnSuperscript" class="insert-item" role="menuitemcheckbox" aria-checked="false" aria-keyshortcuts="Control+Period Meta+Period"><span class="insert-lbl" data-i18n="toolbar.menu_superscript">Superscript</span><span class="style-code" aria-hidden="true">Ctrl/⌘+.</span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <button type="button" id="btnSubscript" class="insert-item" role="menuitemcheckbox" aria-checked="false" aria-keyshortcuts="Control+Comma Meta+Comma"><span class="insert-lbl" data-i18n="toolbar.menu_subscript">Subscript</span><span class="style-code" aria-hidden="true">Ctrl/⌘+,</span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <!-- WL4 (moved here by F12-9): the transcriber's own transcriber-defined typeforms (UEB 9.5.1), slots 3-5 (1 and 2 are Emboss's: hyperlink, crossed-out text); emphasis-toolbar.mjs -->
+                <div class="menu-divider fmt-transcriber" id="typeformTtfDivider" role="separator" style="height:1px; margin:4px 6px; background:var(--line);"></div>
+                <button type="button" id="btnTtf3" class="insert-item fmt-transcriber" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.ttf_title" title="Mark the selected words with this transcriber-defined typeform (UEB 9.5.1); choose again to take it off" aria-label="Third typeform"><span class="insert-lbl"><span class="ttf-lbl">Third typeform</span> <span class="style-code" aria-hidden="true">⠸⠼</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <button type="button" id="btnTtf4" class="insert-item fmt-transcriber" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.ttf_title" title="Mark the selected words with this transcriber-defined typeform (UEB 9.5.1); choose again to take it off" aria-label="Fourth typeform"><span class="insert-lbl"><span class="ttf-lbl">Fourth typeform</span> <span class="style-code" aria-hidden="true">⠐⠼</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+                <button type="button" id="btnTtf5" class="insert-item fmt-transcriber" role="menuitemcheckbox" aria-checked="false" data-i18n-title="app.layout_menu.ttf_title" title="Mark the selected words with this transcriber-defined typeform (UEB 9.5.1); choose again to take it off" aria-label="Fifth typeform"><span class="insert-lbl"><span class="ttf-lbl">Fifth typeform</span> <span class="style-code" aria-hidden="true">⠨⠼</span></span><span class="style-tick" aria-hidden="true"><svg class="icon icon-inline" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></button>
+              </div>
+            </div>
             <button type="button" id="btnGrade1" class="tb-btn tb-g1 tb-fmt" data-i18n-title="toolbar.grade1" data-i18n-aria="toolbar.grade1" title="Grade 1 (Ctrl/⌘+Shift+1)" aria-label="Grade 1 (Ctrl/⌘+Shift+1)" aria-pressed="false" data-tb>G1</button>
             <span class="sep" aria-hidden="true"></span>
             <button type="button" id="btnOutdent" class="tb-btn tb-fmt" data-i18n-title="toolbar.outdent" data-i18n-aria="toolbar.outdent" title="Outdent (Shift+Tab or Ctrl/⌘[) — Promote list item to higher level" aria-label="Outdent list item (Ctrl/⌘[)" data-tb><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="18" x2="3" y2="18"/></svg></button>
@@ -1982,8 +1983,8 @@
         <!-- Feedback 30 Sep item 10 (Paul, 1 Oct): the document's title, shown and changed here — it is the braille title at the top of
              the first page and the running heads, and it has no place in the text itself. -->
         <div class="doc-title-row" id="docTitleRow">
-          <label for="docTitleInput" data-i18n="app.editor.doc_title_label">Title (shown at the top of the braille)</label>
-          <input id="docTitleInput" type="text" autocomplete="off" spellcheck="true" />
+          <label for="docTitleInput" data-i18n="app.editor.doc_title_short" data-i18n-title="app.editor.doc_title_label" title="Title (shown at the top of the braille)">Title</label>
+          <input id="docTitleInput" type="text" data-i18n-title="app.editor.doc_title_label" title="Title (shown at the top of the braille)" autocomplete="off" spellcheck="true" />
         </div>
         <div id="printTocContainer"></div>
         <div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true"
@@ -2123,17 +2124,18 @@
         <p>With <strong>Transcriber tools</strong> on (<strong>Settings › User Interface › Show transcriber tools</strong>) the list also offers:</p>
         <ul>
           <li><strong>Plain List</strong> (no bullets or numbers) and <strong>Exercise Question</strong>: numbered questions. Indent an item to make a sub-question.</li>
-          <li><strong>Displayed Text</strong> (it was called Blockquote; typing /quote still finds it): a quotation or other text set apart from the text, which braille calls displayed material: in BANA it starts in cell 3 with a blank line before and after (BANA Formats 9.2). With Transcriber tools, <strong>Layout › Braille formatting</strong> marks a list as displayed material, or a heading as inside it; several displayed sentences are an unmarked list marked displayed (9.2.2e).</li>
+          <li><strong>Displayed Text</strong> (it was called Blockquote; typing /quote still finds it): a quotation or other text set apart from the text, which braille calls displayed material: in BANA it starts in cell 3 with a blank line before and after (BANA Formats 9.2). With Transcriber tools, <strong>Braille formatting</strong> (the gear beside the style list) marks a list as displayed material, or a heading as inside it; several displayed sentences are an unmarked list marked displayed (9.2.2e).</li>
           <li><strong>Computer Code</strong>: program code and other displayed computer text. Its spaces and lines are kept, and it is brailled as a grade 1 passage. <kbd>Enter</kbd> starts a new line of the same code; <kbd>Enter</kbd> on an empty last line takes you back to ordinary text.</li>
           <li><strong>Poetry / Verse</strong>: poems and songs, one print line per line.</li>
           <li><strong>Play Dialogue</strong> and <strong>Stage Direction</strong>: for scripts.</li>
-          <li><strong>Caption</strong> (for a picture), <strong>Attribution</strong> (the author or source line under a quotation or poem) and <strong>Footnote</strong>. In a footnote, <kbd>Enter</kbd> starts another paragraph of the same note; <kbd>Enter</kbd> on that empty paragraph takes you back to ordinary text.</li>
+          <li><strong>Caption</strong> (for a picture), <strong>Attribution</strong> (the author or source line under a quotation or poem) and <strong>Footnote</strong> (an imported or typed footnote keeps its style; to make a new one use <strong>Insert › Footnote</strong>). In a footnote, <kbd>Enter</kbd> starts another paragraph of the same note; <kbd>Enter</kbd> on that empty paragraph takes you back to ordinary text.</li>
           <li><strong>Transcriber Note</strong>: a note from the person making the braille. In braille it is marked with transcriber's note signs.</li>
-          <li><strong>TOC Entry</strong> (a contents line, with its page number at the right margin) and <strong>Index Entry</strong>.</li>
-          <li><strong>Sidebar Box</strong> and the listed table style: see Insert, below.</li>
+          <li><strong>Index Entry</strong>. A contents line (<strong>TOC Entry</strong>) is not in the style list: Emboss makes the contents from the headings (Settings › Braille › Contents); a TOC Entry that comes in with an imported file keeps its style.</li>
+          <li><strong>Box</strong>: puts the selected blocks in a box (see Insert, below). Tables are made with <strong>Insert › Table</strong>.</li>
         </ul>
         <p>A style that is already in a document always shows in the list while the cursor is in it, so you can change it.</p>
-        <p>Bold, italic and underline (the <strong>B</strong>, <strong>I</strong> and <strong>U</strong> buttons) are shown with the braille signs for them. Headings are an exception: braille headings do not show print emphasis.</p>
+        <p>Bold and italic (the <strong>B</strong> and <strong>I</strong> buttons) and underline (in the <strong>More formatting</strong> menu, the small arrow after <strong>I</strong>) are shown with the braille signs for them. Headings are an exception: braille headings do not show print emphasis.</p>
+        <p><strong>Superscript</strong> and <strong>Subscript</strong> (the <strong>More formatting</strong> menu, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>,</kbd>): select the characters, or put the cursor in a word, and choose one; choose it again to take it off. The braille has the UEB level indicators — a superscript sign or a subscript sign (with a grade 1 indicator before it where one is needed), and grouping signs round more than one symbol (Rules of UEB §3.24). The print pane shows the characters raised or lowered, and a save keeps them. A superscript or subscript inside an equation is part of the equation: use the equation's own keyboard.</p>
         <p>When a document has headings, a <strong>Table of Contents</strong> panel above the text lists them. Click a heading there to go to it: the page moves to it and the cursor goes to the start of the heading.</p>
 
         <h3>Insert maths, tables and more</h3>
@@ -2142,8 +2144,10 @@
           <li><strong>Equation</strong> (<kbd>Ctrl</kbd>+<kbd>E</kbd>): type the maths in the equation box. It is brailled in UEB maths or Nemeth, as chosen in Settings. To leave the equation, press <kbd>Esc</kbd>, or the arrow keys at its start or end. The keypad button at the end of an equation opens the on-screen maths keyboard; press it again to close it. When a document opens with more than 30 equations, they are shown as still pictures so that a big book stays quick: click one, or reach it with the arrow keys, and it becomes a live field. A smaller document has live fields throughout.</li>
           <li><strong>Equation from a list</strong>: ready-made formulas to choose from.</li>
           <li><strong>Table</strong>: a table with three rows and three columns; the first row holds the column headings. The buttons above the table add or remove rows and columns, or delete the table. <strong>Make a list</strong> turns a table that is really a list (a one-column "table" in a NIMAS file, say) into an unmarked list, one item per row: a title, caption or heading row becomes a paragraph above the list, the cells of a row are joined by semicolons, and empty rows are left out; choose another list style afterwards if you want numbers or bullets, and Undo brings the table back; with Transcriber tools on they also change how it is laid out in braille. If a table is too wide for the braille page, Emboss lays it out another way and says so on the table.</li>
-          <li class="fmt-graphics"><strong>Graphic</strong> (Insert menu, Graphic; it appears when Tactile graphics is switched on in Settings &gt; User Interface, or with Ctrl/Cmd+Shift+\) opens three choices. <strong>From the library</strong> opens the tactile graphics library: about 900 ready-made graphics for teaching, listed by school topic (Maths, Science, Living things, Earth and space, Geography and more), with a search box. Choose one to see it, its size and its teaching key, then Insert. None of them has yet been checked by touch, so try a graphic with the reader before relying on it; a graphic has no words or braille in it, so give its title and key yourself. To put in a picture of your own, open its .svg file (Open). In a document made for a Monarch or a Dot Pad a graphic is shown as that display raises it, and some are a sequence of frames to be read in order: the graphic's card then has <strong>Previous frame</strong> and <strong>Next frame</strong>, a list of the frames, and each frame's title and teaching key. A few graphics are too detailed for one page: Emboss never shrinks them, and prints them at their original size on a sheet of their own. <strong>Draw</strong> lets you make a picture for touch yourself. <strong>Graph of an equation</strong> (also the <kbd>/plot</kbd> command, or the Plot button on an equation that can be graphed) opens a box where you give the functions, the x and y ranges and whether to show the grid, with a preview of the graph. Each graphic has a card with a <strong>Size</strong> list and, for a drawing or a graph, two boxes, <strong>Textures</strong> and <strong>Braille labels</strong>: untick one and the textures, or the braille labels, are left out of the preview, the graphic pages and the eBraille (your drawing is not changed, so ticking the box again brings them back). A graphic from the library is kept exactly as it was made, so its card has no such boxes and it cannot be opened in the drawing tool.</li>
-          <li><strong>Box</strong>: text in a box, with box lines above and below it in braille. To put text you already have in a box, select it — from anywhere in the first paragraph to anywhere in the last — and choose Box: those paragraphs, headings, lists and tables go into the box, and a heading at the top becomes its title. With only a few words selected, their whole paragraph goes in. With nothing selected, Box adds a new box, with a title and a paragraph to type over, after the paragraph the cursor is in. The Title Page, the Transcriber's Notes page and the Special Symbols page cannot go in a box. To take the box away and keep its text — its title heading included — as ordinary paragraphs in place, put the cursor in the box and choose <strong>Remove box</strong>: the <kbd>/unbox</kbd> command in the <kbd>/</kbd> menu, the <strong>Unbox</strong> toolbar button (shown only while the cursor is in a box), or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd>. This is different from the box's own <strong>Draw the box lines</strong> field in the Braille formatting dialog (Transcriber tools): that keeps the box but switches its border lines on or off in braille, while Remove box gets rid of the box itself, so the braille then has no box lines at all.</li>
+          <li class="fmt-graphics"><strong>Graphic</strong> (Insert menu, Graphic; it appears when Transcriber tools is on and Tactile graphics is switched on in Settings &gt; User Interface, or with Ctrl/Cmd+Shift+\, which works only with Transcriber tools on) opens three choices. <strong>From the library</strong> opens the tactile graphics library: about 900 ready-made graphics for teaching, listed by school topic (Maths, Science, Living things, Earth and space, Geography and more), with a search box. Choose one to see it, its size and its teaching key, then Insert. None of them has yet been checked by touch, so try a graphic with the reader before relying on it; a graphic has no words or braille in it, so give its title and key yourself. To put in a picture of your own, open its .svg file (Open). In a document made for a Monarch or a Dot Pad a graphic is shown as that display raises it, and some are a sequence of frames to be read in order: the graphic's card then has <strong>Previous frame</strong> and <strong>Next frame</strong>, a list of the frames, and each frame's title and teaching key. A few graphics are too detailed for one page: Emboss never shrinks them, and prints them at their original size on a sheet of their own. <strong>Draw</strong> lets you make a picture for touch yourself. <strong>Graph of an equation</strong> (also the <kbd>/plot</kbd> command, or the Plot button on an equation that can be graphed) opens a box where you give the functions, the x and y ranges and whether to show the grid, with a preview of the graph. Each graphic has a card with a <strong>Size</strong> list and, for a drawing or a graph, two boxes, <strong>Textures</strong> and <strong>Braille labels</strong>: untick one and the textures, or the braille labels, are left out of the preview, the graphic pages and the eBraille (your drawing is not changed, so ticking the box again brings them back). A graphic from the library is kept exactly as it was made, so its card has no such boxes and it cannot be opened in the drawing tool.</li>
+          <li><strong>Box</strong> (in the paragraph style list, not the Insert menu): text in a box, with box lines above and below it in braille. To put text you already have in a box, select it — from anywhere in the first paragraph to anywhere in the last — and choose Box: those paragraphs, headings, lists and tables go into the box, and a heading at the top becomes its title. With only a few words selected, their whole paragraph goes in. With nothing selected, Box adds a new box, with a title and a paragraph to type over, after the paragraph the cursor is in. The Title Page, the Transcriber's Notes page and the Special Symbols page cannot go in a box. To take the box away and keep its text — its title heading included — as ordinary paragraphs in place, put the cursor in the box and choose <strong>Remove box</strong>: the <kbd>/unbox</kbd> command in the <kbd>/</kbd> menu, the <strong>Unbox</strong> toolbar button (shown only while the cursor is in a box), or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd>. This is different from the box's own <strong>Draw the box lines</strong> field in the Braille formatting dialog (Transcriber tools): that keeps the box but switches its border lines on or off in braille, while Remove box gets rid of the box itself, so the braille then has no box lines at all.</li>
+          <li><strong>Footnote</strong>: puts a note mark (the next number) at the cursor and opens the new note, after the paragraph, for you to type. Its text is brailled after the paragraph's print page, as imported footnotes are.</li>
+          <li class="fmt-transcriber"><strong>Title page</strong> and <strong>Transcriber's notes page</strong> (Transcriber tools): add those pages (see Transcriber tools, below). They are not in the style list, because they cannot be made by typing.</li>
           <li><strong>Section break</strong>: a break between sections (three asterisks in print).</li>
           <li><strong>Print page break</strong>: marks where a new page of the print book starts, so a braille reader can follow page references. Emboss gives it the next page number; you can change the number in the marker.</li>
         </ul>
@@ -2193,21 +2197,19 @@
         <h3>Settings that matter</h3>
         <p>Open <strong>Settings</strong> with the gear button at the top right.</p>
         <ul>
-          <li class="help-tt-off"><strong>Braille</strong>: a few questions decide how your braille is made, and Emboss remembers your answers. <strong>Braille language</strong> starts with <strong>English (UK and international)</strong> and <strong>English (USA and Canada)</strong>: both are Unified English Braille, and the choice sets the braille rules, which decide the page, the lists, the tables and the maths braille (the first time it runs, Emboss picks the one that matches your browser's country; choosing the other gives that country's usual page size). Every other language follows by its own name and uses the UK and international rules. Spanish and French come with Emboss; any other language is fetched from the internet the first time you choose it, and after that it works offline. <strong>Use contractions</strong> is ticked for contracted braille and unticked for uncontracted. A language with only one braille code has no tick box; the line under the language says so, and for some languages whether that code is contracted. <strong>Braille device</strong> is what the braille is for: an embosser that makes text only, an embosser that also embosses graphics (APH, ViewPlus, Index, Romeo), any embosser with the graphics on swell paper, or an APH Monarch or a DotPad. The Monarch and DotPad set their own page (32 × 10 or 20 × 10, said under the list instead of Paper), and their display shows beside the braille, next to the <strong>Braille</strong> tab. With <strong>Tactile graphics</strong> on, a device that cannot make graphics says so: a graphic then becomes a note in the braille. <strong>Paper</strong> is a list of common sizes (US braille paper 11 × 11½ in at 38 or 40 cells by 25 lines; UK 12-inch paper or A4) or <strong>Custom size</strong>, which shows boxes for the cells per line and the lines per page: match it to your embosser's paper.</li>
-          <li class="help-tt-off"><strong>User Interface</strong>: choices about this computer and how you like to work, not about any document: the language of the buttons and menus (this does not change the braille), showing braille as BRF letters instead of dots, <strong>Show the Title field above the text</strong>, the reading voice and speed, <strong>Show the explanation bar</strong>, <strong>Tactile graphics</strong> and <strong>Show transcriber tools</strong>. Quick Mode and the editor share these settings.</li>
-          <li class="fmt-transcriber"><strong>This document</strong> (the first of three places while <strong>Show transcriber tools</strong> is on; the editor opens Settings here, and Quick Mode opens it on <strong>Template</strong>): choices that belong to the open document. They are saved in the document and come back when you open it again. <strong>Book details…</strong> (the Title Page facts) and <strong>Tactile Volume Covers</strong> are here, then the <strong>Braille formatting options</strong> under headings: Pages and volumes, Lists, Contents, Glossaries and indexes, Emphasis and marks, Foreign language and End markers. Only the options for the document's braille rules are listed (BANA or UKAAF: the other standard's options are hidden, not lost). Type a word in <strong>Find an option</strong> to narrow the list by the words in an option's name or its explanation; a line under the box says how many options are left, or that none match.</li>
-          <li class="fmt-transcriber"><strong>Template</strong>: the settings that shape the braille, kept together under a name. Choose <strong>UKAAF (UK and international)</strong> or <strong>BANA (USA and Canada)</strong> (both are built in) and you are ready. If you change a setting, the name shows as modified: <strong>Undo changes</strong> puts it back, and <strong>Save as</strong> keeps your version under a name of your own, which you can then <strong>Save</strong>, <strong>Rename</strong>, <strong>Delete</strong>, <strong>Export</strong> to a file for a colleague, or <strong>Import</strong>. A saved document remembers its template and opens with it. The braille rules are set by the template. Below the picker are <strong>Braille device</strong> (as above: an embosser, swell paper, an APH Monarch or a DotPad; an embosser that embosses graphics decides which tactile graphics a job can have, and no embosser changes the page size) and <strong>Paper</strong> with <strong>Cells / Line</strong> and <strong>Lines / Page</strong> always shown (for a Monarch or DotPad they show the device's page and cannot be changed). Under <strong>Template settings</strong> (closed until you open it): the braille code and grade (for example English UEB, contracted or uncontracted; choose "more languages" at the end of the list to see them all), the maths code, the paragraph format (indented, the usual, or block paragraphs with blank lines between them), quotation marks, list format, table layout, <strong>Interpoint or single-sided</strong> paper and the volume size. Changing the braille rules sets that standard's usual size (BANA 38 × 25, UKAAF 38 × 27). The document's own options are not in the template pane: they are in <strong>This document</strong>.</li>
-          <li class="fmt-transcriber"><strong>User Interface</strong>: the same choices as above, not about any document: the language of the buttons and menus, BRF letters instead of dots, the Title field, the reading voice and speed, <strong>Show the explanation bar</strong>, <strong>Your name for comments</strong>, <strong>Tactile graphics</strong> and <strong>Show transcriber tools</strong>.</li>
+          <li><strong>Braille</strong> (the first tab, the same with Transcriber tools on or off): a few questions decide how your braille is made, and Emboss remembers your answers. <strong>Braille language</strong> starts with <strong>English (UK and international)</strong> and <strong>English (USA and Canada)</strong>: both are Unified English Braille, and the choice sets the braille rules, which decide the page, the lists, the tables and the maths braille (the first time it runs, Emboss picks the one that matches your browser's country; choosing the other gives that country's usual page size). Every other language follows by its own name and uses the UK and international rules. Spanish and French come with Emboss; any other language is fetched from the internet the first time you choose it, and after that it works offline. <strong>Use contractions</strong> is ticked for contracted braille and unticked for uncontracted. A language with only one braille code has no tick box; the line under the language says so, and for some languages whether that code is contracted. With a UEB contracted code, <strong>Contractions: All</strong> has a <strong>Choose…</strong> button (relaxed braille, below). <strong>Braille code for equations</strong> follows the braille rules (Nemeth for BANA, UEB for UKAAF) unless you choose UEB or Nemeth. <strong>Braille device</strong> is what the braille is for: an embosser that makes text only, an embosser that also embosses graphics (APH, ViewPlus, Index, Romeo), any embosser with the graphics on swell paper, or an APH Monarch or a DotPad. It decides which graphics can be made and never changes the text. The Monarch and DotPad set their own page (32 × 10 or 20 × 10, said under the list instead of Paper), and their display shows beside the braille, next to the <strong>Braille</strong> tab. With <strong>Tactile graphics</strong> on, a device that cannot make graphics says so: a graphic then becomes a note in the braille. <strong>Paper</strong> is a list of common sizes (US braille paper 11 × 11½ in at 38 or 40 cells by 25 lines; UK 12-inch paper or A4) or <strong>Custom size</strong>, which shows boxes for the cells per line and the lines per page: match it to your embosser's paper (with Transcriber tools on they are always shown). <strong>Interpoint or single-sided</strong> stands beside Paper (not for a Monarch or DotPad). <strong>Acronyms brailled uncontracted</strong>: one per line, written as in the text (capitals count), for example NASA or WHO; each is brailled without contractions wherever it stands as a word, in every document on this computer, with UEB contracted braille only. It is kept on this computer, and is not part of a template or a document. Hold the pointer over any setting in Settings to see what it does.</li>
+          <li><strong>User Interface</strong>: choices about this computer and how you like to work, not about any document: the language used for buttons, menus, dialogs and screen reader announcements (it does not change the braille); <strong>Show braille as BRF letters instead of dots</strong> (useful for checking a BRF file); <strong>Show the Title field above the text</strong> (the document's title, which Emboss puts at the top of the braille); the reading voice and speed; <strong>Show the explanation bar</strong> (the strip under the text and braille that explains the braille for the word you are on); and <strong>Show transcriber tools</strong> (adds the tools for formal braille books: title and notes pages, special symbols, volumes and advanced formatting). With transcriber tools on, <strong>Tactile graphics</strong> appears directly under that switch (pictures for touch: the tactile graphics library, drawing and graphs of equations; <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>\</kbd> turns it on and off, also only with the tools on), and so does <strong>Your name for comments</strong> (comments you add are signed with it; left empty they are signed "Proofreader"; kept on this computer). With the tools off, graphics are hidden whatever the Tactile graphics choice was, and a graphic already in a document is kept as it is. Quick Mode and the editor share these settings.</li>
+          <li class="fmt-transcriber"><strong>Advanced</strong> (the third tab, only while <strong>Show transcriber tools</strong> is on): everything that shapes a formal braille book, in groups. <strong>Find an option</strong> at the top narrows the whole tab by the words in an option's name or its explanation; a line under the box says how many options are left, or that none match. <strong>Template</strong>: the settings that shape the braille, kept together under a name. Choose <strong>UKAAF (UK and international)</strong> or <strong>BANA (USA and Canada)</strong> (both are built in) and you are ready; choosing <strong>English (UK…)</strong> or <strong>English (USA…)</strong> on the Braille tab chooses the same built-in template. A built-in template cannot be changed. If you change a setting, the name shows as modified: <strong>Undo changes</strong> puts it back, and <strong>Save as</strong> keeps your version under a name of your own, which you can then <strong>Save</strong>, <strong>Rename</strong>, <strong>Delete</strong>, <strong>Export</strong> to a file for a colleague, or <strong>Import</strong>. A saved document remembers its template and opens with it. <strong>Book</strong>: <strong>Book details…</strong> (the Title Page facts) and <strong>Tactile Volume Covers</strong> (embossed title covers when splitting books). <strong>Pages and volumes</strong>: the volume split interval (0 = single volume; Quick Mode has it too) and the options for page numbers, verse, even-page numbers, end-of-volume statements and running head key words. <strong>Headings and contents</strong>: the contents page heading and its buffer, and guide words in glossaries and indexes. <strong>Text and punctuation</strong>: paragraph style (indented, the usual, or block paragraphs with blank lines between them), quotation marks, spaced ellipses, elision apostrophes, typeform indicators and the three transcriber-defined typeforms, the poem line indicator and foreign-language teaching text. <strong>Lists and tables</strong>: list format, table layout, list page rules, different bullets at each list level and whether bullets show. <strong>Symbols and end markers</strong>: listing every braille symbol used, and the UKAAF end markers. A setting with a small <strong>This document</strong> tag is saved in the document and comes back when you open it again; the others belong to the template. Only the options for the document's braille rules are listed (BANA or UKAAF: the other standard's options are hidden, not lost). Quick Mode has no document, so there Advanced shows only the template, the covers, the volume split, paragraph style, quotation marks, list format and table layout.</li>
         </ul>
 
         <section id="helpRelaxed" class="help-relaxed" hidden>
           <h3>Contractions (relaxed braille)</h3>
           <p>Relaxed braille makes braille for someone who is still learning the contractions. Emboss uses only the contractions ticked in the template and spells every other contraction out in letters. Letters, capitals, numbers, punctuation and maths are not changed. It works with English UEB contracted braille, for both UKAAF and BANA. The ticks are part of the template, so a teacher makes one template for each learner.</p>
           <ol>
-            <li>Open <strong>Settings</strong>. In <strong>Template settings</strong>, under <strong>Braille code</strong>, the line <strong>Contractions: All</strong> has a <strong>Choose…</strong> button. (It is there only when a UEB contracted code is chosen.)</li>
+            <li>Open <strong>Settings</strong>. On the <strong>Braille</strong> tab, under <strong>Use contractions</strong>, the line <strong>Contractions: All</strong> has a <strong>Choose…</strong> button. (It is there only when a UEB contracted code is chosen.)</li>
             <li>Press <strong>Choose…</strong>. Each group of contractions is one row. Tick the box beside a group to tick the whole group, or press <strong>Show</strong> to open the group and tick single contractions. The <strong>Sample</strong> shows a sentence in braille with your ticks as you go, and <strong>Left out in this document</strong> lists the contractions these ticks spell out in the open document, commonest first.</li>
             <li>Press <strong>Done</strong>. The braille is made again, the template shows as modified, and its name is shown above the braille. <strong>Cancel</strong> throws the ticks away.</li>
-            <li>To keep them for this learner, use the template's <strong>Save as…</strong> (a name such as “Sam – Year 2”). Choose that template again whenever you braille for Sam.</li>
+            <li>To keep them for this learner, use the template's <strong>Save as…</strong> (in <strong>Settings › Advanced › Template</strong>; a name such as “Sam – Year 2”). Choose that template again whenever you braille for Sam.</li>
           </ol>
           <ul>
             <li>The built-in templates <strong>BANA</strong> and <strong>UKAAF</strong> use all the contractions. <strong>Undo changes</strong> puts the ticks back to the template's.</li>
@@ -2220,6 +2222,77 @@
           <h3 id="helpGraphicPagesTitle" data-i18n="app.graphic_pages.help_title">Graphic pages</h3>
           <p data-i18n="app.graphic_pages.help_text">With the graphics on, a document made for swell paper or for an embossed-graphics embosser (ViewPlus, APH or Index) has an Export item, Print graphic pages for ..., that makes one page per graphic at true size, to match the numbered blank braille page left for it. The pages for ViewPlus, APH and Index embossers have not yet been tested on a real embosser: please check a first page before embossing a whole book.</p>
         </section>
+
+        <h3 id="helpFieldNotes">What the boxes, menus and fields ask for</h3>
+        <p>These explanations used to be printed under the controls. They are now here and, where it helps, in the control's tooltip.</p>
+        <h4>Export menu</h4>
+        <ul>
+          <li><strong>Braille (BRF)</strong>: braille for an embosser or braille display. Pictures become notes.</li>
+          <li><strong>eBraille</strong>: braille with pictures, for an eBraille reader.</li>
+          <li><strong>Print braille…</strong>: the braille as dots on paper, for a sighted reader, with the print above each line if you want it. Not for embossing. The dialog prints one braille page to a sheet, for a sighted teacher, parent or proofreader; to emboss, use Export › Braille (BRF).</li>
+          <li><strong>Print graphic pages…</strong> (with Transcriber tools and the graphics on): for swell paper, one page per graphic, at true size, black on white; print at 100%. For a ViewPlus or APH embosser, one page per graphic at true size with the greys kept, printed at 100% through the embosser's driver; for an Index embosser, black on white, for Index's own graphics software.</li>
+        </ul>
+        <h4>The Title field</h4>
+        <p>In BANA the title is brailled at the top of the first braille page. In UKAAF it is the running head at the top of each braille page, from page 2; so a title typed into a document of one UKAAF page does not show in the braille until there is a second page. With no title of its own, the first heading is used.</p>
+        <h4>Slash commands</h4>
+        <p>Type <kbd>/</kbd> in the text to list the commands. With Transcriber tools on, a style's margin code is shown quietly beside its name, as in the style menu. What each command does:</p>
+        <ul>
+          <li><strong>Braille formatting…</strong>: optional braille formatting fields for this block (Ctrl/⌘+Alt+B)</li>
+          <li><strong>Insert "/"</strong>: type a literal slash character</li>
+          <li><strong>Bold, Italic and Underline Text</strong>: apply that formatting</li>
+          <li><strong>Heading 1, 2 and 3</strong>: major centered heading (1-1); section heading (Cell 5); subsection heading (Cell 7)</li>
+          <li><strong>Paragraph (Body)</strong>: standard body paragraph (3-1)</li>
+          <li><strong>Bulleted List and Numbered List</strong>: create list items (1-3)</li>
+          <li><strong>Plain List</strong>: unmarked list (1-3; nested 1-5, 3-5)</li>
+          <li><strong>Index Entry</strong>: BANA index entry (1-3 main, 3-5 subentry)</li>
+          <li><strong>TOC Entry</strong>: Table of Contents entry with dot leaders (1-3)</li>
+          <li><strong>Play Dialogue and Stage Direction</strong>: prose drama speaker line (1-3); stage direction indented (7-7)</li>
+          <li><strong>Poetry / Verse</strong>: poetic stanza verse line (1-3)</li>
+          <li><strong>Exercise Question</strong>: numbered exercise question (1-5 / 3-5)</li>
+          <li><strong>Caption</strong>: figure or image caption (7-5)</li>
+          <li><strong>Attribution</strong>: source or author line, saved as a byline (cell 5)</li>
+          <li><strong>Footnote</strong>: footnote note text (1-3)</li>
+          <li><strong>Transcriber's Note</strong>: transcriber's note with BANA indicators (7-5)</li>
+          <li><strong>Displayed Text</strong>: an indented quotation block</li>
+          <li><strong>Computer Code</strong>: displayed computer code: lines and spaces kept, a grade 1 passage (BANA 19)</li>
+          <li><strong>Sidebar Box and Remove box</strong>: put the selected paragraphs in a box, or add a new box (BANA box lines); remove a box and keep its contents as ordinary blocks, so the braille has no box lines (Ctrl/⌘+Alt+U)</li>
+          <li><strong>Spatial Braille Table and Listed Table</strong>: insert a 3×3 columnar data table; insert a BANA listed linear table</li>
+          <li><strong>Matrix, Insert Equation and Equation from a list…</strong>: insert a 2×2 or 3×3 visual matrix; a visual equation (UEB/Nemeth); browse 340+ equations and matrices</li>
+          <li><strong>Graph of an equation… and Tactile Graphic Diagram…</strong>: draw a tactile coordinate graph of one or more functions, with the range and a preview; browse curated tactile diagrams or upload SVG</li>
+          <li><strong>Document Break</strong>: divider line ( ∗ ∗ ∗ )</li>
+          <li><strong>Print Page Number</strong>: insert a source print page break indicator</li>
+          <li><strong>Indent / Nest Sub-item and Outdent / Promote Item</strong>: nest a list item or exercise deeper (Tab); promote it higher (Shift+Tab)</li>
+          <li><strong>Continue Item</strong>: turn this blank line into a further paragraph of the item above, or back (Ctrl/⌘+Shift+Enter)</li>
+        </ul>
+        <h4>Find and replace</h4>
+        <p><strong>Change them all</strong> changes every paragraph of the "Only in" style, for paragraphs, headings and other one-paragraph styles. Lists, tables and boxes are changed one at a time from the style menu.</p>
+        <h4>Comments</h4>
+        <p>In the comment box, <kbd>Enter</kbd> saves the comment, <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line and <kbd>Escape</kbd> cancels.</p>
+        <h4>Go to page</h4>
+        <p>Type a braille page number (12), a print page (p 45 or p xii), or a volume (v 2).</p>
+        <h4>Pictures and graphics</h4>
+        <p>The picture type word starts the transcriber's note for the picture, for example Cover or Portrait. A graphic's label is a short word or phrase for what the line points to, for example Vertex, Nucleus or Resistor. A Special Symbols page is listed automatically from the document; edit an entry to fix the list.</p>
+        <h4>Graph of an equation</h4>
+        <p>The graph is drawn as a tactile graphic: axes with arrowheads, numbers on the ticks, and a key when there is more than one line. Type the functions of x one on each line, or separated by commas, for example <code>x^2 - 4</code> and <code>2x + 1</code>, or <code>\sin(x)</code>, or <code>\frac{1}{2}x + 3</code>. Leave a range blank for automatic.</p>
+        <h4>Book details</h4>
+        <p>These are facts about the book and the transcription, for the Title Page. They are saved in the document and come back when you open it again. A field left empty is not brailled.</p>
+        <ul>
+          <li><strong>Title</strong>: the book's own title (also used for the running head and elsewhere in the document).</li>
+          <li><strong>Grade level</strong>: only if clearly shown in print. A graphic grade level is given as an Arabic number.</li>
+          <li><strong>Author(s)</strong>: one name per line, as printed. Leave empty if the book has no named author.</li>
+          <li><strong>Editor(s)</strong>: one name per line. Used on the title page only when there is no author (BANA 2.3.5f).</li>
+          <li><strong>Publisher's city</strong>: the first city given in print, plus the state or province only if print gives one (BANA 2.3.6b).</li>
+          <li><strong>Publisher's URL</strong>: only if it is printed on the title page, copyright page or cover (BANA 2.3.6c).</li>
+          <li><strong>Copyright notice</strong>: as printed, for example "Copyright © 2010 by Pearson". The copyright symbol, date and holder only, with no rights-reservation statement (BANA 2.3.6d).</li>
+          <li><strong>Country</strong>: for the reproduction notice.</li>
+          <li><strong>ISBN(s)</strong>: one per line. Leave empty to omit the "Transcription of ISBN" line (BANA 2.3.6f).</li>
+        </ul>
+        <h4>Suggested notes</h4>
+        <p>Emboss found these things in the document. Nothing is added to the page until you press Add. You can change the wording first.</p>
+        <h4>Choose contractions</h4>
+        <p>Tick the contractions this reader has learned. Every contraction that is not ticked is spelled out in letters. Letters, capitals, numbers and punctuation do not change. The ticks belong to the template you are using. The sample shows your ticks on a sentence: the braille below changes as you tick, and the document changes when you press Done.</p>
+        <h4>Report a problem</h4>
+        <p>Including your document and its braille is recommended: it lets us see the problem.</p>
 
         <h3>Working offline</h3>
         <p>Emboss works without the internet once it has been opened with a connection. On that first visit it quietly downloads everything it needs (the braille tables, the maths engine and the fonts), and the bar at the bottom says <strong>Emboss is ready to work offline</strong> once. Help shows whether it is ready, next to the version. A new version arrives the next time Emboss is opened online.</p>
@@ -2236,6 +2309,7 @@
             <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd></td><td>Grade 1: braille the word or the selected words without contractions (Transcriber tools)</td></tr>
             <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Redo</td></tr>
             <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Ctrl</kbd>+<kbd>I</kbd>, <kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Bold, italic, underline</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>.</kbd> and <kbd>Ctrl</kbd>+<kbd>,</kbd></td><td>Superscript and subscript (on a Mac use <kbd>⌘</kbd>; Safari keeps <kbd>⌘</kbd>+<kbd>,</kbd> for its own Settings, so use the menu there)</td></tr>
             <tr><td><kbd>/</kbd></td><td>Menu of styles and things to insert</td></tr>
             <tr><td><kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> (in a list), or <kbd>Ctrl</kbd>+<kbd>]</kbd> and <kbd>Ctrl</kbd>+<kbd>[</kbd></td><td>Move a list item in or out a level</td></tr>
             <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (on a blank new list line)</td><td>Continue item: turn it into a further paragraph of the item above, or back</td></tr>
@@ -2265,33 +2339,33 @@
           <p>You see this section because <strong>Settings › User Interface › Show transcriber tools</strong> is on. The setting shows the controls for formal braille books. It shows or hides controls, with one change to the braille: with it on, the document's title is put into the braille (BANA: the top of the first page and the running heads; UKAAF: the running heads), and a document with no title of its own uses its first heading. Quick Mode does the same. In the editor, <strong>Show the Title field above the text</strong> in <strong>Settings › User Interface</strong> can switch the title off or on whatever this setting is. Otherwise the layout rules that make braille correct apply whether it is on or off, and a document that already has a notes page, a symbols page or formatting choices keeps them, and saves them, with the setting off.</p>
           <p>With the setting on you also get:</p>
           <ul>
-            <li>the <strong>Transcriber's Notes Page</strong> and <strong>Special Symbols Page</strong> styles, in the style list and the <kbd>/</kbd> menu;</li>
-            <li>the <strong>Layout</strong> menu (<strong>Blocked paragraph</strong> 1-1, <strong>Directions</strong> 5-5, and <strong>Braille formatting for this paragraph…</strong>), and the <strong>Notes…</strong> and Regenerate (<strong><svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-refresh"/></svg></strong>) buttons when the document has those pages;</li>
+            <li><strong>Insert › Title page</strong> and <strong>Insert › Transcriber's notes page</strong>, and the Special Symbols page, which Emboss makes by itself and which also has a style in the <kbd>/</kbd> menu;</li>
+            <li>a <strong>Margins</strong> group at the end of the paragraph style list (<strong>Blocked paragraph</strong> 1-1 and <strong>Directions</strong> 5-5), the <strong>Braille formatting</strong> gear beside the style list, and the <strong>Notes…</strong> and Regenerate (<strong><svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-refresh"/></svg></strong>) buttons when the document has those pages;</li>
             <li>more fields in the Braille formatting dialog;</li>
             <li>on a table, the layout button (Auto, Listed, Stairstep …) and <strong><svg class="icon icon-inline" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg> Braille formatting</strong>; on a picture, <strong>Picture type</strong> (the word its transcriber's note starts with: Illustration, Photograph, Map …);</li>
-            <li>in <strong>Settings › Template › Template settings</strong>: volume splitting; and in <strong>Settings › This document</strong>: the <strong>Braille formatting options</strong> for the whole document.</li>
+            <li>in <strong>Settings › Advanced</strong>: volume splitting, the template, and the <strong>Braille formatting options</strong> for the whole document (marked <strong>This document</strong>).</li>
           </ul>
           <p>The plain notice about unfamiliar symbols is not shown while the setting is on: use the Special Symbols page instead.</p>
 
           <h4>Blocked and directions paragraphs</h4>
           <ul>
-            <li><strong>Layout › Blocked paragraph</strong> (1-1) blocks the paragraph with the cursor (or every paragraph selected): it starts in cell 1 with no first-line indent (BANA 1.9.3). Press it again to undo it. To block every paragraph in the document, use <strong>Settings › Rules &amp; Standards › Paragraph Format</strong> instead.</li>
-            <li><strong>Layout › Directions</strong> (5-5) marks unnumbered, unlettered directions, such as the instructions before an exercise, with 5-5 margins (BANA 10.3.2). Emboss never guesses which paragraphs are directions. Braille formatting has "continued" and "labelled" choices for them.</li>
+            <li><strong>Style list › Blocked paragraph</strong> (1-1, in the Margins group) blocks the paragraph with the cursor (or every paragraph selected): it starts in cell 1 with no first-line indent (BANA 1.9.3). Press it again to undo it. To block every paragraph in the document, use <strong>Settings › Advanced › Text and punctuation › Paragraph style</strong> instead.</li>
+            <li><strong>Style list › Directions</strong> (5-5, in the Margins group) marks unnumbered, unlettered directions, such as the instructions before an exercise, with 5-5 margins (BANA 10.3.2). Emboss never guesses which paragraphs are directions. Braille formatting has "continued" and "labelled" choices for them.</li>
           </ul>
           <p>Both apply to Body Text paragraphs only, and are greyed out when the cursor is in a heading, list, table, quote, poem or other style.</p>
 
           <h4>Strikethrough (crossed-out print)</h4>
-          <p>The <strong>S</strong> button (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, works even with this setting off) marks crossed-out print. UEB has no ordinary sign for that, so it is brailled with the first transcriber-defined typeform (UEB 9.5.1) — its own word, symbol and passage signs, listed automatically on the Special Symbols page the first time it is used.</p>
+          <p>The <strong>Strikethrough</strong> item of the <strong>More formatting</strong> menu (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, works even with this setting off) marks crossed-out print. UEB has no ordinary sign for that, so it is brailled with the first transcriber-defined typeform (UEB 9.5.1) — its own word, symbol and passage signs, listed automatically on the Special Symbols page the first time it is used.</p>
 
           <h4>Script</h4>
-          <p>The <strong>𝒮</strong> button (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, works even with this setting off) marks print set in a script or handwriting typeface — a signature, a handwritten note reproduced in the book, a decorative script heading kept as running text. Unlike Strikethrough, script is not one of the five transcriber-defined typeforms: UEB gives it its own word, symbol and passage signs (Rules of UEB, 3rd edition, §9), so it needs no entry on the Special Symbols page. It can combine with Bold/Italic/Underline on the same text. Shown in the print pane in a script-like font. Importing a document also sets it automatically where the source itself marks the text as script — a Word/.doc run in a named script or handwriting font (for example Brush Script, Lucida Handwriting or Segoe Script), or an HTML/EPUB run with a <code>class="script"</code> or a script/cursive <code>font-family</code>.</p>
+          <p>The <strong>Script</strong> item of the <strong>More formatting</strong> menu (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, works even with this setting off) marks print set in a script or handwriting typeface — a signature, a handwritten note reproduced in the book, a decorative script heading kept as running text. Unlike Strikethrough, script is not one of the five transcriber-defined typeforms: UEB gives it its own word, symbol and passage signs (Rules of UEB, 3rd edition, §9), so it needs no entry on the Special Symbols page. It can combine with Bold/Italic/Underline on the same text. Shown in the print pane in a script-like font. Importing a document also sets it automatically where the source itself marks the text as script — a Word/.doc run in a named script or handwriting font (for example Brush Script, Lucida Handwriting or Segoe Script), or an HTML/EPUB run with a <code>class="script"</code> or a script/cursive <code>font-family</code>.</p>
 
           <h4>Grade 1 (uncontracted) words</h4>
           <p>The <strong>G1</strong> button (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>, works even with this setting off) marks a word or passage to be brailled without contractions — a spelling, a pronunciation, letters being talked about. With nothing selected it marks the word at the cursor; press it again to take the mark off. It works in table cells too. In the print the marked text has a dotted underline and a small 1 after it. Emboss writes the grade 1 indicators itself (Rules of UEB, 3rd edition, §5): the symbol indicator before a single letter (none before a, i or o), the word indicator before each of one or two words, and the passage indicator and terminator round three or more; marking only part of a word leaves the rest of the word contracted. It is offered only for contracted English braille (UEB): in uncontracted braille every word is grade 1 already.</p>
           <p>For acronyms that come up again and again (NASA, WHO, ST), list them once in <strong>Settings › Braille › Acronyms brailled uncontracted</strong> (the page is called <strong>Template</strong> while Transcriber tools are on; the list stays on this computer and is not part of a template), one per line, written as in the text: capitals count, so WHO is listed but the word "who" is not. Each is then brailled without contractions wherever it stands as a word, with the same grade 1 indicators as the G1 button, in every document on this computer (with an ending after an apostrophe, as in WHO's); not inside a longer word, nor in computer code. The list belongs to this computer: it is not saved in a document or a template. Contracted English braille (UEB) only.</p>
 
           <h4>Print front matter (p-pages)</h4>
-          <p>Select the dedication, preface, foreword and other print front matter at the start of the book and choose <strong>Layout › Print front matter</strong>. In BANA their braille pages are numbered p1, p2 and so on, after the contents pages; each front-matter heading starts a new braille page, the book's text starts on a fresh page numbered 1, and the contents give the front-matter headings their p numbers (BANA Formats 2.7). Choose it again to take it off. UKAAF numbers every braille page from 1, so it changes nothing there. With a contents (<strong>Contents</strong> on), the Special Symbols and Transcriber's Notes pages come first, then the print front matter (BANA 2.2.1, 2.7.1). If the book's own contents (its heading and the list under it) is marked as print front matter, Emboss's contents takes its place there, under the book's own wording for the heading, and the book's list is not brailled as well; the front matter before it keeps its p numbers and the rest follows the contents' pages. UKAAF leaves the book's contents as it is.</p>
+          <p>Select the dedication, preface, foreword and other print front matter at the start of the book open <strong>Braille formatting</strong> (the gear beside the style list, or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>) and tick <strong>Print front matter (p-pages)</strong>; the tick is only there when the standard is BANA, and each such block shows a small <em>p</em> in the margin. In BANA their braille pages are numbered p1, p2 and so on, after the contents pages; each front-matter heading starts a new braille page, the book's text starts on a fresh page numbered 1, and the contents give the front-matter headings their p numbers (BANA Formats 2.7). Untick it to take it off. UKAAF numbers every braille page from 1 (B004 section 7 has no p-pages), so the tick is not offered there. With a contents (<strong>Contents</strong> on), the Special Symbols and Transcriber's Notes pages come first, then the print front matter (BANA 2.2.1, 2.7.1). If the book's own contents (its heading and the list under it) is marked as print front matter, Emboss's contents takes its place there, under the book's own wording for the heading, and the book's list is not brailled as well; the front matter before it keeps its p numbers and the rest follows the contents' pages. UKAAF leaves the book's contents as it is.</p>
 
           <h4>Proofreader comments</h4>
           <p>A proofreader can leave notes for the transcriber on the text itself. Select the words (or put the cursor in a word, or click a braille cell) and choose <strong>Insert › Comment</strong> or press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>. Type the comment and press <kbd>Enter</kbd> to save it (<kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line in it; <kbd>Escape</kbd> cancels). The commented words are tinted in the print and in the braille. In a table, a comment is on the whole cell: put the cursor in the cell and add it the same way; the cell is tinted. Comments are signed with the name in <strong>Settings › User Interface › Your name for comments</strong> ("Proofreader" if it is empty).</p>
@@ -2302,13 +2376,13 @@
           <p>When the maths is Nemeth, Emboss follows BANA's guidance for Nemeth within UEB: a single word between two expressions stays in Nemeth after the single-word switch indicator; a comma between two expressions is brailled in Nemeth; switching into Nemeth ends a UEB typeform without a terminator; and the switch indicators are listed on the Special Symbols page. For a numbered or lettered list of maths problems, <strong>Braille formatting › Keep Nemeth on through the list</strong> puts one opening indicator at the end of the paragraph before the list, brailles the item numbers in Nemeth, and closes Nemeth after the last item. Each item must be a number or letter with a full stop (1. or a.) and an equation; otherwise the list keeps its own switches and a notice says why.</p>
 
           <h4>Your own typeforms (transcriber-defined)</h4>
-          <p>For print that changes in a way braille has no ordinary sign for — coloured type, small capitals, a different font, double or wavy underlining — UEB gives five transcriber-defined typeforms (Rules of UEB, 3rd edition, §9.5). Emboss uses the first for links and the second for crossed-out text; the <strong>Layout</strong> menu offers the <strong>Third</strong>, <strong>Fourth</strong> and <strong>Fifth</strong> for you. Select the words (or put the cursor in one word) and choose one. The first time, Emboss asks what it shows in print; that answer is kept with the document, can be changed in <strong>Settings › This document</strong>, and is listed on the Special Symbols page, as §9.5.1 requires. Choosing it again on marked words takes it off. In the print the words have a wavy underline and a small T3, T4 or T5.</p>
+          <p>For print that changes in a way braille has no ordinary sign for — coloured type, small capitals, a different font, double or wavy underlining — UEB gives five transcriber-defined typeforms (Rules of UEB, 3rd edition, §9.5). Emboss uses the first for links and the second for crossed-out text; the <strong>More formatting</strong> menu (the small arrow after <strong>I</strong>) offers the <strong>Third</strong>, <strong>Fourth</strong> and <strong>Fifth</strong> for you, after Underline, Script, Strikethrough, Superscript and Subscript. Select the words (or put the cursor in one word) and choose one. The first time, Emboss asks what it shows in print; that answer is kept with the document, can be changed in <strong>Settings › Advanced › Text and punctuation</strong>, and is listed on the Special Symbols page, as §9.5.1 requires. Choosing it again on marked words takes it off. In the print the words have a wavy underline and a small T3, T4 or T5.</p>
 
           <h4>Proofreading the braille aloud</h4>
           <p><strong>Proofread braille</strong> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>), beside <strong>Read</strong>, reads the braille back from the cursor, through the document. Unlike Read it reads the BRAILLE, not the print: each braille word is turned back into text with the braille code you are using, so a mistake in the braille is heard. Every capital letter is spoken as "cap" before it ("London" is "cap London"; "NASA" is "cap N cap A cap S cap A"), and punctuation is named ("comma", "full stop", "open quote", "close quote"). Braille that does not turn back into text is spoken as its dots ("dots 1 2 4"). An equation is announced as "equation" and spoken as its dots. Running heads and braille page-number lines are not read; when the reading crosses to a new braille page it says "page" and the number. The word being read is marked in the braille and the print. Press <kbd>Esc</kbd>, click in either pane, or use the button or shortcut again to stop; the cursor is left where you stopped. The voice and speed are the ones chosen for Read in <strong>Settings › User Interface</strong>.</p>
 
           <h4>Braille formatting dialog</h4>
-          <p><strong>Layout › Braille formatting for this paragraph…</strong> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>, or <strong>Braille formatting…</strong> in the <kbd>/</kbd> menu) shows the fields for the block with the cursor; each field names the rule it follows. It is greyed out where there is nothing to choose. The fields include, for example:</p>
+          <p><strong>Braille formatting</strong> (the gear beside the style list; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>, or <strong>Braille formatting…</strong> in the <kbd>/</kbd> menu) shows only the fields of the block with the cursor; each field names the rule it follows, and hovering over a field shows what it does. It is greyed out where there is nothing to choose. The fields include, for example:</p>
           <ul>
             <li>lists: a note that explains a symbol above the list, glossary, dictionary and thesaurus layouts, stripping continuation letters, <strong>Displayed material</strong> (the list set out at 3-5 as displayed material) and, with Nemeth maths, <strong>Keep Nemeth on through the list</strong>;</li>
             <li>headings: a heading that goes with a box, an entry-word heading, <strong>Inside displayed material</strong> (a heading within displayed material, two cells to the right);</li>
@@ -2319,7 +2393,7 @@
             <li>footnote mark placement, a caption identifier, print page changes (below), and fonts: ignoring print fonts, diacritic notation, leaving out emphasis.</li>
           </ul>
           <p>The choices are saved in the document. Fields hidden while the setting is off keep their values.</p>
-          <p><strong>Settings › This document</strong> holds the choices for the whole document, such as keeping verse lines and stanzas together, list page rules, leaving out even braille page numbers in interpoint (BANA 1.15.1f), end-of-volume statements, different bullets at each list level, running head key words, spaced ellipses, elision apostrophes, and the UKAAF print page number and poem line indicator. These are saved in the document too.</p>
+          <p><strong>Settings › Advanced</strong> holds the choices for the whole document (marked <strong>This document</strong>), such as keeping verse lines and stanzas together, list page rules, leaving out even braille page numbers in interpoint (BANA 1.15.1f), end-of-volume statements, different bullets at each list level, running head key words, spaced ellipses, elision apostrophes, and the UKAAF print page number and poem line indicator. These are saved in the document too.</p>
 
           <h4>Transcriber's notes</h4>
           <ul>
@@ -2337,9 +2411,9 @@
 
           <h4>Title page, running head and volumes</h4>
           <ul>
-            <li><strong>Title Page</strong> (in the style list and the <kbd>/</kbd> menu) puts the braille title page at the start of the book (BANA 2.3.3). Its facts — title, authors, publisher, ISBN, transcriber and so on — come from <strong>Book details…</strong> in <strong>Settings › This document</strong>, which opens by itself when you add the page. <strong>Field…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) puts one of those facts at the cursor on the page, and <strong>Print title page…</strong> in the Braille menu prints it.</li>
-            <li>The document's title comes from the file you loaded or, if it has none, its first heading. In BANA layout the title is centred on line 1 of the first page and carried as the running head on the pages after it. If the title is too long, line 1 is left empty unless you set <strong>Running head key words</strong> in <strong>Settings › This document</strong> (BANA 1.8.2e).</li>
-            <li>To split a book into volumes, set <strong>Max Pages per Volume</strong> in <strong>Settings › Template › Template settings</strong> (0 keeps one volume). Each volume begins with a volume page showing the title and the volume number, and its braille page numbers start again at 1 (BANA 1.15.1d, UKAAF B004 §7). The BRF download then becomes a <code>.zip</code> with one file per volume.</li>
+            <li><strong>Insert › Title page</strong> (or <kbd>/titlepage</kbd>) puts the braille title page at the start of the book (BANA 2.3.3). Its facts — title, authors, publisher, ISBN, transcriber and so on — come from <strong>Book details…</strong> in <strong>Settings › Advanced › Book</strong>, which opens by itself when you add the page. <strong>Field…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) puts one of those facts at the cursor on the page, and <strong>Print title page…</strong> in the Braille menu prints it.</li>
+            <li>The document's title comes from the file you loaded or, if it has none, its first heading. In BANA layout the title is centred on line 1 of the first page and carried as the running head on the pages after it. If the title is too long, line 1 is left empty unless you set <strong>Running head key words</strong> in <strong>Settings › Advanced › Pages and volumes</strong> (BANA 1.8.2e).</li>
+            <li>To split a book into volumes, set <strong>Max Pages per Volume</strong> in <strong>Settings › Advanced › Pages and volumes</strong> (0 keeps one volume). Each volume begins with a volume page showing the title and the volume number, and its braille page numbers start again at 1 (BANA 1.15.1d, UKAAF B004 §7). The BRF download then becomes a <code>.zip</code> with one file per volume.</li>
           </ul>
 
           <h4>Print page numbers</h4>
@@ -2351,7 +2425,7 @@
 
           <h4>Contents</h4>
           <ul>
-            <li>Type a contents list with the <strong>TOC Entry</strong> style: one line per entry, with the page number at the end (BANA 2.10). Contents lists in NIMAS files come in as TOC entries.</li>
+            <li>Emboss makes the contents from the headings. Contents lists in NIMAS files come in as TOC entries and keep that style.</li>
             <li>The <strong>Table of Contents</strong> panel above the text lists the document's headings; it is a way to move around the document, not part of the braille.</li>
             <li>In a book of several volumes (BANA), volume 1 has the whole contents, with "Volume 1", "Volume 2" … before each volume's entries, and each later volume has the contents of its own part, starting with "(cont.)" when it begins in the middle of a chapter. Every entry gives the page in its own volume, since braille pages start again at 1 in each volume (BANA 2.10.9, 2.10.10).</li>
           </ul>
@@ -2439,9 +2513,8 @@
         <div class="find-restyle">
           <label for="findRestyleTo" data-i18n="app.find.restyle_label">Change every paragraph of the "Only in" style to</label>
           <select id="findRestyleTo"></select>
-          <button type="button" id="findRestyle" data-i18n="app.find.restyle">Change them all</button>
-          <p class="fmt-help" data-i18n="app.find.restyle_hint">For paragraphs, headings and other one-paragraph styles. Lists, tables and boxes are changed one at a time from the style menu.</p>
-        </div>
+          <button type="button" id="findRestyle" data-i18n="app.find.restyle" data-i18n-title="app.find.restyle_hint" title="For paragraphs, headings and other one-paragraph styles. Lists, tables and boxes are changed one at a time from the style menu.">Change them all</button>
+          </div>
         <div class="dialog-foot" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px; padding-top:10px; border-top:1px solid var(--line);">
           <button type="button" id="findClose" data-i18n="common.close">Close</button>
         </div>
@@ -2449,15 +2522,14 @@
     </form>
   </dialog>
   <!-- X6 (Paul, 5 Dec 2026): Export > Print braille -->
-  <dialog id="printBrailleDialog" class="dialog" style="max-width: 460px;" aria-labelledby="printBrailleTitle" aria-describedby="printBrailleHint">
+  <dialog id="printBrailleDialog" class="dialog" style="max-width: 460px;" aria-labelledby="printBrailleTitle">
     <form id="printBrailleForm" method="dialog" novalidate>
       <div class="dialog-body">
         <div class="dialog-head"><h2 id="printBrailleTitle" data-i18n="app.print_braille.title">Print braille</h2></div>
-        <p id="printBrailleHint" class="fmt-help" data-i18n="app.print_braille.hint">Prints the braille as dots, one braille page to a sheet, for a sighted teacher, parent or proofreader. To emboss, use Export › Braille (BRF).</p>
         <label class="check-label"><input type="checkbox" id="printBrailleInterline" /> <span data-i18n="app.print_braille.interline">Print above each line</span></label>
         <div class="dialog-foot" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px; padding-top:10px; border-top:1px solid var(--line);">
           <button type="button" id="printBrailleCancel" data-i18n="common.cancel">Cancel</button>
-          <button type="submit" id="printBrailleOk" class="primary" data-i18n="app.print_braille.print">Print</button>
+          <button type="submit" id="printBrailleOk" class="primary" data-i18n="app.print_braille.print" data-i18n-title="app.print_braille.hint" title="Prints the braille as dots, one braille page to a sheet, for a sighted teacher, parent or proofreader. To emboss, use Export › Braille (BRF).">Print</button>
         </div>
       </div>
     </form>
@@ -2484,14 +2556,13 @@
       </div>
     </div>
   </dialog>
-  <dialog id="commentEntryDialog" class="dialog" style="max-width: 480px;" aria-labelledby="commentEntryTitle" aria-describedby="commentEntryWords commentEntryHint">
+  <dialog id="commentEntryDialog" class="dialog" style="max-width: 480px;" aria-labelledby="commentEntryTitle" aria-describedby="commentEntryWords">
     <form id="commentEntryForm" novalidate>
       <div class="dialog-body">
         <div class="dialog-head"><h2 id="commentEntryTitle"></h2></div>
         <p id="commentEntryWords" class="cmt-entry-words"></p>
         <label for="commentEntryText" style="display:block; margin:6px 0 4px; font-weight:600;" data-i18n="app.comments.entry_label">Comment</label>
-        <textarea id="commentEntryText" rows="4" style="width:100%; box-sizing:border-box;"></textarea>
-        <p id="commentEntryHint" class="fmt-help" data-i18n="app.comments.entry_hint">Enter saves the comment; Shift+Enter starts a new line; Escape cancels.</p>
+        <textarea id="commentEntryText" data-i18n-title="app.comments.entry_hint" title="Enter saves the comment; Shift+Enter starts a new line; Escape cancels." rows="4" style="width:100%; box-sizing:border-box;"></textarea>
         <div class="dialog-foot" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px; padding-top:10px; border-top:1px solid var(--line);">
           <button type="button" id="commentEntryCancel" data-i18n="common.cancel">Cancel</button>
           <button type="submit" id="commentEntryOk" class="primary" data-i18n="app.comments.save">Save comment</button>
@@ -2499,7 +2570,7 @@
       </div>
     </form>
   </dialog>
-  <dialog id="askTextDialog" class="dialog" style="max-width: 460px;" aria-labelledby="askTextTitle" aria-describedby="askTextHint">
+  <dialog id="askTextDialog" class="dialog" style="max-width: 460px;" aria-labelledby="askTextTitle">
     <form id="askTextForm" novalidate>
       <div class="dialog-body">
         <div class="dialog-head">
@@ -2507,7 +2578,6 @@
         </div>
         <label for="askTextInput" id="askTextLabel" style="display:block; margin:6px 0 4px; font-weight:600;"></label>
         <input type="text" id="askTextInput" autocomplete="off" spellcheck="false" style="width:100%; box-sizing:border-box;" />
-        <p id="askTextHint" class="fmt-help"></p>
         <div class="dialog-foot" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px; padding-top:10px; border-top:1px solid var(--line);">
           <button type="button" id="askTextCancel" data-i18n="common.cancel">Cancel</button>
           <button type="submit" id="askTextOk" class="primary" data-i18n="common.ok">OK</button>
@@ -2518,21 +2588,19 @@
 
   <!-- R26 (fable-review-11nov.md): the Graph dialog that replaces the one-line /plot box: the functions, the x and y ranges, grid on or off and a live preview of the
        graph as it will be embossed (BANA Tactile Graphics 2022, 6.6). Opened from Insert > Graph of an equation, /plot and an equation's Plot button (editor.mjs openGraphDialog). -->
-  <dialog id="graphDialog" class="dialog" style="max-width: 940px; width: calc(100vw - 32px);" aria-labelledby="graphTitle" aria-describedby="graphHint">
+  <dialog id="graphDialog" class="dialog" style="max-width: 940px; width: calc(100vw - 32px);" aria-labelledby="graphTitle">
     <form id="graphForm" novalidate>
       <div class="dialog-body">
         <div class="dialog-head">
-          <h2 id="graphTitle" data-i18n="app.graph.title">Graph of an equation</h2>
+          <h2 id="graphTitle" data-i18n="app.graph.title" data-i18n-title="app.graph.hint" title="The graph is drawn as a tactile graphic: axes with arrowheads, numbers on the ticks, and a key when there is more than one line.">Graph of an equation</h2>
         </div>
-        <p id="graphHint" class="fmt-help" data-i18n="app.graph.hint">The graph is drawn as a tactile graphic: axes with arrowheads, numbers on the ticks, and a key when there is more than one line.</p>
         <div class="graph-scroll">
           <div class="graph-field">
-            <label for="graphFunctions" data-i18n="app.graph.functions_label">Functions of x (one on each line, or separated by commas)</label>
-            <textarea id="graphFunctions" rows="3" spellcheck="false" autocomplete="off" aria-describedby="graphFunctionsHint graphError"></textarea>
-            <p id="graphFunctionsHint" class="fmt-help" data-i18n="app.graph.functions_hint">For example: x^2 - 4 and 2x + 1, or \sin(x), or \frac{1}{2}x + 3</p>
+            <label for="graphFunctions" data-i18n="app.graph.functions_short">Functions of x</label>
+            <textarea id="graphFunctions" rows="3" spellcheck="false" autocomplete="off" aria-describedby="graphError" data-i18n-title="app.graph.functions_label" title="Functions of x (one on each line, or separated by commas)"></textarea>
           </div>
           <fieldset class="graph-range">
-            <legend data-i18n="app.graph.range_legend">Range (leave blank for automatic)</legend>
+            <legend data-i18n="app.graph.range_short" data-i18n-title="app.graph.range_legend" title="Range (leave blank for automatic)">Range</legend>
             <div class="graph-range-row">
               <span class="graph-range-name" data-i18n="app.graph.x_range">x from</span>
               <input type="text" id="graphXMin" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="x range, smallest" data-i18n-aria="app.graph.x_min_aria" />
@@ -2565,14 +2633,15 @@
   </dialog>
 
   <!-- Braille formatting: the optional formatter fields of the focused block (only the fields that block type has are shown) -->
-  <dialog id="brailleFmtDialog" class="dialog" style="max-width: 520px;" aria-labelledby="brailleFmtTitle" aria-describedby="brailleFmtHint">
+  <dialog id="brailleFmtDialog" class="dialog" style="max-width: 520px;" aria-labelledby="brailleFmtTitle">
     <form id="brailleFmtForm" novalidate>
       <div class="dialog-body">
         <div class="dialog-head">
           <h2 id="brailleFmtTitle" data-i18n="app.braille_fmt.title">Braille formatting</h2>
           <button type="button" id="brailleFmtClose" aria-label="Close braille formatting dialog" data-i18n-aria="app.braille_fmt.close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-xmark"/></svg></button>
         </div>
-        <p id="brailleFmtHint" class="fmt-help"></p>
+        <!-- F12-12 (Paul, 10 Dec 2026): Print front matter, once a Layout menu item. BANA only (UKAAF B004 7 has no p-pages), so braille-fmt-dialog.mjs shows it only then. -->
+        <div class="fmt-check" id="fmtFrontMatterRow" hidden><input type="checkbox" id="fmtFrontMatter" data-i18n-title="app.layout_menu.front_title" title="The selected paragraphs, headings and lists are print front matter (a dedication, a preface): BANA numbers their braille pages p1, p2 ... after the contents, each item on a new page"><label for="fmtFrontMatter" data-i18n="app.layout_menu.front" data-i18n-title="app.layout_menu.front_title" title="The selected paragraphs, headings and lists are print front matter (a dedication, a preface): BANA numbers their braille pages p1, p2 ... after the contents, each item on a new page">Print front matter (p-pages)</label></div>
         <!-- The fieldsets and controls are built by editor.mjs from Emboss/format/field-registry.mjs (GROUPS + each field's ui). -->
         <div id="brailleFmtGroups" style="overflow:auto;"></div>
         <div id="brailleFmtStatus" role="alert"></div>
@@ -2589,36 +2658,31 @@
        "body:not(.transcriber-tools) .fmt-transcriber" above). Fields and their bana-tp-* save form are described once in
        format/field-registry.mjs; this markup is hand-built (there is no generic "ui" for these fields — see the registry
        comment) and wired up by editor.mjs's openTitlepageDetailsDialog / saveTitlepageDetails. -->
-  <dialog id="titlepageDetailsDialog" class="dialog" style="max-width: 620px;" aria-labelledby="titlepageDetailsTitle" aria-describedby="titlepageDetailsHint">
+  <dialog id="titlepageDetailsDialog" class="dialog" style="max-width: 620px;" aria-labelledby="titlepageDetailsTitle">
     <form id="titlepageDetailsForm" novalidate>
       <div class="dialog-body">
         <div class="dialog-head">
-          <h2 id="titlepageDetailsTitle" data-i18n="app.titlepage_details.title">Book details</h2>
+          <h2 id="titlepageDetailsTitle" data-i18n="app.titlepage_details.title" data-i18n-title="app.titlepage_details.intro" title="Facts about this book and this transcription, for the Title Page. They are saved in the document and come back when you open it again. A field left empty is not brailled.">Book details</h2>
           <button type="button" id="titlepageDetailsClose" aria-label="Close Book details dialog" data-i18n-aria="app.titlepage_details.close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-xmark"/></svg></button>
         </div>
-        <p id="titlepageDetailsHint" class="fmt-help" data-i18n="app.titlepage_details.intro">Facts about this book and this transcription, for the Title Page. They are saved in the document and come back when you open it again. A field left empty is not brailled.</p>
         <div style="overflow:auto; max-height:60vh;">
           <fieldset>
             <legend data-i18n="app.titlepage_details.seg_title">Title</legend>
             <div class="fmt-field"><label for="tpTitle" data-i18n="app.titlepage_details.title_label">Title</label>
-              <input type="text" id="tpTitle" autocomplete="off" />
-              <span class="fmt-help" data-i18n="app.titlepage_details.title_help">The book's own title (also used for the running head and elsewhere in the document).</span></div>
+              <input type="text" id="tpTitle" data-i18n-title="app.titlepage_details.title_help" title="The book's own title (also used for the running head and elsewhere in the document)." autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpSeries" data-i18n="app.titlepage_details.series_label">Series</label><input type="text" id="tpSeries" autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpGradeLevel" data-i18n="app.titlepage_details.gradeLevel_label">Grade level</label>
-              <input type="text" id="tpGradeLevel" autocomplete="off" />
-              <span class="fmt-help" data-i18n="app.titlepage_details.gradeLevel_help">Only if clearly shown in print. A graphic grade level is given as an Arabic number.</span></div>
+              <input type="text" id="tpGradeLevel" data-i18n-title="app.titlepage_details.gradeLevel_help" title="Only if clearly shown in print. A graphic grade level is given as an Arabic number." autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpSubtitle" data-i18n="app.titlepage_details.subtitle_label">Subtitle</label><input type="text" id="tpSubtitle" autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpEdition" data-i18n="app.titlepage_details.edition_label">Edition</label><input type="text" id="tpEdition" autocomplete="off" /></div>
           </fieldset>
           <fieldset>
             <legend data-i18n="app.titlepage_details.seg_author">Author</legend>
             <div class="fmt-field"><label for="tpAuthors" data-i18n="app.titlepage_details.authors_label">Author(s)</label>
-              <textarea id="tpAuthors" rows="2"></textarea>
-              <span class="fmt-help" data-i18n="app.titlepage_details.authors_help">One name per line, as printed. Leave empty if the book has no named author.</span></div>
+              <textarea id="tpAuthors" data-i18n-title="app.titlepage_details.authors_help" title="One name per line, as printed. Leave empty if the book has no named author." rows="2"></textarea></div>
             <div class="fmt-field"><label for="tpTranslator" data-i18n="app.titlepage_details.translator_label">Translator</label><input type="text" id="tpTranslator" autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpEditors" data-i18n="app.titlepage_details.editors_label">Editor(s)</label>
-              <textarea id="tpEditors" rows="2"></textarea>
-              <span class="fmt-help" data-i18n="app.titlepage_details.editors_help">One name per line. Used on the title page only when there is no author (BANA 2.3.5f).</span></div>
+              <textarea id="tpEditors" data-i18n-title="app.titlepage_details.editors_help" title="One name per line. Used on the title page only when there is no author (BANA 2.3.5f)." rows="2"></textarea></div>
           </fieldset>
           <fieldset>
             <legend data-i18n="app.titlepage_details.seg_publisher">Publisher and copyright</legend>
@@ -2630,16 +2694,13 @@
               </select></div>
             <div class="fmt-field"><label for="tpPublisher" data-i18n="app.titlepage_details.publisher_label">Publisher</label><input type="text" id="tpPublisher" autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpPublisherCity" data-i18n="app.titlepage_details.publisherCity_label">Publisher's city</label>
-              <input type="text" id="tpPublisherCity" autocomplete="off" />
-              <span class="fmt-help" data-i18n="app.titlepage_details.publisherCity_help">The first city given in print, plus the state or province only if print gives one (BANA 2.3.6b).</span></div>
+              <input type="text" id="tpPublisherCity" data-i18n-title="app.titlepage_details.publisherCity_help" title="The first city given in print, plus the state or province only if print gives one (BANA 2.3.6b)." autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpPublisherUrl" data-i18n="app.titlepage_details.publisherUrl_label">Publisher's URL</label>
-              <input type="text" id="tpPublisherUrl" autocomplete="off" />
-              <span class="fmt-help" data-i18n="app.titlepage_details.publisherUrl_help">Only if it is printed on the title page, copyright page or cover (BANA 2.3.6c).</span></div>
+              <input type="text" id="tpPublisherUrl" data-i18n-title="app.titlepage_details.publisherUrl_help" title="Only if it is printed on the title page, copyright page or cover (BANA 2.3.6c)." autocomplete="off" /></div>
             <div class="fmt-field"><label for="tpCopyright" data-i18n="app.titlepage_details.copyright_label">Copyright notice</label>
-              <input type="text" id="tpCopyright" autocomplete="off" />
-              <span class="fmt-help" data-i18n="app.titlepage_details.copyright_help">As printed, for example "Copyright © 2010 by Pearson". The copyright symbol, date and holder only — no rights-reservation statement (BANA 2.3.6d).</span>
+              <input type="text" id="tpCopyright" data-i18n-title="app.titlepage_details.copyright_help" title="As printed, for example &quot;Copyright © 2010 by Pearson&quot;. The copyright symbol, date and holder only — no rights-reservation statement (BANA 2.3.6d)." autocomplete="off" />
               <span id="tpCopyrightComputed" class="fmt-computed" hidden></span></div>
-            <div class="fmt-field"><label for="tpCountry" data-i18n="app.titlepage_details.country_label">Country (for the reproduction notice)</label>
+            <div class="fmt-field"><label for="tpCountry" data-i18n="app.titlepage_details.country_short" data-i18n-title="app.titlepage_details.country_label" title="Country (for the reproduction notice)">Country</label>
               <select id="tpCountry">
                 <option value="" data-i18n="app.titlepage_details.country_default">(choose)</option>
                 <option value="US" data-i18n="app.titlepage_details.country_US">United States</option>
@@ -2650,8 +2711,7 @@
               <textarea id="tpReproductionNotice" rows="2"></textarea>
               <span id="tpReproductionNoticeWarning" class="fmt-warning" role="status"></span></div>
             <div class="fmt-field"><label for="tpIsbn" data-i18n="app.titlepage_details.isbn_label">ISBN(s)</label>
-              <textarea id="tpIsbn" rows="2"></textarea>
-              <span class="fmt-help" data-i18n="app.titlepage_details.isbn_help">One per line. Leave empty to omit the "Transcription of ISBN" line (BANA 2.3.6f).</span>
+              <textarea id="tpIsbn" data-i18n-title="app.titlepage_details.isbn_help" title="One per line. Leave empty to omit the &quot;Transcription of ISBN&quot; line (BANA 2.3.6f)." rows="2"></textarea>
               <span id="tpIsbnComputed" class="fmt-computed" hidden></span></div>
             <div class="fmt-field"><label for="tpPrintingHistory" data-i18n="app.titlepage_details.printingHistory_label">Printing history</label><input type="text" id="tpPrintingHistory" autocomplete="off" /></div>
           </fieldset>
@@ -2678,13 +2738,12 @@
   </dialog>
 
   <!-- Suggested notes for the Transcriber's Notes page: Emboss offers, the transcriber adds -->
-  <dialog id="tnsDialog" class="dialog" style="max-width: 620px;" aria-labelledby="tnsTitle" aria-describedby="tnsHint">
+  <dialog id="tnsDialog" class="dialog" style="max-width: 620px;" aria-labelledby="tnsTitle">
     <div class="dialog-body">
       <div class="dialog-head">
-        <h2 id="tnsTitle" data-i18n="app.tns.title">Suggested notes</h2>
+        <h2 id="tnsTitle" data-i18n="app.tns.title" data-i18n-title="app.tns.hint" title="Emboss found these things in the document. Nothing is added to the page until you press Add. You can change the wording first.">Suggested notes</h2>
         <button type="button" id="tnsClose" aria-label="Close suggested notes dialog" data-i18n-aria="app.tns.close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-xmark"/></svg></button>
       </div>
-      <p id="tnsHint" class="fmt-help" data-i18n="app.tns.hint">Emboss found these things in the document. Nothing is added to the page until you press Add. You can change the wording first.</p>
       <div style="overflow:auto;">
         <p id="tnsEmpty" hidden data-i18n="app.tns.empty">No suggestions</p>
         <ul id="tnsList" class="tns-list"></ul>

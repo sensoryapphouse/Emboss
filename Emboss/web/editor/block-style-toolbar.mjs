@@ -9,7 +9,8 @@
 //   updateStyleMenuUI                                               from the style menu (style-menu.mjs), created earlier in the file
 //   closeAllDropdownMenus, scheduleRender, clearTranslationCache    wrappers: the real ones are made later in the file (createInsertLayoutMenus, createRender); each is only called from an event
 //   getLastActiveTableCellInput, getLastActiveEditorSelection       getters: editor.mjs assigns these two `let`s (the table-cell widget, the caret code)
-// It returns applyBlockStyle (the Layout menu's block-style command at old line 6259), nearestParagraphNode and selectedBodyParagraphs (used by refreshToolbar).
+// It returns applyBlockStyle (the Layout menu's block-style command at old line 6259), nearestParagraphNode and selectedBodyParagraphs (used by refreshToolbar),
+// and (F12-12, Paul, 10 Dec 2026: the Layout menu is gone) layoutState and toggleLayout, the style menu's Blocked paragraph / Directions rows.
 // Changed beyond indentation: `lastActiveTableCellInput` is `getLastActiveTableCellInput()` (1 line, in applyBlockStyle) and `lastActiveEditorSelection` is
 // `getLastActiveEditorSelection()` (2 lines, in selectedBodyParagraphs); each is read at the same moment as before.
 
@@ -20,6 +21,7 @@ const $id = (id) => document.getElementById(id);
 
 export function createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, refreshToolbar, $isTableNode, $createBanaParagraphNode, insertSidebar, insertTitlePage, insertTnPage, insertSymPage, insertTable, updateStyleMenuUI, closeAllDropdownMenus, scheduleRender, clearTranslationCache, getLastActiveTableCellInput, getLastActiveEditorSelection }) {
   function applyBlockStyle(v) {
+    const norm_ = (v === 'ul') ? 'bullet' : (v === 'ol') ? 'number' : (v === 'body' ? 'p' : (v || 'p'));
     try {
       const norm = (v === 'ul') ? 'bullet' : (v === 'ol') ? 'number' : (v === 'body' ? 'p' : (v || 'p'));
       if (norm === 'bullet' || norm === 'number') {
@@ -159,7 +161,7 @@ export function createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, ref
     refreshToolbar();
     const selectEl = $id('blockStyle');
     const label = selectEl?.selectedOptions[0]?.getAttribute('data-full') || selectEl?.selectedOptions[0]?.text || v;
-    announce(label);
+    if (norm_ !== 'sidebar') announce(label);   // F12-12: Box announces what it did ("Put 2 blocks in a box", or why it could not); the style's name would replace that
   }
   $id('blockStyle')?.addEventListener('change', (e) => { updateStyleMenuUI(); applyBlockStyle(e.target.value); });
   // Feedback 30 Sep item 16 (Paul, 2 Oct): opening the style list (the browser's own dropdown) closes Emboss's open menus (Insert, the
@@ -206,7 +208,6 @@ export function createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, ref
     scheduleRender();
     refreshToolbar();
   }
-  $id('btnBlockedPara')?.addEventListener('click', toggleBlockedParagraph);
   // BANA Formats §10.3.2: "Use 5-5 margins for unnumbered or unlettered directions." — the same kind of
   // per-paragraph toggle as the blocked-paragraph button, stored as fmt.directions (see installFmt).
   function toggleDirectionsParagraph() {
@@ -220,7 +221,16 @@ export function createBlockStyleToolbar({ editor, announce, editorEl, fmtOf, ref
     scheduleRender();
     refreshToolbar();
   }
-  $id('btnDirectionsPara')?.addEventListener('click', toggleDirectionsParagraph);
+  // F12-12 (Paul, 10 Dec 2026): the two toggles are rows of the style menu now (style-menu.mjs "Margins"); it asks for their state when it opens and calls toggleLayout.
+  function layoutState() {
+    let st = { enabled: false, blocked: false, directions: false };
+    editor.getEditorState().read(() => {
+      const paras = [...selectedBodyParagraphs()];
+      st = { enabled: paras.length > 0, blocked: paras.some((p) => p.getBlocked()), directions: paras.some((p) => !!(fmtOf(p) || {}).directions) };
+    });
+    return st;
+  }
+  function toggleLayout(action) { if (action === 'blocked') toggleBlockedParagraph(); else if (action === 'directions') toggleDirectionsParagraph(); }
 
-  return { applyBlockStyle, nearestParagraphNode, selectedBodyParagraphs };
+  return { applyBlockStyle, nearestParagraphNode, selectedBodyParagraphs, layoutState, toggleLayout };
 }

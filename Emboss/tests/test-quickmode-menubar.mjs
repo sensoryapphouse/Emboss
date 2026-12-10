@@ -43,7 +43,8 @@ const newPage = async (opts = {}, settings = {}) => {
   page.on('dialog', (d) => d.accept());
   return { ctx, page };
 };
-const ready = async (page) => { await page.waitForFunction(() => /Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 }); };
+// F12-4 (Paul, 10 Dec 2026): the "Ready. Drop or choose a document to begin." status line is gone, so "ready" is the engine no longer loading (its spinner is the only status then).
+const ready = async (page) => { await page.waitForFunction(() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading') && !!document.getElementById('settingsBtn'); }, null, { timeout: 60000 }); await page.waitForTimeout(4000); };
 const load = async (page, name, text) => {
   await page.setInputFiles('#fileInput', { name, mimeType: 'text/plain', buffer: Buffer.from(text) });
   await page.waitForFunction(() => !document.getElementById('result').hidden && (window.lastBrf || '').trim().length > 5 && document.querySelector('#preview .brl-row'), null, { timeout: 60000 });

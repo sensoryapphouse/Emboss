@@ -2,7 +2,7 @@
 // Settings > Braille > Acronyms brailled uncontracted.
 // Checks, in the editor: a saved list brailles its acronyms uncontracted (RUEB 5.3.1, 5.8.1: ;;,,WHO); typing in the box changes the braille a moment
 // later; leaving the box tidies it (one per line, no repeats); the list is saved in this computer's settings, not in a template or the saved document;
-// with uncontracted UEB nothing changes. In Quick Mode: the same box, and the braille of typed text follows it.
+// with uncontracted UEB nothing changes. In Quick Mode: the same box, and the braille of a text file follows it.
 // Chrome by default (EMBOSS_ENGINE=webkit|firefox for another). Usage: node Emboss/tests/test-acronym-list.mjs [port]
 import { launchBrowser, ENGINE, LABELS } from './lib/launch-browser.mjs';
 
@@ -43,7 +43,7 @@ try {
   ok(`${engine} editor: a saved acronym is brailled uncontracted with the grade 1 word indicator`, brf.includes(';;,,WHO MET') && brf.includes(' ,,ST ,&REWS'), brf);
 
   await openComputerPane(page);
-  const box = await page.evaluate(() => { const t = document.getElementById('set-acronyms'); const l = document.querySelector('label[for="set-acronyms"]'); return { value: t.value, label: l && l.textContent.trim(), help: document.getElementById(t.getAttribute('aria-describedby'))?.textContent || '' }; });
+  const box = await page.evaluate(() => { const t = document.getElementById('set-acronyms'); const l = document.querySelector('label[for="set-acronyms"]'); return { value: t.value, label: l && l.textContent.trim(), help: (t.getAttribute('title') || l?.getAttribute('title') || '') }; });
   ok(`${engine} editor: the box is on the Braille page (Paul, 9 Dec 2026), labelled, with the list in it`, box.value === 'WHO' && /acronyms/i.test(box.label) && /this computer/i.test(box.help) && (await page.evaluate(() => !!document.querySelector('#tab-rules #set-acronyms') && !document.querySelector('#tab-display #set-acronyms'))), box);
 
   await page.click('#set-acronyms'); await page.keyboard.press('End'); await page.keyboard.type('\nST\nST\n  NASA  ');
@@ -77,10 +77,10 @@ try {
 
   // ---------------------------------------------------------------- Quick Mode
   const q = await newPage('/web/index.html', { simpleMode: true, grade: 'g2', acronyms: ['WHO'] });
-  await q.waitForFunction(() => /Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
-  await q.click('#typeBtn'); await q.waitForSelector('#typeText', { state: 'visible' });
-  await q.fill('#typeText', 'The WHO met at ST Andrews.');
-  await q.click('#typeGoBtn');
+  // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" status line is gone; ready = the braille engine no longer loading.
+  await q.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
+  // F12-2 (Paul, 10 Dec 2026): Quick Mode's Type or paste text box is gone, so the same text comes as a .txt file (the route it took anyway).
+  await q.setInputFiles('#fileInput', { name: 'acronyms.txt', mimeType: 'text/plain', buffer: Buffer.from('The WHO met at ST Andrews.') });
   await q.waitForFunction(() => !document.getElementById('result').hidden && /;;,,WHO/.test(window.lastBrf || ''), null, { timeout: 60000 }).catch(() => {});
   brf = flat(await q.evaluate(() => window.lastBrf));
   ok(`${engine} Quick Mode: a saved acronym is brailled uncontracted`, brf.includes(';;,,WHO MET') && brf.includes(' ,,ST ,&REWS'), brf);

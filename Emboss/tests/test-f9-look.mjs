@@ -201,8 +201,8 @@ try {
       const me = rect(btn);
       const overlaps = [...document.querySelectorAll('#toolbar > *')].filter((e) => e !== btn && e.offsetParent !== null && e.getBoundingClientRect().width > 0 && getComputedStyle(e).position !== 'absolute')
         .filter((e) => { const o = rect(e); return o.l < me.r - 0.5 && o.r > me.l + 0.5 && o.t < me.b - 0.5 && o.b > me.t + 0.5; }).map((e) => e.id || e.className);
-      const ref = document.getElementById('btnLayoutMenu');   /* R6, fable-review-11nov.md (Paul, 11 Nov 2026: stage 2): the Layout button is now one menu button, #btnLayoutMenu */ const cs = getComputedStyle(btn), rs = getComputedStyle(ref);
-      return { shown: true, me, overlaps, textFits: btn.scrollWidth <= btn.clientWidth + 1, h: cs.height, refH: rs.height, font: cs.fontSize + '/' + cs.fontWeight, refFont: rs.fontSize + '/' + rs.fontWeight, radius: cs.borderTopLeftRadius, refRadius: rs.borderTopLeftRadius, border: cs.borderTopWidth, refBorder: rs.borderTopWidth, pad: cs.paddingLeft, wide: me.w > 36 };
+      const ref = document.getElementById('btnInsertMenu');   /* F12-12 (Paul, 10 Dec 2026): the Layout menu button (the old reference, #btnLayoutMenu) is gone; Insert is the text menu button beside it */ const cs = getComputedStyle(btn), rs = getComputedStyle(ref);
+      return { shown: true, me, overlaps, textFits: btn.scrollWidth <= btn.clientWidth + 1, h: cs.height, refH: rs.height, font: cs.fontSize, refFont: rs.fontSize,   /* F12-12: the reference is Insert now (Layout is gone), whose label is semibold: the size is compared, not the weight */ radius: cs.borderTopLeftRadius, refRadius: rs.borderTopLeftRadius, border: cs.borderTopWidth, refBorder: rs.borderTopWidth, pad: cs.paddingLeft, wide: me.w > 36 };
     });
     ok(`J [${width}px]: Unbox is shown with the caret in a box`, r.shown, r);
     ok(`J [${width}px]: Unbox overlaps no other toolbar control`, r.shown && r.overlaps.length === 0, r.overlaps);
@@ -275,7 +275,8 @@ try {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`quick: ${String(e).slice(0, 200)}`));
     await page.goto(`http://localhost:${PORT}/web/index.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => /Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" status line is gone; ready = the braille engine no longer loading.
+    await page.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
     const text = await page.evaluate(async (u) => (await fetch(u)).text(), SAMPLE);
     await page.setInputFiles('#fileInput', { name: 'sample.xml', mimeType: 'text/xml', buffer: Buffer.from(text) });
     await page.waitForFunction(() => (window.lastBrf || '').trim().length > 50 && document.querySelector('#preview .brl-row'), null, { timeout: 60000 });
@@ -337,7 +338,8 @@ try {
     });
     ok('I [Quick Mode]: the status line shows the same spinner + words while the engine loads', q.found && q.spinner && /oading/.test(q.text) && !/mono/i.test(q.font), q);
     ok('I [Quick Mode]: nothing for axe to flag while it shows (WCAG 2 A/AA)', (await axeScan(page)).length === 0, await axeScan(page));
-    await page.waitForFunction(() => /Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" status line is gone; ready = the braille engine no longer loading.
+    await page.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
     ok('I [Quick Mode]: it is gone when the engine is ready', await page.evaluate(() => !document.querySelector('#status .engine-loading') && !document.querySelector('#status .engine-spinner')));
     await ctx.close();
   }

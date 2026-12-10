@@ -175,6 +175,7 @@ for (const [s, d] of [
   ['web/editor/editor-nodes.mjs', 'editor/editor-nodes.mjs'],   // R33 step 22: the 19 node classes
   ['web/editor/labels.mjs', 'editor/labels.mjs'],   // R33 step 22: tOr
   ['web/editor/math-fields.mjs', 'editor/math-fields.mjs'],   // R33 step 23: the equation fields and the MathLive field builder
+  ['web/editor/math-speech.mjs', 'editor/math-speech.mjs'],   // F12-5: equation speech through MathCAT
   ['web/editor/print-page-card.mjs', 'editor/print-page-card.mjs'],   // R33 step 24: the print-page card
   ['web/editor/editor-state.mjs', 'editor/editor-state.mjs'],   // R33 step 5: the editor's shared state
   ['web/editor/notices.mjs', 'editor/notices.mjs'],

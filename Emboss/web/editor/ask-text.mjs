@@ -17,8 +17,8 @@ export function createAskText({ tOr }) {
     const back = opener || document.activeElement;
     $id('askTextTitle').textContent = title;
     $id('askTextLabel').textContent = label;
-    $id('askTextHint').textContent = hint;
-    $id('askTextHint').hidden = !hint;
+    // F12-4 (Paul, 10 Dec 2026): the hint is no longer a line under the field; it is the field's tooltip (and in Help).
+    if (hint) input.title = hint; else input.removeAttribute('title');
     $id('askTextOk').textContent = okLabel || tOr('common.ok', 'OK');
     input.value = value == null ? '' : String(value);
     return new Promise((resolve) => {

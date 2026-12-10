@@ -106,7 +106,7 @@ export function genOne(rng, kind, t, docKeys) {
     case 'resize': { const [w, h] = rng.pick(SIZES); return { t, w, h }; }
     case 'slash': return { t, q: rng.pick(['', '', 'h', 'ta', 'eq', 'li', 'br', 'q', 'zzzz']), down: rng.range(0, 4), end: rng.pick(['Enter', 'Enter', 'Escape', 'Backspace']) };
     case 'scroll': return { t, where: kind === 'quick' ? 'preview' : rng.pick(['editor', 'braille', 'editor']), dy: rng.pick([-3000, -800, -300, 300, 800, 3000]) };
-    case 'toolbarBtn': return { t, id: rng.pick(['btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt', 'btnUnbox', 'btnTnSuggest', 'btnSixKey', 'btnSymRegen', 'btnTitlepageRegen']), close: rng.pick(['escape', 'button']) };
+    case 'toolbarBtn': return { t, id: rng.pick(['btnBrailleFmt', 'btnUnbox', 'btnTnSuggest', 'btnSixKey', 'btnSymRegen', 'btnTitlepageRegen']), close: rng.pick(['escape', 'button']) };
     case 'load': case 'drop': return { t, doc: kind === 'quick' && !docKeys.length ? 'nimas' : rng.pick(docKeys) };
     case 'exportXml': case 'clear': case 'save': return { t };
     case 'download': return { t, f: rng.frac() };
@@ -453,7 +453,7 @@ export async function runAction(env, a) {
     }
     case 'toolbarBtn': {
       await closeDialogs(page);
-      if (['btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt'].includes(a.id)) await clickIf(page, '#btnLayoutMenu');   // R6: these three are items of the Layout menu
+      // F12-12 (Paul, 10 Dec 2026): the Layout menu is gone; Braille formatting is a gear button, Blocked/Directions are rows of the style menu
       await clickIf(page, '#' + a.id);
       await pause(page, 120);
       if (await dialogOpen(page)) { if (a.close === 'escape') await k('Escape'); await closeDialogs(page); }

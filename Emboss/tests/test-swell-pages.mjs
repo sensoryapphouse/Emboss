@@ -28,7 +28,7 @@ const ok = (name, cond, detail = '') => {
 const browser = await launchBrowser();
 const EDITOR = '/web/editor/index.html';
 const DRAWN = (id, label) => `<svg xmlns="http://www.w3.org/2000/svg" data-units="mm" width="80mm" height="50mm" viewBox="0 0 80 50"><defs><pattern id="p${id}" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.6" fill="#000"/></pattern></defs><rect x="2" y="2" width="40" height="30" fill="url(#p${id})" stroke="#444" stroke-width="1"/><circle cx="60" cy="25" r="15" fill="#cccccc" stroke="#000" stroke-width="1" opacity="0.5"/><g data-t-kind="label" data-print="${label}"><text x="10" y="45" font-size="8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">⠁⠃</text></g></svg>`;
-const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true, madeFor: 'paper-swell' };
+const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true, transcriberTools: true, madeFor: 'paper-swell' };
 
 const open = async (settings) => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });

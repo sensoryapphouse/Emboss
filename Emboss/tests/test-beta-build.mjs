@@ -49,12 +49,12 @@ const goQuick = async (page, q = '') => { await page.goto(BASE + QUICK + q, { wa
 const saved = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emboss-settings') || 'null'); } catch { return null; } });
 const store = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emboss-templates') || 'null'); } catch { return null; } });
 // what a person would see of a thing: not display:none (the dialog may be closed, so its own state, not whether it is on screen)
-const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e || e.hidden || getComputedStyle(e).display === 'none') return false; for (let n = e.parentElement; n && n !== document.body && n.tagName !== 'DIALOG' && !n.classList.contains('settings-panel'); n = n.parentElement) if (n.hidden || getComputedStyle(n).display === 'none') return false; return !e.closest('.field') || getComputedStyle(e.closest('.field')).display !== 'none'; }, sel);   // (every ancestor too: R3 hides whole panes with .fmt-transcriber / .fmt-everyday)
+const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e || e.hidden || getComputedStyle(e).display === 'none') return false; for (let n = e.parentElement; n && n !== document.body && n.tagName !== 'DIALOG' && !n.classList.contains('settings-panel'); n = n.parentElement) if (n.hidden || getComputedStyle(n).display === 'none') return false; const pn = e.closest('.settings-panel'); const nb = pn && document.querySelector('.settings-nav .tab-btn[data-tab="' + pn.id + '"]'); if (nb && getComputedStyle(nb).display === 'none') return false; return !e.closest('.field') || getComputedStyle(e.closest('.field')).display !== 'none'; }, sel);   // (every ancestor too: R3 hides whole panes with .fmt-transcriber / .fmt-everyday)
 const tabs = (page) => page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-nav .tab-btn')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => [...b.querySelectorAll('span')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.textContent.trim()).join(' ')));   // innerText: the first tab holds two words, Braille (everyday) and Template (Transcriber tools), one hidden (R3, Paul, 11 Nov 2026, D-R2)
 const state = (page) => page.evaluate(() => ({ tt: document.body.classList.contains('transcriber-tools'), expert: document.body.classList.contains('expert-hardware'), betaClass: document.body.classList.contains('beta-locked') }));
 const pressHardwareToggle = (page) => page.evaluate(() => { const ev = new KeyboardEvent('keydown', { key: '\\', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }); return window.dispatchEvent(ev) === true; });   // true = nobody took the key
 const openSettings = async (page) => { if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) await page.click('#settingsBtn'); };
-const openTpl = async (page) => { await openSettings(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); if ((await page.isVisible('#tplSettings > summary')) && !(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary'); };   // (the disclosure is a Transcriber tool; R3, Paul, 11 Nov 2026, D-R2)
+const openTpl = async (page) => { await openSettings(page); if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-advanced"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]'); };   // (the disclosure is a Transcriber tool; R3, Paul, 11 Nov 2026, D-R2)
 const closeSettings = async (page) => { if (await page.evaluate(() => document.getElementById('settingsDialog').open)) await page.click('#settingsDialog .dialog-foot button'); await page.waitForTimeout(200); };
 const switchTools = async (page, on) => {
   await openSettings(page);
@@ -76,9 +76,10 @@ try {
     ok(`${label}: Settings has the Braille and User Interface tabs only (R3, Paul, 11 Nov 2026, D-R2: no "Template" in everyday mode; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed)`, (await tabs(page)).join('|') === 'Braille|User Interface', await tabs(page));
     ok(`${label}: no Emboss button, no Embosser & Hardware tab`, !(await shown(page, '#embossBtn')) && !(await shown(page, '.tab-btn[data-tab="tab-hardware"]')));
     // Changed (Paul, 11 Nov 2026, D-R1/R20): Ctrl/Cmd+Shift+\\ is the graphics switch now, so the key IS taken. What still holds: it never reveals the hardware controls and saves no expertHardware.
-    ok(`${label}: Ctrl/Cmd+Shift+\\ is taken (it is the graphics switch) but never reveals the hardware controls`, (await pressHardwareToggle(page)) === false && !(await state(page)).expert);
+    // F12-13 (Paul, 10 Dec 2026): graphics are in force only with Transcriber tools on, so with them off the key is not taken, saves nothing and never reveals the hardware
+    ok(`${label}: Ctrl/Cmd+Shift+\\ is not taken with Transcriber tools off (it is the graphics switch, a transcriber tool) and never reveals the hardware controls`, (await pressHardwareToggle(page)) === true && !(await state(page)).expert);
     await page.waitForTimeout(200);
-    ok(`${label}: ... and no expertHardware was saved for it (only graphics)`, !((await saved(page)) || {}).expertHardware && (await saved(page)).graphics === true, await saved(page));
+    ok(`${label}: ... and nothing was saved for it (no expertHardware, graphics still off)`, !((await saved(page)) || {}).expertHardware && (await saved(page)).graphics !== true, await saved(page));
     ok(`${label}: no page errors (editor)`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -88,7 +89,7 @@ try {
     await goQuick(page);
     const st = await saved(page);
     ok(`first visit (${marker || 'unmarked'}): Transcriber tools are saved OFF, and no question is asked`, st && st.transcriberTools === false && (await page.evaluate(() => document.querySelectorAll('dialog[open]').length)) === 0, st);
-    ok(`first visit (${marker || 'unmarked'}): Quick Mode shows no Emboss item and Ctrl/Cmd+Shift+\\ never reveals the hardware (it is the graphics switch; Paul, 11 Nov 2026, D-R1/R20)`, !(await shown(page, '#downloadEmbossItem')) && (await pressHardwareToggle(page)) === false && !(await state(page)).expert);
+    ok(`first visit (${marker || 'unmarked'}): Quick Mode shows no Emboss item and Ctrl/Cmd+Shift+\\ never reveals the hardware (it is the graphics switch; Paul, 11 Nov 2026, D-R1/R20)`, !(await shown(page, '#downloadEmbossItem')) && (await pressHardwareToggle(page)) === true && !(await state(page)).expert);   // F12-13: with the tools off the key is not taken
     ok(`first visit (${marker || 'unmarked'}): Settings has Braille and User Interface only (R3, Paul, 11 Nov 2026, D-R2; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2, renamed)`, (await tabs(page)).join('|') === 'Braille|User Interface', await tabs(page));
     ok(`first visit (${marker || 'unmarked'}): no page errors`, errors.length === 0, errors);
     await ctx.close();
@@ -102,7 +103,7 @@ try {
     ok('before the link: Transcriber tools are off', !(await state(page)).tt);
     await goEditor(page, '?tools=1');
     ok('?tools=1 turns Transcriber tools on, and saves the choice', (await state(page)).tt && (await saved(page)).transcriberTools === true);
-    ok('... the This document tab shows (first), and the switch in User Interface is ticked (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2: three places in the order This document, Template, User Interface)', (await tabs(page)).join('|') === 'This document|Template|User Interface' && (await page.evaluate(() => document.getElementById('set-transcriberTools').checked)), await tabs(page));
+    ok('... the Advanced tab shows (third), and the switch in User Interface is ticked (F12-7a, Paul, 10 Dec 2026: Braille, User Interface, Advanced)', (await tabs(page)).join('|') === 'Braille|User Interface|Advanced' && (await page.evaluate(() => document.getElementById('set-transcriberTools').checked)), await tabs(page));
     await goEditor(page);
     ok('... and a later visit without the link keeps it on (it is a saved choice, not a lock)', (await state(page)).tt);
     await goEditor(page, '?tools=0');
@@ -122,25 +123,26 @@ try {
     await goEditor(page);
     await openSettings(page);
     await page.click('.settings-nav .tab-btn[data-tab="tab-display"]');
-    const sw = await page.evaluate(() => { const e = document.getElementById('set-transcriberTools'); const l = e.closest('label'); return { inUI: !!e.closest('#tab-display'), label: l.textContent.replace(/\s+/g, ' ').trim(), described: !!document.getElementById(e.getAttribute('aria-describedby')), checked: e.checked }; });
-    ok('the switch is in User Interface, labelled "Show transcriber tools", with one line saying what it adds, and off', sw.inUI && /^Show transcriber tools/.test(sw.label) && /formal braille books/.test(sw.label) && sw.described && !sw.checked, sw);
-    ok('with it off: no This document tab (R4: was Advanced Production), no paragraph style, no Book details (and no Insert > Graphic: that is the graphics switch)', !(await shown(page, '.tab-btn[data-tab="tab-document"]')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')) && !(await shown(page, '#btnTitlepageDetails')));
+    const sw = await page.evaluate(() => { const e = document.getElementById('set-transcriberTools'); const l = e.closest('label'); return { inUI: !!e.closest('#tab-display'), label: l.textContent.replace(/\s+/g, ' ').trim(), title: e.closest('label').getAttribute('title') || e.getAttribute('title') || '', checked: e.checked }; });
+    // F12-4 (Paul, 10 Dec 2026): the line saying what it adds is its tooltip now
+    ok('the switch is in User Interface, labelled "Show transcriber tools", with its explanation as a tooltip, and off', sw.inUI && /^Show transcriber tools/.test(sw.label) && /formal braille books/.test(sw.title) && !sw.checked, sw);
+    ok('with it off: no Advanced tab (F12-7a), no paragraph style, no Book details (and no Insert > Graphic: that is the graphics switch)', !(await shown(page, '.tab-btn[data-tab="tab-advanced"]')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')) && !(await shown(page, '#btnTitlepageDetails')));
     await page.click('label[for="set-transcriberTools"]');
     await page.waitForTimeout(500);
-    ok('ticking it: the This document tab appears (This document, Template, User Interface) - R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2', (await tabs(page)).join('|') === 'This document|Template|User Interface', await tabs(page));
+    ok('ticking it: the Advanced tab appears after Braille and User Interface (F12-7a, Paul, 10 Dec 2026)', (await tabs(page)).join('|') === 'Braille|User Interface|Advanced', await tabs(page));
+    await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
     // Changed (Paul, 11 Nov 2026, D-R1/R20): Insert > Graphic is behind the graphics switch, not Transcriber tools - it stays hidden here.
     ok('... and the transcriber settings and Book details show, but Insert > Graphic does not (graphics are off)', (await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')) && (await shown(page, '#btnTitlepageDetails')));
     ok('... and it is saved', (await saved(page)).transcriberTools === true);
-    await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
-    ok('This document holds Book details and the covers (not the switch; R4: Advanced Production is folded into it)', (await shown(page, '#btnTitlepageDetails')) && !(await page.evaluate(() => !!document.querySelector('#tab-document #set-transcriberTools'))));
+    ok('Advanced holds Book details and the covers (not the switch)', (await shown(page, '#btnTitlepageDetails')) && !(await page.evaluate(() => !!document.querySelector('#tab-advanced #set-transcriberTools'))));
     await page.click('.settings-nav .tab-btn[data-tab="tab-display"]');
     await page.click('label[for="set-transcriberTools"]');
     await page.waitForTimeout(500);
-    ok('unticking it hides them all again (the first tab is Braille again, R3)', (await tabs(page)).join('|') === 'Braille|User Interface' && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')));
+    ok('unticking it hides them all again (Braille and User Interface only)', (await tabs(page)).join('|') === 'Braille|User Interface' && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#btnGraphic')));
     // unticking while This document is the open tab goes back to User Interface (the tab disappears under the user; R4: renamed)
     await page.click('label[for="set-transcriberTools"]');
     await page.waitForTimeout(300);
-    await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+    await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
     await page.evaluate(() => { document.getElementById('set-transcriberTools').click(); });   // from outside the tab: the page must not leave an empty panel
     await page.waitForTimeout(400);
     ok('... if This document was open it is left, for User Interface (no empty panel)', await page.evaluate(() => document.querySelector('#settingsDialog .tab-btn.active')?.getAttribute('data-tab') === 'tab-display'));
@@ -158,9 +160,9 @@ try {
     ok(`${label}: List Format, Table Layout, paragraph style and volume size are not asked (they follow the braille rules)`, !(await shown(page, '#set-listStyle')) && !(await shown(page, '#set-tableFormat')) && !(await shown(page, '#set-paragraphStyle')) && !(await shown(page, '#set-volumePages')));
     // Changed (Paul, 11 Nov 2026, D-R3/R2), then (Paul, 28 Nov 2026, replacing D-R3): the embosser model is shown for everyone, for every answer
     // (Paul, 4 Dec 2026: Braille device / language / Use contractions) Made for and Embosser model are one list, "Braille device"; the two old selects are hidden data controls
-    ok(`${label}: the Braille device list shows for everyone (Transcriber tools off), with no Made for or Embosser model list; Interpoint is not asked (D-R2; Paul, 4 Dec 2026)`, (await shown(page, '#set-device')) && !(await shown(page, '#set-madeFor')) && !(await shown(page, '#set-embosser')) && !(await shown(page, '#set-embosserDuplex')));
-    const labels = await page.evaluate(() => ({ made: document.querySelector('label[for="set-device"]').textContent.trim(), duplex: document.querySelector('label[for="set-embosserDuplex"]').textContent.trim(), simple: !!document.querySelector('[data-i18n="settings.simple_mode_label"]'), code: document.querySelector('label[for="set-language"]').textContent.trim() }));
-    ok(`${label}: plain labels ("Braille device" (Paul, 4 Dec 2026: Braille device / language / Use contractions; was "What is this braille made for?"), "Interpoint or single-sided", "Braille code"; no "Start in Quick Mode": Paul, 4 Dec 2026, Emboss opens where last used)`, labels.made === 'Braille device' && labels.duplex === 'Interpoint or single-sided' && labels.code === 'Braille code' && labels.simple === false, labels);
+    ok(`${label}: the Braille device list shows for everyone (Transcriber tools off), with no Made for or Embosser model list; Interpoint is asked (F12-7a, 10 Dec 2026; was not, D-R2)`, (await shown(page, '#set-device')) && !(await shown(page, '#set-madeFor')) && !(await shown(page, '#set-embosser')) && (await shown(page, '#set-embosserDuplex')));   // F12-7a (Paul, 10 Dec 2026): Interpoint or single-sided is on the Braille tab for everyone
+    const labels = await page.evaluate(() => ({ made: document.querySelector('label[for="set-device"]').textContent.trim(), duplex: document.querySelector('label[for="set-embosserDuplex"]').textContent.trim(), simple: !!document.querySelector('[data-i18n="settings.simple_mode_label"]'), code: document.querySelector('label[for="set-brailleLanguage"]').textContent.trim() }));
+    ok(`${label}: plain labels ("Braille device" (Paul, 4 Dec 2026: Braille device / language / Use contractions; was "What is this braille made for?"), "Interpoint or single-sided", "Braille code"; no "Start in Quick Mode": Paul, 4 Dec 2026, Emboss opens where last used)`, labels.made === 'Braille device' && labels.duplex === 'Interpoint or single-sided' && labels.code === 'Braille language' && labels.simple === false, labels);
     ok(`${label}: no page errors`, errors.length === 0, errors);
     await ctx.close();
   }
@@ -245,10 +247,12 @@ try {
     const { ctx, page, errors } = await open('', { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', transcriberTools: true });
     await goEditor(page);
     await openTpl(page);
+    await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');   // F12-7a (Paul, 10 Dec 2026): the device and interpoint are on the Braille tab; the template buttons are on Advanced
     await page.selectOption('#set-embosserDuplex', 'single');
     await page.selectOption('#set-device', 'index');   // (Paul, 4 Dec 2026: Braille device) the model is chosen in the one list; it is kept when the device becomes DotPad
     await page.selectOption('#set-device', 'dotpad');
     await page.waitForTimeout(600);
+    await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
     await page.click('#tplSaveAs');
     await page.fill('#tplAskName', 'Dot job');
     await page.click('#tplAskOk');

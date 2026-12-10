@@ -39,7 +39,7 @@ const ok = (name, cond, detail = '') => {
 const browser = await launchBrowser();
 // (Paul, 4 Dec 2026: Braille device / language / Use contractions) Settings has one Braille device list now; this is the list's value for a stored made-for answer and model.
 const deviceFor = (madeFor, embosser) => madeFor === 'paper-swell' ? 'swell' : (madeFor === 'monarch' || madeFor === 'dotpad') ? madeFor : (embosser || 'generic');
-const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true, madeFor: 'paper' };
+const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 40, lines: 25, graphics: true, transcriberTools: true, madeFor: 'paper' };
 
 const open = async (settings, scheme = 'light') => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, colorScheme: scheme, acceptDownloads: true });

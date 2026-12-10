@@ -29,7 +29,7 @@ const MARK = 'r20-graphic-marker';
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-tactile-draw="1"><circle id="${MARK}" cx="50" cy="50" r="40" fill="none" stroke="#000"/></svg>`;
 const EDITOR = '/web/editor/index.html';
 const QUICK = '/web/index.html';
-const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 38, lines: 25 };
+const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 38, lines: 25, transcriberTools: true };   // F12-13 (Paul, 10 Dec 2026): graphics are in force only with Transcriber tools on
 
 // settings: saved in this browser before the first load (null = a first visit, nothing saved); seeded once per context so a reload keeps what the page saved
 const open = async (settings) => {
@@ -146,10 +146,16 @@ try {
       const box = await page.evaluate(() => {
         const e = document.getElementById('set-graphics'); if (!e) return null;
         const l = e.closest('label'); const f = e.closest('.field');
-        return { inUI: !!e.closest('#tab-display'), visible: getComputedStyle(f).display !== 'none' && e.offsetParent !== null, label: (l ? l.textContent : '').replace(/\s+/g, ' ').trim(), described: !!document.getElementById(e.getAttribute('aria-describedby') || '-'), checked: e.checked };
+        return { inUI: !!e.closest('#tab-display'), visible: getComputedStyle(f).display !== 'none' && e.offsetParent !== null, label: (l ? l.textContent : '').replace(/\s+/g, ' ').trim(), title: l ? l.getAttribute('title') || '' : '', checked: e.checked };
       });
-      ok(`${pageName}, Transcriber tools ${tools ? 'on' : 'off'}: User Interface has a visible "Tactile graphics" tick box, off, with a line naming the key`,
-        !!box && box.inUI && box.visible && /^Tactile graphics/.test(box.label) && /Ctrl\/Cmd\+Shift\+\\/.test(box.label) && !box.checked, box);
+      // F12-13 and F12-4 (Paul, 10 Dec 2026): the tick box is shown only with Transcriber tools on, directly under that switch; the key it answers to is in its tooltip (and Help), not a line under it.
+      if (!tools) {
+        ok(`${pageName}, Transcriber tools off: the Tactile graphics tick box is not shown (F12-13)`, !!box && box.inUI && !box.visible && !box.checked, box);
+        await ctx.close();
+        continue;
+      }
+      ok(`${pageName}, Transcriber tools on: User Interface has a visible "Tactile graphics" tick box, off, whose tooltip names the key`,
+        !!box && box.inUI && box.visible && /^Tactile graphics/.test(box.label) && /Ctrl\/Cmd\+Shift\+\\/.test(box.title) && !box.checked, box);
       // ticking it
       await page.click('label[for="set-graphics"]');
       await page.waitForTimeout(500);
@@ -199,6 +205,19 @@ try {
     const { ctx, page, errors } = await open({ ...BASE_SET, transcriberTools: tools });
     await goEditor(page);
     await probeEditor(page, `tools ${tools ? 'on' : 'off'}, graphics off`, false);
+    if (!tools) {
+      // F12-13 (Paul, 10 Dec 2026): with Transcriber tools off the key does nothing, and a stored "graphics on" is kept but not in force: every graphics item stays hidden.
+      await key(page); await page.waitForTimeout(400);
+      await probeEditor(page, 'tools off, the key pressed', false);
+      ok('tools off: the key changed nothing that is saved (graphics still off, tools still off)', (await saved(page)).graphics !== true && (await saved(page)).transcriberTools === false, await saved(page));
+      await ctx.close();
+      const kept = await open({ ...BASE_SET, transcriberTools: false, graphics: true });
+      await goEditor(kept.page);
+      await probeEditor(kept.page, 'tools off, graphics stored on', false);
+      ok('tools off, graphics stored on: kept in the settings, not in force', (await saved(kept.page)).graphics === true && !(await graphicsClass(kept.page)), await saved(kept.page));
+      await kept.ctx.close();
+      continue;
+    }
     await switchTo(page, true);
     await probeEditor(page, `tools ${tools ? 'on' : 'off'}, graphics on`, true);
     ok(`tools ${tools ? 'on' : 'off'}: the Transcriber tools setting was not changed by the graphics switch`, (await saved(page)).transcriberTools === tools);
@@ -221,6 +240,17 @@ try {
     const { ctx, page, errors } = await open({ ...BASE_SET, transcriberTools: tools, graphics: true });
     await goEditor(page);
     await load(page, true);
+    if (!tools) {
+      // F12-13: with the tools off the graphic is in the file and on the page, with only its Delete button; the key (ignored) changes nothing
+      const xmlA = await page.evaluate(() => window.exportCurrentDocumentXml());
+      await key(page); await page.waitForTimeout(400);
+      const xmlB = await page.evaluate(() => window.exportCurrentDocumentXml());
+      ok('tools off: the saved file holds the graphic (its SVG has the marker), the same after the ignored key', svgOf(xmlA).includes(MARK) && norm(xmlA) === norm(xmlB) && xmlA.includes('A ring'), xmlA.slice(-300));
+      const vis = await page.evaluate(() => [...document.querySelectorAll('#editor .doc-graphic-block .graphic-context-bar button')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.textContent.trim()));
+      ok('tools off: the card is still there and keeps only Delete', vis.length === 1 && /Delete/.test(vis[0]), vis);
+      await ctx.close();
+      continue;
+    }
     const xmlOn = await page.evaluate(() => window.exportCurrentDocumentXml());
     const brlOn = await page.evaluate(() => window.lastModel.blocks.filter((b) => b.type === 'graphic').length);
     ok(`tools ${tools ? 'on' : 'off'}: with graphics on, the saved file holds the graphic (its SVG, decoded, has the marker)`, svgOf(xmlOn).includes(MARK), xmlOn.slice(-500));

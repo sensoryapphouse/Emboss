@@ -26,6 +26,10 @@ import { seedEntries } from './lib/relaxed-seed.mjs';
 import { UEB_CONTRACTION_SIGNS, UEB_CONTRACTION_GROUPS, signByKey } from '../format/relaxed-signs.mjs';
 import { countSigns, leftOut, signUse, DEFAULT_SAMPLE } from '../format/relaxed-report.mjs';
 import { makeTranslators, UEB_TABLES } from '../web/braille-table.mjs';
+// F12-7a (Paul, 10 Dec 2026): the template picker and its buttons are on the Advanced tab and the old Braille code list (#set-language) is a hidden data control;
+// tplOp does one template action on Advanced and comes back to the Braille tab; codeList sets the hidden list as the old control did (its value and its change event).
+const tplOp = async (page, fn) => { const t = '.settings-nav .tab-btn[data-tab="tab-advanced"]'; if (await page.isVisible(t)) await page.click(t); const r = await fn(); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return r; };
+const codeList = (page, v) => page.evaluate((x) => { const e = document.getElementById('set-language'); e.value = x; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 const louis = await import('../engine/louis.mjs');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 await louis.init(path.join(HERE, '..', 'liblouis', 'tables'));
@@ -102,7 +106,6 @@ const docBraille = (kind, page) => page.evaluate(() => window.lastBrf || '');
 const openChoose = async (page) => {
   if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) { await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]'); }
   if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
-  if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
   await page.click('#contractionsBtn'); await page.waitForSelector('#contractionsDialog[open]');
   await page.waitForFunction(() => document.getElementById('rpSampleBrl') && document.getElementById('rpSampleBrl').textContent.trim().length > 0 || document.getElementById('rpSample').hidden === true, null, { timeout: 20000 });
   await page.waitForTimeout(150);
@@ -370,7 +373,6 @@ try {
   const t0 = Date.now();
   await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]');
   if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
-  await page.click('#tplSettings > summary');
   await page.click('#contractionsBtn'); await page.waitForSelector('#contractionsDialog[open]');
   await page.waitForFunction(() => /contractions$|nothing$/.test(document.getElementById('rpLeftSum').textContent) && !/counting/.test(document.getElementById('rpLeftSum').textContent), null, { timeout: 120000, polling: 100 });
   const took = Date.now() - t0;
@@ -409,7 +411,7 @@ try {
   await editorLoad(page);
   await openChoose(page);
   await page.evaluate(() => { document.getElementById('rpCancel').click(); });
-  await page.selectOption('#set-language', 'en-ueb-g1');
+  await codeList(page, 'en-ueb-g1');
   await page.waitForTimeout(800);
   const hidden = await page.evaluate(() => ({ field: document.getElementById('contractionsField').hidden }));
   ok('grade 1: the Contractions line (and with it the sample and the list) is not offered', hidden.field, hidden);
@@ -421,7 +423,7 @@ try {
   const parts = await page.evaluate(() => ({ sample: document.getElementById('rpSample').hidden, left: document.getElementById('rpLeft').hidden }));
   ok('grade 1: if the Choose contractions dialog is opened anyway, the sample and the list stay hidden', parts.sample && parts.left, parts);
   await page.evaluate(() => { document.getElementById('rpCancel').click(); });
-  await page.selectOption('#set-language', 'en-ueb-g2');
+  await codeList(page, 'en-ueb-g2');
   await page.waitForTimeout(600);
   ok('grade 1: no page errors', errors.length === 0, errors);
   await clean(page); await ctx.close();

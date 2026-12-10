@@ -412,7 +412,7 @@ test('the Insert and Layout menus are in their own module, not editor.mjs', () =
   const menus = read('insert-layout-menus.mjs');
   const ed = read('editor.mjs');
   assert.match(menus, /^export function createInsertLayoutMenus\(/m, 'the menus factory');
-  for (const fn of ['closeInsertMenu', 'closeGraphicSubmenu', 'openGraphicSubmenu', 'toggleInsertMenu', 'closeLayoutMenu', 'openLayoutMenu', 'closeAllDropdownMenus']) {
+  for (const fn of ['closeInsertMenu', 'closeGraphicSubmenu', 'openGraphicSubmenu', 'toggleInsertMenu', 'closeAllDropdownMenus']) {   // F12-12 (Paul, 10 Dec 2026): the Layout menu (closeLayoutMenu, openLayoutMenu) is gone
     assert.match(menus, new RegExp(`function ${fn}\\(`), `insert-layout-menus.mjs defines ${fn}`);
     assert.ok(!new RegExp(`^\\s*function ${fn}\\(`, 'm').test(ed), `editor.mjs no longer defines ${fn}`);
   }
@@ -552,8 +552,9 @@ test('the node classes, the prototype patches and tOr are in their own modules, 
   assert.match(patches, /\bcleanFmt\b/, 'the patches module has cleanFmt');
   assert.match(patches, /function installFmt\(/, 'the patches module defines installFmt');
   assert.ok(!/function installFmt\(|const cleanFmt = /.test(ed), 'editor.mjs no longer defines the fmt helpers');
-  assert.match(patches, /ParagraphNode\.prototype\.getBanaStyle = /, 'the BANA style patches are in the patches module');
-  assert.ok(!/ParagraphNode\.prototype\.getBanaStyle = /.test(ed), 'editor.mjs no longer patches ParagraphNode.getBanaStyle');
+  // F12-11 step 2 (Paul, 10 Dec 2026): the block metadata is NodeState, and getBanaStyle / setBanaStyle are made by meta(ParagraphNode, 'BanaStyle') (editor-node-patches.mjs), no longer assigned one by one.
+  assert.match(patches, /meta\(ParagraphNode, 'BanaStyle'\)/, 'the BANA style patches are in the patches module');
+  assert.ok(!/ParagraphNode\.prototype\.getBanaStyle = |meta\(ParagraphNode, 'BanaStyle'\)/.test(ed), 'editor.mjs no longer patches ParagraphNode.getBanaStyle');
   // Nothing imports editor.mjs; the tree is labels / patches -> nodes -> editor.mjs, no cycle.
   for (const [name, src] of [['editor-nodes.mjs', nodes], ['editor-node-patches.mjs', patches], ['labels.mjs', labels]]) {
     assert.ok(!/from '\/web\/editor\/editor\.mjs'|from '\.\/editor\.mjs'/.test(src), `${name} never imports editor.mjs`);

@@ -74,6 +74,11 @@ export function createReadAloud({
     const pe = printUnitEl(item.blockIdx, item.unit || 0) || editorEl.querySelector(`[data-block-idx="${item.blockIdx}"]`);
     buildMathIn(pe || editorEl.querySelector(`[data-block-idx="${item.blockIdx}"]`));   // R16a
     const mf = (pe ? pe.querySelectorAll('math-field') : editorEl.querySelectorAll(`[data-block-idx="${item.blockIdx}"] math-field`))[item.mathIndex || 0];
+    if (mf && !item.wrappedLatex) {                       // F12-5: MathCAT's words carry no term map: the whole equation is marked while it is read (the term overlay is only for SumIt's words)
+      const em = mf.closest('.math-embed') || mf.parentElement;
+      if (em) { em.classList.add('math-speaking'); eqCtrl = { mf, embed: em, ovl: { remove() {} }, prevPos: undefined, atomMap: [], wordRanges: [], wordIdx: 0, activeGroups: new Set(), activeAtom: null }; }
+      return;
+    }
     if (!mf || !item.wrappedLatex || !globalThis.MathLive?.convertLatexToMarkup) return;
     const embed = mf.closest('.math-embed') || mf.parentElement;
     if (!embed) return;
@@ -322,7 +327,8 @@ export function createReadAloud({
     if (!speechAvailable()) { announce(t('app.tts.unavailable')); return; }
     if (proof) stopProofread(false);   // one voice at a time: Read replaces Proofread braille
     const model = editor.getEditorState().read(buildModel);
-    const all = buildSpokenItems(model, mathSpeech);
+    const voiceLang = pickVoice(settings.ttsVoice)?.lang || undefined;           // F12-5: equations are spoken in the language of the voice that reads them (English if MathCAT lacks it)
+    const all = buildSpokenItems(model, (latex) => mathSpeech(latex, voiceLang));
     // Play (no arg) → from the caret word; double-click a braille line → from that block.
     const pos = (fromBlock != null) ? { block: fromBlock, unit: 0, offset: 0 } : caretPos();
     let items = sliceItemsFrom(all, pos);

@@ -26,7 +26,7 @@ const ok = (name, cond, detail = '') => {
 const browser = await launchBrowser();
 const EDITOR = '/web/editor/index.html';
 const QUICK = '/web/index.html';
-const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 38, lines: 25, graphics: true };
+const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 38, lines: 25, graphics: true, transcriberTools: true };
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-tactile-draw="1"><circle cx="50" cy="50" r="40" fill="none" stroke="#000"/></svg>';
 const GRAPHIC = { type: 'graphic', svg: SVG, title: 'A ring', alt: 'A ring drawn as a circle' };
 
@@ -228,14 +228,17 @@ try {
     ok('old template "Old maths" is the active template and is not "modified"', /Old maths/.test(label) && !/modified/.test(label), label);
     const s = await store(t.page);
     ok('... and the stored template now says Paper, with embossed graphics (the other stays text only)', s.list.find((x) => x.id === 'u-old1').settings.madeFor === 'paper-graphics' && s.list.find((x) => x.id === 'u-old2').settings.madeFor === 'paper', s.list.map((x) => x.settings.madeFor));
+    await t.page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');   // F12-7a (Paul, 10 Dec 2026): the template picker is in Advanced
     await t.page.selectOption('#tplSelect', 'u-old2');
     await t.page.waitForTimeout(700);
     let st = await saved(t.page);
     ok('choosing the old text-only template: Paper, text only, 38 x 27', st.madeFor === 'paper' && st.cells === 38 && st.lines === 27, st);
+    await t.page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
     await t.page.selectOption('#set-device', 'swell');
     await t.page.waitForTimeout(500);
     const modified = await t.page.evaluate(() => document.getElementById('tplSelect').selectedOptions[0].textContent.trim());
     ok('changing the answer makes the template "(modified)", as before', /modified/.test(modified), modified);
+    await t.page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
     await t.page.click('#tplRevert');
     await t.page.waitForTimeout(600);
     st = await saved(t.page);

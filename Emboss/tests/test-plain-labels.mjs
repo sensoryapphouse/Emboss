@@ -26,7 +26,7 @@ const ok = (name, cond, detail = '') => {
 const browser = await launchBrowser();
 const EDITOR = '/web/editor/index.html';
 const QUICK = '/web/index.html';
-const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 38, lines: 25, graphics: true };
+const BASE_SET = { simpleMode: false, mode: 'bana', grade: 'g2', uiLanguage: 'en', cells: 38, lines: 25, graphics: true, transcriberTools: true };
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-tactile-draw="1"><circle cx="50" cy="50" r="40" fill="none" stroke="#000"/></svg>';
 const FORBIDDEN = /8-Height|Relief|ESC|Dot Matrix|Microcapsule|Pin Grid|Note Mode|Dynamic|Heat/i;
 
@@ -61,15 +61,16 @@ const graphicState = (page) => page.evaluate(() => {
 try {
   // ---------- the editor, Transcriber tools off, graphics on ----------
   {
-    const { ctx, page, errors } = await open({ ...BASE_SET, transcriberTools: false });
+    let { ctx, page, errors } = await open({ ...BASE_SET, transcriberTools: false });
     await goEditor(page);
     ok('editor: the file button reads "Open" (not "Load")', (await text(page, '#loadFileBtn')) === 'Open', await text(page, '#loadFileBtn'));
     ok('editor: the Export tooltip says Download and does not mention an embosser', await page.evaluate(() => { const t = document.getElementById('downloadBtn').title; return t === 'Download the braille (BRF or eBraille)' && !/embosser/i.test(t); }), await page.evaluate(() => document.getElementById('downloadBtn').title));
-    ok('editor: Export > Braille (BRF) has a hint', (await text(page, '#downloadBrfItem .menu-item-hint')) === 'Braille for an embosser or braille display. Pictures become notes.', await text(page, '#downloadBrfItem .menu-item-hint'));
-    ok('editor: Export > eBraille has a hint that mentions pictures', (await text(page, '#downloadEbrlItem .menu-item-hint')) === 'Braille with pictures, for an eBraille reader.', await text(page, '#downloadEbrlItem .menu-item-hint'));
-    ok('editor: the Export menu opens and shows both hints', await (async () => {
+    // F12-4 (Paul, 10 Dec 2026): the sentence under each Export item is gone; it is the item's tooltip (and in Help).
+    ok('editor: Export > Braille (BRF) has no line under it, and its tooltip says what it is for', !(await page.$('#downloadBrfItem .menu-item-hint')) && (await page.evaluate(() => document.getElementById('downloadBrfItem').title)) === 'Braille for an embosser or braille display. Pictures become notes.', 'tooltip');
+    ok('editor: Export > eBraille has no line under it; its tooltip mentions pictures', !(await page.$('#downloadEbrlItem .menu-item-hint')) && (await page.evaluate(() => document.getElementById('downloadEbrlItem').title)) === 'Braille with pictures, for an eBraille reader.', 'tooltip');
+    ok('editor: the Export menu opens and shows no hint lines under its items (F12-4, Paul, 10 Dec 2026)', await (async () => {
       await page.click('#downloadBtn');
-      const v = await page.evaluate(() => ['downloadBrfItem', 'downloadEbrlItem'].every((id) => { const h = document.querySelector('#' + id + ' .menu-item-hint'); if (!h) return false; const r = h.getBoundingClientRect(); return r.width > 80 && r.height > 8; }));
+      const v = await page.evaluate(() => ['downloadBrfItem', 'downloadEbrlItem', 'printBrailleItem'].every((id) => { const h = document.querySelector('#' + id + ' .menu-item-hint'); return !h || h.getBoundingClientRect().height === 0; }));
       await page.keyboard.press('Escape');
       return v;
     })());
@@ -84,7 +85,9 @@ try {
     // tests/test-proofreader-comments.mjs), but this list was never updated,
     // so the check had been failing on a menu that is correct. The item is
     // last in the menu and is last here.
-    const want = ['Equation (Ctrl+E)', 'Equation from a list', 'Table', 'Graphic', 'From the library', 'Draw', 'Graph of an equation', 'Box', 'Section break (* * *)', 'Print page break', 'Comment'];
+    // Changed by F12-10/F12-12 (Paul, 10 Dec 2026): Box moves to the style menu; Footnote, Title page and Transcriber's notes page are new,
+    // after Graphic (Title page and Transcriber's notes page with Transcriber tools only).
+    const want = ['Equation (Ctrl+E)', 'Equation from a list', 'Table', 'Graphic', 'From the library', 'Draw', 'Graph of an equation', 'Footnote', 'Title page', "Transcriber's notes page", 'Section break (* * *)', 'Print page break', 'Comment'];
     ok('editor: the Insert menu items are the plain words, in order', JSON.stringify(items) === JSON.stringify(want), items);
     ok('editor: no Insert item repeats the word "Insert"', !items.some((x) => /^Insert\b/i.test(x)), items);
     await page.keyboard.press('Escape');
@@ -128,7 +131,10 @@ try {
     await page.keyboard.press('Escape');
     ok('everyday mode: /table is still in the slash menu', ids.includes('table'), ids);
 
-    // the graphic card
+    // the graphic card: F12-13 (Paul, 10 Dec 2026): graphics need Transcriber tools, so from here the page has them on
+    await ctx.close();
+    ({ ctx, page, errors } = await open({ ...BASE_SET, transcriberTools: true }));
+    await goEditor(page);
     await load(page, [{ type: 'para', text: 'Before.' }, GRAPHIC, { type: 'para', text: 'After.' }]);
     const card = await page.evaluate(() => {
       const c = document.querySelector('#editor .doc-graphic-block'); if (!c) return null;
@@ -243,8 +249,10 @@ try {
     await page.evaluate(() => { window.editor.update(() => { window.editor.getEditorState()._nodeMap.get('root').getChildren()[0].selectEnd(); }); window.editor.focus(); });
     await page.waitForTimeout(250);
     const o = await page.evaluate(() => [...document.querySelectorAll('#blockStyle option')].map((x) => ({ v: x.value, t: x.textContent.trim() })));
+    // Changed by F12-10 (Paul, 10 Dec 2026): Spatial and Listed Table are no longer offered in the style menu (a table is made with Insert > Table);
+    // a table already in the document keeps its style (the check below).
     const sp = o.find((x) => x.v === 'table-spatial');
-    ok('Transcriber tools on: the style menu keeps the spatial table style', !!sp, o.map((x) => x.v));
+    ok('Transcriber tools on: the style menu no longer offers the spatial table style', !sp, o.map((x) => x.v));
     ok('editor (tools on): no page error', errors.length === 0, errors);
     await ctx.close();
   }
@@ -267,8 +275,8 @@ try {
     await goQuick(page);
     ok('Quick Mode: the header button reads "Editor" (not "Advanced Editor")', (await text(page, '#advancedBtn')) === 'Editor', await text(page, '#advancedBtn'));
     ok('Quick Mode: the Export tooltip says Download and does not mention an embosser', await page.evaluate(() => { const t = document.getElementById('downloadBtn').title; return t === 'Download the braille (BRF or eBraille)' && !/embosser/i.test(t); }));
-    ok('Quick Mode: Export > Braille (BRF) hint', (await text(page, '#downloadBrfItem .menu-item-hint')) === 'Braille for an embosser or braille display. Pictures become notes.', await text(page, '#downloadBrfItem .menu-item-hint'));
-    ok('Quick Mode: Export > eBraille hint (no pictures: Quick Mode makes none)', (await text(page, '#downloadEbrlItem .menu-item-hint')) === 'Braille for an eBraille reader.', await text(page, '#downloadEbrlItem .menu-item-hint'));
+    ok('Quick Mode: Export > Braille (BRF) has no line under it (F12-4, Paul, 10 Dec 2026); the tooltip says what it is for', !(await page.$('#downloadBrfItem .menu-item-hint')) && (await page.evaluate(() => document.getElementById('downloadBrfItem').title)) === 'Braille for an embosser or braille display. Pictures become notes.', 'tooltip');
+    ok('Quick Mode: Export > eBraille has no line under it; the tooltip says no pictures (Quick Mode makes none)', !(await page.$('#downloadEbrlItem .menu-item-hint')) && (await page.evaluate(() => document.getElementById('downloadEbrlItem').title)) === 'Braille for an eBraille reader.', 'tooltip');
     ok('Quick Mode: the header line is plain words (UK, contracted, 38 × 27)', (await text(page, '#settingsSummary')) === 'UK braille rules · contracted · 38 × 27', await text(page, '#settingsSummary'));
     ok('Quick Mode: the header line is a button that opens Settings', await (async () => {
       await page.click('#settingsSummaryBtn');

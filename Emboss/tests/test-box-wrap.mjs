@@ -1,3 +1,4 @@
+// F12-12 (Paul, 10 Dec 2026) CHANGED this file: Insert > Box is gone; "Box" in the paragraph-style menu (the old Sidebar Box style) does what Insert > Box did.
 // WL1 (Willow's transcriber comments, via Greg, 4 Dec 2026): "Can't figure out how to apply a box to a set of blocks."
 // With blocks selected, Box (the style menu, Insert, /sidebar) puts those blocks in a box — the reverse of Remove box —
 // instead of inserting a new empty box (words selected in one paragraph box that paragraph). With no selection it still
@@ -36,8 +37,10 @@ const pointAt = (text, off) => page.evaluate(([t, o]) => {
   return { x: box.left + 0.5, y: box.top + box.height / 2 };
 }, [text, off]);
 const select = async (fromText, fo, toText, to) => {
-  const p = await pointAt(fromText, fo), q = await pointAt(toText, to);
+  const p = await pointAt(fromText, fo);
   await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(150);   // F12-12: the second point is found after the first click (the layout can move when the caret enters a box), which made one run in three flaky
+  const q = await pointAt(toText, to);
   if (fromText !== toText || fo !== to) { await page.keyboard.down('Shift'); await page.mouse.click(q.x, q.y); await page.keyboard.up('Shift'); }
   await page.waitForTimeout(250);
 };
@@ -52,13 +55,13 @@ try {
   await page.waitForFunction(() => typeof window.modelToLexical === 'function' && typeof window.insertSidebar === 'function', null, { timeout: 60000 });
   await page.waitForTimeout(1200);
 
-  // 1. Two blocks selected (middle of the heading to the middle of Gamma), Insert › Box
+  // 1. Two blocks selected (middle of the heading to the middle of Gamma), Box (style menu)
   await load(DOC);
   await select('Beta heading', 2, 'Gamma paragraph.', 3);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   let s = await shape();
   const boxed = s.top.find((x) => x && x.box);
-  ok(`${engine}: Insert › Box with two blocks selected puts exactly those two in a box`, JSON.stringify(s.top) === JSON.stringify(['Alpha paragraph.', { box: ['Beta heading', 'Gamma paragraph.'], title: 'Beta heading' }, 'Delta paragraph.']), s.top);
+  ok(`${engine}: Box (style menu) with two blocks selected puts exactly those two in a box`, JSON.stringify(s.top) === JSON.stringify(['Alpha paragraph.', { box: ['Beta heading', 'Gamma paragraph.'], title: 'Beta heading' }, 'Delta paragraph.']), s.top);
   ok(`${engine}: the box's title is its first heading`, boxed && boxed.title === 'Beta heading', boxed);
   const lines = (s.brf || '').split(/\r?\n/);
   ok(`${engine}: the braille has box lines round them`, lines.some((l) => /^7{6,}/.test(l.trim())) && lines.some((l) => /^G{6,}/.test(l.trim())), lines.slice(0, 12));
@@ -69,7 +72,7 @@ try {
   // one undo puts it back
   await load(DOC);
   await select('Beta heading', 2, 'Gamma paragraph.', 3);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   await page.click('#editor'); await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z'); await page.waitForTimeout(500);
   s = await shape();
   ok(`${engine}: one undo takes the box away again`, JSON.stringify(s.top) === JSON.stringify(DOC.map((b) => b.text)), s.top);
@@ -84,26 +87,26 @@ try {
   // 3. No selection: a new box, as before — but beside the caret's paragraph, never splitting it (it used to split at the caret)
   await load(DOC);
   await select('Alpha paragraph.', 3, 'Alpha paragraph.', 3);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   s = await shape();
   ok(`${engine}: no selection, caret mid-paragraph — a new box with a title and a placeholder goes after that paragraph, not splitting it`, JSON.stringify(s.top) === JSON.stringify(['Alpha paragraph.', { box: ['Sidebar Title', 'Sidebar content paragraph.'], title: 'Sidebar Title' }, 'Beta heading', 'Gamma paragraph.', 'Delta paragraph.']), s.top);
   await load(DOC);
   await select('Gamma paragraph.', 0, 'Gamma paragraph.', 0);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   s = await shape();
   ok(`${engine}: no selection, caret at the start of a paragraph — the new box goes before it`, JSON.stringify(s.top) === JSON.stringify(['Alpha paragraph.', 'Beta heading', { box: ['Sidebar Title', 'Sidebar content paragraph.'], title: 'Sidebar Title' }, 'Gamma paragraph.', 'Delta paragraph.']), s.top);
 
   // 4. Words selected within one paragraph: that paragraph goes in the box, whole
   await load(DOC);
   await select('Gamma paragraph.', 1, 'Gamma paragraph.', 5);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   s = await shape();
   ok(`${engine}: a few words selected in one paragraph box that paragraph, whole (it used to be split round a new box)`, JSON.stringify(s.top) === JSON.stringify(['Alpha paragraph.', 'Beta heading', { box: ['Gamma paragraph.'], title: '' }, 'Delta paragraph.']), s.top);
 
   // 5. Inside a box: two of its blocks go in a box of their own (boxes nest)
   await load([{ type: 'para', text: 'Before.' }, { type: 'box', title: '', blocks: [{ type: 'para', text: 'One inside.' }, { type: 'para', text: 'Two inside.' }, { type: 'para', text: 'Three inside.' }] }, { type: 'para', text: 'After.' }]);
   await select('Two inside.', 1, 'Three inside.', 2);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   const nested = await page.evaluate(() => {
     const kids = (n) => n.getChildren ? n.getChildren() : [];
     let out = null;
@@ -119,9 +122,12 @@ try {
   await page.waitForTimeout(800); await page.keyboard.press('Escape').catch(() => {});
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
   const before = (await shape()).top;
-  await page.evaluate(() => { const ed = document.getElementById('editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); getSelection().removeAllRanges(); getSelection().addRange(r); });
-  await page.waitForTimeout(200);
-  await page.click('#btnInsertMenu'); await page.click('#btnSidebar'); await page.waitForTimeout(400);
+  // Select all as a user does (click in the text, Ctrl/Cmd+A): a range set from script was not always taken up by the editor
+  // after Lexical 0.54 (F12-11), which then made a new empty box at the caret instead.
+  { const p = await pointAt('Alpha paragraph.', 2); await page.mouse.click(p.x, p.y); }
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.waitForTimeout(250);
+  await page.click('#btnStyleMenu'); await page.click('#styleDropdown [data-value=sidebar]'); await page.waitForTimeout(400);
   const after = (await shape()).top;
   const said = await page.evaluate(() => [...document.querySelectorAll('[aria-live]')].map((e) => e.textContent).join(' | '));
   ok(`${engine}: everything selected with a Title Page — nothing is boxed`, JSON.stringify(before) === JSON.stringify(after), { before, after });

@@ -234,19 +234,6 @@ body:not(.editor-page) main, .converter-main { max-width: min(96vw, 1440px); mar
 .dz-inner #chooseBtn { min-height: 44px; padding: 0 28px; font-size: 1rem; }
 /* R7 (Paul, 11 Nov 2026, D-R4): "Type or paste text" beside Choose file, and its box. */
 .dz-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.dz-inner #typeBtn { min-height: 44px; padding: 0 28px; font-size: 1rem; }
-.type-panel { margin: 14px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--pane-bg); }
-.type-panel[hidden] { display: none; }
-/* Walk-through, 14 Nov 2026: while the text box is open the drop zone is a short strip (its two buttons), so the box and "Braille it" are in view. */
-.dropzone.dz-compact { padding: 14px 24px; }
-.dropzone.dz-compact .dz-icon, .dropzone.dz-compact .dz-title, .dropzone.dz-compact .dz-or, .dropzone.dz-compact .dz-formats { display: none; }
-.dropzone.dz-compact .dz-file:empty { display: none; }
-.type-label { display: block; font-weight: 600; margin: 0 0 8px; }
-.type-text { display: block; width: 100%; box-sizing: border-box; min-height: 9em; resize: vertical; font: inherit; line-height: 1.4; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--select-bg); color: var(--ink); }
-.type-text::placeholder { color: var(--muted); opacity: 1; }
-.type-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.type-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-body:not(.editor-page) .type-actions .pill-btn { min-height: 44px; padding: 0 24px; font-size: 1rem; }
 .dz-formats { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 22px; }
 .chip {
   font-size: 0.72rem; font-weight: 700; letter-spacing: .04em; color: var(--muted);
@@ -386,12 +373,18 @@ body.expert-hardware .tab-btn.hardware-expert-only { display: flex !important; }
 .doc-filter .fmt-help { min-height: 1.2em; margin: 2px 0 0; }
 .doc-filter-none { margin: 10px 0; font-weight: 600; color: var(--ink); }
 .doc-book h4, .doc-group h4 { margin: 16px 0 4px; font-size: .86rem; font-weight: 700; color: var(--ink); }
+/* F12-7a (Paul, 10 Dec 2026): Settings > Advanced is a list of groups; each holds the template's own settings (.adv-item) and the document options saved with the document, which carry a small tag. */
+.doc-group[hidden], .adv-item[hidden] { display: none !important; }
+.doc-group .adv-item { margin-top: 8px; }
+.doc-group .field.adv-item { margin-top: 10px; }
+.doc-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; font-size: .68rem; font-weight: 600; color: var(--muted); background: var(--btn-bg); white-space: nowrap; align-self: center; }
 .doc-options { border: 0; margin: 0; padding: 0; min-width: 0; }
-.doc-options .fmt-check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
-.doc-options .fmt-check input { margin-top: 4px; }
-.doc-options .fmt-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
-.doc-options .fmt-field input[type="text"] { font: inherit; font-size: 0.88rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--select-bg); width: 100%; color: var(--ink); box-sizing: border-box; }
-.doc-options .fmt-help { display: block; color: var(--muted); font-size: .82rem; margin: 0; }
+.doc-options .fmt-check, .doc-group .fmt-check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.doc-options .fmt-check input, .doc-group .fmt-check input { margin-top: 4px; }
+.doc-options .fmt-field, .doc-group .fmt-field { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 0; margin: 8px 0; }
+.doc-options .fmt-field > input, .doc-group .fmt-field > input, .doc-options .fmt-field > select, .doc-group .fmt-field > select, .doc-options .fmt-field > textarea, .doc-group .fmt-field > textarea { flex: 1 1 100%; }
+.doc-options .fmt-field input[type="text"], .doc-group .fmt-field input[type="text"] { font: inherit; font-size: 0.88rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--select-bg); width: 100%; color: var(--ink); box-sizing: border-box; }
+.doc-options .fmt-help, .doc-group .fmt-help { display: block; color: var(--muted); font-size: .82rem; margin: 0; }
 .doc-options .doc-group[hidden], .doc-options [data-field][hidden] { display: none !important; }
 
 /* Dropdown Menus */
@@ -1294,7 +1287,6 @@ body:not(.editor-page) .menu-dropdown-item:focus-visible { background: var(--sel
 /* a short window: the whole dialog scrolls as one, and the sample no longer stays at the top */
 .rp-sample[hidden], .rp-leftout[hidden] { display: none; }
 .rp-h { margin: 0 0 2px; font-size: .95rem; font-weight: 700; color: var(--accent-text); }
-.rp-sample-hint { margin: 0 0 6px; font-size: .82rem; color: var(--muted); }
 /* label and "Use the standard sentence" on one line, the sentence under them; in the page the field comes before the button (Tab, screen readers) */
 .rp-sample-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
 .rp-sample-row label { grid-area: 1 / 1; font-weight: 700; font-size: .85rem; }

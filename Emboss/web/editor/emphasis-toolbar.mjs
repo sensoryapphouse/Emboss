@@ -39,6 +39,9 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
           const node = $getNodeByKey(getLastActiveEditorSelection().anchorKey);
           if (node && $isTextNode(node)) {
             sel = node.select(getLastActiveEditorSelection().anchorOffset, getLastActiveEditorSelection().focusOffset);
+            // F12-9: a selection over several text nodes comes back whole (a menu item pressed from the keyboard has taken the focus from the text)
+            const fnode = getLastActiveEditorSelection().focusKey ? $getNodeByKey(getLastActiveEditorSelection().focusKey) : null;
+            if (fnode && $isTextNode(fnode) && !fnode.is(node)) sel.focus.set(fnode.getKey(), Math.min(getLastActiveEditorSelection().focusOffset ?? 0, fnode.getTextContentSize()), 'text');
           }
         }
         if ($isRangeSelection(sel) && sel.isCollapsed()) {
@@ -87,6 +90,10 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
     });
   }
   fmtBtn('btnBold', 'bold', 'Bold'); fmtBtn('btnItalic', 'italic', 'Italic'); fmtBtn('btnUnderline', 'underline', 'Underline');
+  // F12-9 (Paul, 10 Dec 2026): Superscript and Subscript, Lexical's own 'superscript' / 'subscript' text formats (it keeps the two apart: one turns the other off).
+  // build-model's scriptMarked brackets such a node's text with the level markers (format/text-style.mjs SCRIPT_MARKS), which the braille step turns into the
+  // UEB level indicators (RUEB 3.24) and a save writes as <sup> / <sub>. Ctrl/Cmd+. and Ctrl/Cmd+, (editor.mjs) click these two items.
+  fmtBtn('btnSuperscript', 'superscript', 'Superscript'); fmtBtn('btnSubscript', 'subscript', 'Subscript');
   // UEB 9.5.1: crossed-out text, the first transcriber-defined typeform — same fmtBtn shape as
   // bold/italic/underline (Lexical's built-in 'strikethrough' format; document.execCommand
   // supports it too, so applyCellFormat's table-cell path works unchanged).
@@ -99,7 +106,7 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
   // A table cell's DOM selection (unlike a Lexical selection) is lost the instant focus
   // moves to the button, so keep focus in the cell on mousedown — the click still fires
   // fmtBtn's handler right afterwards, with the cell's selection still intact.
-  ['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnScript', 'btnGrade1'].forEach((id) => {
+  ['btnBold', 'btnItalic', 'btnUnderline', 'btnStrike', 'btnScript', 'btnSuperscript', 'btnSubscript', 'btnGrade1'].forEach((id) => {
     $id(id)?.addEventListener('mousedown', (e) => { if (isTableCellEl(document.activeElement)) e.preventDefault(); });
   });
 
@@ -169,7 +176,7 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
   $id('btnScript')?.addEventListener('click', () => toggleScriptFormat());
 
   // ---- WL4 (Willow, via Greg; Paul, 4 Dec 2026): the transcriber's own transcriber-defined typeforms, UEB 9.5.1 ----
-  // The Layout menu's Third / Fourth / Fifth typeform items mark the selection (or the word at the caret) with slot 3, 4 or 5 - the node's
+  // The more-formatting menu's (F12-9; before, the Layout menu's) Third / Fourth / Fifth typeform items mark the selection (or the word at the caret) with slot 3, 4 or 5 - the node's
   // --bana-ttf style, which build-model reads as segment.transcriberTypeform 'trans3'..'trans5' (slots 1 and 2 are Emboss's own: hyperlink and
   // crossed-out text). Chosen again on text that has it, it comes off. A slot with no print meaning yet asks for one first (UEB 9.5.1 has it
   // listed on the Special Symbols page); the meaning is the document's ttfNMeaning, also in Settings > This document.
@@ -250,9 +257,9 @@ export function createEmphasisToolbar({ editor, announce, refreshToolbar, isTabl
     if (turnedOn !== null) announce(t(turnedOn ? 'app.layout_menu.ttf_on' : 'app.layout_menu.ttf_off', { ord: t(`app.layout_menu.ttf_ord_${n}`), meaning: typeformMeaning.get(n) }));
   }
   for (const n of [3, 4, 5]) $id(`btnTtf${n}`)?.addEventListener('click', () => { markTypeform(n); });
-  // The items' words and ticks are brought up to date each time the Layout menu opens.
-  const layoutDropdown = $id('layoutDropdown');
-  if (layoutDropdown) new MutationObserver(() => { if (!layoutDropdown.hidden) labelSlots(); }).observe(layoutDropdown, { attributes: true, attributeFilter: ['hidden'] });
+  // The items' words and ticks are brought up to date each time the more-formatting menu opens (F12-9: they were in the Layout menu).
+  const typeformDropdown = $id('typeformDropdown');
+  if (typeformDropdown) new MutationObserver(() => { if (!typeformDropdown.hidden) labelSlots(); }).observe(typeformDropdown, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('i18n:localechange', () => labelSlots());   // the words come from the language file, which may load after this runs
   labelSlots();
 }

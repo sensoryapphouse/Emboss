@@ -27,6 +27,7 @@ import { graphicsOn } from '/web/settings.mjs';
 import { isPlottableEquation } from '/format/math-plotter.mjs';
 import { t } from '/web/i18n.mjs';
 import { iconEl } from '/web/icons.mjs';
+import { mathCatSpeech, cachedMathCatSpeech, pageSpeechLanguage, mathCatReady, mathCatReadyNow } from '/web/editor/math-speech.mjs';   // F12-5: equation speech through MathCAT
 
 export function createMathFields({ editor, editorEl, handleMathFieldSelect, leaveMathHighlight, syncCaretWithBraille, getEqCtrl, openGraphDialog,
   moveCaretVertically, watchMathKeyboard, syncMathKeyboardButtons }) {
@@ -57,13 +58,41 @@ export function createMathFields({ editor, editorEl, handleMathFieldSelect, leav
   const wokenMath = new Set();      // pictures turned live
   let mathSpeechWatched = false;
   const mathMlCache = new Map();
-  // the words a screen reader says for a picture: MathLive's speech for the equation (the same the read-aloud uses; 0.03 ms each), else the LaTeX itself
+  // the words a screen reader says for a picture: MathCAT's speech for the equation (F12-5, Paul, 10 Dec 2026: the engine that brailles it, in the interface language, English where MathCAT has
+  // no rules for that language; ~2 ms an equation, cached per LaTeX and language), else MathLive's speech (0.03 ms), else the LaTeX itself. A picture is named at once with the cheap words
+  // (or MathCAT's, if cached) and then, a few at a time off the main stretch (a book has 800+ equations), with MathCAT's, so opening a book never waits for 800 speeches.
   function mathSpokenName(latex) {
+    const cached = cachedMathCatSpeech(latex, pageSpeechLanguage());     // never speaks here: only a speech already made
+    if (cached) return cached;
     try {
       const sp = globalThis.MathLive?.convertLatexToSpeakableText?.(latex);
       if (sp && String(sp).trim()) return String(sp).replace(/'([A-Za-z])'/g, '$1').replace(/\s+/g, ' ').trim();
     } catch { /* fall back to the LaTeX */ }
     return latex;
+  }
+  const mathNameQueue = new Set();          // pictures still waiting for MathCAT's words
+  let mathNamePump = 0, mathNameReadyWatched = false;
+  function pumpMathNames() {
+    mathNamePump = 0;
+    const lang = pageSpeechLanguage(), t0 = performance.now();
+    for (const p of mathNameQueue) {
+      mathNameQueue.delete(p);
+      const l = p.__nameLatex;
+      if (!l || !p.isConnected || p.parentElement?.getAttribute('data-latex') !== l) continue;       // the picture was replaced or became a live field
+      const said = mathCatSpeech(l, lang);
+      if (said) p.setAttribute('aria-label', `${tOr('app.editor.equation_aria', 'Equation')}: ${said}`);
+      if (performance.now() - t0 > 8) break;
+    }
+    if (mathNameQueue.size) mathNamePump = setTimeout(pumpMathNames, 0);
+  }
+  function queueMathCatName(ph, latex) {
+    if (!latex) return;
+    ph.__nameLatex = latex;
+    mathNameQueue.add(ph);
+    if (mathNamePump) return;
+    const start = () => { if (!mathNamePump) mathNamePump = setTimeout(pumpMathNames, 0); };
+    if (mathCatReadyNow()) start();                                                      // MathCAT is loaded
+    else if (!mathNameReadyWatched) { mathNameReadyWatched = true; mathCatReady().then(() => { mathNameReadyWatched = false; start(); }).catch(() => { mathNameReadyWatched = false; }); }
   }
   function mathPicMarkup(latex) {
     if (!latex || typeof globalThis.temml === 'undefined') return null;
@@ -236,6 +265,7 @@ export function createMathFields({ editor, editorEl, handleMathFieldSelect, leav
       const ml = mathPicMarkup(latex);
       if (ml) { ph.innerHTML = ml; ph.classList.remove('math-pic-text'); } else { ph.textContent = latex; ph.classList.add('math-pic-text'); }   // MathML Temml cannot draw: the LaTeX itself, as a placeholder shows it
       ph.setAttribute('aria-label', `${eqWord}: ${mathSpokenName(latex)}`);
+      queueMathCatName(ph, latex);
       if (!globalThis.MathLive?.convertLatexToSpeakableText && !mathSpeechWatched && globalThis.customElements) {   // MathLive is not loaded yet: the name is the LaTeX for now, and becomes its speech once it is
         mathSpeechWatched = true;
         customElements.whenDefined('math-field').then(() => {
@@ -299,10 +329,23 @@ export function createMathFields({ editor, editorEl, handleMathFieldSelect, leav
       let mfLabelTries = 0;
       const labelMathSink = () => {
         const sink = mf.shadowRoot?.querySelector('.ML__keyboard-sink');
-        if (sink) sink.setAttribute('aria-label', mfLabel);
+        if (sink) sink.setAttribute('aria-label', mf.getAttribute('aria-label') || mfLabel);
         else if (++mfLabelTries < 60) requestAnimationFrame(labelMathSink);
       };
       requestAnimationFrame(labelMathSink);
+      // F12-5 (Paul, 10 Dec 2026: "Yes" to naming a live equation too): the field's name carries MathCAT's words for it, as a picture's does
+      // ("Equation: x over 3"). Made when the field is built and again when an edit is finished (change, blur) - never per keystroke, so
+      // typing rewrites no attribute (test-editor-quiet-dom); the same name goes on MathLive's keyboard sink, which is what has the focus.
+      const nameLiveField = () => {
+        const said = mf.value ? mathCatSpeech(mf.value, pageSpeechLanguage()) : '';
+        const name = said ? `${mfLabel}: ${said}` : mfLabel;
+        if (mf.getAttribute('aria-label') !== name) mf.setAttribute('aria-label', name);
+        const sink = mf.shadowRoot?.querySelector('.ML__keyboard-sink');
+        if (sink && sink.getAttribute('aria-label') !== name) sink.setAttribute('aria-label', name);
+      };
+      if (val) { if (mathCatReadyNow()) requestAnimationFrame(nameLiveField); else mathCatReady().then(() => { if (mf.isConnected) nameLiveField(); }).catch(() => {}); }
+      mf.addEventListener('change', nameLiveField);
+      mf.addEventListener('blur', nameLiveField);
 
       const btnPlot = document.createElement('button');
       btnPlot.type = 'button';

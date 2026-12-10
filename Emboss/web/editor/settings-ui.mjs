@@ -16,7 +16,7 @@
 // `settings`, `transcriberTools`, `loadedDocInfo` and their setters come from editor-state.mjs (live bindings); the module never imports editor.mjs.
 // It returns what editor.mjs still calls: syncConnectionControls, applySettingsToUI, applyOpenedTemplate, applyDocOptionsToUI.
 import { t } from '/web/i18n.mjs';
-import { graphicsOn, saveSettings } from '/web/settings.mjs';
+import { saveSettings } from '/web/settings.mjs';
 import { paperModels } from '/format/devices.mjs';
 import { syncMadeForControls, bindDocumentPane } from '/web/settings-panes.mjs';
 import { adoptDocumentTemplate, activeDocPart, activeProducer, settingsPatch, docPatch, producerPatch } from '/web/templates.mjs';
@@ -88,7 +88,7 @@ export function createSettingsUi({ tOr, uiText, onHardware, getSpooler, activate
     if ($id('set-showExplanationBar')) $id('set-showExplanationBar').checked = settings.showExplanationBar !== false;
     applyExplanationBarVisibility();
     applyTitleFieldVisibility();
-    if ($id('set-graphics')) $id('set-graphics').checked = graphicsOn(settings);
+    if ($id('set-graphics')) $id('set-graphics').checked = settings.graphics === true;   // the stored choice (F12-13: kept while the tools are off)
     if ($id('set-acronyms') && document.activeElement !== $id('set-acronyms')) $id('set-acronyms').value = (settings.acronyms || []).join('\n');   // X8
     if ($id('set-commentAuthor') && document.activeElement !== $id('set-commentAuthor')) $id('set-commentAuthor').value = settings.commentAuthor || '';   // X7
     applySixKeyInput(true);   // the Settings checkbox is gone (F9 E1, Paul 9 Oct): the toolbar's six-key button is the one control, so an old saved "sixKeyInput: false" no longer hides it
@@ -119,7 +119,7 @@ export function createSettingsUi({ tOr, uiText, onHardware, getSpooler, activate
         }
         return r.status === 'known'
           ? tOr('templates.opened_known', 'This document was made with the template “{name}”; its settings are in force.').replace('{name}', r.template.name)
-          : tOr('templates.opened_from_document', 'This document was made with the template “{name}”, which is not on this computer. Its settings are in force; Settings, Template, Save as keeps them.').replace('{name}', r.template.name);
+          : tOr('templates.opened_from_document', 'This document was made with the template “{name}”, which is not on this computer. Its settings are in force; Settings, Advanced, Template, Save as keeps them.').replace('{name}', r.template.name);
       }
       if (!Object.keys(loadedDocInfo.options || {}).length) {
         const part = activeDocPart(settings);

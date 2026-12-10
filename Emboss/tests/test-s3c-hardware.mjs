@@ -277,7 +277,8 @@ if (CHROMIUM) {
     const ctx = await newCtx({ simpleMode: true, mode: 'bana', grade: 'g2', cells: 40, lines: 25, uiLanguage: 'en', expertHardware: true, connectionType: 'hid' });
     const page = watch(await ctx.newPage(), 'quick-hid');
     await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => /^Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+    // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" line is gone; ready = the braille engine no longer loading.
+    await page.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
     await page.setInputFiles('#fileInput', { name: 'q.txt', mimeType: 'text/plain', buffer: Buffer.from('Quick mode to a HID embosser.') });
     await page.waitForFunction(() => !document.getElementById('result').hidden && (window.lastBrf || '').length > 0, null, { timeout: 30000 });
     // Changed 17 Oct 2026 (Paul, feedback item 9b): Quick Mode's Emboss button is now the Export menu's "Send to embosser" item (#downloadEmbossItem)
@@ -428,7 +429,8 @@ if (on('q1b')) {
   const ctx = await newCtx({ simpleMode: true, mode: 'bana', grade: 'g2', cells: 40, lines: 25, uiLanguage: 'en' });
   const page = watch(await ctx.newPage(), 'quick-notice');
   await page.goto(`${BASE}/web/index.html`, { waitUntil: 'load' });
-  await page.waitForFunction(() => /^Ready/.test(document.getElementById('status')?.textContent || ''), null, { timeout: 60000 });
+  // F12-4 (Paul, 10 Dec 2026): Quick Mode's "Ready" line is gone; ready = the braille engine no longer loading.
+  await page.waitForFunction(() => (() => { const s = document.getElementById('status'); return !!s && !s.querySelector('.engine-loading'); })(), null, { timeout: 60000 });
   const notice = () => page.evaluate(() => { const n = document.getElementById('importNotice'); return n ? { hidden: n.hidden, text: n.textContent.replace(/\s+/g, ' ').trim(), role: n.getAttribute('role'), live: n.getAttribute('aria-live'), shown: !n.hidden && getComputedStyle(n).display !== 'none' } : null; });
   const choose = (name, buffer, type) => page.setInputFiles('#fileInput', { name, mimeType: type, buffer });
   const ready = (name) => page.waitForFunction((n) => !document.getElementById('result').hidden && document.getElementById('fileName').textContent === n, name, { timeout: 30000 });

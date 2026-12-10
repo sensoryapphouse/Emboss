@@ -28,9 +28,10 @@ export function createTranscriberTools({ BLOCK_STYLES, allBlockStyleOptions, upd
     const wanted = value ?? sel.value;
     const audience = new Map(BLOCK_STYLES.map((d) => [d.value, d.menuAudience || d.audience]));
     const when = new Map(BLOCK_STYLES.map((d) => [d.value, d.when]));   // UK-8: e.g. sympage's `when` keeps it out of UKAAF mode
+    const notInMenu = new Set(BLOCK_STYLES.filter((d) => d.notInMenu).map((d) => d.value));   // F12-10: styles that cannot be made by typing are listed only for a block that has one
     const shown = allBlockStyleOptions.filter((opt) => {
       const w = when.get(opt.value);
-      return opt.value === wanted || (audienceVisible(audience.get(opt.value)) && !(w && !w()));
+      return opt.value === wanted || (audienceVisible(audience.get(opt.value)) && !(w && !w()) && !notInMenu.has(opt.value));
     });
     const current = [...sel.options];
     if (shown.length !== current.length || shown.some((o, i) => o !== current[i])) sel.replaceChildren(...shown);

@@ -58,7 +58,7 @@ export const DEFAULTS = {
   paragraphStyle: 'indented',  // 'indented' (3-1 standard) | 'block' (1-1 with blank lines) | 'indented-spaced' (UKAAF B004 s9 Ex2: blank line before each paragraph, cell 3)
   // The graphics switch (Paul, 11 Nov 2026, D-R1 / R20): tactile graphics in all their forms (Insert > Graphic and Draw a tactile graphic, the Plot button, /plot /graphic
   // /drawgraphic, the symbol library, the drawing tool, the graphic device preview) are under this one tick box, OFF for everyone at first and toggled by Ctrl/Cmd+Shift+\.
-  // It stands on its own: Transcriber tools need not be on. It is not derived from the old tactileGraphics setting, which (like "Tactile graphics RIP", P-F) is gone.
+  // F12-13 (Paul, 10 Dec 2026): it counts only with Transcriber tools on (graphicsOn below); the tick box is shown only then. It is not derived from the old tactileGraphics setting, which (like "Tactile graphics RIP", P-F) is gone.
   // A document's graphics are never lost when it is off; they only stop being offered.
   graphics: false,
   // R16b (Paul, 13 Nov 2026): equations drawn as still pictures (browser MathML), the live MathLive field made only when one is clicked, reached by the keyboard or typed
@@ -162,13 +162,15 @@ export const EMBOSSER_PRESETS = {
 export { MADE_FOR, graphicsTargetOf };   // the five answers and the graphics target live in format/devices.mjs (R1)
 export const MADE_FOR_PAGE = { monarch: DEVICES.monarch.fixedPage, dotpad: DEVICES.dotpad.fixedPage };
 // Is the graphics switch on? (R20) Everything tactile is offered or hidden through this one test. It does not ask about the DEVICE (R1, Paul 11 Nov 2026: with the switch on a teacher can plot even for text-only paper; the graphic is then a note in the BRF).
-export function graphicsOn(st = {}) { return !!st && st.graphics === true; }
+// F12-13 (Paul, 10 Dec 2026; replaces R20's "for everyone"): graphics are in force only with Transcriber tools on. With the tools off every graphics item stays hidden whatever the stored
+// `graphics` choice is (it is kept, so switching the tools on again brings the graphics back), and a graphic already in a document is kept unchanged.
+export function graphicsOn(st = {}) { return !!st && st.graphics === true && st.transcriberTools === true; }
 // Ctrl/Cmd+Shift+\ (the graphics switch's key, on both pages)
 export function isGraphicsKey(e) { return !!e && (e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === '\\' || e.code === 'Backslash' || e.key === '|'); }
 // Switch graphics on or off: saves it and puts the class on the page that the CSS and the page code hide and show everything by. Returns the saved settings.
 export function setGraphics(on) {
   const next = saveSettings({ graphics: on === true });
-  try { document.body.classList.toggle('graphics-on', next.graphics === true); } catch { /* no page */ }
+  try { document.body.classList.toggle('graphics-on', graphicsOn(next)); } catch { /* no page */ }
   return next;
 }
 export const LANGUAGE_TABLES = {

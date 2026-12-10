@@ -30,7 +30,15 @@ const engine = createMathsEngine({
   isReady: () => true,                       // the Node build is loaded synchronously above
   resetEngine: restartMathCat,
   getTemml: nodeTemml,
+  callSpeech: (mathml) => mathcat.mathml_to_speech(mathml),                       // F12-5: equation speech (the same MathCAT)
+  setSpeechLanguage: (lang) => mathcat.speak_set_preference('Language', lang),
+  setSpeechPreference: (name, value) => mathcat.speak_set_preference(name, value),   // F12-5: the short style (SimpleSpeak, Terse)
 });
+
+// Equation speech for the tests (F12-5): the words MathCAT says for a LaTeX or MathML equation in a language ('' if it cannot; unsupported -> English).
+export const speakLatex = (latex, language) => engine.speakLatex(latex, language);
+export const speakMathml = (mathml, language) => engine.speakMathml(mathml, language);
+export { resolveSpeechLanguage, SPOKEN_LANGUAGES } from '../engine/maths-core.mjs';
 
 // Returns a mathToBrf(seg) function bound to the given mode ('ukaaf'|'bana'; BANA -> Nemeth, anything else UEB). The formatter passes the
 // equation's segment ({ mathml } and/or { latex }); the probes in the parity check pass the MathML string itself.

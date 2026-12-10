@@ -84,7 +84,22 @@ const UNDEFINED_TOKEN_RE = /<(?:[\w.-]+:)?(?:mi|mo|mn|mtext|ms)\b[^>]*>\s*undefi
 export function isMathCatTrap(e) {
   return (typeof WebAssembly !== 'undefined' && e instanceof WebAssembly.RuntimeError) || /^(?:RuntimeError:\s*)?(?:unreachable|memory access out of bounds|divide by zero|integer overflow|call stack exhausted|table index is out of bounds|indirect call)/i.test(String((e && e.message) || e));
 }
-export function createMathsEngine({ callMathCat, isReady, getTemml, resetEngine }) {
+// ---- Equation SPEECH (F12-5, Paul, 10 Dec 2026) ----
+// MathCAT speaks as well as brailles (the same embedded rules). The language of the speech follows the voice that is speaking, and, as in Translate
+// (Translate/verify.mjs SPOKEN_LANGUAGES), is VALIDATED here, not trusted: MathCAT accepts a language code it does not have (set_preference('Language', 'xx')
+// reports success) and then speaks another language's rules. So only the languages this build was heard to speak in their own words are used; anything
+// else gets English. 'id' is left out as in Translate: at Terse its square root speaks no word at all (daisy/MathCAT#668). Same list as Translate's.
+export const SPOKEN_LANGUAGES = new Set(['en', 'es', 'fr', 'de', 'el', 'fi', 'hu', 'nb', 'pl', 'ru', 'sv', 'vi', 'zh']);
+/** The language MathCAT is given for a voice's (or the page's) language tag, e.g. 'fr-CA' -> 'fr'; English when MathCAT has no rules for it. */
+export function resolveSpeechLanguage(language) {
+  const two = String(language || '').slice(0, 2).toLowerCase();
+  return SPOKEN_LANGUAGES.has(two) ? two : 'en';
+}
+const SPEECH_CACHE_MAX = 2000;
+
+export function createMathsEngine({ callMathCat, isReady, getTemml, resetEngine, callSpeech, setSpeechLanguage, setSpeechPreference }) {
+  const restartMathCatInstance = resetEngine;
+  if (restartMathCatInstance) resetEngine = () => { speechLang = null; return restartMathCatInstance(); };   // a fresh instance has MathCAT's default speech language
   // Convert a MathML string to BRF-ASCII braille for the given mode/mathCode.
   // Returns '' only for an equation that is genuinely empty in print. An equation with content that MathCAT cannot translate THROWS
   // (audit batch S2b, item 11): an error marker cell in the braille would be indistinguishable from real maths to the reader, and an
@@ -137,5 +152,58 @@ export function createMathsEngine({ callMathCat, isReady, getTemml, resetEngine 
     throw new Error('mathToBrf: segment has neither mathml nor latex');
   }
 
-  return { mathmlToBrf, latexToBrf, mathToBrf };
+  // ---- speech ----
+  // callSpeech(mathml) -> the words (or 'ERROR: ...'); setSpeechLanguage(code) -> '' or 'ERROR: ...'. Speech touches no braille preference: MathCAT's braille call
+  // sets its own BrailleCode every time, and the only thing set here is the speech Language. Switching language makes MathCAT reload its rules (~17 ms against
+  // ~2 ms for a speech), so the language is set only when it changes and not put back after every equation; the tests prove the braille is the same in every language.
+  let speechLang = null;                // the language the live MathCAT instance is set to; null = its own default (a fresh instance)
+  // F12-5 (Paul, 10 Dec 2026: "Yes, short"): the short style, SimpleSpeak at Terse, as Translate speaks (Translate/verify.mjs). Set with the
+  // language (after it: a language change reloads the rules) through the same setter, which takes (name, value) when it can.
+  const SPEECH_STYLE = [['SpeechStyle', 'SimpleSpeak'], ['Verbosity', 'Terse']];
+  const speechCache = new Map();        // language + LaTeX/MathML -> words (only successes)
+  function speakMathml(mathml, language) {
+    if (!callSpeech || !isReady() || typeof mathml !== 'string' || isEmptyMathML(mathml)) return '';
+    if (UNDEFINED_TOKEN_RE.test(mathml) || MERROR_RE.test(mathml)) return '';       // as for braille: never given to MathCAT
+    const lang = resolveSpeechLanguage(language);
+    const key = lang + '\u0000' + mathml;
+    if (speechCache.has(key)) return speechCache.get(key);
+    let said = '';
+    try {
+      if (speechLang !== lang) {
+        const err = setSpeechLanguage ? setSpeechLanguage(lang) : '';
+        if (err) return '';
+        if (setSpeechPreference) for (const [name, value] of SPEECH_STYLE) setSpeechPreference(name, value);
+        speechLang = lang;
+      }
+      const r = callSpeech(limitMathMLNesting(repairMathLiveScripts(tidyMathMLForBraille(mathml))));
+      said = (typeof r === 'string' && !/^ERROR/i.test(r)) ? r.replace(/\s+/g, ' ').trim() : '';
+    } catch (e) {
+      console.warn('MathCAT speech error:', e);
+      if (resetEngine && isMathCatTrap(e)) { try { resetEngine(); } catch { /* */ } }
+      return '';
+    }
+    if (said) {
+      if (speechCache.size >= SPEECH_CACHE_MAX) speechCache.clear();
+      speechCache.set(key, said);
+    }
+    return said;
+  }
+  // The words for a LaTeX equation in a language ('' if MathCAT cannot: the caller then falls back). Cached per LaTeX + language.
+  function speakLatex(latex, language, temmlLib) {
+    if (!callSpeech || !isReady() || typeof latex !== 'string' || !latex.trim()) return '';
+    const lang = resolveSpeechLanguage(language);
+    const key = 'L' + lang + '\u0000' + latex;
+    if (speechCache.has(key)) return speechCache.get(key);
+    const temml = temmlLib || (getTemml && getTemml());
+    if (!temml) return '';
+    let said = '';
+    try {
+      const mathml = temml.renderToString(latex, { throwOnError: false });
+      said = /temml-error/.test(mathml) ? '' : speakMathml(mathml, lang);
+    } catch { said = ''; }
+    if (said) { if (speechCache.size >= SPEECH_CACHE_MAX) speechCache.clear(); speechCache.set(key, said); }
+    return said;
+  }
+
+  return { mathmlToBrf, latexToBrf, mathToBrf, speakMathml, speakLatex };
 }

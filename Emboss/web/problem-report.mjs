@@ -104,6 +104,7 @@ const WORDS = {
   'app.report.desc_label': 'What happened? (optional)',
   'app.report.desc_placeholder': 'What you were doing, and what went wrong',
   'app.report.include_doc': 'Include my document and its braille (recommended: it lets us see the problem)',
+  'app.report.include_doc_short': 'Include my document and its braille',
   'app.report.save': 'Save report file',
   'app.report.cancel': 'Cancel',
   'app.report.saved': 'Saved {file}. Email it to the person who asked you to try Emboss.',
@@ -133,7 +134,9 @@ export function openProblemDialog(opts) {
   dialogEl.querySelector('#problemIntro').textContent = tr('app.report.intro');
   dialogEl.querySelector('#problemDescLabel').textContent = tr('app.report.desc_label');
   dialogEl.querySelector('#problemDesc').placeholder = tr('app.report.desc_placeholder');
-  dialogEl.querySelector('#problemIncludeLabel').textContent = tr('app.report.include_doc');
+  // F12-4 (Paul, 10 Dec 2026): the tick box says "Include my document and its braille"; the reason ("recommended: it lets us see the problem") is its tooltip.
+  dialogEl.querySelector('#problemIncludeLabel').textContent = tr('app.report.include_doc_short');
+  dialogEl.querySelector('#problemIncludeDoc').title = tr('app.report.include_doc');
   dialogEl.querySelector('#problemCancel').textContent = tr('app.report.cancel');
   const save = dialogEl.querySelector('#problemSave');
   save.textContent = tr('app.report.save');

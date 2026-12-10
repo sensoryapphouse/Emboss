@@ -342,7 +342,9 @@ try {
       await page.evaluate(() => { window.activeWordHighlight = null; document.getElementById('ruleInfoBody').textContent = ''; });
       await page.locator('#proofBadge').click();
       // after a change the jump waits for the render (several seconds on this book), then goes to the word
-      await page.waitForFunction(() => !!window.activeWordHighlight, null, { timeout: 90000 }).catch(() => {});
+      // F12-11 (10 Dec 2026): wait for the jump's own words, not just any highlight - the caret's word can be highlighted (and
+      // explained) for a moment first, and with Lexical 0.54's timing the bar was read in that moment
+      await page.waitForFunction(() => !!window.activeWordHighlight && /Word \d+ of \d+ to check/.test(document.getElementById('ruleInfoBody').innerText), null, { timeout: 90000 }).catch(() => {});
       await page.waitForTimeout(700);
       return page.evaluate(() => ({ ah: window.activeWordHighlight, bar: document.getElementById('ruleInfoBody').innerText.slice(0, 80) }));
     };

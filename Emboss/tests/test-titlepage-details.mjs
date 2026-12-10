@@ -48,8 +48,8 @@ async function openSettings(page) {
   await page.waitForSelector('#settingsDialog[open]', { timeout: 10000 });
   // The This document tab (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2; was Advanced Production, renamed and now first) holds "Book details…". Paul, 4 Nov 2026 (one Emboss, EMBOSS-TASKS section P item 2): that tab shows only while Transcriber tools is
   // on, and the switch is in User Interface; so with the tools off this opens User Interface.
-  const adv = await page.evaluate(() => getComputedStyle(document.querySelector('.settings-nav .tab-btn[data-tab="tab-document"]')).display !== 'none');
-  await page.click(adv ? '.settings-nav .tab-btn[data-tab="tab-document"]' : '.settings-nav .tab-btn[data-tab="tab-display"]');
+  const adv = await page.evaluate(() => getComputedStyle(document.querySelector('.settings-nav .tab-btn[data-tab="tab-advanced"]')).display !== 'none');
+  await page.click(adv ? '.settings-nav .tab-btn[data-tab="tab-advanced"]' : '.settings-nav .tab-btn[data-tab="tab-display"]');
 }
 
 // ==================================================================================
@@ -74,7 +74,7 @@ console.log('--- Transcriber tools gate ---');
 
   // Turn Transcriber tools on (the checkbox is in User Interface, was User Interface; R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2); the This document tab appears, with Book details.
   await page.check('#set-transcriberTools');
-  await page.click('.settings-nav .tab-btn[data-tab="tab-document"]');
+  await page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
   const btnAfter = await page.evaluate(() => {
     const btn = document.getElementById('btnTitlepageDetails');
     return { rendered: !!(btn && btn.getClientRects().length) };
@@ -114,7 +114,8 @@ console.log('--- Dialog opens with labels and legends ---');
   });
   ok('Book details is a real, open <dialog>', info.isOpen === true, info);
   ok('dialog is wired to its heading (screen-reader accessible)', info.labelledby === 'titlepageDetailsTitle' && info.hasHeading, info);
-  ok('dialog has a description (aria-describedby)', !!info.describedby, info);
+  // Changed by F12-4 (Paul, 10 Dec 2026): the dialog's intro line became its heading's tooltip (and Help), so the dialog is named, not described.
+  ok('dialog: no description line; the intro is the heading\'s tooltip', !info.describedby && await page.evaluate(() => !!document.getElementById('titlepageDetailsTitle')?.title), info);
   ok('opening it closes the Settings dialog underneath (no dialog stacking)', info.settingsClosed, info);
   ok('every segment has a legend, in BANA order (Title, Author, Publisher and copyright, Transcriber)',
     info.legends.length === 4 && /title/i.test(info.legends[0]) && /author/i.test(info.legends[1]) && /publisher/i.test(info.legends[2]) && /transcriber/i.test(info.legends[3]), info.legends);

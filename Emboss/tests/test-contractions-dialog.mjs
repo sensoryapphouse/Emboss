@@ -26,6 +26,10 @@ import { launchBrowser, ENGINE_LABEL } from './lib/launch-browser.mjs';
 import { seedEntries } from './lib/relaxed-seed.mjs';
 import { UEB_CONTRACTION_SIGNS, UEB_CONTRACTION_GROUPS } from '../format/relaxed-signs.mjs';
 import { editorTranslators } from '../format/node-translate-helper.mjs';
+// F12-7a (Paul, 10 Dec 2026): the template picker and its buttons are on the Advanced tab and the old Braille code list (#set-language) is a hidden data control;
+// tplOp does one template action on Advanced and comes back to the Braille tab; codeList sets the hidden list as the old control did (its value and its change event).
+const tplOp = async (page, fn) => { const t = '.settings-nav .tab-btn[data-tab="tab-advanced"]'; if (await page.isVisible(t)) await page.click(t); const r = await fn(); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return r; };
+const codeList = (page, v) => page.evaluate((x) => { const e = document.getElementById('set-language'); e.value = x; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 const louis = await import('../engine/louis.mjs');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 await louis.init(path.join(HERE, '..', 'liblouis', 'tables'));
@@ -101,7 +105,6 @@ const waitBrf = async (page, pred) => {
 const openSettings = async (page, disclosure = true) => {
   if (!(await page.evaluate(() => document.getElementById('settingsDialog').open))) { await page.click('#settingsBtn'); await page.waitForSelector('#settingsDialog[open]'); }
   if (await page.isVisible('.settings-nav .tab-btn[data-tab="tab-rules"]')) await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); 
-  if (disclosure && !(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
 };
 const closeSettings = async (page) => { await page.evaluate(() => { const d = document.getElementById('settingsDialog'); if (d.open) d.close(); }); await page.waitForTimeout(300); };
 const lineState = (page) => page.evaluate(() => {
@@ -164,23 +167,23 @@ async function story(kind) {
     ok(`${label}: ?relaxed=1 with UEB contracted - the line says "Contractions: All" and has a Choose… button`, b && !b.hidden && b.line === 'Contractions: All' && b.button === 'Choose…', b);
     const place = await page.evaluate((s) => {
       const f = document.getElementById('contractionsField'), code = document.querySelector(s).closest('.field');
-      return { under: f.previousElementSibling && f.previousElementSibling.querySelector('#set-useContractions') !== null, inDetails: !!f.closest('details#tplSettings'), checkboxes: f.querySelectorAll('input').length, line: f.querySelectorAll('#contractionsLine').length, buttons: f.querySelectorAll('button').length };
+      return { under: f.previousElementSibling && f.previousElementSibling.querySelector('#set-useContractions') !== null, inDetails: !!f.closest('details'), checkboxes: f.querySelectorAll('input').length, line: f.querySelectorAll('#contractionsLine').length, buttons: f.querySelectorAll('button').length };
     }, sel);
     // (Paul, 4 Dec 2026: Braille device / language / Use contractions: the Contractions question is the Use contractions tick box, #set-useContractions)
     // Changed (Paul, 11 Nov 2026, D-R2/R3): the line belongs to the Contractions question on the first screen of Settings, directly under it, outside Template settings
     ok(`${label}: it sits directly under the Contractions question, on the first screen, as ONE line and ONE button - no checkbox in Settings itself`, place.under && !place.inDetails && place.checkboxes === 0 && place.line === 1 && place.buttons === 1, place);
     ok(`${label}: Settings holds no contraction checkbox anywhere`, await page.evaluate(() => document.querySelectorAll('#settingsDialog input[data-key], #settingsDialog input[data-group]').length === 0));
     ok(`${label}: the button is named with its line for a screen reader ("Choose… Contractions: All")`, await page.evaluate(() => { const b = document.getElementById('contractionsBtn'); return b.getAttribute('aria-labelledby') === 'contractionsBtn contractionsLine' && b.getAttribute('aria-haspopup') === 'dialog'; }));
-    await page.selectOption(sel, 'en-ueb-g1');
+    await codeList(page, 'en-ueb-g1');
     await page.waitForTimeout(500);
     b = await lineState(page);
     ok(`${label}: UEB grade 1 selected - the line is hidden`, b && b.hidden, b);
     const other = await page.evaluate((s) => [...document.querySelector(s).options].map((o) => o.value).find((v) => v && v !== '__more__' && !/^en-ueb/.test(v)), sel);
-    await page.selectOption(sel, other);
+    await codeList(page, other);
     await page.waitForTimeout(700);
     b = await lineState(page);
     ok(`${label}: another braille code (${other}) selected - the line is hidden`, b && b.hidden, b);
-    await page.selectOption(sel, 'en-ueb-g2');
+    await codeList(page, 'en-ueb-g2');
     await page.waitForTimeout(700);
     b = await lineState(page);
     ok(`${label}: UEB contracted again - the line is back`, b && !b.hidden && b.line === 'Contractions: All', b);
@@ -270,7 +273,7 @@ async function story(kind) {
     p = await pickerState(page);
     ok(`${label}: ... and the template is still "BANA (modified)"`, p.shown === 'BANA (USA and Canada) (modified)'   /* R3 (Paul, 11 Nov 2026, D-R2): the built-in is shown as "BANA (USA and Canada)" */, p);
     // Undo changes puts the ticks back
-    await page.click('#tplRevert');
+    await tplOp(page, () => page.click('#tplRevert'));
     r = await waitBrf(page, (f) => f.includes(flat(CONTRACTED)));
     b = await lineState(page);
     ok(`${label}: Undo changes puts the ticks back to the template's (All): braille, line and name`, r.good && b.line === 'Contractions: All' && (await pickerState(page)).shown === 'BANA (USA and Canada)' && (await storedSettings(page)).contractions === null, { b, picker: await pickerState(page) });
@@ -318,9 +321,9 @@ try {
   await page.click('#rpDone');
   await waitBrf(page, (f) => f.includes(flat(STRONG_ONLY)));
   // the template's own Save as keeps them under a learner's name
-  await page.click('#tplSaveAs');
-  await page.fill('#tplAskName', 'Sam – Year 2');
-  await page.click('#tplAskOk');
+  await tplOp(page, () => page.click('#tplSaveAs'));
+  await tplOp(page, () => page.fill('#tplAskName', 'Sam – Year 2'));
+  await tplOp(page, () => page.click('#tplAskOk'));
   await page.waitForTimeout(500);
   let p = await pickerState(page);
   let store = await storedTemplates(page);
@@ -328,14 +331,14 @@ try {
   ok('the template\'s Save as keeps the ticks in the new template "Sam – Year 2" (no separate profile is made), and it is no longer modified', p.shown === 'Sam – Year 2' && sam && JSON.stringify(sam.contractions) === JSON.stringify(STRONG_KEYS), { p, sam });
   ok('... and the old profile store is untouched (nothing is written to it)', await page.evaluate(() => localStorage.getItem('emboss-reader-profiles') === null && localStorage.getItem('emboss-reader-profile') === null));
   // pick BANA: All; pick Sam: the strong contractions
-  await page.selectOption('#tplSelect', 'bana');
+  await tplOp(page, () => page.selectOption('#tplSelect', 'bana'));
   let r = await waitBrf(page, (f) => f.includes(flat(CONTRACTED)));
   ok('choosing BANA puts All in force: the line says All and the braille is full contraction', r.good && (await lineState(page)).line === 'Contractions: All' && (await storedSettings(page)).contractions === null, await lineState(page));
-  await page.selectOption('#tplSelect', sam.id);
+  await tplOp(page, () => page.selectOption('#tplSelect', sam.id));
   r = await waitBrf(page, (f) => f.includes(flat(STRONG_ONLY)));
   ok('choosing "Sam – Year 2" puts its ticks in force: the line says 12 of 181 and the braille is Sam\'s', r.good && (await lineState(page)).line === `Contractions: ${STRONG_KEYS.length} of ${TOTAL}` && (await pickerState(page)).shown === 'Sam – Year 2', { line: await lineState(page), picker: await pickerState(page) });
   // export carries the ticks
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#tplExport')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), tplOp(page, () => page.click('#tplExport'))]);
   const exported = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
   ok('Export writes the ticks in the template file (a "contractions" list of the catalogue keys)', exported.name === 'Sam – Year 2' && JSON.stringify(exported.contractions) === JSON.stringify(STRONG_KEYS), exported);
   // the document records them
@@ -343,7 +346,7 @@ try {
   const meta = /<meta name="emboss-template-contractions" content="([^"]*)" \/>/.exec(xml);
   ok('the saved document records the template and its ticks (emboss-template-contractions)', /<meta name="emboss-template" content="Sam – Year 2" \/>/.test(xml) && meta && JSON.stringify(JSON.parse(meta[1].replace(/&quot;/g, '"'))) === JSON.stringify(STRONG_KEYS), xml.match(/<meta name="emboss-template[^>]*>/g));
   // reopen it under another template
-  await page.selectOption('#tplSelect', 'bana');
+  await tplOp(page, () => page.selectOption('#tplSelect', 'bana'));
   await waitBrf(page, (f) => f.includes(flat(CONTRACTED)));
   await closeSettings(page);
   await page.evaluate(async (x) => { window.markDocumentClean(); await window.importFile(new File([x], 'saved.xml', { type: 'application/xml' })); }, xml);
@@ -359,9 +362,9 @@ try {
   await openSettings(page);
   p = await pickerState(page);
   ok('a document whose template is not here shows "Kim – Year 3 (from document)" with the ticks it was saved with', p.shown === 'Kim – Year 3 (from document)' && (await lineState(page)).line === `Contractions: ${STRONG_KEYS.length} of ${TOTAL}`, { p, line: await lineState(page) });
-  await page.click('#tplSaveAs');
-  await page.fill('#tplAskName', 'Kim – Year 3');
-  await page.click('#tplAskOk');
+  await tplOp(page, () => page.click('#tplSaveAs'));
+  await tplOp(page, () => page.fill('#tplAskName', 'Kim – Year 3'));
+  await tplOp(page, () => page.click('#tplAskOk'));
   await page.waitForTimeout(400);
   store = await storedTemplates(page);
   ok('... and Save as keeps the ticks in a template of its own', store.list.some((t) => t.name === 'Kim – Year 3' && JSON.stringify(t.contractions) === JSON.stringify(STRONG_KEYS)), store.list.map((t) => t.name));
@@ -375,7 +378,7 @@ try {
   const fresh = await newPage({ simple: false });
   await editorLoad(fresh.page, '?relaxed=1');
   await openSettings(fresh.page);
-  await fresh.page.setInputFiles('#tplImportFile', { name: 'Sam.emboss-template.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
+  await tplOp(fresh.page, () => fresh.page.setInputFiles('#tplImportFile', { name: 'Sam.emboss-template.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) }));
   await fresh.page.waitForTimeout(900);
   const fp = await pickerState(fresh.page);
   ok('Import on another computer brings the template with its ticks and puts them in force', fp.shown === 'Sam – Year 2' && (await lineState(fresh.page)).line === `Contractions: ${STRONG_KEYS.length} of ${TOTAL}` && JSON.stringify((await storedSettings(fresh.page)).contractions) === JSON.stringify(STRONG_KEYS), { fp, line: await lineState(fresh.page) });
@@ -383,10 +386,10 @@ try {
   await fresh.ctx.close();
   // Delete the template in use: back to the built-in, All
   await openSettings(page);
-  await page.selectOption('#tplSelect', sam.id);
+  await tplOp(page, () => page.selectOption('#tplSelect', sam.id));
   await page.waitForTimeout(500);
-  await page.click('#tplDelete');
-  await page.click('#tplAskOk');
+  await tplOp(page, () => page.click('#tplDelete'));
+  await tplOp(page, () => page.click('#tplAskOk'));
   r = await waitBrf(page, (f) => f.includes(flat(CONTRACTED)));
   ok('deleting the template in use goes back to BANA: All in force, braille full contraction', r.good && (await lineState(page)).line === 'Contractions: All', await lineState(page));
   ok('template story: no page errors', errors.length === 0, errors);
@@ -575,8 +578,8 @@ for (const kind of ['editor', 'quick']) {
       await openSettings(page);
       let v = await axeScan(page, '#contractionsField');
       ok(`axe WCAG 2 A/AA, ${kind}, ${scheme}: the Contractions line and its button have no violation`, v.length === 0, v);
-      v = await axeScan(page, '#tplSettings');
-      ok(`axe WCAG 2 A/AA, ${kind}, ${scheme}: Template settings with the line showing has no violation`, v.length === 0, v);
+      v = await axeScan(page, '#tab-rules');
+      ok(`axe WCAG 2 A/AA, ${kind}, ${scheme}: the Braille tab with the line showing has no violation (F12-7a: there is no Template settings disclosure)`, v.length === 0, v);
       await page.click('#contractionsBtn');
       await page.waitForSelector('#contractionsDialog[open]');
       await page.waitForTimeout(200);

@@ -332,7 +332,7 @@ export const FIELDS = [
   // (format/document.mjs applyTranscriberPageSeries, forcedPageBreakBlocks). BANA only (UKAAF B004 7 numbers every page from 1). Set from
   // Layout > Print front matter.
   { key: 'frontMatter', where: ['para', 'heading', 'list'], type: 'bool', default: false, save: [{ class: 'bana-front-matter', types: ['para', 'heading', 'list'] }], carry: ['para', 'heading', 'list'], audience: T, ui: [],
-    affectsBraille: true, cache: 'key', rule: 'BANA 2.7.1', note: 'set from Layout > Print front matter', sample: { type: 'para', text: 'For my mother.', frontMatter: true } },
+    affectsBraille: true, cache: 'key', rule: 'BANA 2.7.1', note: 'set from the Print front matter tick in the Braille formatting dialog (BANA only; F12-12)', sample: { type: 'para', text: 'For my mother.', frontMatter: true } },
   // ---- sixth batch (K6, 26 Sep 2026): displayed material (BANA §9.2) ----
   // K6 / BANA §9.1.2: "Lists within displayed material are part of that displayed material
   // and must use adjusted margins" (formatList's own `displayed`-driven offset, F-79) and
@@ -1031,7 +1031,7 @@ export const EVERYDAY_STYLES = ['p', 'h1', 'h2', 'h3', 'bullet', 'number', 'tabl
 // K29 Stage 1c: btnTitlepageRegen (the Title Page's "Regenerate" toolbar button, same pattern as btnSymRegen)
 // joins them. btnTitlepageDetails ("Book details…") is NOT here: it already lives inside the Settings dialog
 // behind its own `fmt-transcriber` wrapper (index.html), the same CSS gate this list drives for toolbar buttons.
-export const TRANSCRIBER_BUTTONS = ['btnTnSuggest', 'btnSymRegen', 'btnTitlepageRegen', 'btnBlockedPara', 'btnDirectionsPara', 'btnBrailleFmt', 'btnStrike', 'btnScript', 'btnGrade1', 'btnSidebar'];   // btnGrade1: WL3, the grade 1 mark (Paul, 4 Dec 2026: Transcriber tools only)
+export const TRANSCRIBER_BUTTONS = ['btnTnSuggest', 'btnSymRegen', 'btnTitlepageRegen', 'btnBrailleFmt', 'btnStrike', 'btnScript', 'btnGrade1'];   // F12-12 (Paul, 10 Dec 2026): Blocked/Directions are rows of the style menu and Insert > Box is gone, so no longer buttons   // btnGrade1: WL3, the grade 1 mark (Paul, 4 Dec 2026: Transcriber tools only)
 
 // Class tokens the exporter writes that are structure, not optional formatting fields (so the test can tell a
 // missing registry entry from a structural token). A trailing * is a prefix.
@@ -1067,19 +1067,18 @@ export const GROUPS = [
       'docTableEndMarker', 'docDocEndMarker', 'docShowBullets', 'docTtf3Meaning', 'docTtf4Meaning', 'docTtf5Meaning'] },   // UK-6 / UK-10
 ];
 
-// R4 (three places for three kinds of setting; Emboss/docs/fable-review-11nov.md, Paul, 11 Nov 2026: stage 2). The Settings pane "This document" shows the
-// document options (docOptionsGroup above) under these headings, and only the ones that apply to the document's standard. `standard` is read from what the
+// F12-7a (Paul, 10 Dec 2026; docs/f12-settings-layout.md): the Settings tab "Advanced" shows the document options under these headings, among the template's own
+// settings of the same topic (Template and Book come before them; those two groups hold no document option and are written in settings-panes.mjs), and only the
+// ones that apply to the document's standard. (R4, 11 Nov 2026, had seven other headings in a "This document" pane.) `standard` is read from what the
 // formatter does (format/document.mjs, format/page.mjs), not from the wording of the help text: 'bana' = read only when the standard is BANA, 'ukaaf' = only when
 // it is not BANA, absent = used by both. Where a help text says "BANA" but the code does not look at the standard (nestedBullets, tocHeading, exhaustiveSymbols,
 // foreignText, foreignTitle) the option is shown for both. tests/test-settings-places.mjs carries the same table and checks the page against it.
 export const DOC_OPTION_GROUPS = [
   { id: 'pages', key: L('doc_group_pages'), text: 'Pages and volumes' },
-  { id: 'lists', key: L('doc_group_lists'), text: 'Lists' },
-  { id: 'contents', key: L('doc_group_contents'), text: 'Contents' },
-  { id: 'glossaries', key: L('doc_group_glossaries'), text: 'Glossaries and indexes' },
-  { id: 'marks', key: L('doc_group_marks'), text: 'Emphasis and marks' },
-  { id: 'foreign', key: L('doc_group_foreign'), text: 'Foreign language' },
-  { id: 'endmarkers', key: L('doc_group_endmarkers'), text: 'End markers' },
+  { id: 'contents', key: L('doc_group_headings'), text: 'Headings and contents' },
+  { id: 'text', key: L('doc_group_text'), text: 'Text and punctuation' },
+  { id: 'lists', key: L('doc_group_listtables'), text: 'Lists and tables' },
+  { id: 'symbols', key: L('doc_group_symbols'), text: 'Symbols and end markers' },
 ];
 export const DOC_OPTION_PLACE = {
   docPilPrintPage: { group: 'pages', standard: 'ukaaf' },
@@ -1087,26 +1086,26 @@ export const DOC_OPTION_PLACE = {
   docInterpointOmitEven: { group: 'pages', standard: 'bana' },
   docEndOfVolume: { group: 'pages', standard: 'bana' },
   docRunningHeadKeyWords: { group: 'pages', standard: 'bana' },
+  docTocHeading: { group: 'contents' },
+  docTocRightBuffer: { group: 'contents', standard: 'bana' },
+  docGuideWords: { group: 'contents', standard: 'bana' },
+  docIndexGuideWords: { group: 'contents', standard: 'bana' },
+  docSpacedEllipsis: { group: 'text' },
+  docElisionApostrophe: { group: 'text' },
+  docTypeformWordPunct: { group: 'text' },
+  docLineIndicator: { group: 'text', standard: 'ukaaf' },
+  docTtf3Meaning: { group: 'text' },
+  docTtf4Meaning: { group: 'text' },
+  docTtf5Meaning: { group: 'text' },
+  docForeignText: { group: 'text' },
+  docForeignTitle: { group: 'text' },
   docListPageRules: { group: 'lists', standard: 'bana' },
   docNestedBullets: { group: 'lists' },
   docShowBullets: { group: 'lists' },
-  docTocHeading: { group: 'contents' },
-  docTocRightBuffer: { group: 'contents', standard: 'bana' },
-  docGuideWords: { group: 'glossaries', standard: 'bana' },
-  docIndexGuideWords: { group: 'glossaries', standard: 'bana' },
-  docSpacedEllipsis: { group: 'marks' },
-  docElisionApostrophe: { group: 'marks' },
-  docTypeformWordPunct: { group: 'marks' },
-  docExhaustiveSymbols: { group: 'marks' },
-  docTtf3Meaning: { group: 'marks' },
-  docTtf4Meaning: { group: 'marks' },
-  docTtf5Meaning: { group: 'marks' },
-  docLineIndicator: { group: 'marks', standard: 'ukaaf' },
-  docForeignText: { group: 'foreign' },
-  docForeignTitle: { group: 'foreign' },
-  docEndMarkers: { group: 'endmarkers', standard: 'ukaaf' },
-  docTableEndMarker: { group: 'endmarkers', standard: 'ukaaf' },
-  docDocEndMarker: { group: 'endmarkers', standard: 'ukaaf' },
+  docExhaustiveSymbols: { group: 'symbols' },
+  docEndMarkers: { group: 'symbols', standard: 'ukaaf' },
+  docTableEndMarker: { group: 'symbols', standard: 'ukaaf' },
+  docDocEndMarker: { group: 'symbols', standard: 'ukaaf' },
 };
 
 // ---- codecs: a field's stored value (the editor node's fmt value, or the doc option) <-> its control value(s) ----

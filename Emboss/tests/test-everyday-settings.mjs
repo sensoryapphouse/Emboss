@@ -82,6 +82,10 @@ const setTools = async (page, on) => {
   await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
   await page.waitForTimeout(200);
 };
+// F12-7a (Paul, 10 Dec 2026): the template picker is in Advanced, and the old Braille code list (#set-language) is a hidden data control; the reference runs below
+// drive both as the old controls did: the picker on its tab, the code list by setting its value and firing its change event (the code the page itself reads).
+const advTab = (page) => page.click('.settings-nav .tab-btn[data-tab="tab-advanced"]');
+const codeList = (page, v) => page.evaluate((x) => { const e = document.getElementById('set-language'); e.value = x; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 const optionTexts = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s + ' option')].map((o) => o.textContent.trim()), sel);
 const contr = async (page, on) => { await page.setChecked('#set-useContractions', on); await page.waitForTimeout(100); };   // Use contractions (Paul, 4 Dec 2026)
 const optionValues = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s + ' option')].map((o) => o.value), sel);
@@ -95,7 +99,8 @@ async function axeScan(page) {
   const r = await page.evaluate(() => window.axe.run(document.getElementById('settingsDialog'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } }));
   return r.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 5).map((n) => `${n.target.join(' ')} - ${(n.any[0]?.message || n.failureSummary || '').slice(0, 140)}`) }));
 }
-const FORBIDDEN = ['Template', 'Save as', 'Export', 'Import', 'Interpoint', 'List Spacing', 'Table Layout', 'Braille Standard', 'Braille code for equations'];
+// F12-7a (Paul, 10 Dec 2026): Interpoint or single-sided and Braille code for equations are on the Braille tab for everyone now, so they are no longer transcriber words.
+const FORBIDDEN = ['Template', 'Save as', 'Export', 'Import', 'List Spacing', 'Table Layout', 'Braille Standard'];
 
 try {
   for (const kind of ['editor', 'quick']) {
@@ -111,7 +116,7 @@ try {
       ok(`${label}: none of the transcriber words is on the first screen`, found.length === 0, found);
       ok(`${label}: the questions, in order (Paul, 4 Dec 2026: language, contractions, device, paper)`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-panel.active label')].filter((l) => l.getClientRects().length && getComputedStyle(l).display !== 'none').map((l) => l.textContent.trim()).filter((x) => /^(Braille rules|Braille language|Contractions|Use contractions|Braille device|Paper|What is this braille made for\?|Embosser model)$/.test(x))))
         === JSON.stringify(['Braille language', 'Use contractions', 'Braille device', 'Paper']), await page.evaluate(() => [...document.querySelectorAll('#settingsDialog .settings-panel.active label')].map((l) => l.textContent.trim())));
-      ok(`${label}: only the questions' controls are on the screen (Cells and Lines hidden for a preset paper; Paul, 4 Dec 2026)`, JSON.stringify(await shownControls(page)) === JSON.stringify(['set-brailleLanguage', 'set-useContractions', 'contractionsBtn' /* Choose contractions, under Contractions with UEB contracted: no switch since Paul, 19 Nov 2026 (feedback of 14 Nov item 6) */, 'set-device', 'set-pageSize']), await shownControls(page));
+      ok(`${label}: only the questions' controls are on the screen (Cells and Lines hidden for a preset paper; Paul, 4 Dec 2026)`, JSON.stringify(await shownControls(page)) === JSON.stringify(['set-brailleLanguage', 'set-useContractions', 'contractionsBtn' /* Choose contractions, under Contractions with UEB contracted: no switch since Paul, 19 Nov 2026 (feedback of 14 Nov item 6) */, 'set-mathCode', 'set-device', 'set-pageSize', 'set-embosserDuplex' /* F12-7a (Paul, 10 Dec 2026): the equations code and Interpoint are on the Braille tab for everyone */]), await shownControls(page));
       await page.selectOption('#set-pageSize', '');
       await page.waitForTimeout(300);
       ok(`${label}: Paper "Custom size" shows Cells and Lines`, (await visible(page, '#set-cells')) && (await visible(page, '#set-lines')));
@@ -141,12 +146,12 @@ try {
         await page.selectOption('#set-brailleLanguage', 'en-ukaaf');
         await page.waitForTimeout(700);
         const help2 = (await page.textContent('#set-brailleLanguageHelp')).trim();
-        ok(`${label}: ... and English says nothing about the internet`, !/internet/i.test(help2) && /Unified English Braille/.test(help2), help2);
+        ok(`${label}: ... and English says nothing about the internet`, !/internet/i.test(help2), help2);   // F12-4 (Paul, 10 Dec 2026): the note "Unified English Braille ..." under the list is gone (it is the tooltip and Help)
         ok(`${label}: Braille language shows English (UK and international), and Use contractions is offered`, (await page.inputValue('#set-brailleLanguage')) === 'en-ukaaf' && (await visible(page, '#set-useContractions')) && !/one braille code/.test(help2));
       }
       ok(`${label}: there is no Braille rules question, no Contractions list, no Made for and no Embosser model list any more (Paul, 4 Dec 2026)`, !(await page.$('#set-rules')) && !(await page.$('#set-contractions')) && !(await visible(page, '#set-madeFor')) && !(await visible(page, '#set-embosser')));
       ok(`${label}: the questions show the settings in force (English UK, contractions ticked, any embosser, UK 12in paper)`, (await page.inputValue('#set-brailleLanguage')) === 'en-ukaaf' && (await page.isChecked('#set-useContractions')) && (await page.inputValue('#set-device')) === 'generic' && (await page.inputValue('#set-pageSize')) === 'uk-38x27');
-      ok(`${label}: User Interface (was User Interface; R4) is as it was`, await (async () => { await page.click('.settings-nav .tab-btn[data-tab="tab-display"]'); const ids = await shownControls(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return ['set-uiLanguage', 'set-asciiBraille', 'set-graphics', 'set-transcriberTools'].every((i) => ids.includes(i)) && !ids.includes('set-simpleMode') /* Paul, 4 Dec 2026: Emboss opens where last used */; })());
+      ok(`${label}: User Interface (was User Interface; R4) is as it was`, await (async () => { await page.click('.settings-nav .tab-btn[data-tab="tab-display"]'); const ids = await shownControls(page); await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]'); return ['set-uiLanguage', 'set-asciiBraille', 'set-transcriberTools'].every((i) => ids.includes(i)) && !ids.includes('set-graphics') /* F12-13 (Paul, 10 Dec 2026): Tactile graphics is shown only with Transcriber tools */ && !ids.includes('set-simpleMode') /* Paul, 4 Dec 2026: Emboss opens where last used */; })());
       ok(`${label}: no page error`, s.errors.length === 0, s.errors);
       await s.ctx.close();
     }
@@ -157,7 +162,6 @@ try {
       const r = await open(kind, { ...settings, transcriberTools: true });
       await loadDoc(r);
       await openSettings(r.page);
-      if (!(await r.page.evaluate(() => document.getElementById('tplSettings').open))) await r.page.click('#tplSettings > summary');
       await act(r.page);
       await setTools(r.page, false);   // Transcriber tools change the braille (the title shows), so the reference is read with them off, like the everyday run
       await closeSettings(r.page);
@@ -177,15 +181,15 @@ try {
       return { b, st, tpl };
     };
     {
-      const refBana = await reference({ mode: 'ukaaf' }, async (p) => { await p.selectOption('#tplSelect', 'bana'); await p.waitForTimeout(900); });
+      const refBana = await reference({ mode: 'ukaaf' }, async (p) => { await advTab(p); await p.selectOption('#tplSelect', 'bana'); await p.waitForTimeout(900); });
       const e = await everyday({ mode: 'ukaaf' }, async (p) => { await p.selectOption('#set-brailleLanguage', 'en-bana'); await p.waitForTimeout(900); });
       ok(`${label}: "English (USA and Canada)" brailles exactly as the BANA template did`, e.b.length > 500 && e.b === refBana, { len: e.b.length, ref: refBana.length });
       ok(`${label}: ... it is the built-in BANA template, with its page (38 x 25), and the store says so`, e.st.mode === 'bana' && e.st.cells === 38 && e.st.lines === 25 && e.st.listStyle === 'compact' && e.tpl && e.tpl.active === 'bana', { st: e.st && { mode: e.st.mode, cells: e.st.cells, lines: e.st.lines }, active: e.tpl && e.tpl.active });
-      const refUk = await reference({ mode: 'bana', cells: 38, lines: 25 }, async (p) => { await p.selectOption('#tplSelect', 'ukaaf'); await p.waitForTimeout(900); });
+      const refUk = await reference({ mode: 'bana', cells: 38, lines: 25 }, async (p) => { await advTab(p); await p.selectOption('#tplSelect', 'ukaaf'); await p.waitForTimeout(900); });
       const e2 = await everyday({ mode: 'bana', cells: 38, lines: 25 }, async (p) => { await p.selectOption('#set-brailleLanguage', 'en-ukaaf'); await p.waitForTimeout(900); });
       ok(`${label}: "English (UK and international)" brailles exactly as the UKAAF template did (38 x 27)`, e2.b.length > 500 && e2.b === refUk && e2.st.mode === 'ukaaf' && e2.st.lines === 27 && e2.tpl.active === 'ukaaf', { st: e2.st && e2.st.mode, active: e2.tpl && e2.tpl.active });
 
-      const refG1 = await reference({}, async (p) => { await p.selectOption('#set-language', 'en-ueb-g1'); await p.waitForTimeout(900); });
+      const refG1 = await reference({}, async (p) => { await codeList(p, 'en-ueb-g1'); await p.waitForTimeout(900); });
       const e3 = await everyday({}, async (p) => { await contr(p, false); await p.waitForTimeout(900); });
       ok(`${label}: unticking "Use contractions" brailles exactly as UEB Grade 1 did, and is saved as that code`, e3.b.length > 500 && e3.b === refG1 && e3.st.brailleCode === 'en-ueb-g1' && e3.st.grade === 'g1', { code: e3.st && e3.st.brailleCode });
       ok(`${label}: ... and contracted brailles differently (the choice does something)`, e3.b !== e.b);
@@ -215,7 +219,7 @@ try {
 
       // R3b (Paul, 13 Nov 2026): Braille language gives exactly what choosing that braille code with the Transcriber-tools control gives (same settings stored, same BRF)
       // the Braille code list shows only the recent and system-language codes at first; "... more languages" opens the full list, as a transcriber would
-      const moreCode = async (p, id) => { if (!(await p.$(`#set-language option[value="${id}"]`))) { await p.selectOption('#set-language', '__more__'); await p.waitForTimeout(500); } await p.selectOption('#set-language', id); await p.waitForTimeout(1500); };
+      const moreCode = async (p, id) => { if (!(await p.$(`#set-language option[value="${id}"]`))) { await codeList(p, '__more__'); await p.waitForTimeout(500); } await codeList(p, id); await p.waitForTimeout(1500); };
       const refCy = await reference({}, (p) => moreCode(p, 'cy-cy-g2'));
       const e8 = await everyday({}, async (p) => { await p.selectOption('#set-brailleLanguage', 'cy'); await p.waitForTimeout(1500); });
       ok(`${label}: "Welsh" brailles exactly as the Braille code list's Welsh (contracted) did, and stores the same code, language and grade`, e8.b.length > 500 && e8.b === refCy && e8.st.brailleCode === 'cy-cy-g2' && e8.st.grade === 'g2', { code: e8.st && e8.st.brailleCode, g: e8.st && e8.st.grade });
@@ -256,10 +260,9 @@ try {
         await r.page.selectOption('#set-brailleLanguage', 'en-ukaaf'); await r.page.waitForTimeout(900);
         // a Transcriber-tools choice of the code shows in the plain list too
         await setTools(r.page, true);
-        if (!(await r.page.evaluate(() => document.getElementById('tplSettings').open))) await r.page.click('#tplSettings > summary');
-        await r.page.selectOption('#set-language', '__more__');
+        await codeList(r.page, '__more__');
         await r.page.waitForTimeout(500);
-        await r.page.selectOption('#set-language', 'fr-bfu-g2');
+        await codeList(r.page, 'fr-bfu-g2');
         await r.page.waitForTimeout(800);
         await setTools(r.page, false);
         ok(`${label}: a code chosen with the Transcriber-tools control shows as that language in the plain list`, (await r.page.inputValue('#set-brailleLanguage')) === 'fr');
@@ -287,16 +290,18 @@ try {
       await page.selectOption('#set-brailleLanguage', 'en-bana');
       await page.waitForTimeout(800);
       await setTools(page, true);
-      ok(`${label}: with Transcriber tools on the tabs are This document, Template, User Interface (R4, fable-review-11nov.md, Paul, 11 Nov 2026: stage 2; Template is no longer the first)`, JSON.stringify(await navLabels(page)) === JSON.stringify(['This document', 'Template', 'User Interface']), await navLabels(page));
+      ok(`${label}: with Transcriber tools on the tabs are Braille, User Interface, Advanced (F12-7a, Paul, 10 Dec 2026; replaces R4's This document, Template, User Interface)`, JSON.stringify(await navLabels(page)) === JSON.stringify(['Braille', 'User Interface', 'Advanced']), await navLabels(page));
+      await advTab(page);
       ok(`${label}: the built-ins are named "UKAAF (UK and international)" and "BANA (USA and Canada)"`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#tplSelect option')].map((o) => o.textContent.replace(/ \(modified\)$/, '')))) === JSON.stringify(['BANA (USA and Canada)', 'UKAAF (UK and international)']), await optionTexts(page, '#tplSelect'));
       const picked = await page.evaluate(() => { const sel = document.getElementById('tplSelect'); return sel.options[sel.selectedIndex].textContent; });
       ok(`${label}: the everyday answers are the built-in template, shown as modified (the true state)`, picked === 'BANA (USA and Canada) (modified)', picked);
       ok(`${label}: Save as, Export and Import are back`, (await visible(page, '#tplSaveAs')) && (await visible(page, '#tplExport')) && (await visible(page, '#tplImport')));
-      ok(`${label}: the everyday questions are not asked twice (no language or contractions question beside the picker)`, !(await visible(page, '#set-brailleLanguage')) && !(await visible(page, '#set-useContractions')));
-      ok(`${label}: the Braille device list is there with Transcriber tools too, and so are Cells and Lines (a preset paper)`, (await visible(page, '#set-device')) && (await visible(page, '#set-cells')) && (await visible(page, '#set-lines')));
-      if (!(await page.evaluate(() => document.getElementById('tplSettings').open))) await page.click('#tplSettings > summary');
-      ok(`${label}: the standard is shown once, read-only in Template settings, and says what the template says`, (await visible(page, '#set-mode')) && (await page.isDisabled('#set-mode')) && (await page.inputValue('#set-mode')) === 'bana');
-      ok(`${label}: the detailed settings are all there (braille code, equations, lists, tables, interpoint)`, (await Promise.all(['set-language', 'set-mathCode', 'set-listStyle', 'set-tableFormat', 'set-embosserDuplex'].map((i) => visible(page, '#' + i)))).every(Boolean));
+      ok(`${label}: Advanced has no language or contractions question beside the picker (they are on the Braille tab)`, !(await visible(page, '#set-brailleLanguage')) && !(await visible(page, '#set-useContractions')) && !(await visible(page, '#set-language')));
+      ok(`${label}: the standard is not a control any more: the rules are chosen by Braille language and the template (the read-only line is hidden, and says what the template says)`, !(await visible(page, '#set-mode')) && (await page.isDisabled('#set-mode')) && (await page.inputValue('#set-mode')) === 'bana');
+      ok(`${label}: Advanced has the lists and tables`, (await Promise.all(['set-listStyle', 'set-tableFormat'].map((i) => visible(page, '#' + i)))).every(Boolean));
+      await page.click('.settings-nav .tab-btn[data-tab="tab-rules"]');
+      ok(`${label}: the Braille tab keeps the same questions with Transcriber tools: language, contractions, equations code, device, paper, cells and lines, interpoint`, (await Promise.all(['set-brailleLanguage', 'set-useContractions', 'set-mathCode', 'set-device', 'set-pageSize', 'set-cells', 'set-lines', 'set-embosserDuplex'].map((i) => visible(page, '#' + i)))).every(Boolean));
+      await advTab(page);
       await page.selectOption('#tplSelect', 'ukaaf');
       await page.waitForTimeout(900);
       ok(`${label}: choosing the UKAAF template changes the standard shown (38 x 27)`, (await page.inputValue('#set-mode')) === 'ukaaf' && (await saved(page)).lines === 27);

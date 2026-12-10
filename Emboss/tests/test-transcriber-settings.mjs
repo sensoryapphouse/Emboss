@@ -26,17 +26,32 @@ const open = async (beta, settings) => {
   return { ctx, page, errors };
 };
 // is each Settings field shown (in the closed dialog: its own computed display)
+// Changed by F12-7a (Paul, 10 Dec 2026; docs/f12-settings-layout.md): Paragraph style and Quotation marks are in the Advanced tab, which
+// shows only with Transcriber tools on. "Shown" now means the user can reach the field: neither it nor anything round it is hidden,
+// apart from a tab panel that is simply not the chosen one, and that panel's own tab button shows.
 const shown = (page, ids) => page.evaluate((ids) => Object.fromEntries(ids.map((id) => {
   const f = document.getElementById(id)?.closest('.field');
-  return [id, !!f && getComputedStyle(f).display !== 'none'];
+  if (!f) return [id, false];
+  for (let n = f; n && n.tagName !== 'DIALOG'; n = n.parentElement) {
+    if (n.classList.contains('settings-panel')) {
+      const tab = document.querySelector(`#settingsDialog .tab-btn[data-tab="${n.id}"]`);
+      if (!tab || getComputedStyle(tab).display === 'none') return [id, false];
+      continue;
+    }
+    if (n.hidden || getComputedStyle(n).display === 'none') return [id, false];
+  }
+  return [id, true];
 })), ids);
 const helpMentions = (page) => page.evaluate(() => [...document.querySelectorAll('#helpDialog .fmt-transcriber')]
-  .some((n) => /paragraph format/.test(n.textContent) && getComputedStyle(n).display !== 'none'));
+  .some((n) => /Advanced/.test(n.textContent) && getComputedStyle(n).display !== 'none'));
+// Changed by F12-7a (Paul, 10 Dec 2026): everyone's Braille tab has the Braille language list (English UK/USA carry the rules) and the
+// equations code; the old Braille code list (set-language) and the rules line (set-mode) are hidden controls now. The editor's Help
+// describes the Advanced tab (which holds the paragraph style) only with Transcriber tools on.
 const PAGES = [
-  { label: 'editor', url: '/web/editor/index.html', simpleMode: false, transcriber: ['set-paragraphStyle', 'set-quoteStyle'], everyone: ['set-language', 'set-mode', 'set-mathCode'] },
+  { label: 'editor', url: '/web/editor/index.html', simpleMode: false, transcriber: ['set-paragraphStyle', 'set-quoteStyle'], everyone: ['set-brailleLanguage', 'set-mathCode'] },
   // Changed 17 Oct 2026 (Paul, feedback item 9a): Quick Mode's Settings are the editor's, one shared markup (web/settings-panes.mjs), so its controls carry the
   // editor's ids (set-paragraphStyle ...); they were paragraphStyle, quoteStyle, language and mode.
-  { label: 'Quick Mode', url: '/web/index.html', simpleMode: true, transcriber: ['set-paragraphStyle', 'set-quoteStyle'], everyone: ['set-language', 'set-mode', 'set-mathCode'] },
+  { label: 'Quick Mode', url: '/web/index.html', simpleMode: true, transcriber: ['set-paragraphStyle', 'set-quoteStyle'], everyone: ['set-brailleLanguage', 'set-mathCode'] },
 ];
 const base = { mode: 'bana', grade: 'g2', uiLanguage: 'en' };
 
@@ -51,8 +66,8 @@ try {
       const t = await shown(page, p.transcriber);
       ok(`${p.label}, ${what}: Paragraph Style and Quotation Marks are ${want ? 'shown' : 'hidden'}`, Object.values(t).every((v) => v === want), t);
       const e = await shown(page, p.everyone);
-      ok(`${p.label}, ${what}: the braille code, layout standard${p.label === 'editor' ? ' and maths code' : ''} are shown`, Object.values(e).every(Boolean), e);
-      if (p.label === 'editor') ok(`editor, ${what}: the help mentions the paragraph format only with Transcriber tools on`, (await helpMentions(page)) === want);
+      ok(`${p.label}, ${what}: the braille language and maths code are shown`, Object.values(e).every(Boolean), e);
+      if (p.label === 'editor') ok(`editor, ${what}: the help describes the Advanced tab only with Transcriber tools on`, (await helpMentions(page)) === want);
       ok(`${p.label}, ${what}: no page errors`, errors.length === 0, errors);
       await ctx.close();
     }

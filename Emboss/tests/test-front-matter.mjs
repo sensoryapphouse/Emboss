@@ -1,4 +1,5 @@
-// WL7 / A10 (Willow, via Greg; Paul, 4 Dec 2026): Layout > Print front matter. The selected blocks are print front matter: in BANA their
+// F12-12 (Paul, 10 Dec 2026) CHANGED this file: the Layout menu is gone; Print front matter is a tick in the Braille formatting dialog (the gear beside the style menu), offered in BANA only.
+// WL7 / A10 (Willow, via Greg; Paul, 4 Dec 2026): Print front matter. The selected blocks are print front matter: in BANA their
 // braille pages are numbered p1, p2 ... after the contents' own p pages, each front-matter heading starts a page, the body starts on a fresh
 // page at 1, and the contents give the front headings their p numbers. Chosen again, it comes off; a save and reopen keeps it; UKAAF numbers
 // every page from 1 (B004 7), so nothing changes there. Chrome by default. Usage: node Emboss/tests/test-front-matter.mjs [port]
@@ -31,7 +32,7 @@ const pointAt = (t, o) => page.evaluate(([t, o]) => {
   const b = r.getClientRects()[0] || r.getBoundingClientRect(); return { x: b.left + 0.5, y: b.top + b.height / 2 };
 }, [t, o]);
 const pages = () => page.evaluate(async () => { await window.render(); return (window.lastBrf || '').split('\f').map((pg) => pg.split(/\r?\n/).filter((l) => l.trim()).map((l) => l.trim())); });
-const choose = async () => { await page.click('#btnLayoutMenu'); await page.waitForTimeout(200); await page.click('#btnFrontMatter'); await page.waitForTimeout(700); };
+const choose = async (on = true) => { await page.click('#btnBrailleFmt'); await page.waitForTimeout(300); if (on) await page.check('#fmtFrontMatter'); else await page.uncheck('#fmtFrontMatter'); await page.click('#brailleFmtApply'); await page.waitForTimeout(700); };
 try {
   await page.goto(`http://localhost:${PORT}/web/editor/index.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof window.modelToLexical === 'function', null, { timeout: 60000 });
@@ -49,8 +50,8 @@ try {
   ok(`${engine}: the Dedication is p2 and the Preface p3, each on its own page`, P[1].some((l) => l.includes(',D$ICA;N')) && last(P[1]) === 'P#B' && P[2].some((l) => l.includes(',PREFACE')) && last(P[2]) === 'P#C', [P[1], P[2]]);
   ok(`${engine}: the body starts on a fresh page, numbered 1`, P[3].some((l) => l.includes(',*APT]')) && last(P[3]) === '#A', P[3]);
   await page.mouse.click(a.x, a.y); await page.waitForTimeout(200);
-  await page.click('#btnLayoutMenu'); await page.waitForTimeout(250);
-  ok(`${engine}: the Layout menu ticks Print front matter for a front-matter block`, (await page.evaluate(() => document.getElementById('btnFrontMatter').getAttribute('aria-checked'))) === 'true');
+  await page.click('#btnBrailleFmt'); await page.waitForTimeout(300);
+  ok(`${engine}: the dialog ticks Print front matter for a front-matter block`, await page.evaluate(() => document.getElementById('fmtFrontMatter').checked));
   await page.keyboard.press('Escape');
   const back = await page.evaluate(async () => { const brf = window.lastBrf; const xml = window.exportCurrentDocumentXml(); window.markDocumentClean(); await window.importFile(new File([xml], 'saved.xml')); await window.render(); return { same: window.lastBrf === brf, n: (xml.match(/bana-front-matter/g) || []).length }; });
   ok(`${engine}: a save and reopen keeps it`, back.same && back.n === 4, back);
@@ -58,9 +59,9 @@ try {
   const a2 = await pointAt('Dedication', 0), z2 = await pointAt('of the garden.', -1);
   await page.mouse.click(a2.x, a2.y); await page.keyboard.down('Shift'); await page.mouse.click(z2.x, z2.y); await page.keyboard.up('Shift');
   await page.waitForTimeout(250);
-  await choose();
+  await choose(false);
   P = await pages();
-  ok(`${engine}: chosen again, it comes off: no p pages but the contents`, P.flat().filter((l) => /P#[B-J]$/.test(l)).length === 0, P.map(last));
+  ok(`${engine}: unticked, it comes off: no p pages but the contents`, P.flat().filter((l) => /P#[B-J]$/.test(l)).length === 0, P.map(last));
 } catch (e) {
   failures.push('exception'); console.error(e);
 } finally {

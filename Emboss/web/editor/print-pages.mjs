@@ -70,7 +70,9 @@ export function createPrintPages({ editor, $getRoot, $isTitlePageNode, $isGraphi
       const tg = graphicPagesTargetOf(getSettings());
       const lbl = item.querySelector('.menu-item-lbl'), hint = item.querySelector('.menu-item-hint');
       if (lbl) lbl.textContent = tOr('app.graphic_pages.menu_item_' + tg, menuLabelDefault(tg));
-      if (hint) hint.textContent = tOr('app.graphic_pages.menu_hint_' + tg, tOr('app.swell_pages.menu_hint', '')) + (tg === 'swell' ? '' : ' ' + tOr('app.graphic_pages.untested_note', 'Not yet tested on a real embosser.'));   // R23c (Paul, 13 Nov 2026): shipped, marked as not yet tested on a real embosser; swell paper is not in doubt
+      // F12-4 (Paul, 10 Dec 2026): the sentence under the item is the item's tooltip; only the caution stays under it.
+      item.title = tOr('app.graphic_pages.menu_hint_' + tg, tOr('app.swell_pages.menu_hint', ''));
+      if (hint) { hint.textContent = tg === 'swell' ? '' : tOr('app.graphic_pages.untested_note', 'Not yet tested on a real embosser.'); hint.hidden = tg === 'swell'; }   // R23c (Paul, 13 Nov 2026): shipped, marked as not yet tested on a real embosser; swell paper is not in doubt
       item.dataset.target = tg;
     }
     if (item) item.hidden = !show;

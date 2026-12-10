@@ -12,6 +12,9 @@ export {
   // to make the NodeSelection active, $createNodeSelection/$isNodeSelection to build and detect it
   // (editor.mjs, the KEY_BACKSPACE_COMMAND/KEY_DELETE_COMMAND handler).
   $setSelection, $createNodeSelection, $isNodeSelection,
+  // F12-11 step 2 (Paul, 10 Dec 2026): the editor's block metadata (BANA style, fmt, poem/div/note ids, list marker ...) lives in Lexical's NodeState
+  // (editor-node-patches.mjs); $createLineBreakNode replaces the private editor._nodes lookup that made one (editor.mjs).
+  createState, $getState, $setState, NODE_STATE_DIRECT, $createLineBreakNode,
 } from 'lexical';
 export { $insertNodeToNearestRoot, mergeRegister } from '@lexical/utils';
 export {
